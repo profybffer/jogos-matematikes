@@ -231,13 +231,20 @@
     <main id="canvasContainer" class="relative flex-1 w-full min-h-[210px] overflow-hidden">
       <canvas id="mathCanvas" class="block w-full h-full cursor-crosshair touch-none"></canvas>
 
+      <!-- Controles de Zoom -->
+      <div id="zoomCtl" class="absolute bottom-3 right-2 sm:right-3 z-20 flex flex-col gap-1.5">
+        <button id="btnZoomIn" title="Aproximar (ou use a pinça com dois dedos / roda do mouse)" aria-label="Aproximar" class="ctrl-btn w-10 h-10 rounded-xl glass-panel border border-slate-600/70 text-white text-xl font-bold cursor-pointer flex items-center justify-center">＋</button>
+        <button id="btnZoomOut" title="Afastar" aria-label="Afastar" class="ctrl-btn w-10 h-10 rounded-xl glass-panel border border-slate-600/70 text-white text-xl font-bold cursor-pointer flex items-center justify-center">−</button>
+        <button id="btnZoomReset" title="Zoom normal" aria-label="Zoom normal" class="ctrl-btn w-10 h-7 rounded-lg glass-panel border border-slate-600/70 text-slate-300 text-[10px] font-bold cursor-pointer flex items-center justify-center">1×</button>
+      </div>
+
       <!-- Toast de Feedback Rápido -->
       <div id="canvasToast" class="hidden pointer-events-none absolute top-3.5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full glass-panel border text-xs sm:text-sm font-semibold shadow-2xl z-20 max-w-[92%] text-center">
       </div>
 
       <!-- Dica de Navegação Discreta (Desktop) -->
       <div id="canvasHint" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/65 border border-slate-700/50 text-[10px] sm:text-xs text-slate-400 hidden md:flex items-center gap-1.5">
-        <span>⌨️ Setas do teclado ou clique/toque direto na reta</span>
+        <span>⌨️ Setas ou clique/toque na reta · + e − fazem zoom</span>
       </div>
 
       <!-- Badge de Conquista: Ciclo Completo -->
@@ -477,7 +484,7 @@
 
   <!-- ==================== MODAL IMERSIVO: PORTAL SELADO (QUIZ) ==================== -->
   <div id="quizModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
-    <div id="quizCard" class="relative w-full max-w-xl glass-panel border-2 border-cyan-500/50 rounded-3xl p-5 sm:p-7 shadow-[0_0_50px_rgba(6,182,212,0.28)] overflow-hidden">
+    <div id="quizCard" class="relative w-full max-w-xl glass-panel border-2 border-cyan-500/50 rounded-3xl p-5 sm:p-7 shadow-[0_0_50px_rgba(6,182,212,0.28)] overflow-x-hidden overflow-y-auto max-h-[92vh]">
 
       <!-- Vórtice SVG Animado de Fundo -->
       <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 opacity-20">
@@ -908,6 +915,7 @@
           orbit: null
         },
 
+        zoomMul: 1,
         camera: {
           x: 2.2,
           y: 0,
@@ -1229,6 +1237,13 @@
           state.camera.targetX = t.x * 0.42;
           state.camera.targetY = t.y * 0.42;
         }
+        state.camera.targetScale *= state.zoomMul;
+      }
+
+      function setZoom(m) {
+        state.zoomMul = Math.max(0.45, Math.min(3.2, m));
+        if (state.portalAnim) return;
+        updateCameraTarget();
       }
 
       function renderStepper() {
@@ -1548,6 +1563,199 @@
       /* =========================================================================
          9. MODAL DE PORTAL SELADO (QUIZ)
          ========================================================================= */
+      //#KEY-START
+      const SETSYM = ['ℕ', 'ℤ', 'ℚ', 'ℝ', 'ℂ'];
+      function keyFrac(x) {
+        for (let q = 2; q <= 1000; q++) {
+          const p = Math.round(x * q);
+          if (Math.abs(x - p / q) < 1e-9) return [p, q];
+        }
+        return null;
+      }
+      // 0=natural 1=inteiro negativo 2=racional não inteiro 3=irracional 4=complexo não real
+      function keyRank(re, im) {
+        if (Math.abs(im) > 1e-9) return 4;
+        const r = Math.round(re);
+        if (Math.abs(re - r) < 1e-9) return r < 0 ? 1 : 0;
+        return keyFrac(re) ? 2 : 3;
+      }
+      function keyDec(x) {
+        return (Math.round(x * 1e6) / 1e6).toString().replace('.', ',').replace('-', '−');
+      }
+      function keyFmt(re, im) {
+        const rk = keyRank(re, im);
+        if (rk === 4) {
+          const a = Math.abs(re) < 1e-9 ? 0 : re;
+          const bs = Math.abs(Math.abs(im) - 1) < 1e-9 ? '' : keyDec(Math.abs(im));
+          if (a === 0) return (im < 0 ? '−' : '') + bs + 'i';
+          return keyDec(a) + (im < 0 ? ' − ' : ' + ') + bs + 'i';
+        }
+        if (rk <= 1) return keyDec(Math.round(re));
+        const f = keyFrac(re);
+        if (f) return (f[0] < 0 ? '−' : '') + Math.abs(f[0]) + '/' + f[1];
+        return '≈ ' + keyDec(re) + '…';
+      }
+      function keyParse(src) {
+        const s = String(src || '').toLowerCase().replace(/\s+/g, '').replace(/,/g, '.').replace(/[−–—]/g, '-');
+        if (!s) return { error: 'Digite uma conta ou toque numa sugestão.' };
+        const toks = [];
+        let i = 0;
+        while (i < s.length) {
+          const c = s[i];
+          if (/[0-9.]/.test(c)) {
+            let j = i;
+            while (j < s.length && /[0-9.]/.test(s[j])) j++;
+            const tx = s.slice(i, j);
+            if ((tx.match(/\./g) || []).length > 1 || tx === '.') return { error: 'Número inválido: ' + tx };
+            toks.push({ k: 'n', v: parseFloat(tx) }); i = j; continue;
+          }
+          if (s.startsWith('raiz', i)) { toks.push({ k: 'r' }); i += 4; continue; }
+          if (s.startsWith('sqrt', i)) { toks.push({ k: 'r' }); i += 4; continue; }
+          if (s.startsWith('pi', i)) { toks.push({ k: 'pi' }); i += 2; continue; }
+          if (c === 'π') { toks.push({ k: 'pi' }); i++; continue; }
+          if (c === '√') { toks.push({ k: 'r' }); i++; continue; }
+          if (c === 'i') { toks.push({ k: 'i' }); i++; continue; }
+          if (c === '+' || c === '-') { toks.push({ k: c }); i++; continue; }
+          if ('×·*x'.includes(c)) { toks.push({ k: '*' }); i++; continue; }
+          if ('÷/:'.includes(c)) { toks.push({ k: '/' }); i++; continue; }
+          if (c === '^' || c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+          return { error: 'Não reconheci "' + c + '". Use números, + − × ÷, parênteses, √, π e i.' };
+        }
+        let p = 0;
+        const vals = [];
+        let ops = 0;
+        const fail = (m) => { throw { msg: m }; };
+        const push = (re, im, sym) => {
+          if (!isFinite(re) || !isFinite(im) || Math.abs(re) > 1e9 || Math.abs(im) > 1e9) fail('Número grande demais. Use contas menores.');
+          vals.push({ re, im, sym: !!sym });
+          return { re, im };
+        };
+        const peek = () => (p < toks.length ? toks[p].k : null);
+        const mul = (a, b) => { ops++; return push(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); };
+        const div = (a, b) => {
+          ops++;
+          const d = b.re * b.re + b.im * b.im;
+          if (d < 1e-18) fail('Divisão por zero não existe em nenhum conjunto numérico!');
+          return push((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
+        };
+        function expr() {
+          let a = term();
+          while (peek() === '+' || peek() === '-') {
+            const o = toks[p++].k;
+            ops++;
+            const b = term();
+            a = push(o === '+' ? a.re + b.re : a.re - b.re, o === '+' ? a.im + b.im : a.im - b.im);
+          }
+          return a;
+        }
+        function term() {
+          let a = unary();
+          for (;;) {
+            const k = peek();
+            if (k === '*') { p++; a = mul(a, unary()); }
+            else if (k === '/') { p++; a = div(a, unary()); }
+            else if (k === '(' || k === 'r' || k === 'pi' || k === 'i') { a = mul(a, power()); }
+            else break;
+          }
+          return a;
+        }
+        function unary() {
+          if (peek() === '-') { p++; const a = unary(); return push(-a.re, -a.im); }
+          if (peek() === '+') { p++; return unary(); }
+          return power();
+        }
+        function power() {
+          let a = atom();
+          if (peek() === '^') {
+            p++;
+            let neg = false;
+            if (peek() === '-') { p++; neg = true; }
+            if (peek() !== 'n') fail('Depois de ^ use um número inteiro, como 2^3.');
+            const e = toks[p++].v;
+            if (!Number.isInteger(e) || e > 8) fail('Use expoente inteiro até 8.');
+            let r = { re: 1, im: 0 };
+            for (let n = 0; n < e; n++) r = { re: r.re * a.re - r.im * a.im, im: r.re * a.im + r.im * a.re };
+            ops++;
+            a = push(r.re, r.im);
+            if (neg) a = div(push(1, 0), a);
+          }
+          return a;
+        }
+        function atom() {
+          const tk = toks[p];
+          if (!tk) fail('A conta parece incompleta.');
+          p++;
+          if (tk.k === 'n') return push(tk.v, 0);
+          if (tk.k === 'pi') return push(Math.PI, 0, true);
+          if (tk.k === 'i') return push(0, 1, true);
+          if (tk.k === '(') {
+            const a = expr();
+            if (peek() !== ')') fail('Faltou fechar o parêntese.');
+            p++;
+            return a;
+          }
+          if (tk.k === 'r') {
+            let neg = false;
+            if (peek() === '-') { p++; neg = true; } else if (peek() === '+') p++;
+            let b = atom();
+            if (neg) b = push(-b.re, -b.im);
+            const m = Math.hypot(b.re, b.im);
+            const re = Math.sqrt(Math.max(0, (m + b.re) / 2));
+            let im = Math.sqrt(Math.max(0, (m - b.re) / 2));
+            if (b.im < 0) im = -im;
+            ops++;
+            return push(re, im, true);
+          }
+          return fail('Falta um número perto do sinal "' + (tk.k === '*' ? '×' : tk.k === '/' ? '÷' : tk.k) + '".');
+        }
+        try {
+          const res = expr();
+          if (p < toks.length) fail('Sobrou algo no final da conta. Confira os parênteses e os sinais.');
+          return { re: res.re, im: res.im, vals, ops };
+        } catch (e) {
+          return { error: e && e.msg ? e.msg : 'Não consegui entender essa conta.' };
+        }
+      }
+      const KEY_NEXT = [
+        'um número inteiro negativo',
+        'uma fração (um número entre dois inteiros)',
+        'um número irracional (decimal infinito sem período)',
+        'um número complexo (com a parte imaginária i)'
+      ];
+      // mode 'open': k é o conjunto atual e o resultado deve ser do conjunto k+1.
+      // mode 'back': k é o conjunto atual e o resultado deve voltar a k−1.
+      function keyJudge(mode, k, src) {
+        const P = keyParse(src);
+        if (P.error) return { ok: false, msg: P.error };
+        const rk = keyRank(P.re, P.im);
+        const res = keyFmt(P.re, P.im);
+        const opnd = P.vals.slice(0, -1);
+        if (mode === 'open') {
+          if (P.ops === 0 && !(P.vals.length === 1 && P.vals[0].sym)) return { ok: false, msg: 'Escreva uma conta (uma operação com números), não só um número.' };
+          for (const o of opnd) {
+            const r = keyRank(o.re, o.im);
+            if (o.sym && r === k + 1) continue;
+            if (r > k) {
+              if (k === 0 && o.re < 0 && r === 1) return { ok: false, msg: 'Nos naturais não existe o sinal de menos na frente de um número. Use uma subtração entre naturais.' };
+              return { ok: false, msg: 'Na sua conta aparece ' + keyFmt(o.re, o.im) + ', que ainda não existe em ' + SETSYM[k] + '. Use só números de ' + SETSYM[k] + ' e as operações.' };
+            }
+          }
+          if (rk === k + 1) return { ok: true, res, rk };
+          if (rk <= k) return { ok: false, msg: 'O resultado é ' + res + ', que continua em ' + SETSYM[rk] + '. Procure uma conta cujo resultado saia de ' + SETSYM[k] + '.' };
+          return { ok: false, msg: 'O resultado é ' + res + ', que já pertence a ' + SETSYM[rk] + '. Mas ainda estamos em ' + SETSYM[k] + ': primeiro precisamos de ' + KEY_NEXT[k] + '.' };
+        }
+        // volta
+        for (const o of opnd) {
+          const r = keyRank(o.re, o.im);
+          if (r > k) return { ok: false, msg: 'Na conta aparece ' + keyFmt(o.re, o.im) + ', que está além de ' + SETSYM[k] + '. Use só números de ' + SETSYM[k] + '.' };
+        }
+        if (rk > k - 1) return { ok: false, msg: 'O resultado é ' + res + ', que ainda é ' + (rk === k ? 'de ' + SETSYM[k] + ' e não de ' + SETSYM[k - 1] : 'de ' + SETSYM[rk]) + '. Para voltar a ' + SETSYM[k - 1] + ', o resultado precisa cair em ' + SETSYM[k - 1] + '.' };
+        const top = opnd.reduce((m, o) => Math.max(m, keyRank(o.re, o.im)), -1);
+        if (top < k) return { ok: false, msg: 'Boa: o resultado ' + res + ' é de ' + SETSYM[k - 1] + '. Mas a conta precisa usar algum número de ' + SETSYM[k] + ' que não seja de ' + SETSYM[k - 1] + ', para mostrar que ele "colapsa" na volta.' };
+        return { ok: true, res, rk };
+      }
+      //#KEY-END
+
       function requestOpenPortal() {
         if (state.busy || state.stage >= 4) return;
         // Se Modo Livre estiver ativo, pula o quiz e abre o portal diretamente
@@ -1558,61 +1766,133 @@
         openQuizModal(state.stage);
       }
 
-      function openQuizModal(stageIdx) {
-        const q = PORTAL_QUIZZES[stageIdx];
+      const KEY_OPEN = [
+        { question: 'Escreva uma conta só com números naturais cujo resultado NÃO seja natural. Digite a sua chave ou toque numa sugestão.',
+          chips: ['5 − 2', '3 − 4', '2 × 6', '0 − 9'], symbols: ['+', '−', '×', '÷', '(', ')', '√', '⌫'] },
+        { question: 'Escreva uma conta só com números inteiros cujo resultado fique ENTRE dois inteiros. Digite a sua chave ou toque numa sugestão.',
+          chips: ['−3 + 7', '1 ÷ 2', '(−2) × (−5)', '9 ÷ 2'], symbols: ['+', '−', '×', '÷', '(', ')', '√', '⌫'] },
+        { question: 'Escreva uma conta só com números racionais cujo resultado NÃO seja racional. Digite a sua chave ou toque numa sugestão.',
+          chips: ['1/2 + 1/3', '√2', '√9', '0,25 × 4'], symbols: ['+', '−', '×', '÷', '(', ')', '√', 'π', '⌫'] },
+        { question: 'Escreva uma conta só com números reais cujo resultado NÃO seja real. Dica: pense em x² = −1. Digite a sua chave ou toque numa sugestão.',
+          chips: ['√4', '√(−1)', 'π × 2', '√(−9)'], symbols: ['+', '−', '×', '÷', '(', ')', '√', 'π', 'i', '⌫'] }
+      ];
+      const KEY_BACK = {
+        1: { question: 'Escreva uma conta que use um número negativo e cujo resultado volte a ser natural. Digite ou toque numa sugestão.',
+             chips: ['−3 + 5', '(−2) × (−3)', '4 + 1', '−2 − 1'], symbols: ['+', '−', '×', '÷', '(', ')', '√', '⌫'] },
+        2: { question: 'Escreva uma conta que use uma fração e cujo resultado volte a ser inteiro. Digite ou toque numa sugestão.',
+             chips: ['1/2 + 1/2', '1/3 × 3', '3 ÷ 2', '4 ÷ 2'], symbols: ['+', '−', '×', '÷', '(', ')', '√', '⌫'] },
+        3: { question: 'Escreva uma conta que use um irracional e cujo resultado volte a ser racional. Digite ou toque numa sugestão.',
+             chips: ['√2 × √2', '√2 + 1', 'π − π', '1/2 + 1/3'], symbols: ['+', '−', '×', '÷', '(', ')', '√', 'π', '⌫'] },
+        4: { question: 'Escreva uma conta que use i e cujo resultado volte a ser real. Digite ou toque numa sugestão.',
+             chips: ['i × i', '3 + 2i', '(2 + i) × (2 − i)', '√4'], symbols: ['+', '−', '×', '÷', '(', ')', '√', 'π', 'i', '⌫'] }
+      };
+
+      function requestCollapse() {
+        if (state.busy || state.stage <= 0) return;
+        if (state.freeMode) { executePortalCollapse(); return; }
+        openQuizModal(state.stage, 'back');
+      }
+
+      function openQuizModal(stageIdx, mode = 'open') {
+        const q = PORTAL_QUIZZES[mode === 'open' ? stageIdx : stageIdx - 1];
         if (!q) {
-          executePortalExpand();
+          if (mode === 'open') executePortalExpand(); else executePortalCollapse();
           return;
         }
+        const cfg = mode === 'open' ? KEY_OPEN[stageIdx] : KEY_BACK[stageIdx];
+        const accent = mode === 'open' ? q.accent : STAGES[stageIdx - 1].color;
 
-        quizPortalIcon.textContent = q.icon;
-        quizPortalIcon.style.borderColor = `${q.accent}88`;
-        quizPortalIcon.style.backgroundColor = `${q.accent}22`;
-        quizCard.style.borderColor = `${q.accent}77`;
-        quizSubtitle.textContent = q.subtitle;
-        quizSubtitle.style.color = q.accent;
-        quizTitle.textContent = q.title;
-        quizContext.textContent = q.context;
-        quizQuestion.textContent = q.question;
+        quizPortalIcon.textContent = mode === 'open' ? q.icon : '⏪';
+        quizPortalIcon.style.borderColor = `${accent}88`;
+        quizPortalIcon.style.backgroundColor = `${accent}22`;
+        quizCard.style.borderColor = `${accent}77`;
+        quizSubtitle.textContent = mode === 'open' ? q.subtitle.replace('PORTAL SELADO', 'CHAVE DO PORTAL') : `PORTAL DE RETORNO • ${SETSYM[stageIdx]} → ${SETSYM[stageIdx - 1]}`;
+        quizSubtitle.style.color = accent;
+        quizTitle.textContent = mode === 'open' ? q.title : 'A Chave da Volta';
+        quizContext.textContent = mode === 'open' ? q.context : COLLAPSE_INFO[stageIdx].text;
+        quizQuestion.textContent = cfg.question;
         quizFeedback.classList.add('hidden');
 
         quizOptions.innerHTML = '';
-        q.options.forEach((opt) => {
-          const btn = document.createElement('button');
-          btn.className = 'ctrl-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-500 text-xs sm:text-sm text-slate-100 flex items-start gap-3 cursor-pointer';
-          btn.innerHTML = `
-            <span class="font-mono-math font-extrabold px-2 py-0.5 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700 shrink-0">${opt.letter}</span>
-            <span class="leading-snug">${opt.text}</span>
-          `;
+        const row = document.createElement('div');
+        row.className = 'flex gap-2';
+        row.innerHTML = `
+          <input id="keyInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="ex.: 3 − 4"
+            class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-900/90 border-2 border-slate-600 focus:border-cyan-400 outline-none text-base sm:text-lg font-mono-math text-white" aria-label="Sua chave (uma conta)">
+          <button id="keyGo" type="button" class="ctrl-btn px-4 py-3 rounded-2xl font-extrabold text-sm text-white border border-white/30 cursor-pointer" style="background:${accent}">Testar</button>`;
+        quizOptions.appendChild(row);
+        const input = row.querySelector('#keyInput');
 
-          btn.addEventListener('click', () => {
-            if (opt.correct) {
-              sound.playQuizCorrect();
-              btn.className = 'w-full text-left px-4 py-3 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-xs sm:text-sm text-emerald-100 flex items-start gap-3 shadow-[0_0_20px_rgba(16,185,129,0.35)]';
-              quizFeedback.className = 'relative z-10 mt-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border bg-emerald-500/15 border-emerald-400/50 text-emerald-200';
-              quizFeedback.textContent = '✨ Selo quebrado! Abrindo portal para o próximo conjunto...';
-              quizFeedback.classList.remove('hidden');
-
-              // Desabilita cliques extras e dispara o portal
-              Array.from(quizOptions.children).forEach(b => b.disabled = true);
-              setTimeout(() => {
-                quizModal.classList.add('hidden');
-                executePortalExpand();
-              }, 750);
+        const pad = document.createElement('div');
+        pad.className = 'flex flex-wrap gap-1.5';
+        cfg.symbols.forEach((sy) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = sy;
+          b.className = 'ctrl-btn min-w-[40px] h-10 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-mono-math font-bold cursor-pointer';
+          b.addEventListener('click', () => {
+            const s0 = input.selectionStart ?? input.value.length;
+            const e0 = input.selectionEnd ?? input.value.length;
+            if (sy === '⌫') {
+              if (s0 !== e0) input.setRangeText('', s0, e0, 'end');
+              else if (s0 > 0) input.setRangeText('', s0 - 1, s0, 'end');
             } else {
-              sound.playQuizWrong();
-              btn.className = 'w-full text-left px-4 py-3 rounded-2xl bg-rose-950/50 border border-rose-500/60 text-xs sm:text-sm text-rose-200/80 flex items-start gap-3 opacity-75';
-              quizCard.classList.remove('shake-anim');
-              void quizCard.offsetWidth;
-              quizCard.classList.add('shake-anim');
-
-              quizFeedback.className = 'relative z-10 mt-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium border bg-amber-500/15 border-amber-400/45 text-amber-100';
-              quizFeedback.textContent = `💡 ${q.hint}`;
-              quizFeedback.classList.remove('hidden');
+              input.setRangeText(sy, s0, e0, 'end');
             }
+            input.focus();
           });
-          quizOptions.appendChild(btn);
+          pad.appendChild(b);
         });
+        quizOptions.appendChild(pad);
+
+        const lab = document.createElement('div');
+        lab.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-1';
+        lab.textContent = 'Ou escolha uma sugestão:';
+        quizOptions.appendChild(lab);
+        const chips = document.createElement('div');
+        chips.className = 'grid grid-cols-2 gap-2';
+        cfg.chips.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = c;
+          b.className = 'ctrl-btn px-3 py-2.5 rounded-2xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-500 text-sm font-mono-math font-bold text-cyan-200 cursor-pointer';
+          b.addEventListener('click', () => { input.value = c; tryKey(); });
+          chips.appendChild(b);
+        });
+        quizOptions.appendChild(chips);
+
+        let fails = 0;
+        let done = false;
+        function tryKey() {
+          if (done) return;
+          const src = input.value;
+          const r = keyJudge(mode, stageIdx, src);
+          if (r.ok) {
+            done = true;
+            sound.playQuizCorrect();
+            quizFeedback.className = 'relative z-10 mt-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border bg-emerald-500/15 border-emerald-400/50 text-emerald-200';
+            quizFeedback.textContent = mode === 'open'
+              ? `✨ Chave aceita! ${src.trim()} = ${r.res}, que existe em ${SETSYM[stageIdx + 1]} mas não em ${SETSYM[stageIdx]}. Abrindo o portal...`
+              : `✨ Chave aceita! ${src.trim()} = ${r.res}, de volta a ${SETSYM[stageIdx - 1]}. Colapsando...`;
+            quizFeedback.classList.remove('hidden');
+            input.disabled = true;
+            setTimeout(() => {
+              quizModal.classList.add('hidden');
+              if (mode === 'open') executePortalExpand(); else executePortalCollapse();
+            }, 1500);
+          } else {
+            fails++;
+            sound.playQuizWrong();
+            quizCard.classList.remove('shake-anim');
+            void quizCard.offsetWidth;
+            quizCard.classList.add('shake-anim');
+            quizFeedback.className = 'relative z-10 mt-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium border bg-amber-500/15 border-amber-400/45 text-amber-100';
+            quizFeedback.textContent = `💡 ${r.msg}` + (fails >= 2 && mode === 'open' ? ` ${q.hint}` : '');
+            quizFeedback.classList.remove('hidden');
+          }
+        }
+        row.querySelector('#keyGo').addEventListener('click', tryKey);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tryKey(); } });
 
         sound.playTick(440);
         quizModal.classList.remove('hidden');
@@ -1782,6 +2062,7 @@
       }
 
       function resetJourney() {
+        state.zoomMul = 1;
         state.maxUnlockedStage = 0;
         state.reachedComplex = false;
         state.cycleCompleted = false;
@@ -3162,7 +3443,7 @@
       tabPassport.addEventListener('click', () => setMode('passport'));
 
       btnOpenPortal.addEventListener('click', () => requestOpenPortal());
-      btnCollapsePortal.addEventListener('click', () => executePortalCollapse());
+      btnCollapsePortal.addEventListener('click', () => requestCollapse());
       btnCloseCollapseCard.addEventListener('click', () => collapseCard.classList.add('hidden'));
       btnCloseQuiz.addEventListener('click', () => quizModal.classList.add('hidden'));
 
@@ -3235,11 +3516,11 @@
         }
       });
 
-      // Clique / Toque direto no Canvas
-      canvas.addEventListener('pointerdown', (e) => {
+      // Clique / Toque direto no Canvas (o toque age ao soltar; dois dedos fazem zoom)
+      function handleCanvasTap(clientX, clientY) {
         if (state.mode !== 'journey' || state.busy) return;
         const rect = canvas.getBoundingClientRect();
-        const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+        const w = screenToWorld(clientX - rect.left, clientY - rect.top);
 
         if (state.stage === 0) {
           if (w.x < -0.2) { state.traveler.x = 0; moveStep(-1, 0); }
@@ -3255,6 +3536,57 @@
         } else if (state.stage === 4) {
           setTravelerPos(Math.max(-10, Math.min(10, Math.round(w.x))), Math.max(-7, Math.min(7, Math.round(w.y))));
         }
+      }
+
+      const ptrs = new Map();
+      let pinchDist = 0;
+      let tapInfo = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        if (ptrs.size === 1) {
+          tapInfo = { id: e.pointerId, x: e.clientX, y: e.clientY, ok: true };
+        } else {
+          if (tapInfo) tapInfo.ok = false;
+          if (ptrs.size === 2) {
+            const [a, b] = Array.from(ptrs.values());
+            pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+          }
+        }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!ptrs.has(e.pointerId)) return;
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (tapInfo && tapInfo.id === e.pointerId && Math.hypot(e.clientX - tapInfo.x, e.clientY - tapInfo.y) > 10) tapInfo.ok = false;
+        if (ptrs.size === 2) {
+          const [a, b] = Array.from(ptrs.values());
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pinchDist > 0 && d > 0) setZoom(state.zoomMul * (d / pinchDist));
+          pinchDist = d;
+        }
+      });
+      function endPointer(e, cancelled) {
+        const hadTap = tapInfo && tapInfo.id === e.pointerId && tapInfo.ok && ptrs.size === 1;
+        ptrs.delete(e.pointerId);
+        if (ptrs.size < 2) pinchDist = 0;
+        if (hadTap && !cancelled) handleCanvasTap(e.clientX, e.clientY);
+        if (ptrs.size === 0) tapInfo = null;
+      }
+      canvas.addEventListener('pointerup', (e) => endPointer(e, false));
+      canvas.addEventListener('pointercancel', (e) => endPointer(e, true));
+      canvas.addEventListener('wheel', (e) => {
+        if (state.mode !== 'journey') return;
+        e.preventDefault();
+        setZoom(state.zoomMul * Math.exp(-e.deltaY * 0.0015));
+      }, { passive: false });
+      document.getElementById('btnZoomIn').addEventListener('click', () => setZoom(state.zoomMul * 1.25));
+      document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(state.zoomMul / 1.25));
+      document.getElementById('btnZoomReset').addEventListener('click', () => setZoom(1));
+      window.addEventListener('keydown', (e) => {
+        if (state.mode !== 'journey' || !quizModal.classList.contains('hidden')) return;
+        if (e.key === '+' || e.key === '=') setZoom(state.zoomMul * 1.25);
+        else if (e.key === '-' || e.key === '_') setZoom(state.zoomMul / 1.25);
+        else if (e.key === '0') setZoom(1);
       });
 
       window.addEventListener('resize', resizeCanvas);
