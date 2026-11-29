@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ygor B. F. Ferreira">
+<title>Oficina das Raízes · Matematkês</title>
+<style>
+:root{--bg:#f6f1e6;--fg:#2a241b;--card:#fffdf8;--bd:#d9cfb8;--ac:#9a4f10;--ac2:#2f6f4f;--bad:#b3261e;--tok:#e9b44c;--tokfg:#3a2a00;--mut:#7a6e58}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1a15;--fg:#efe8da;--card:#28241d;--bd:#40392d;--ac:#e8a45a;--ac2:#6fcf9a;--bad:#ff8a80;--tok:#c98a1e;--tokfg:#fff4d6;--mut:#a89c85}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--ac);outline:2px solid var(--ac)}
+.lv.done{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--ac);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.15rem;margin:6px 0 10px}
+.viz{min-height:70px;padding:10px;border:1px dashed var(--bd);border-radius:10px;margin:8px 0;overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0}
+.grp{display:inline-flex;gap:3px;padding:3px 5px;border:1px solid var(--bd);border-radius:8px;margin-right:6px}
+.tok{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:var(--tok);color:var(--tokfg);font-weight:700;font-size:.9rem}
+.tok.x{opacity:.3;text-decoration:line-through}
+.tok.b{background:#4a7fb5;color:#fff}
+.op{color:var(--mut);margin:0 2px}
+.frac{display:inline-flex;flex-direction:column;align-items:center}
+.frac .ln{width:100%;border-top:2px solid var(--fg);margin:3px 0}
+.sq{display:grid;gap:2px}
+.sq i{width:18px;height:18px;background:var(--tok);border-radius:3px;display:block}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:110px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--ac)}
+button.ch{font:inherit;font-size:1.1rem;padding:10px 14px;border-radius:10px;border:2px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer;min-height:44px}
+button.ch:hover{border-color:var(--ac)}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(47,111,79,.18);border:1px solid var(--ac2)}
+#fb.no{display:block;background:rgba(179,38,30,.14);border:1px solid var(--bad)}
+.bar{height:10px;background:var(--bd);border-radius:6px;margin:10px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ac2);width:0;transition:width .3s}
+sup{font-size:.7em}
+details{margin-top:14px;color:var(--mut);font-size:.85rem}
+.pw{white-space:nowrap}
+.big{font-size:2.2rem;text-align:center;margin:8px 0;line-height:1}
+.big .bs{color:var(--ac);font-weight:700}.big .ex{color:var(--ac2);font-weight:700;font-size:.55em;vertical-align:super}
+.lab2{display:flex;justify-content:space-around;font-size:.85rem;text-align:center;margin-bottom:6px}
+.lab2 div{flex:1}.lab2 .b1{color:var(--ac)}.lab2 .e1{color:var(--ac2)}
+.st{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.st button{width:48px;height:48px;font-size:1.5rem;border-radius:12px;border:2px solid var(--ac);background:var(--card);color:var(--ac);cursor:pointer}
+.st span{min-width:52px;text-align:center;font-size:1.3rem;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{font:inherit;min-width:46px;height:44px;border-radius:10px;border:2px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer}
+.chips button.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.calc{padding:10px;border:1px dashed var(--bd);border-radius:10px;margin:8px 0;overflow-x:auto;text-align:center}
+.ladder{width:100%;border-collapse:collapse;margin-top:8px;font-size:.95rem}
+.ladder td{padding:3px 6px;border-bottom:1px solid var(--bd);text-align:center}
+.ladder tr.cu td{background:rgba(232,164,90,.28);font-weight:700}
+.ladder .arr{color:var(--mut);font-size:.78rem;border:none;padding:0}
+.rad{position:relative;display:inline-block;white-space:nowrap}
+.rad.hi{padding-left:.6em}
+.rad .idx{position:absolute;left:0;top:-.15em;font-size:.6em;color:var(--ac2);font-weight:700;line-height:1}
+.rad .rs{font-size:1.15em;line-height:1;color:var(--ac)}
+.rad .rc{border-top:2px solid var(--ac);padding:0 3px;margin-left:-1px}
+.note{padding:8px 10px;border-radius:10px;background:rgba(47,111,79,.14);border:1px solid var(--ac2);margin:8px 0;font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Oficina das Raízes</h1>
+<p class="sub">Matematkês · a raiz desfaz a potência: descubra o número que, multiplicado n vezes, dá o radicando</p>
+<div id="nav"></div>
+<div class="card">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div class="viz" id="viz"></div>
+  <div class="row"><button class="b o" id="bshow" type="button">👁 Mostrar / esconder fatores</button></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Cada nível pede 5 acertos. A raiz é vista como "desfazer" a potência: procurar o número que multiplicado n vezes dá o radicando. Progresso guardado só neste aparelho.</p>
+<p><button class="b o" id="breset" type="button">Zerar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+'use strict';
+//#GEN-START
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function pw(b,n){return '<span class="pw">'+b+'<sup>'+n+'</sup></span>'}
+function toks(b,n,cls){let s='';for(let i=0;i<n;i++)s+='<span class="tok '+(cls||'')+'">'+b+'</span>';return s}
+function times(b,n){let a=[];for(let i=0;i<n;i++)a.push('<span class="tok">'+b+'</span>');return a.join('<span class="op">×</span>')}
+function fracViz(b,m,n){
+  const c=Math.min(m,n);let t='',d='';
+  for(let i=0;i<m;i++)t+='<span class="tok'+(i<c?' x':'')+'">'+b+'</span>';
+  for(let i=0;i<n;i++)d+='<span class="tok'+(i<c?' x':'')+'">'+b+'</span>';
+  return '<span class="frac"><span class="row">'+t+'</span><span class="ln"></span><span class="row">'+d+'</span></span>';
+}
+function gen(L){
+  const T=LEVELS[L];return T.g();
+}
+function rad(n,a){return '<span class="rad'+(n===2?'':' hi')+'">'+(n===2?'':'<span class="idx">'+n+'</span>')+'<span class="rs">√</span><span class="rc">'+a+'</span></span>'}
+function pf(b,m,n){return '<span class="pw">'+b+'<sup>'+m+'/'+n+'</sup></span>'}
+function iroot(a,n){let k=0;while(Math.pow(k+1,n)<=a)k++;return k}
+function perfect(a,n){const k=iroot(a,n);return Math.pow(k,n)===a}
+const LEVELS=[
+ {id:'1.1',ph:'1 · A raiz desfaz a potência',rule:'A raiz quadrada de a é o número que, multiplicado 2 vezes, dá a.',
+  g(){const b=ri(2,12),a=b*b;return{q:'Calcule '+rad(2,a)+':',viz:'row:'+times('?',2)+' <span class="op">=</span> <b>'+a+'</b>',type:'num',ans:b,why:b+' × '+b+' = '+a+', então '+rad(2,a)+' = '+b+'.',show:true}}},
+ {id:'1.2',ph:'1 · A raiz desfaz a potência',rule:'O índice n diz quantas vezes o número aparece na multiplicação.',
+  g(){const n=pick([3,3,4]),b=ri(2,n===3?6:4),a=Math.pow(b,n);return{q:'Calcule '+rad(n,a)+':',viz:'row:'+times('?',n)+' <span class="op">=</span> <b>'+a+'</b>',type:'num',ans:b,why:Array(n).fill(b).join(' × ')+' = '+a+', então '+rad(n,a)+' = '+b+'.',show:true}}},
+ {id:'1.3',ph:'1 · A raiz desfaz a potência',rule:'Procure o índice: quantas vezes a raiz é multiplicada para dar o radicando?',
+  g(){const b=ri(2,4),n=ri(2,4),a=Math.pow(b,n);return{q:rad('?',a)+' = '+b+'. Qual é o índice?',viz:'row:<span class="op">'+b+' × '+b+' × … = <b>'+a+'</b> &nbsp;(quantos '+b+'?)</span>',type:'num',ans:n,why:Array(n).fill(b).join(' × ')+' = '+a+': o '+b+' aparece '+n+' vezes, então o índice é '+n+'.',show:true}}},
+ {id:'2.1',ph:'2 · Raízes exatas e aproximadas',rule:'Se o radicando fica entre duas potências perfeitas, a raiz fica entre os dois números.',
+  g(){const n=pick([2,2,3]);let a;do{a=ri(2,n===2?99:200)}while(perfect(a,n));const k=iroot(a,n);const right='entre '+k+' e '+(k+1);const o=[right,'entre '+(k+1)+' e '+(k+2),'entre '+Math.max(0,k-1)+' e '+k];
+   return{q:'Entre quais inteiros está '+rad(n,a)+'?',viz:'row:<span class="op">'+Math.pow(k,n)+' &lt; <b>'+a+'</b> &lt; '+Math.pow(k+1,n)+'</span>',type:'choice',opts:sh([...new Set(o)]),ans:right,why:pw(k,n)+' = '+Math.pow(k,n)+' e '+pw(k+1,n)+' = '+Math.pow(k+1,n)+'. Como '+a+' fica no meio, a raiz fica entre '+k+' e '+(k+1)+'.',show:true}}},
+ {id:'2.2',ph:'2 · Raízes exatas e aproximadas',rule:'Raiz exata: existe um inteiro que multiplicado n vezes dá o radicando.',
+  g(){const n=pick([2,3]),b=ri(2,n===2?10:5);let a=Math.pow(b,n),exact=Math.random()<.5;if(!exact){do{a=Math.pow(b,n)+pick([-2,-1,1,2,3])}while(perfect(a,n)||a<2)}
+   return{q:rad(n,a)+' é um número inteiro?',viz:'row:<span class="op">procure um inteiro que multiplicado '+n+' vezes dê '+a+'</span>',type:'choice',opts:['Sim','Não'],ans:exact?'Sim':'Não',why:exact?pw(b,n)+' = '+a+', então a raiz é exata: '+b+'.':'Nenhum inteiro elevado a '+n+' dá '+a+' (fica entre '+pw(iroot(a,n),n)+' = '+Math.pow(iroot(a,n),n)+' e '+pw(iroot(a,n)+1,n)+' = '+Math.pow(iroot(a,n)+1,n)+').',show:true}}},
+ {id:'2.3',ph:'2 · Raízes exatas e aproximadas',rule:'Aproximar: veja de qual dos dois inteiros a raiz está mais perto.',
+  g(){const n=pick([2,3]);let a,r;do{a=ri(2,n===2?99:200);r=Math.pow(a,1/n)}while(perfect(a,n)||Math.abs((r%1)-.5)<.12);const k=iroot(a,n),ans=Math.round(r);
+   return{q:'Qual inteiro está mais perto de '+rad(n,a)+'?',viz:'row:<span class="op">'+pw(k,n)+' = '+Math.pow(k,n)+' &nbsp; <b>'+a+'</b> &nbsp; '+pw(k+1,n)+' = '+Math.pow(k+1,n)+'</span>',type:'num',ans,why:'A raiz fica entre '+k+' e '+(k+1)+'. '+a+' está mais perto de '+Math.pow(ans,n)+', então o inteiro mais próximo é '+ans+'.',show:true}}},
+ {id:'3.1',ph:'3 · Sinais e propriedades',rule:'Índice ímpar aceita radicando negativo. Índice par não (nos reais).',
+  g(){if(Math.random()<.5){const b=ri(2,4),a=-Math.pow(b,3);return{q:'Calcule '+rad(3,a)+':',viz:'row:<span class="op">(?) × (?) × (?) = '+fm(a)+'</span>',type:'num',ans:-b,why:'(−'+b+') × (−'+b+') × (−'+b+') = '+fm(a)+'. Três fatores negativos dão negativo.',show:true}}
+   const a=ri(2,50);return{q:'Existe '+rad(2,'−'+a)+' nos números reais?',viz:'row:<span class="op">algum número multiplicado por ele mesmo dá −'+a+'?</span>',type:'choice',opts:['Sim','Não'],ans:'Não',why:'Positivo × positivo = positivo e negativo × negativo = positivo. Nunca dá negativo, então não existe.',show:true}}},
+ {id:'3.2',ph:'3 · Sinais e propriedades',rule:'√a · √b = √(a·b): o produto das raízes é a raiz do produto.',
+  g(){const p=ri(2,6),q=ri(2,6),a=p*p,b=q*q;return{q:rad(2,a)+' · '+rad(2,b)+' = '+rad(2,'?')+'. Qual é o radicando?',viz:'row:<span class="op">'+p+' · '+q+' = '+(p*q)+' &nbsp;e&nbsp; '+(p*q)+'² = ?</span>',type:'num',ans:a*b,why:rad(2,a)+' · '+rad(2,b)+' = '+p+' · '+q+' = '+(p*q)+' = '+rad(2,a*b)+'. Radicando: '+a+' × '+b+' = '+(a*b)+'.',show:true}}},
+ {id:'3.3',ph:'3 · Sinais e propriedades',rule:'Separe o radicando em fatores com raiz exata.',
+  g(){const p=ri(2,5),q=ri(2,5),a=p*p,b=q*q;return{q:'Calcule '+rad(2,a+' · '+b)+':',viz:'row:<span class="op">'+rad(2,a)+' · '+rad(2,b)+' = ? · ?</span>',type:'num',ans:p*q,why:rad(2,a)+' = '+p+' e '+rad(2,b)+' = '+q+'. Então '+p+' × '+q+' = '+(p*q)+'.',show:true}}},
+ {id:'4.1',ph:'4 · Raiz e potência juntas',rule:'Multiplicar a raiz n vezes devolve o radicando: ('+'ⁿ√a)ⁿ = a.',
+  g(){const n=pick([2,3,4]),a=ri(2,30);return{q:'Calcule ('+rad(n,a)+')<sup>'+n+'</sup>:',viz:'row:<span class="op">'+rad(n,a)+' × '+rad(n,a)+(n>2?' × …':'')+' ('+n+' vezes)</span>',type:'num',ans:a,why:'Por definição, a raiz multiplicada '+n+' vezes resulta no radicando: '+a+'.',show:true}}},
+ {id:'4.2',ph:'4 · Raiz e potência juntas',rule:'Simplificar: tire do radicando os fatores que formam quadrados.',
+  g(){const k=ri(2,6),s=pick([2,3,5,6,7]),a=k*k*s;return{q:rad(2,a)+' = ? · '+rad(2,s)+'. Qual é o ?',viz:'row:<span class="op">'+a+' = '+k*k+' × '+s+' = '+k+'² × '+s+'</span>',type:'num',ans:k,why:a+' = '+k+'² · '+s+', então '+rad(2,a)+' = '+k+' · '+rad(2,s)+'.',show:true}}},
+ {id:'4.3',ph:'4 · Raiz e potência juntas',rule:'Desafio: misture o que aprendeu.',
+  g(){return pick([LEVELS[1],LEVELS[7],LEVELS[8],LEVELS[6]]).g()}},
+ {id:'5.1',ph:'5 · Expoente racional',rule:'Expoente 1/n significa raiz de índice n: a^(1/n) = ⁿ√a.',
+  g(){const n=pick([2,2,3,4]),r=ri(2,n===2?9:n===3?5:3),a=Math.pow(r,n);return{q:'Calcule '+pf(a,1,n)+':',viz:'row:<span class="op">'+pf(a,1,n)+' = '+rad(n,a)+' = ?</span>',type:'num',ans:r,why:pf(a,1,n)+' = '+rad(n,a)+' = '+r+', porque '+Array(n).fill(r).join(' × ')+' = '+a+'.',show:true}}},
+ {id:'5.2',ph:'5 · Expoente racional',rule:'No expoente racional, o denominador vira o índice da raiz.',
+  g(){const b=pick([2,3,5,7]);let n=pick([2,3,4]);while(n===b)n=pick([2,3,4]);const right=rad(n,b);const o=[right,rad(b,n),rad(n,b+1)];if(o.length<4)o.push(rad(n+1,b));
+   return{q:'Escreva '+pf(b,1,n)+' como raiz:',viz:'row:<span class="op">expoente 1/'+n+' → índice '+n+'</span>',type:'choice',opts:sh([...new Set(o)]),ans:right,why:'O denominador do expoente ('+n+') é o índice, e a base ('+b+') é o radicando: '+right+'.',show:true}}},
+ {id:'5.3',ph:'5 · Expoente racional',rule:'a^(m/n) = ⁿ√(aᵐ) = (ⁿ√a)ᵐ: o denominador é o índice, o numerador é o expoente.',
+  g(){const n=pick([2,3,4]),r=ri(2,n===2?5:n===3?4:3),m=pick([2,3]),a=Math.pow(r,n);return{q:'Calcule '+pf(a,m,n)+':',viz:'row:<span class="op">'+pf(a,m,n)+' = ('+rad(n,a)+')<sup>'+m+'</sup> = ('+'?'+')<sup>'+m+'</sup></span>',type:'num',ans:Math.pow(r,m),why:pf(a,m,n)+' = ('+rad(n,a)+')<sup>'+m+'</sup> = '+r+'<sup>'+m+'</sup> = '+Math.pow(r,m)+'.',show:true}}}
+];
+//#GEN-END
+const NEED=5;
+let cur=0,Q=null,hits=0,showF=true,answered=false;
+let prog={};
+try{prog=JSON.parse(localStorage.getItem('oficinaRaiz')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('oficinaRaiz',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function vizHTML(v){
+  if(!v)return '';
+  if(v.indexOf('sq:')===0){const a=+v.slice(3);let s='<div class="sq" style="grid-template-columns:repeat('+a+',18px)">';for(let i=0;i<a*a;i++)s+='<i></i>';return s+'</div>'}
+  if(v.indexOf('row:')===0)return '<div class="row">'+v.slice(4)+'</div>';
+  return v;
+}
+let curS='def';
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{if(l.id==='5.1')h+='<button class="lv'+(curS==='ponte'?' on':'')+'" data-s="ponte" type="button">🌉 Ponte</button>';h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Lab</button>';
+  $('nav').innerHTML=h;
+}
+function load(i){
+  curS=null;$('spec').style.display='none';$('quiz').style.display='';
+  cur=i;hits=0;nextQ();nav();
+}
+
+function fm(v){return String(v).replace('-','−')}
+function dc(x){return String(Math.round(x*1e6)/1e6).replace('.',',').replace('-','−')}
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let n=3,b=3;
+  S.innerHTML='<div class="ph">Começando: o que é uma raiz?</div>'+
+  '<p style="margin:6px 0">A <b>raiz enésima</b> de um número é o número que, <b>multiplicado n vezes</b> por ele mesmo, resulta no <b>radicando</b>.</p>'+
+  '<div class="big" id="dBig"></div>'+
+  '<div class="lab2"><div class="b1">radicando<br>(o número de dentro)</div><div class="e1">índice<br>(quantas vezes multiplica)</div><div style="color:var(--ac)">radical<br>(o símbolo √)</div></div>'+
+  '<div class="calc" id="dCalc"></div>'+
+  '<div>Índice:</div><div class="chips" id="dN"></div><div>Raiz:</div><div class="st"><button id="dMe" type="button" aria-label="diminuir">−</button><span id="dB"></span><button id="dMa" type="button" aria-label="aumentar">+</button></div>'+
+  '<div class="note">A raiz é o caminho de volta da potência: se <span class="pw">'+'3<sup>3</sup></span> = 27, então '+rad(3,27)+' = 3. Quando o índice é 2 ele costuma ficar escondido: √9 é o mesmo que ²√9.</div>'+
+  '<div class="row"><button class="b" id="dGo" type="button">Começar os níveis ▶</button></div>';
+  function paint(){
+    const a=Math.pow(b,n);
+    $('dBig').innerHTML=rad(n,a)+' = <span style="color:var(--ac2);font-weight:700">'+b+'</span>';
+    $('dCalc').innerHTML='<div class="row" style="justify-content:center">'+times(b,n)+' <span class="op">=</span> <b>'+a+'</b></div><div style="color:var(--mut);font-size:.88rem;margin-top:4px">o <b>'+b+'</b> multiplicado <b>'+n+'</b> '+(n===1?'vez':'vezes')+' dá <b>'+a+'</b>, por isso a raiz de índice '+n+' de '+a+' é '+b+'</div>';
+    $('dN').innerHTML=[2,3,4,5].map(x=>'<button type="button" data-n="'+x+'" class="'+(x===n?'on':'')+'">'+x+'</button>').join('');
+    $('dB').textContent='raiz '+b;
+  }
+  paint();
+  $('dN').onclick=e=>{const k=e.target.closest('button');if(k){n=+k.dataset.n;if(n>=4&&b>5)b=5;paint()}};
+  $('dMe').onclick=()=>{if(b>1){b--;paint()}};$('dMa').onclick=()=>{if(b<(n>=4?5:6)){b++;paint()}};
+  $('dGo').onclick=()=>load(0);
+}
+function specPonte(){
+  curS='ponte';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let n=3,r=2,m=2;
+  S.innerHTML='<div class="ph">A ponte: raiz é potência com expoente racional</div>'+
+  '<p style="margin:4px 0;font-size:.95rem">Lembra da regra da potência de potência? <b>(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></b>. Então:</p>'+
+  '<div class="note">(a<sup>1/n</sup>)<sup>n</sup> = a<sup>(1/n)·n</sup> = a<sup>1</sup> = a<br>Ou seja, a<sup>1/n</sup> é um número que, multiplicado <b>n vezes</b>, dá <b>a</b>. Essa é a definição da raiz enésima! Por isso a<sup>1/n</sup> = ⁿ√a.</div>'+
+  '<div>Índice (denominador):</div><div class="chips" id="pN"></div><div>Raiz:</div><div class="st"><button id="pMe" type="button" aria-label="diminuir">−</button><span id="pR"></span><button id="pMa" type="button" aria-label="aumentar">+</button></div>'+
+  '<div>Numerador do expoente:</div><div class="chips" id="pM"></div>'+
+  '<div class="calc" id="pCalc"></div>';
+  function paint(){
+    const a=Math.pow(r,n);
+    $('pN').innerHTML=[2,3,4].map(x=>'<button type="button" data-n="'+x+'" class="'+(x===n?'on':'')+'">'+x+'</button>').join('');
+    $('pM').innerHTML=[1,2,3].map(x=>'<button type="button" data-m="'+x+'" class="'+(x===m?'on':'')+'">'+x+'</button>').join('');
+    $('pR').textContent='raiz '+r;
+    let h='<div style="font-size:1.4rem;margin-bottom:6px">'+pf(a,m,n)+'</div>';
+    if(m===1){
+      h+='<div>= '+rad(n,a)+' = <b>'+r+'</b></div><div style="color:var(--mut);font-size:.88rem;margin-top:4px">'+Array(n).fill(r).join(' × ')+' = '+a+'</div>';
+    }else{
+      h+='<div>= '+rad(n,a+'<sup>'+m+'</sup>')+' = '+rad(n,Math.pow(a,m))+' = <b>'+Math.pow(r,m)+'</b></div>'+
+         '<div style="margin-top:4px">ou: ('+rad(n,a)+')<sup>'+m+'</sup> = '+r+'<sup>'+m+'</sup> = <b>'+Math.pow(r,m)+'</b></div><div style="color:var(--mut);font-size:.88rem;margin-top:4px">denominador '+n+' = índice · numerador '+m+' = expoente da potência</div>';
+    }
+    $('pCalc').innerHTML=h;
+  }
+  paint();
+  $('pN').onclick=e=>{const k=e.target.closest('button');if(k){n=+k.dataset.n;if(n===4&&r>4)r=4;paint()}};
+  $('pM').onclick=e=>{const k=e.target.closest('button');if(k){m=+k.dataset.m;paint()}};
+  $('pMe').onclick=()=>{if(r>1){r--;paint()}};$('pMa').onclick=()=>{if(r<(n===4?4:5)){r++;paint()}};
+}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let A=10,n=2,g=3,step=1;
+  S.innerHTML='<div class="ph">Laboratório: quente ou frio?</div>'+
+  '<p style="margin:4px 0;font-size:.95rem">Escolha o radicando e o índice. Tente um valor para a raiz e veja se a multiplicação passou ou faltou.</p>'+
+  '<div class="chips" id="lA"></div><div class="chips" id="lN"></div><div class="chips" id="lS"></div>'+
+  '<div class="st"><button id="lMe" type="button" aria-label="diminuir">−</button><span id="lG" style="min-width:90px"></span><button id="lMa" type="button" aria-label="aumentar">+</button></div>'+
+  '<div class="calc" id="lCalc"></div><div class="note" id="lNote"></div>';
+  function paint(){
+    $('lA').innerHTML=[2,10,27,50,64,100].map(x=>'<button type="button" data-a="'+x+'" class="'+(x===A?'on':'')+'">'+x+'</button>').join('');
+    $('lN').innerHTML=[2,3].map(x=>'<button type="button" data-n="'+x+'" class="'+(x===n?'on':'')+'">índice '+x+'</button>').join('');
+    $('lS').innerHTML=[1,0.1,0.01].map(x=>'<button type="button" data-s="'+x+'" class="'+(x===step?'on':'')+'">passo '+dc(x)+'</button>').join('');
+    $('lG').textContent=dc(g);
+    const v=Math.pow(g,n);const f=Array(n).fill(dc(g)).join(' × ');
+    $('lCalc').innerHTML='<div style="font-size:1.5rem;margin-bottom:4px">'+rad(n,A)+' ≟ '+dc(g)+'</div><div>'+f+' = <b>'+dc(v)+'</b></div><div style="margin-top:4px">radicando: <b>'+A+'</b></div>';
+    const d=v-A;let m;
+    if(Math.abs(d)<1e-9)m='🎯 Achou! '+f+' = '+A+'. Esta raiz é exata.';
+    else if(d>0)m='Passou: '+dc(v)+' é maior que '+A+'. Diminua a raiz.';
+    else m='Faltou: '+dc(v)+' é menor que '+A+'. Aumente a raiz.';
+    if(!perfect(A,n))m+=' Dica: esta raiz não é exata; dá para chegar cada vez mais perto com mais casas decimais, mas a conta nunca fecha em '+A+' (é irracional).';
+    $('lNote').innerHTML=m;
+  }
+  paint();
+  $('lA').onclick=e=>{const k=e.target.closest('button');if(k){A=+k.dataset.a;paint()}};
+  $('lN').onclick=e=>{const k=e.target.closest('button');if(k){n=+k.dataset.n;paint()}};
+  $('lS').onclick=e=>{const k=e.target.closest('button');if(k){step=+k.dataset.s;paint()}};
+  $('lMe').onclick=()=>{g=Math.max(0,Math.round((g-step)*1e6)/1e6);paint()};
+  $('lMa').onclick=()=>{g=Math.round((g+step)*1e6)/1e6;paint()};
+}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;showF=Q.show!==false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;
+  $('rule').textContent=L.rule;
+  $('q').innerHTML=Q.q;
+  paintViz();
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const fb=$('fb');fb.className='';fb.style.display='';fb.innerHTML='';
+  $('bnext').style.display='none';
+  const a=$('ans');
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=check;$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    a.innerHTML=Q.opts.map(o=>'<button class="ch" type="button" data-v="'+o.replace(/"/g,'&quot;')+'">'+o+'</button>').join('');
+    a.querySelectorAll('button').forEach(b=>b.onclick=()=>check(b.getAttribute('data-v')));
+  }
+}
+function paintViz(){
+  $('viz').innerHTML=showF?vizHTML(Q.reveal&&showF?Q.reveal:Q.viz):'<div class="row"><span class="op">(fatores escondidos)</span></div>';
+}
+function check(v){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){
+    const s=($('inp').value||'').trim().replace('−','-').replace(',','.');
+    if(s===''||isNaN(+s))return;
+    ok=(+s===Q.ans);
+  }else ok=(String(v)===String(Q.ans).replace(/"/g,'&quot;')||String(v)===String(Q.ans));
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}
+  else{fb.className='no';fb.innerHTML='✖ Quase. A resposta era <b>'+(Q.type==='num'?fmt(Q.ans):Q.ans)+'</b>. '+Q.why}
+  if(!ok){showF=true;Q.reveal&&(Q.viz=Q.reveal);paintViz()}
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Oficina completa!'}
+  else bn.textContent='Próxima ▶';
+}
+function fmt(n){return String(n).replace('-','−')}
+$('bnext').onclick=()=>{
+  if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else{hits=0;nextQ()}}
+  else nextQ();
+};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else if(s==='ponte')specPonte();else load(+b.getAttribute('data-i'))};
+$('breset').onclick=()=>{prog={};save();specDef()};
+specDef();
+})();
+</script>
+</body>
+</html>
