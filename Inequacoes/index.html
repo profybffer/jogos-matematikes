@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balança Desequilibrada · Inequações</title>
+<style>
+:root{--bg:#fbf6ea;--ink:#2a2118;--mut:#6f604d;--card:#fffdf6;--bd:#d9c9a8;--wood:#b4531a;--ok:#2e7d5b;--bad:#b3402f;--blue:#2a6fb0}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.4 system-ui,sans-serif;background:var(--bg);min-height:100vh}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--wood);outline:2px solid var(--wood)}
+.lv.done{background:#d6efe2;border-color:var(--ok)}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--wood);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#eadfc7;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,#stageL{padding:8px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:#fff}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.ineq{font-size:1.5rem;font-weight:700;margin:4px 0}
+.ineq.sm{font-size:1.15rem}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.25rem;font-weight:700;background:#fff;border:2px solid var(--bd);border-radius:12px;padding:8px;cursor:pointer;color:var(--ink);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--blue)}
+button.opt.right{border-color:var(--ok);background:#e3f6ec}
+button.opt.wrong{border-color:var(--bad);background:#fbe7e3}
+button.opt svg{display:block;margin:auto}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:110px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#fff;color:var(--ink)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--wood);background:var(--wood);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--wood)}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:#e3f6ec;border:1px solid var(--ok)}
+#fb.no{display:block;background:#fbe7e3;border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:120px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--blue);background:#fff;font-size:1.3rem;font-weight:700;color:var(--blue);cursor:pointer}
+.step span{min-width:40px;text-align:center;font-weight:700;font-size:1.15rem}
+.seg button{font:inherit;font-size:1.2rem;font-weight:700;width:48px;height:44px;border:2px solid var(--bd);background:#fff;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--wood);color:#fff;border-color:var(--wood)}
+table.sym{border-collapse:collapse;width:100%;margin:6px 0}
+table.sym td{border:1px solid var(--bd);padding:6px 8px;font-size:.95rem}
+table.sym td:first-child{font-size:1.3rem;font-weight:700;text-align:center;width:54px}
+input[type=range]{width:100%}
+.note{background:#fff4d6;border:1px solid #e6cf8d;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚖️ Balança Desequilibrada</h1>
+<p class="sub">Matematkês · inequações: quando os dois lados não são iguais</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 ler a balança e a reta · 2 o que acontece com a desigualdade ao operar os dois lados (a inversão ao multiplicar por negativo) · 3 resolver inequações do 1º grau · 4 gráfico na reta (bolinha aberta/fechada) · 5 problemas. Cada fase pede 5 acertos. O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function fm(n){return n<0?'−'+(-n):''+n}
+function dec(k){if(Number.isInteger(k))return fm(k);const r=Math.round(k*100)/100;return fm(r).replace('.',',')}
+function sgn(a,b){return a<b?'<':a>b?'>':'='}
+function flip(r){return {'<':'>','>':'<','≤':'≥','≥':'≤'}[r]}
+function holds(l,r,rel){return rel==='<'?l<r:rel==='>'?l>r:rel==='≤'?l<=r:l>=r}
+function lin(a,b){let s=a===1?'x':a===-1?'−x':fm(a)+'x';if(b>0)s+=' + '+b;else if(b<0)s+=' − '+(-b);return s}
+// ---- desenhos ----
+function bal(L,R,s){
+  const ang=s==='<'?10:s==='>'?-10:0,rad=ang*Math.PI/180,A=118,cx=170,cy=52;
+  const rx=cx+A*Math.cos(rad),ry=cy+A*Math.sin(rad),lx=cx-A*Math.cos(rad),ly=cy-A*Math.sin(rad);
+  function pan(x,y,t){return '<line x1="'+x+'" y1="'+y+'" x2="'+(x-38)+'" y2="'+(y+46)+'" stroke="#6f604d"/><line x1="'+x+'" y1="'+y+'" x2="'+(x+38)+'" y2="'+(y+46)+'" stroke="#6f604d"/><rect x="'+(x-46)+'" y="'+(y+46)+'" width="92" height="34" rx="8" fill="#f4e3bd" stroke="#b4531a" stroke-width="2"/><text x="'+x+'" y="'+(y+69)+'" text-anchor="middle" font-size="17" font-weight="700" fill="#2a2118">'+t+'</text>'}
+  return '<svg viewBox="0 0 340 170" width="340" role="img" aria-label="balança">'+
+   '<polygon points="170,52 150,150 190,150" fill="#d9b98a" stroke="#8a5a2b"/><rect x="132" y="150" width="76" height="8" rx="3" fill="#8a5a2b"/>'+
+   '<line x1="'+lx+'" y1="'+ly+'" x2="'+rx+'" y2="'+ry+'" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><circle cx="170" cy="52" r="7" fill="#b4531a"/>'+
+   pan(lx,ly,L)+pan(rx,ry,R)+'</svg>';
+}
+function nl(o){
+  const lo=o.lo===undefined?-8:o.lo,hi=o.hi===undefined?8:o.hi,W=340,H=96,x=v=>20+(v-lo)*(300/(hi-lo));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="reta numerada"><line x1="10" y1="56" x2="330" y2="56" stroke="#2a2118" stroke-width="2"/><polygon points="334,56 324,51 324,61" fill="#2a2118"/><polygon points="6,56 16,51 16,61" fill="#2a2118"/>';
+  for(let v=lo;v<=hi;v++){s+='<line x1="'+x(v)+'" y1="51" x2="'+x(v)+'" y2="61" stroke="#2a2118"/>';if(o.ray&&o.nolab?v===o.ray.v:((hi-lo)<=16||v%2===0))s+='<text x="'+x(v)+'" y="76" text-anchor="middle" font-size="10" fill="#6f604d">'+fm(v)+'</text>'}
+  if(o.ray){const r=o.ray,kv=Math.max(lo-1,Math.min(hi+1,r.v)),inside=r.v>=lo&&r.v<=hi;
+    const show=inside||(r.v>hi&&r.dir==='l')||(r.v<lo&&r.dir==='r');
+    if(show){const x1=x(kv),x2=r.dir==='r'?326:14;
+      s+='<line x1="'+x1+'" y1="56" x2="'+x2+'" y2="56" stroke="#2a6fb0" stroke-width="7" stroke-linecap="round" opacity=".85"/>';
+      if(inside)s+='<circle cx="'+x1+'" cy="56" r="7" fill="'+(r.closed?'#2a6fb0':'#fff')+'" stroke="#2a6fb0" stroke-width="3"/>'}}
+  (o.pts||[]).forEach(p=>{s+='<circle cx="'+x(p.v)+'" cy="56" r="6" fill="'+(p.c||'#b4531a')+'"/><text x="'+x(p.v)+'" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="'+(p.c||'#b4531a')+'">'+(p.t||fm(p.v))+'</text>'});
+  return s+'</svg>';
+}
+function graphKey(rel){return (rel==='≤'||rel==='≥'?'c':'o')+'|'+(rel==='<'||rel==='≤'?'l':'r')}
+function graphSvg(key,k){const p=key.split('|');return nl({nolab:true,ray:{v:k,dir:p[1],closed:p[0]==='c'}})}
+function relOf(key){const p=key.split('|');return p[1]==='l'?(p[0]==='c'?'≤':'<'):(p[0]==='c'?'≥':'>')}
+function sgnOpts(){return [{h:'&lt;',key:'<'},{h:'&gt;',key:'>'},{h:'=',key:'='}]}
+function esc(r){return r.replace('<','&lt;').replace('>','&gt;')}
+const SYMOPTS=sgnOpts();
+// ---- fase 2: operar os dois lados ----
+function opQ(kind){
+  let p,q,p2,q2,txt,mode=kind;
+  if(kind==='mix')mode=pick(['add','pos','neg']);
+  function two(m){do{p=ri(-9,9);q=ri(-9,9)}while(p===q)}
+  if(mode==='add'){two();const k=ri(1,9),s=pick([1,-1]);p2=p+s*k;q2=q+s*k;txt=(s>0?'Some ':'Subtraia ')+k+' aos dois lados'}
+  else{
+    const neg=mode==='neg',useMul=Math.random()<.55;
+    if(useMul){two();const m=ri(2,5)*(neg?-1:1);p2=p*m;q2=q*m;txt='Multiplique os dois lados por '+fm(m)}
+    else{const d=ri(2,4);do{p=d*ri(-4,4);q=d*ri(-4,4)}while(p===q);const dd=neg?-d:d;p2=p/dd;q2=q/dd;txt='Divida os dois lados por '+fm(dd)}
+  }
+  const r0=sgn(p,q),r1=sgn(p2,q2),fl=r0!==r1;
+  const why='Antes: '+fm(p)+' '+r0+' '+fm(q)+'. Depois: '+fm(p2)+' '+r1+' '+fm(q2)+'. '+(mode==='add'?'Somar ou subtrair o mesmo número dos dois lados não muda o sentido.':fl?'Ao multiplicar ou dividir por número NEGATIVO, o sentido da desigualdade se inverte (a reta se espelha).':'Multiplicar ou dividir por número POSITIVO mantém o sentido.');
+  return{type:'opt',stage:'<div class="ineq sm">'+fm(p)+' '+esc(r0)+' '+fm(q)+'</div>'+bal(fm(p),fm(q),r0),
+    q:'<b>'+txt+'.</b> Qual sinal fica entre os novos valores?',opts:SYMOPTS,ans:r1,why,
+    after:'<div class="ineq sm">'+fm(p2)+' '+esc(r1)+' '+fm(q2)+'</div>'+bal(fm(p2),fm(q2),r1)}
+}
+// ---- fase 3/4: resolver ----
+function solveQ(kind,graph){
+  let a,b;
+  if(kind==='a1'){a=1;b=pick([-1,1])*ri(1,9)}
+  else if(kind==='apos'){a=ri(2,5);b=0}
+  else if(kind==='aneg'){a=-ri(1,5);b=Math.random()<.5?0:ri(-6,6)}
+  else {a=pick([-1,1])*ri(1,5);b=ri(-9,9);if(b===0)b=3}
+  const x0=ri(-6,6),c=a*x0+b,rel=pick(['<','>','≤','≥']),rs=a>0?rel:flip(rel);
+  const ineq=lin(a,b)+' '+esc(rel)+' '+fm(c);
+  let steps='';
+  if(b!==0)steps+=(b>0?'Subtraia ':'Some ')+Math.abs(b)+' dos dois lados: '+(a===1?'x':a===-1?'−x':fm(a)+'x')+' '+rel+' '+fm(c-b)+'. ';
+  if(a!==1)steps+=(a>0?'Divida por ':'Divida por ')+fm(a)+(a<0?' (negativo: o sinal inverte para '+rs+')':' (positivo: o sinal continua)')+': x '+rs+' '+fm(x0)+'.';
+  else if(b!==0)steps+='Logo x '+rs+' '+fm(x0)+'.';
+  const why=steps;
+  const after=nl({ray:{v:x0,dir:(rs==='<'||rs==='≤')?'l':'r',closed:rs==='≤'||rs==='≥'}});
+  if(!graph){
+    let ek=(c+b)/a;if(!Number.isInteger(ek)||ek===x0)ek=x0+pick([-2,-1,1,2]);
+    const wrong=[{r:flip(rs),k:x0},{r:rs,k:ek},{r:flip(rs),k:ek}];
+    const list=[{r:rs,k:x0}];
+    wrong.forEach(w=>{if(!list.some(o=>o.r===w.r&&o.k===w.k))list.push(w)});
+    let g=1;while(list.length<4){const w={r:pick(['<','>','≤','≥']),k:x0+ri(-3,3)};if(!list.some(o=>o.r===w.r&&o.k===w.k))list.push(w);if(g++>50)break}
+    return{type:'opt',stage:'<div class="ineq">'+ineq+'</div>',q:'Resolva a inequação. Qual é a solução?',
+      opts:sh(list.map(o=>({h:'x '+esc(o.r)+' '+fm(o.k),key:o.r+'|'+o.k}))),ans:rs+'|'+x0,why,after}
+  }
+  const dir=(rs==='<'||rs==='≤')?'l':'r',key=graphKey(rs);
+  const alt=[key,(key[0]+'|'+(dir==='l'?'r':'l')),((key[0]==='c'?'o':'c')+'|'+dir),((key[0]==='c'?'o':'c')+'|'+(dir==='l'?'r':'l'))];
+  return{type:'opt',stage:'<div class="ineq">'+ineq+'</div>',q:'Resolva e escolha o gráfico da solução.',
+    opts:sh(alt.map(k=>({h:graphSvg(k,x0),key:k}))),ans:key,why,after,graph:true}
+}
+const REL4=['<','>','≤','≥'];
+const LEVELS=[
+ {id:'1.1',ph:'1 · Ler a balança',rule:'O lado mais pesado desce. O sinal "abre a boca" para o lado maior.',
+  g(){const L=ri(1,9),R=ri(1,9),s=sgn(L,R);
+   return{type:'opt',stage:bal(L,R,s),q:'Qual sinal vai entre <b>'+L+'</b> e <b>'+R+'</b>?',opts:SYMOPTS,ans:s,
+    why:s==='='?'Pesos iguais: a balança fica em equilíbrio.':L+' '+esc(s)+' '+R+': o lado '+(s==='<'?'direito':'esquerdo')+' pesa mais e desce. A "boca" do sinal abre para o maior.'}}},
+ {id:'1.2',ph:'1 · Ler a balança',rule:'Na reta numerada, quanto mais à direita, maior o número.',
+  g(){let a=ri(-8,8),b=ri(-8,8);if(a===b&&Math.random()<.8)b=a+(a>0?-1:1)*ri(1,3);const s=sgn(a,b);
+   return{type:'opt',stage:nl({pts:[{v:a,c:'#b4531a'},{v:b,c:'#2a6fb0'}]}),q:'Qual sinal vai entre <b>'+fm(a)+'</b> e <b>'+fm(b)+'</b>?',opts:SYMOPTS,ans:s,
+    why:s==='='?'Mesmo ponto da reta: são iguais.':fm(a)+' fica '+(s==='<'?'à esquerda':'à direita')+' de '+fm(b)+', então '+fm(a)+' '+esc(s)+' '+fm(b)+'. Negativos: quanto mais longe do zero para a esquerda, menor.'}}},
+ {id:'1.3',ph:'1 · Ler a balança',rule:'≤ quer dizer "menor ou igual"; ≥ quer dizer "maior ou igual". Troque x pelo valor e confira.',
+  g(){const a=pick([1,2,3,-1,-2]),b=ri(-5,5),x0=ri(-4,5),val=a*x0+b,c=val+pick([-3,-2,-1,0,0,1,2,3]),rel=pick(REL4),t=holds(val,c,rel);
+   return{type:'opt',stage:'<div class="ineq sm">Se x = '+fm(x0)+'</div><div class="ineq">'+lin(a,b)+' '+esc(rel)+' '+fm(c)+'</div>',q:'Essa desigualdade é verdadeira ou falsa?',
+    opts:[{h:'✔ Verdadeira',key:'V'},{h:'✖ Falsa',key:'F'}],ans:t?'V':'F',
+    why:'Trocando x por '+fm(x0)+', o lado esquerdo vale '+fm(val)+'. Então '+fm(val)+' '+esc(rel)+' '+fm(c)+' é '+(t?'verdadeiro':'falso')+(rel==='≤'||rel==='≥'?(val===c?' (com ≤ ou ≥, a igualdade também serve).':'.'):'.')}}},
+ {id:'2.1',ph:'2 · Operar os dois lados',rule:'Somar ou subtrair o mesmo número dos dois lados: a balança continua inclinada para o mesmo lado.',g(){return opQ('add')}},
+ {id:'2.2',ph:'2 · Operar os dois lados',rule:'Multiplicar ou dividir por número positivo: o sentido não muda.',g(){return opQ('pos')}},
+ {id:'2.3',ph:'2 · Operar os dois lados',rule:'Multiplicar ou dividir por número NEGATIVO: o sentido inverte!',g(){return opQ('neg')}},
+ {id:'2.4',ph:'2 · Operar os dois lados',rule:'Misture tudo: some, subtraia, multiplique, divida, com positivos e negativos.',g(){return opQ('mix')}},
+ {id:'3.1',ph:'3 · Resolver inequações',rule:'Isole o x como numa equação: some ou subtraia dos dois lados.',g(){return solveQ('a1')}},
+ {id:'3.2',ph:'3 · Resolver inequações',rule:'Divida pelo número que acompanha o x. Positivo: o sentido continua.',g(){return solveQ('apos')}},
+ {id:'3.3',ph:'3 · Resolver inequações',rule:'Dividindo por NEGATIVO, o sentido inverte. Não esqueça!',g(){return solveQ('aneg')}},
+ {id:'3.4',ph:'3 · Resolver inequações',rule:'Primeiro some/subtraia; depois divida. Cuidado com o sinal de a.',g(){return solveQ('mix')}},
+ {id:'4.1',ph:'4 · Gráfico na reta',rule:'Bolinha FECHADA (●) inclui o número (≤ ≥). Bolinha ABERTA (○) não inclui (< >).',
+  g(){const k=ri(-6,6),rel=pick(REL4),key=graphKey(rel);
+   const alt=['c|l','c|r','o|l','o|r'];
+   return{type:'opt',stage:'<div class="ineq">x '+esc(rel)+' '+fm(k)+'</div>',q:'Qual gráfico representa essa inequação?',opts:sh(alt.map(a=>({h:graphSvg(a,k),key:a}))),ans:key,graph:true,
+    why:'x '+rel+' '+fm(k)+': '+((rel==='<'||rel==='≤')?'valores à esquerda':'valores à direita')+' de '+fm(k)+', com a bolinha '+((rel==='≤'||rel==='≥')?'fechada (o '+fm(k)+' entra)':'aberta (o '+fm(k)+' não entra)')+'.',
+    after:nl({ray:{v:k,dir:key[2],closed:key[0]==='c'}})}}},
+ {id:'4.2',ph:'4 · Gráfico na reta',rule:'Leia o gráfico: direção da seta e tipo de bolinha.',
+  g(){const k=ri(-6,6),key=pick(['c|l','c|r','o|l','o|r']),rel=relOf(key);
+   return{type:'opt',stage:graphSvg(key,k),q:'Qual inequação é representada?',opts:REL4.map(r=>({h:'x '+esc(r)+' '+fm(k),key:r})),ans:rel,
+    why:'Seta para '+(key[2]==='l'?'a esquerda':'a direita')+' e bolinha '+(key[0]==='c'?'fechada':'aberta')+': x '+rel+' '+fm(k)+'.'}}},
+ {id:'4.3',ph:'4 · Gráfico na reta',rule:'Resolva a inequação e então escolha o gráfico.',g(){return solveQ(pick(['apos','aneg','mix']),true)}},
+ {id:'5',ph:'5 · Problemas da oficina',rule:'Monte a inequação. Como x conta unidades, a resposta é um número inteiro.',
+  g(){const t=ri(0,2);let q,ans,why;
+   if(t===0){let p,B;do{p=ri(3,19);B=ri(30,200)}while(B%p===0);ans=Math.floor(B/p);q='Você tem R$ '+B+' para comprar tábuas de R$ '+p+' cada. Quantas tábuas, no máximo, dá para comprar?';why=p+'x ≤ '+B+' → x ≤ '+dec(B/p)+'. Como é contagem, o maior inteiro é '+ans+'.'}
+   else if(t===1){let p,W,b;do{p=ri(3,15);W=ri(120,400);b=ri(20,80)}while((W-b)%p===0);ans=Math.floor((W-b)/p);q='Uma viga aguenta no máximo '+W+' kg. Já há '+b+' kg sobre ela e cada caixa pesa '+p+' kg. Quantas caixas, no máximo, podem ser colocadas?';why=b+' + '+p+'x ≤ '+W+' → '+p+'x ≤ '+(W-b)+' → x ≤ '+dec((W-b)/p)+'. O maior inteiro é '+ans+'.'}
+   else{let p,M,b;do{p=ri(4,20);b=ri(10,60);M=b+ri(40,200)}while((M-b)%p===0);ans=Math.ceil((M-b)/p);q='Para comprar uma plaina é preciso juntar pelo menos R$ '+M+'. Você tem R$ '+b+' e guarda R$ '+p+' por semana. Quantas semanas, no mínimo?';why=b+' + '+p+'x ≥ '+M+' → '+p+'x ≥ '+(M-b)+' → x ≥ '+dec((M-b)/p)+'. O menor inteiro é '+ans+' (com '+(ans-1)+' semanas ainda não chega).'}
+   return{type:'num',stage:'',q,ans,why}}}
+];
+//#GEN-END
+const NEED=5;
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={},tm=[];
+try{prog=JSON.parse(localStorage.getItem('inequacoes')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('inequacoes',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Lab</button>';
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const s=($('inp').value||'').trim();if(s===''||isNaN(+s))return;ok=(+s===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}
+  else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div style="text-align:center;margin-top:8px">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Inequações completas!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- telas especiais ----------
+let dp=2,dq=5,dh=0;
+function demoHTML(){
+  const r=sgn(dp,dq);
+  return '<div class="ineq sm">'+fm(dp)+' '+esc(r)+' '+fm(dq)+'</div>'+bal(fm(dp),fm(dq),r)+nl({lo:-12,hi:12,pts:[{v:dp,c:'#b4531a'},{v:dq,c:'#2a6fb0'}]});
+}
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: quando a balança não está em equilíbrio</div>'+
+  '<p style="margin:6px 0">Uma <b>equação</b> tem o sinal <b>=</b>: os dois lados pesam o mesmo. Uma <b>inequação</b> diz qual lado pesa mais.</p>'+
+  '<table class="sym"><tr><td>&lt;</td><td>menor que (a "boca" abre para o maior)</td></tr><tr><td>&gt;</td><td>maior que</td></tr><tr><td>≤</td><td>menor ou igual</td></tr><tr><td>≥</td><td>maior ou igual</td></tr></table>'+
+  '<p style="margin:6px 0"><b>Experimente:</b> aplique uma operação aos <b>dois lados</b> e veja o que acontece com a balança e com a reta.</p>'+
+  '<div id="demo" style="text-align:center">'+demoHTML()+'</div>'+
+  '<div class="row" id="dops"></div><div class="note" id="dmsg">Comece com +3, ×2 e depois ×(−2). Repare no que muda.</div>';
+  const ops=[['+3',x=>x+3],['−3',x=>x-3],['×2',x=>x*2],['×(−1)',x=>-x],['×(−2)',x=>x*-2]];
+  const box=$('dops');
+  ops.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.textContent=o[0];b.onclick=()=>{
+    const np=o[1](dp),nq=o[1](dq);if(Math.abs(np)>12||Math.abs(nq)>12){$('dmsg').textContent='Os números saíram da reta. Aperte ↺ para recomeçar.';return}
+    const r0=sgn(dp,dq);dp=np;dq=nq;const r1=sgn(dp,dq);$('demo').innerHTML=demoHTML();
+    $('dmsg').textContent=r0===r1?'O sentido continuou: '+fm(dp)+' '+r1+' '+fm(dq)+'.':'O sentido INVERTEU! Multiplicar por negativo espelha a reta: o que estava à esquerda foi para a direita.'};box.appendChild(b)});
+  const rb=document.createElement('button');rb.type='button';rb.className='b sm';rb.textContent='↺';rb.onclick=()=>{dp=2;dq=5;$('demo').innerHTML=demoHTML();$('dmsg').textContent='Recomeçou: 2 < 5.'};box.appendChild(rb);
+}
+let la=2,lb=1,lr='<',lc=7,lx=0;
+function labHTML(){
+  const k=(lc-lb)/la,rs=la>0?lr:flip(lr),dir=(rs==='<'||rs==='≤')?'l':'r';
+  const val=la*lx+lb,t=holds(val,lc,lr),act=sgn(val,lc);
+  return '<div class="ineq">'+lin(la,lb)+' '+esc(lr)+' '+fm(lc)+'</div>'+
+  '<div style="margin:4px 0"><b>Solução:</b> x '+esc(rs)+' '+dec(k)+(la<0?' <small>(dividiu por negativo: inverteu)</small>':'')+'</div>'+
+  nl({ray:{v:k,dir,closed:rs==='≤'||rs==='≥'},pts:[{v:lx,c:t?'#2e7d5b':'#b3402f',t:'x='+fm(lx)}]})+
+  bal(fm(val),fm(lc),act)+
+  '<div class="note">Com x = '+fm(lx)+': lado esquerdo = '+fm(val)+'. '+fm(val)+' '+esc(lr)+' '+fm(lc)+' é <b style="color:'+(t?'#2e7d5b':'#b3402f')+'">'+(t?'verdadeiro':'falso')+'</b>. '+'</div>';
+}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Laboratório: monte a sua inequação</div>'+
+  '<div class="step"><b>a (do x)</b><button data-p="a-" type="button">−</button><span id="va"></span><button data-p="a+" type="button">+</button></div>'+
+  '<div class="step"><b>b</b><button data-p="b-" type="button">−</button><span id="vb"></span><button data-p="b+" type="button">+</button></div>'+
+  '<div class="step"><b>sinal</b><span class="seg" id="seg"></span></div>'+
+  '<div class="step"><b>c</b><button data-p="c-" type="button">−</button><span id="vc"></span><button data-p="c+" type="button">+</button></div>'+
+  '<div class="step"><b>testar x</b><input type="range" id="rx" min="-10" max="10" step="1" style="flex:1;min-width:140px"><span id="vx"></span></div>'+
+  '<div id="stageL"></div>';
+  function draw(){
+    $('va').textContent=fm(la);$('vb').textContent=fm(lb);$('vc').textContent=fm(lc);$('vx').textContent=fm(lx);
+    $('seg').innerHTML=REL4.map(r=>'<button type="button" data-r="'+r+'" class="'+(r===lr?'on':'')+'">'+esc(r)+'</button>').join('');
+    $('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{lr=b.getAttribute('data-r');draw()});
+    $('stageL').innerHTML=labHTML();
+  }
+  S.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+    const p=b.getAttribute('data-p');
+    if(p==='a+'){la=la===-1?1:Math.min(5,la+1)}
+    if(p==='a-'){la=la===1?-1:Math.max(-5,la-1)}
+    if(p==='b+')lb=Math.min(9,lb+1);if(p==='b-')lb=Math.max(-9,lb-1);
+    if(p==='c+')lc=Math.min(12,lc+1);if(p==='c-')lc=Math.max(-12,lc-1);
+    draw()});
+  $('rx').value=lx;$('rx').oninput=()=>{lx=+$('rx').value;draw()};
+  draw();
+}
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>
