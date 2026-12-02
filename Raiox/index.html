@@ -39,6 +39,17 @@ h1{margin:4px 0 0;font-size:1.35rem;letter-spacing:.02em}
 .cd.big{width:auto;min-width:92px;height:128px;padding:0 14px;font-size:2.3rem;border-radius:14px}
 .cd.mini{width:auto;min-width:64px;height:48px;padding:0 10px;font-size:1.25rem}
 .w{display:inline-block}
+.cd.ex{height:auto;min-height:48px;flex-direction:column;padding:6px 12px;font-size:1.05rem;line-height:1.15}
+.cd.ex .xm{font-size:.7rem;color:var(--mut);font-weight:400}
+.cd[data-e]{cursor:pointer}
+table.dg{border-collapse:separate;border-spacing:6px;margin:6px auto}
+table.dg td{border:2px solid transparent;border-radius:12px;padding:3px;text-align:center}
+table.dg td.dh{border:none}
+.dist{margin-top:10px;padding:8px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
+.arr.pw{flex-direction:column;gap:4px}
+button.opt.pol{border-color:var(--bd);background:rgba(255,255,255,.05);padding:10px 14px}
+.pg{display:flex;align-items:center;gap:4px;padding:6px 8px;border:2px dashed var(--vi);border-radius:14px;background:rgba(167,139,250,.08)}
+.po{font-size:1.2rem;font-weight:700;color:var(--mut)}.po.big{font-size:1.8rem;color:var(--gold);padding:0 4px}
 button.stsg{background:transparent;border:1px solid var(--bd);border-radius:8px;font:inherit;font-size:1.3rem;font-weight:700;color:var(--mut);cursor:pointer;min-width:34px;min-height:44px}
 button.stsg.n{color:var(--mg)}
 .stc{cursor:pointer}
@@ -91,10 +102,11 @@ details{margin-top:14px;color:var(--mut);font-size:.85rem}
   <div class="bar"><div id="pb"></div></div>
   <div class="q" id="q"></div>
   <div id="stage"></div>
-  <div class="row"><button class="b o" id="bsym" type="button">🔁 Trocar o símbolo</button><button class="b o" id="bx" type="button" style="display:none">⚡ Raio-X</button><button class="b o" id="bst" type="button" style="display:none">🧩 Passo a passo</button></div>
+  <div class="row"><button class="b o" id="bsym" type="button">🔁 Trocar o símbolo</button><button class="b o" id="bx" type="button" style="display:none">⚡ Raio-X</button><button class="b o" id="bst" type="button" style="display:none">🧩 Passo a passo</button><button class="b o" id="bdist" type="button" style="display:none">🔀 Mostrar a distributiva</button></div>
   <div id="stepbar" style="display:none"><div id="stepmsg" style="color:var(--mut);margin:6px 0;min-height:1.4em"></div><div class="row"><button class="b o sm" id="bmul" type="button">✖ Fundir pilha</button><button class="b o sm" id="badd" type="button">➕ Fundir colunas</button><button class="b o sm" id="brst" type="button">↺ Recomeçar</button></div></div>
   <div class="opts" id="opts"></div>
   <div class="ans" id="ans"></div>
+  <div id="aft"></div>
   <div id="fb" role="status" aria-live="polite"></div>
   <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
  </div>
@@ -154,7 +166,32 @@ const LEVELS=[
  {id:'4.3',ph:'4 · Antimatéria do produto',rule:'Divisão é produto com inversos: x³ ÷ x = x · x · x · (inverso) = x².',
   g(){const c=ri(2,3);const m=ri(2,4),n=ri(1,m+1);const t=Math.min(m,n);const mk1=()=>{const cards=[];for(let i=0;i<m;i++)cards.push({k:'m',a:i<t});for(let i=0;i<n;i++)cards.push({k:'i',a:i<t});return{neg:false,cards}};const cols=[];for(let i=0;i<c;i++)cols.push(mk1());
    return mk(cols,c+' colunas iguais, cada pilha com '+m+' de x e '+n+' de inverso: sobra x<sup>'+fm(m-n)+'</sup> em cada. Resultado: '+c+'x<sup>'+fm(m-n)+'</sup>.',{q:'Colunas com matéria e inversos. Qual carta nasce?'})}},
- {id:'5',ph:'5 · Desafio final',rule:'Misture tudo o que viu no raio-X. Troque o símbolo quando quiser!',
+
+ {id:'5.1',ph:'5 · Cartas de polinômios',rule:'Somar polinômios: junte as cartas do MESMO tipo (mesmo expoente) e some os coeficientes.',
+  g(){const d=pick([1,1,2]),a=nzr(5),b=nzr(6),c=nzr(5),e=nzr(6);
+   const A=[{c:a,e:d},{c:b,e:0}],B=[{c:c,e:d},{c:e,e:0}];const ans=pnorm(A.concat(B));
+   const q=polyQ(A,'+',ans,[[{c:a+c,e:2*d},{c:b+e,e:0}],[{c:a+c+b+e,e:d}],[{c:a-c,e:d},{c:b+e,e:0}],[{c:a+c,e:d},{c:b-e,e:0}]],
+    'Cartas iguais se juntam: ('+pstr([{c:a,e:d}],'x')+' + '+pstr([{c:c,e:d}],'x')+') e ('+fm(b)+' + '+fm(e)+'). Resultado: '+pstr(ans,'x')+'. O expoente não muda ao somar!');
+   q.groups=[A,B];return q}},
+ {id:'5.2',ph:'5 · Cartas de polinômios',rule:'Subtrair é somar a ANTIMATÉRIA: o sinal de TODAS as cartas do segundo grupo troca.',
+  g(){const d=pick([1,1,2]),a=nzr(5),b=nzr(6),c=nzr(5),e=nzr(6);
+   const A=[{c:a,e:d},{c:b,e:0}],B=[{c:c,e:d},{c:e,e:0}];const ans=pnorm(A.concat(B.map(x=>({c:-x.c,e:x.e}))));
+   const q=polyQ(A,'−',ans,[[{c:a-c,e:d},{c:b+e,e:0}],A.concat(B).length?pnorm(A.concat(B)):ans,[{c:c-a,e:d},{c:e-b,e:0}],[{c:a-c,e:d},{c:e-b,e:0}]],
+    'O sinal de menos vira antimatéria nas DUAS cartas: '+pstr(A,'x')+' + ('+pstr(B.map(x=>({c:-x.c,e:x.e})),'x')+') = '+pstr(ans,'x')+'. Erro comum: esquecer de trocar o sinal da segunda carta.');
+   q.groups=[A,B];return q}},
+ {id:'5.3',ph:'5 · Cartas de polinômios',rule:'Monômio × polinômio: o monômio multiplica CADA carta do grupo (propriedade distributiva).',
+  g(){const m=nzr(4),p=pick([1,1,2]),a=nzr(4),b=nzr(5);
+   const A=[{c:m,e:p}],B=[{c:a,e:1},{c:b,e:0}];const ans=pnorm([{c:m*a,e:p+1},{c:m*b,e:p}]);
+   const q=polyQ(A,'×',ans,[[{c:m*a,e:p+1},{c:b,e:p}],[{c:m*a,e:p+1},{c:m*b,e:p+1}],[{c:m+a,e:p+1},{c:m*b,e:p}],[{c:m*a,e:p+1},{c:m+b,e:p}]],
+    'O monômio multiplica as duas cartas: '+pstr([{c:m,e:p}],'x')+' · '+pstr([{c:a,e:1}],'x')+' = '+pstr([{c:m*a,e:p+1}],'x')+' (coeficientes multiplicam, expoentes somam) e '+pstr([{c:m,e:p}],'x')+' · '+fm(b)+' = '+pstr([{c:m*b,e:p}],'x')+'. Resultado: '+pstr(ans,'x')+'.');
+   q.groups=[A,B];return q}},
+ {id:'5.4',ph:'5 · Cartas de polinômios',rule:'Binômio × binômio: cada carta do 1º grupo multiplica cada carta do 2º; depois junte as iguais.',
+  g(){const a=nzr(6),b=nzr(6);
+   const A=[{c:1,e:1},{c:a,e:0}],B=[{c:1,e:1},{c:b,e:0}];const ans=pnorm([{c:1,e:2},{c:a+b,e:1},{c:a*b,e:0}]);
+   const q=polyQ(A,'×',ans,[[{c:1,e:2},{c:a*b,e:0}],[{c:1,e:2},{c:a+b,e:1},{c:a+b,e:0}],[{c:1,e:2},{c:a+b,e:1},{c:-a*b,e:0}],[{c:1,e:2},{c:a*b,e:1},{c:a+b,e:0}]],
+    'Quatro produtos: x·x = x², x·'+fm(b)+' = '+pstr([{c:b,e:1}],'x')+', '+fm(a)+'·x = '+pstr([{c:a,e:1}],'x')+' e '+fm(a)+'·'+fm(b)+' = '+fm(a*b)+'. As cartas de x se juntam: '+pstr(ans,'x')+'.');
+   q.groups=[A,B];return q}},
+ {id:'6',ph:'6 · Desafio final',rule:'Misture tudo o que viu no raio-X.',
   g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
 ];
 
@@ -181,6 +218,23 @@ function stAdd(S,i){
   return{ok:true,msg:'Colunas iguais se somam: os coeficientes se somam ('+fm(A.s*A.c)+' + '+fm(B.s*B.c)+' = '+fm(t)+').'};
 }
 function stValue(S){let c=0,e=null;for(const x of S){c+=x.s*x.c;e=x.cards[0]}return{c,e}}
+
+function pstr(p,g){
+  const t=p.filter(x=>x.c!==0).sort((a,b)=>b.e-a.e);if(!t.length)return '0';
+  return t.map((x,i)=>{const ac=Math.abs(x.c);
+    const body=x.e===0?''+ac:(ac===1?'':ac)+g+(x.e===1?'':'<sup>'+x.e+'</sup>');
+    return (i===0?(x.c<0?'−':''):(x.c<0?' − ':' + '))+body}).join('');
+}
+function pnorm(p){const m={};p.forEach(x=>{m[x.e]=(m[x.e]||0)+x.c});return Object.keys(m).map(e=>({c:m[e],e:+e})).filter(x=>x.c!==0).sort((a,b)=>b.e-a.e)}
+function pkey(p){return pnorm(p).map(x=>x.c+'x'+x.e).join('|')||'0'}
+function nzr(m){return pick([-1,1])*ri(1,m)}
+function polyQ(A,op,ans,wrongs,why,rule){
+  const list=[ans],seen=new Set([pkey(ans)]);
+  sh(wrongs).forEach(w=>{const k=pkey(w);if(!seen.has(k)&&list.length<4){seen.add(k);list.push(w)}});
+  let g=0;while(list.length<4&&g++<60){const w=pnorm(ans.concat([{c:pick([-2,-1,1,2]),e:pick([0,1])}]));const k=pkey(w);if(!seen.has(k)){seen.add(k);list.push(w)}}
+  const mathAns=pkey(ans);
+  return{type:'poly',A,B:null,op,groups:null,ans:mathAns,opts:sh(list.map(p=>({p,key:pkey(p)}))),why,q:'Faça a operação com as cartas. Qual é o resultado?<br><small style="color:var(--mut)">💡 Toque numa carta com expoente: ela se abre por 2 segundos.</small>'};
+}
 //#GEN-END
 const NEED=5;
 const SYMS=['x','☆','🍎','Δ','♥','k','😀'];
@@ -210,8 +264,35 @@ function arrHTML(cols,opening){
 }
 function fusedHTML(c,e,mini){
   const cls=(c<0?'anti':'')+(e<0&&c>0?' inv':'')+(e===0&&c===1?' one':'');
-  return '<div class="cd '+(mini?'mini ':'big ')+cls+'"><span>'+(e===0&&c===1?'1':termStr(c,e))+'</span></div>';
+  return '<div class="cd '+(mini?'mini ':'big ')+cls+'" data-c="'+c+'" data-e="'+e+'"><span>'+(e===0&&c===1?'1':termStr(c,e))+'</span></div>';
 }
+
+
+function expandCard(el){
+  if(el.classList.contains('ex'))return;
+  const c=+el.getAttribute('data-c'),e=+el.getAttribute('data-e');if(!(e>=2))return;
+  const old=el.innerHTML,g=G();let h='';
+  if(Math.abs(c)!==1)h+='<span class="xl">'+fm(c)+' ·</span>';else if(c===-1)h+='<span class="xl">−</span>';
+  h+=Array(e).fill('<span class="xl">'+g+'</span>').join('<span class="xm">×</span>');
+  el.classList.add('ex');el.innerHTML=h;
+  setTimeout(()=>{el.classList.remove('ex');el.innerHTML=old},2000);
+}
+function dcol(e){return ['#f6c453','#4fd8ff','#ff5fb1','#a78bfa','#5ee6a8'][((e%5)+5)%5]}
+function distHTML(q){
+  const A=q.groups[0],B=q.groups[1],g=G(),prods=[];
+  let h='<div class="dist"><table class="dg"><tr><td class="dh">×</td>'+B.map(b=>'<td class="dh">'+fusedHTML(b.c,b.e,true)+'</td>').join('')+'</tr>';
+  A.forEach(a=>{h+='<tr><td class="dh">'+fusedHTML(a.c,a.e,true)+'</td>'+B.map(b=>{const c=a.c*b.c,e=a.e+b.e;prods.push({c,e});return '<td style="border-color:'+dcol(e)+'">'+fusedHTML(c,e,true)+'</td>'}).join('')+'</tr>'});
+  h+='</table>';
+  const ex=[];A.forEach(a=>B.forEach(b=>ex.push('('+pstr([a],g)+')·('+pstr([b],g)+')')));
+  const es=[...new Set(prods.map(p=>p.e))].sort((x,y)=>y-x);
+  let line='';es.forEach((e,i)=>{const ps=prods.filter(p=>p.e===e);let piece=ps.length>1?'('+pstr(ps,g)+')':pstr(ps,g);
+    if(i===0)line=piece;else if(piece[0]==='−')line+=' − '+piece.slice(1);else line+=' + '+piece});
+  h+='<div style="margin:6px 0;font-size:.95rem">⛓ <b>Distributiva:</b> cada carta de um grupo multiplica cada carta do outro.<br>'+ex.join(' + ')+'<br>Cartas da mesma cor se juntam: '+line+' = <b>'+pstr(pnorm(prods),g)+'</b></div></div>';
+  return h;
+}
+function polyGrp(p){return '<div class="pg">'+p.map((x,i)=>(i?'<span class="po">+</span>':'')+fusedHTML(x.c,x.e,true)).join('')+'</div>'}
+function polyStage(q){return '<div class="arr pw">'+polyGrp(q.groups[0])+'<span class="po big">'+q.op+'</span>'+polyGrp(q.groups[1])+'</div>'}
+function polyOptHTML(p){return '<span style="font-size:1.05rem">'+pstr(p,G())+'</span>'}
 function nav(){
   let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
   LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
@@ -219,20 +300,24 @@ function nav(){
   $('nav').innerHTML=h;
 }
 function symChips(id){return '<div class="chips" id="'+id+'">'+SYMS.map((s,i)=>'<button type="button" data-y="'+i+'" class="'+(i===SY?'on':'')+'">'+s+'</button>').join('')+'</div>'}
-function load(i){clearT();curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function load(i){clearT();if(LEVELS[i].id[0]!=='1')SY=0;curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
 function nextQ(){
   clearT();
-  const L=LEVELS[cur];Q=L.g();answered=false;fusedNow=false;stepMode=false;$('stepbar').style.display='none';$('bst').style.display='none';
+  const L=LEVELS[cur];Q=L.g();answered=false;fusedNow=false;stepMode=false;$('stepbar').style.display='none';$('bst').style.display='none';$('bdist').style.display=(Q.type==='poly'&&Q.op==='×')?'':'none';$('aft').innerHTML='';
+  $('bsym').style.display=L.id[0]==='1'?'':'none';
   $('ph').textContent='Fase '+L.ph+' · nível '+L.id;
   $('rule').textContent=L.rule;
   $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('bx').style.display='none';
   $('pb').style.width=(hits/NEED*100)+'%';
   $('q').innerHTML=Q.q;
-  $('stage').innerHTML=arrHTML(Q.cols,false);
+  $('stage').innerHTML=Q.type==='poly'?polyStage(Q):arrHTML(Q.cols,false);
   const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
   if(Q.type==='num'){
     a.innerHTML='<input class="n" id="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
     $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else if(Q.type==='poly'){
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt pol" type="button" data-i="'+i+'" data-k="'+t.key+'">'+polyOptHTML(t.p)+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
   }else{
     o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.c+'|'+t.e+'">'+fusedHTML(t.c,t.e,true)+'</button>').join('');
     o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
@@ -241,6 +326,7 @@ function nextQ(){
 function rerender(){
   if(curS!==null)return;
   if(!Q)return;
+  if(Q.type==='poly'){$('stage').innerHTML=polyStage(Q);$('opts').querySelectorAll('button').forEach((b,i)=>{b.innerHTML=polyOptHTML(Q.opts[i].p)});return}
   if(stepMode){$('stage').innerHTML=stHTML(SS);return}
   if(!answered||!fusedNow)$('stage').innerHTML=arrHTML(Q.cols,false);
   else $('stage').innerHTML='<div class="fused">'+fusedHTML(value(Q.cols).c,value(Q.cols).e)+'</div>';
@@ -267,11 +353,13 @@ function check(i){
   if(Q.type==='num'){
     const s=($('inp').value||'').trim();if(s===''||isNaN(+s))return;
     ok=(+s===Q.ans);
+  }else if(Q.type==='poly'){ok=(Q.opts[i].key===Q.ans);const bs=$('opts').querySelectorAll('button');bs[i].classList.add(ok?'right':'wrong');if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')});
   }else{const t=Q.opts[i];ok=(t.c===Q.ans.c&&t.e===Q.ans.e);
     const bs=$('opts').querySelectorAll('button');bs[i].classList.add(ok?'right':'wrong');}
-  answered=true;$('bst').style.display='';
+  answered=true;$('bst').style.display=Q.type==='poly'?'none':'';
   const fb=$('fb');
-  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why;animateFuse()}
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why;if(Q.type!=='poly')animateFuse()}
+  else if(Q.type==='poly'){fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
   else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why+(Q.type==='card'?' A carta certa era <b>'+(Q.ans.e===0&&Q.ans.c===1?'1':termStr(Q.ans.c,Q.ans.e))+'</b>.':'');
     if(Q.type==='card'){const bs=$('opts').querySelectorAll('button');Q.opts.forEach((t,k)=>{if(t.c===Q.ans.c&&t.e===Q.ans.e)bs[k].classList.add('right')});animateFuse()}}
   $('pb').style.width=(hits/NEED*100)+'%';
@@ -316,11 +404,12 @@ function stStart(){
   $('stage').innerHTML=stHTML(SS);
 }
 $('bst').onclick=stStart;
+$('bdist').onclick=()=>{const a=$('aft');a.innerHTML=a.innerHTML?'':distHTML(Q)};
 $('brst').onclick=stStart;
 $('bmul').onclick=()=>{if(stepMode)stShow(stMul(SS))};
 $('badd').onclick=()=>{if(stepMode)stShow(stAdd(SS))};
 $('stage').onclick=e=>{
-  if(!stepMode)return;
+  if(!stepMode){const cd=e.target.closest('.cd[data-e]');if(cd)expandCard(cd);return}
   const a=e.target.closest('[data-a]');if(a){stShow(stAdd(SS,+a.getAttribute('data-a')));return}
   const m=e.target.closest('[data-m]');if(m)stShow(stMul(SS,+m.getAttribute('data-m')));
 };
