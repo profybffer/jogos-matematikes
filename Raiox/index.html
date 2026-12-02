@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ygor B. F. Ferreira">
+<title>Raio-X dos Termos · Matematkês</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--vi:#a78bfa;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;
+ background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff7,transparent),radial-gradient(1px 1px at 85% 15%,#fff8,transparent),radial-gradient(1px 1px at 10% 70%,#fff5,transparent),radial-gradient(ellipse at 50% 0%,#1b2560 0%,#070b1d 60%);background-attachment:fixed}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem;letter-spacing:.02em}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.82);border:1px solid var(--bd);border-radius:14px;padding:14px;backdrop-filter:blur(3px)}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.1rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,#stageL{min-height:150px;padding:12px 8px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;display:flex;align-items:center;justify-content:center;overflow-x:auto;position:relative;background:rgba(5,8,25,.55)}
+.arr{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;border-radius:12px;border:1px solid transparent}
+.col.neg{border-color:rgba(255,95,177,.35);background:rgba(255,95,177,.07)}
+.sg{font-size:1.3rem;font-weight:700;color:var(--mut);padding:0 1px}
+.sg.n{color:var(--mg)}
+.mul{font-size:.8rem;color:var(--mut);line-height:1}
+.cd{position:relative;width:50px;height:70px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;border:2px solid var(--gold);background:linear-gradient(160deg,#2a2150,#121a3d);color:#ffe8a8;box-shadow:0 0 12px rgba(246,196,83,.35)}
+.cd small{position:absolute;right:3px;bottom:1px;font-size:.62rem;font-weight:700}
+.cd.inv{border-color:var(--vi);color:#d9ccff;box-shadow:0 0 12px rgba(167,139,250,.45);background:linear-gradient(160deg,#2b2060,#121a3d)}
+.cd.inv span{display:inline-block;transform:rotate(180deg)}
+.cd.anti{border-color:var(--mg);color:#ffc2e2;box-shadow:0 0 12px rgba(255,95,177,.45);background:linear-gradient(160deg,#4a1a45,#121a3d)}
+.cd.one{border-color:var(--cy);color:#c4f3ff;box-shadow:0 0 12px rgba(79,216,255,.4)}
+.cd.big{width:auto;min-width:92px;height:128px;padding:0 14px;font-size:2.3rem;border-radius:14px}
+.cd.mini{width:auto;min-width:64px;height:48px;padding:0 10px;font-size:1.25rem}
+.w{display:inline-block}
+button.stsg{background:transparent;border:1px solid var(--bd);border-radius:8px;font:inherit;font-size:1.3rem;font-weight:700;color:var(--mut);cursor:pointer;min-width:34px;min-height:44px}
+button.stsg.n{color:var(--mg)}
+.stc{cursor:pointer}
+.cd.flat span{transform:none!important}
+#stepmsg.bad{color:var(--bad)}#stepmsg.good{color:var(--ok)}
+@keyframes flash{0%{transform:scale(1)}35%{transform:scale(1.25);filter:brightness(2.2)}100%{transform:scale(.1);opacity:0}}
+@keyframes merge{0%{transform:none;opacity:1}100%{transform:translate(var(--dx,0),var(--dy,0)) scale(.15);opacity:0}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes openup{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.ann{animation:flash .8s ease-in forwards}
+.mergeit{animation:merge .6s ease-in forwards}
+.fused{animation:pop .5s ease-out}
+.arr.opening .col,.arr.opening .sg{animation:openup .45s ease-out}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+button.opt{font:inherit;background:transparent;border:2px solid transparent;border-radius:14px;padding:3px;cursor:pointer;color:inherit}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok)}button.opt.wrong{border-color:var(--bad);opacity:.6}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:110px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.sm{padding:6px 10px;min-height:40px;font-size:.92rem}
+button.b.o{background:transparent;color:var(--gold)}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{font:inherit;min-width:46px;height:44px;border-radius:10px;border:2px solid var(--bd);background:#0b1130;color:var(--fg);cursor:pointer;padding:0 8px}
+.chips button.on{border-color:var(--gold);background:var(--gold);color:#241a00}
+.st{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.st button{width:48px;height:48px;font-size:1.5rem;border-radius:12px;border:2px solid var(--cy);background:#0b1130;color:var(--cy);cursor:pointer}
+.st span{min-width:130px;text-align:center;font-size:1.05rem;font-weight:700}
+.note{padding:8px 10px;border-radius:10px;background:rgba(79,216,255,.1);border:1px solid var(--cy);margin:8px 0;font-size:.95rem}
+.eqn{text-align:center;color:var(--mut);font-size:.95rem;margin:4px 0}
+.leg{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:.92rem}
+sup{font-size:.62em}
+details{margin-top:14px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>✦ Raio-X dos Termos</h1>
+<p class="sub">Matematkês · abra um termo e veja os monstros de dentro: soma de cartas lado a lado, produto de cartas empilhadas</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="row"><button class="b o" id="bsym" type="button">🔁 Trocar o símbolo</button><button class="b o" id="bx" type="button" style="display:none">⚡ Raio-X</button><button class="b o" id="bst" type="button" style="display:none">🧩 Passo a passo</button></div>
+  <div id="stepbar" style="display:none"><div id="stepmsg" style="color:var(--mut);margin:6px 0;min-height:1.4em"></div><div class="row"><button class="b o sm" id="bmul" type="button">✖ Fundir pilha</button><button class="b o sm" id="badd" type="button">➕ Fundir colunas</button><button class="b o sm" id="brst" type="button">↺ Recomeçar</button></div></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Cada nível pede 5 acertos. Soma repetida = cartas lado a lado (coeficiente). Produto repetido = cartas empilhadas (expoente). Antimatéria rosa anula matéria na soma (sobra 0); carta violeta invertida anula o x na pilha do produto (sobra 1). Progresso guardado só neste aparelho.</p>
+<p><button class="b o" id="breset" type="button">Zerar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+'use strict';
+//#GEN-START
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function fm(v){return String(v).replace('-','−')}
+// coluna: {neg, cards:[{k:'m'|'i', a:bool(aniquila)}]}
+function col(neg,kinds,ann){return{neg:!!neg,cards:kinds.map((k,i)=>({k,a:!!(ann&&ann[i])}))}}
+function mcards(n){return Array(n).fill('m')}
+function icards(n){return Array(n).fill('i')}
+// valor de uma disposição: soma de colunas, cada uma (±1)·x^(nM−nI)
+function value(cols){let c=0,e=null;for(const co of cols){const nm=co.cards.filter(x=>x.k==='m').length,ni=co.cards.filter(x=>x.k==='i').length;const ee=nm-ni;if(e===null)e=ee;if(e!==ee)return null;c+=co.neg?-1:1}return{c,e}}
+function pool(c,e){const P=[];const add=(cc,ee)=>{if(cc!==0&&!(cc===c&&ee===e)&&!P.some(p=>p.c===cc&&p.e===ee))P.push({c:cc,e:ee})};
+  add(e,c);add(c,e+1);add(c,e-1);add(c+1,e);add(c-1,e);add(-c,e);add(c,-e);add(c*e===0?1:c*e,1);add(1,c*e===0?2:c*e);add(c+e,1);add(1,c+e);return P}
+function mk(cols,why,extra){const v=value(cols);const ans={c:v.c,e:v.e};const P=sh(pool(ans.c,ans.e)).slice(0,3);return Object.assign({cols,type:'card',ans,opts:sh([ans,...P]),why},extra||{})}
+function tstr(c,e){return (e===0?'':'')+fm(c)+'@^'+e}
+function rowCols(k){const cs=[];for(let i=0;i<k;i++)cs.push(col(false,['m']));return cs}
+function gridCols(c,e,neg,annCols){const cs=[];for(let i=0;i<c;i++)cs.push(col(neg,mcards(e)));return cs}
+const LEVELS=[
+ {id:'1.1',ph:'1 · Abrir e fundir',rule:'Cartas lado a lado são uma SOMA repetida. Elas se fundem em uma carta com número na frente: coeficiente.',
+  g(){const k=ri(2,6);return mk(rowCols(k),'Lado a lado é soma: x + x + … + x ('+k+' vezes) = '+k+'x. O número na frente conta quantas cartas.',{q:'Essas cartas estão lado a lado. Qual carta nasce quando se fundem?'})}},
+ {id:'1.2',ph:'1 · Abrir e fundir',rule:'Cartas empilhadas são um PRODUTO repetido. Elas se fundem em uma carta com expoente.',
+  g(){const k=ri(2,5);return mk([col(false,mcards(k))],'Empilhado é produto: x · x · … · x ('+k+' vezes) = x<sup>'+k+'</sup>. O expoente conta quantas cartas há na pilha.',{q:'Essas cartas estão empilhadas. Qual carta nasce quando se fundem?'})}},
+ {id:'1.3',ph:'1 · Abrir e fundir',rule:'Soma (lado a lado) dá coeficiente; produto (empilhado) dá expoente.',
+  g(){if(Math.random()<.5)return LEVELS[0].g();return LEVELS[1].g()}},
+ {id:'2.1',ph:'2 · Os dois níveis do raio-X',rule:'Um termo como 3x² abre em 3 colunas (soma), e cada coluna abre em 2 cartas empilhadas (produto).',
+  g(){const c=ri(2,4),e=ri(2,3);return mk(gridCols(c,e),c+' colunas lado a lado (soma) com '+e+' cartas empilhadas em cada (produto): '+c+'x<sup>'+e+'</sup>.',{q:'Colunas lado a lado, cada uma com uma pilha. Qual carta nasce?'})}},
+ {id:'2.2',ph:'2 · Os dois níveis do raio-X',rule:'Colunas = coeficiente. Altura da pilha = expoente.',
+  g(){const c=ri(2,5),e=ri(2,4),ask=pick(['c','e']);return{cols:gridCols(c,e),type:'num',ans:ask==='c'?c:e,q:ask==='c'?'Quantas colunas (quantas cartas lado a lado)?':'Quantas cartas há em cada pilha?',why:'O termo é '+c+'x<sup>'+e+'</sup>: o coeficiente é o número de colunas ('+c+') e o expoente é a altura da pilha ('+e+').'}}},
+ {id:'2.3',ph:'2 · Os dois níveis do raio-X',rule:'Atenção: 3x e x³ são monstros diferentes!',
+  g(){const t=ri(0,2);if(t===0)return LEVELS[0].g();if(t===1)return LEVELS[1].g();return LEVELS[3].g()}},
+ {id:'3.1',ph:'3 · Antimatéria da soma',rule:'Carta rosa é antimatéria: vale −1 carta. Matéria + antimatéria se aniquilam (sobra 0).',
+  g(){const k=ri(2,6);let m=ri(1,k-1);const neg=Math.random()<.4;const P=neg?m:k,N=neg?k:m;const cols=[];const t=Math.min(P,N);for(let i=0;i<P;i++)cols.push(col(false,['m'],[i<t]));for(let i=0;i<N;i++)cols.push(col(true,['m'],[i<t]));
+   return mk(cols,P+' de matéria e '+N+' de antimatéria: '+t+' pares se aniquilam, '+(P>=N?'sobram '+(P-N)+' de matéria':'sobram '+(N-P)+' de antimatéria')+'. Resultado: '+fm(P-N)+'x.',{q:'Matéria e antimatéria lado a lado. Qual carta sobra depois da aniquilação?'})}},
+ {id:'3.2',ph:'3 · Antimatéria da soma',rule:'−3x é a soma de três cartas de antimatéria. O sinal de menos fica na coluna.',
+  g(){const c=ri(2,4),e=ri(1,3);return mk(gridCols(c,e,true),'Todas as colunas são antimatéria: −1 repetido '+c+' vezes, cada pilha com '+e+' carta(s). Resultado: −'+c+'x'+(e>1?'<sup>'+e+'</sup>':'')+'.',{q:'Colunas de antimatéria. Qual carta nasce quando se fundem?'})}},
+ {id:'3.3',ph:'3 · Antimatéria da soma',rule:'Colunas de matéria e antimatéria com pilhas iguais se aniquilam em pares.',
+  g(){const h=ri(2,3);const P=ri(1,4);let N=ri(1,4);while(N===P)N=ri(1,4);const t=Math.min(P,N);const cols=[];for(let i=0;i<P;i++)cols.push(col(false,mcards(h),mcards(h).map(()=>i<t)));for(let i=0;i<N;i++)cols.push(col(true,mcards(h),mcards(h).map(()=>i<t)));
+   return mk(cols,P+' colunas de matéria e '+N+' de antimatéria, todas com pilha '+h+': '+(P>=N?'sobram '+(P-N)+' de matéria':'sobram '+(N-P)+' de antimatéria')+'. Resultado: '+fm(P-N)+'x<sup>'+h+'</sup>.',{q:'Colunas de matéria e antimatéria. Qual carta sobra?'})}},
+ {id:'4.1',ph:'4 · Antimatéria do produto',rule:'A carta violeta invertida é o inverso (x⁻¹). Quando encontra um x na pilha, as duas se aniquilam e sobra 1.',
+  g(){const m=ri(1,4),n=ri(1,4);const t=Math.min(m,n);const cards=[];for(let i=0;i<m;i++)cards.push({k:'m',a:i<t});for(let i=0;i<n;i++)cards.push({k:'i',a:i<t});
+   return mk([{neg:false,cards:sh(cards)}],m+' de x e '+n+' de inverso: '+t+' pares se aniquilam, sobra '+(m===n?'só o 1 (x<sup>0</sup> = 1)':(m>n?m-n+' carta(s) x, ou seja x<sup>'+(m-n)+'</sup>':n-m+' carta(s) inversa(s), ou seja x<sup>−'+(n-m)+'</sup>'))+'.',{q:'Uma pilha com matéria e inversos. Qual carta nasce depois da aniquilação?'})}},
+ {id:'4.2',ph:'4 · Antimatéria do produto',rule:'Expoente negativo = pilha de cartas inversas. x⁻² é duas cartas violeta empilhadas.',
+  g(){const k=ri(1,4);return mk([{neg:false,cards:icards(k).map(x=>({k:x,a:false}))}],'Uma pilha de '+k+' carta(s) inversa(s) é x<sup>−'+k+'</sup>.',{q:'Pilha de cartas inversas. Qual carta nasce quando se fundem?'})}},
+ {id:'4.3',ph:'4 · Antimatéria do produto',rule:'Divisão é produto com inversos: x³ ÷ x = x · x · x · (inverso) = x².',
+  g(){const c=ri(2,3);const m=ri(2,4),n=ri(1,m+1);const t=Math.min(m,n);const mk1=()=>{const cards=[];for(let i=0;i<m;i++)cards.push({k:'m',a:i<t});for(let i=0;i<n;i++)cards.push({k:'i',a:i<t});return{neg:false,cards}};const cols=[];for(let i=0;i<c;i++)cols.push(mk1());
+   return mk(cols,c+' colunas iguais, cada pilha com '+m+' de x e '+n+' de inverso: sobra x<sup>'+fm(m-n)+'</sup> em cada. Resultado: '+c+'x<sup>'+fm(m-n)+'</sup>.',{q:'Colunas com matéria e inversos. Qual carta nasce?'})}},
+ {id:'5',ph:'5 · Desafio final',rule:'Misture tudo o que viu no raio-X. Troque o símbolo quando quiser!',
+  g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+
+function stInit(cols){return cols.map(co=>({s:co.neg?-1:1,c:1,cards:co.cards.map(cd=>cd.k==='i'?-1:1)}))}
+function stMul(S,i){
+  if(i===undefined||i===null)i=S.findIndex(x=>x.cards.length>=2);
+  if(i<0||!S[i])return{ok:false,msg:'Não há nenhuma pilha com duas cartas para fundir.'};
+  const co=S[i];
+  if(co.cards.length<2)return{ok:false,msg:'Essa pilha já é uma carta só.'};
+  const a=co.cards[0],b=co.cards[1],e=a+b;co.cards.splice(0,2,e);
+  return{ok:true,msg:(e===0?'Uma carta e o seu inverso se aniquilam no produto: sobra 1. ':'Duas cartas empilhadas se fundem. ')+'Expoentes: '+fm(a)+' + '+fm(b)+' = '+fm(e)+'.'};
+}
+function stAdd(S,i){
+  if(S.some(x=>x.cards.length>=2))return{ok:false,msg:'Primeiro as pilhas: a multiplicação (vertical) vem antes da soma (lado a lado).'};
+  if(S.length<2)return{ok:false,msg:'Só resta uma carta: já está tudo fundido.'};
+  if(i===undefined||i===null){i=-1;for(let k=0;k<S.length-1;k++)if(S[k].cards[0]===S[k+1].cards[0]){i=k;break}
+    if(i<0)return{ok:false,msg:'Não há colunas vizinhas com o mesmo tipo de carta. Só se somam cartas iguais (mesmo expoente).'}}
+  const A=S[i],B=S[i+1];
+  if(!A||!B)return{ok:false,msg:'Escolha o sinal entre duas colunas.'};
+  if(A.cards[0]!==B.cards[0])return{ok:false,msg:'Essas duas cartas são de tipos diferentes (expoentes diferentes): não se fundem na soma.'};
+  const t=A.s*A.c+B.s*B.c,e=A.cards[0];
+  if(t===0){S.splice(i,2);return{ok:true,msg:'Matéria e antimatéria se aniquilam: o par vira 0 e some.'}}
+  S.splice(i,2,{s:t<0?-1:1,c:Math.abs(t),cards:[e]});
+  return{ok:true,msg:'Colunas iguais se somam: os coeficientes se somam ('+fm(A.s*A.c)+' + '+fm(B.s*B.c)+' = '+fm(t)+').'};
+}
+function stValue(S){let c=0,e=null;for(const x of S){c+=x.s*x.c;e=x.cards[0]}return{c,e}}
+//#GEN-END
+const NEED=5;
+const SYMS=['x','☆','🍎','Δ','♥','k','😀'];
+let SY=0,cur=0,Q=null,hits=0,answered=false,curS='def',prog={},timers=[],fusedNow=false,stepMode=false,SS=null;
+try{prog=JSON.parse(localStorage.getItem('raioX')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('raioX',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function later(f,ms){const t=setTimeout(f,ms);timers.push(t)}
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+function G(){return SYMS[SY]}
+function termStr(c,e){
+  if(e===0)return fm(c);
+  const coef=c===1?'':c===-1?'−':fm(c);
+  return coef+G()+(e===1?'':'<sup>'+fm(e)+'</sup>');
+}
+function faceHTML(k,anti,a){
+  const g=G();const cls=(anti?'anti':'')+(k==='i'?' inv':'');
+  return '<div class="w'+(a?' pr':'')+'"><div class="cd '+cls+'"><span>'+g+'</span>'+(k==='i'?'<small>⁻¹</small>':'')+'</div></div>';
+}
+function colHTML(co){
+  return '<div class="col'+(co.neg?' neg':'')+'">'+co.cards.map((cd,i)=>(i?'<div class="mul">×</div>':'')+faceHTML(cd.k,co.neg,cd.a)).join('')+'</div>';
+}
+function arrHTML(cols,opening){
+  let h='<div class="arr'+(opening?' opening':'')+'">';
+  cols.forEach((co,i)=>{if(i>0||co.neg)h+='<div class="sg'+(co.neg?' n':'')+'">'+(co.neg?'−':'+')+'</div>';h+=colHTML(co)});
+  return h+'</div>';
+}
+function fusedHTML(c,e,mini){
+  const cls=(c<0?'anti':'')+(e<0&&c>0?' inv':'')+(e===0&&c===1?' one':'');
+  return '<div class="cd '+(mini?'mini ':'big ')+cls+'"><span>'+(e===0&&c===1?'1':termStr(c,e))+'</span></div>';
+}
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Mesa</button>';
+  $('nav').innerHTML=h;
+}
+function symChips(id){return '<div class="chips" id="'+id+'">'+SYMS.map((s,i)=>'<button type="button" data-y="'+i+'" class="'+(i===SY?'on':'')+'">'+s+'</button>').join('')+'</div>'}
+function load(i){clearT();curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  clearT();
+  const L=LEVELS[cur];Q=L.g();answered=false;fusedNow=false;stepMode=false;$('stepbar').style.display='none';$('bst').style.display='none';
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;
+  $('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('bx').style.display='none';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;
+  $('stage').innerHTML=arrHTML(Q.cols,false);
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.c+'|'+t.e+'">'+fusedHTML(t.c,t.e,true)+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function rerender(){
+  if(curS!==null)return;
+  if(!Q)return;
+  if(stepMode){$('stage').innerHTML=stHTML(SS);return}
+  if(!answered||!fusedNow)$('stage').innerHTML=arrHTML(Q.cols,false);
+  else $('stage').innerHTML='<div class="fused">'+fusedHTML(value(Q.cols).c,value(Q.cols).e)+'</div>';
+  if(Q.type==='card')$('opts').querySelectorAll('button').forEach((b,i)=>{const t=Q.opts[i];b.innerHTML=fusedHTML(t.c,t.e,true)});
+  if(answered&&Q.type==='num'){}
+}
+function animateFuse(){
+  const st=$('stage');
+  st.querySelectorAll('.pr').forEach(el=>el.firstChild.classList.add('ann'));
+  const hasAnn=st.querySelectorAll('.pr').length>0;
+  later(()=>{
+    st.querySelectorAll('.w:not(.pr), .col, .sg').forEach(el=>{
+      const r=el.getBoundingClientRect(),s=st.getBoundingClientRect();
+      el.style.setProperty('--dx',(s.left+s.width/2-(r.left+r.width/2))+'px');
+      el.style.setProperty('--dy',(s.top+s.height/2-(r.top+r.height/2))+'px');
+      el.classList.add('mergeit');
+    });
+    later(()=>{const V=value(Q.cols);st.innerHTML='<div class="fused">'+fusedHTML(V.c,V.e)+'</div>';fusedNow=true;$('bx').style.display='';$('bx').textContent='⚡ Raio-X (abrir de novo)'},650);
+  },hasAnn?900:150);
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){
+    const s=($('inp').value||'').trim();if(s===''||isNaN(+s))return;
+    ok=(+s===Q.ans);
+  }else{const t=Q.opts[i];ok=(t.c===Q.ans.c&&t.e===Q.ans.e);
+    const bs=$('opts').querySelectorAll('button');bs[i].classList.add(ok?'right':'wrong');}
+  answered=true;$('bst').style.display='';
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why;animateFuse()}
+  else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why+(Q.type==='card'?' A carta certa era <b>'+(Q.ans.e===0&&Q.ans.c===1?'1':termStr(Q.ans.c,Q.ans.e))+'</b>.':'');
+    if(Q.type==='card'){const bs=$('opts').querySelectorAll('button');Q.opts.forEach((t,k)=>{if(t.c===Q.ans.c&&t.e===Q.ans.e)bs[k].classList.add('right')});animateFuse()}}
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Raio-X completo!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bx').onclick=()=>{
+  if(curS===null){
+    stepMode=false;$('stepbar').style.display='none';
+    if(fusedNow){$('stage').innerHTML=arrHTML(Q.cols,true);fusedNow=false;$('bx').textContent='🌀 Fundir de novo'}
+    else{const V=value(Q.cols);$('stage').innerHTML='<div class="fused">'+fusedHTML(V.c,V.e)+'</div>';fusedNow=true;$('bx').textContent='⚡ Raio-X (abrir de novo)'}
+  }
+};
+
+function stCard(e,s,c,single){
+  const cls=(s<0?'anti ':'')+(e<0?'inv ':'')+(e===0?'one ':'')+'flat';
+  const txt=single?termStr(c,e):(e===0?'1':termStr(1,e));
+  return '<div class="cd '+cls+'" style="min-width:50px;width:auto;padding:0 8px"><span>'+txt+'</span></div>';
+}
+function stHTML(S){
+  if(!S.length)return '<div class="fused"><div class="cd big one"><span>0</span></div></div>';
+  let h='<div class="arr">';
+  S.forEach((co,i)=>{
+    if(i>0)h+='<button type="button" class="sg stsg'+(co.s<0?' n':'')+'" data-a="'+(i-1)+'" aria-label="fundir as colunas vizinhas">'+(co.s<0?'−':'+')+'</button>';
+    else if(co.s<0)h+='<div class="sg n">−</div>';
+    h+='<div class="col stc'+(co.s<0?' neg':'')+'" data-m="'+i+'">'+co.cards.map((e,k)=>(k?'<div class="mul">×</div>':'')+stCard(e,co.s,co.c,co.cards.length===1)).join('')+'</div>';
+  });
+  return h+'</div>';
+}
+function stShow(r){
+  const m=$('stepmsg');m.className=r.ok?'good':'bad';m.textContent=r.msg;
+  $('stage').innerHTML=stHTML(SS);
+  if(r.ok&&SS.every(x=>x.cards.length===1)&&(SS.length<2||!SS.some((x,k)=>k<SS.length-1&&x.cards[0]===SS[k+1].cards[0]))){
+    const v=stValue(SS);m.innerHTML=r.msg+' ✔ Tudo fundido: <b>'+(SS.length?(v.e===0?fm(v.c):termStr(v.c,v.e)):'0')+'</b>.';
+  }
+}
+function stStart(){
+  clearT();stepMode=true;fusedNow=false;SS=stInit(Q.cols);
+  $('stepbar').style.display='';$('bx').style.display='';$('bx').textContent='⚡ Fundir tudo';
+  const m=$('stepmsg');m.className='';m.textContent='Toque numa pilha para fundir um par, ou no sinal entre duas colunas. Pilhas (×) vêm antes das somas (+).';
+  $('stage').innerHTML=stHTML(SS);
+}
+$('bst').onclick=stStart;
+$('brst').onclick=stStart;
+$('bmul').onclick=()=>{if(stepMode)stShow(stMul(SS))};
+$('badd').onclick=()=>{if(stepMode)stShow(stAdd(SS))};
+$('stage').onclick=e=>{
+  if(!stepMode)return;
+  const a=e.target.closest('[data-a]');if(a){stShow(stAdd(SS,+a.getAttribute('data-a')));return}
+  const m=e.target.closest('[data-m]');if(m)stShow(stMul(SS,+m.getAttribute('data-m')));
+};
+// ---------- telas especiais ----------
+function specDef(){
+  clearT();curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: o raio-X dos termos</div>'+
+  '<p style="margin:6px 0">Cada termo é um <b>monstro</b> que se transforma em uma <b>carta</b>. O raio-X abre a carta e mostra o que há dentro:</p>'+
+  '<div class="leg"><span id="L1"></span><span><b>Lado a lado = SOMA.</b> 3x abre em x + x + x. O número na frente é o <b style="color:var(--gold)">coeficiente</b>.</span></div>'+
+  '<div class="leg"><span id="L2"></span><span><b>Empilhado = PRODUTO.</b> x³ abre em x · x · x. O número no alto é o <b style="color:var(--cy)">expoente</b>.</span></div>'+
+  '<div class="leg"><span id="L3"></span><span><b>Antimatéria da soma</b> (rosa, com sinal de menos): −x. Ao encontrar a matéria, as duas se aniquilam e sobra <b>0</b>.</span></div>'+
+  '<div class="leg"><span id="L4"></span><span><b>Antimatéria do produto</b> (violeta, invertida): x⁻¹. Ao encontrar o x na pilha, as duas se aniquilam e sobra <b>1</b>.</span></div>'+
+  '<div>Nome do monstro:</div>'+symChips('dY')+
+  '<div class="note">3x e x³ parecem parecidos, mas são bichos diferentes: um é uma <b>fila</b> (soma), o outro é uma <b>torre</b> (produto).</div>'+
+  '<div class="row"><button class="b" id="dGo" type="button">Começar os níveis ▶</button></div>';
+  function paint(){
+    $('dY').querySelectorAll('button').forEach(b=>b.className=(+b.dataset.y===SY?'on':''));
+    $('L1').innerHTML=arrHTML([col(false,['m']),col(false,['m']),col(false,['m'])]);
+    $('L2').innerHTML=arrHTML([col(false,['m','m','m'])]);
+    $('L3').innerHTML=arrHTML([col(false,['m']),col(true,['m'])]);
+    $('L4').innerHTML=arrHTML([{neg:false,cards:[{k:'m'},{k:'i'}]}]);
+  }
+  paint();
+  $('dY').onclick=ev=>{const b=ev.target.closest('button');if(b){SY=+b.dataset.y;paint()}};
+  $('dGo').onclick=()=>load(0);
+}
+function specLab(){
+  clearT();curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let c=3,e=2,lv=0,c2=2,e2=1,op='×';
+  S.innerHTML='<div class="ph">Mesa de raio-X</div>'+
+  '<p style="margin:4px 0;font-size:.95rem">Monte um termo, abra o raio-X em dois níveis e fundir de novo. Embaixo, junte duas cartas.</p>'+
+  symChips('lY')+
+  '<div class="st"><button id="cMe" type="button" aria-label="diminuir coeficiente">−</button><span id="cV"></span><button id="cMa" type="button" aria-label="aumentar coeficiente">+</button></div>'+
+  '<div class="st"><button id="eMe" type="button" aria-label="diminuir expoente">−</button><span id="eV"></span><button id="eMa" type="button" aria-label="aumentar expoente">+</button></div>'+
+  '<div id="stageL" style="min-height:150px"></div><div class="eqn" id="eq"></div>'+
+  '<div class="row" style="justify-content:center"><button class="b o" id="bOpen" type="button">⚡ Abrir</button><button class="b o" id="bFuse" type="button">🌀 Fundir</button></div>'+
+  '<hr style="border-color:var(--bd);margin:14px 0"><div class="ph">Duas cartas</div>'+
+  '<div class="st"><button id="c2Me" type="button">−</button><span id="c2V"></span><button id="c2Ma" type="button">+</button></div>'+
+  '<div class="st"><button id="e2Me" type="button">−</button><span id="e2V"></span><button id="e2Ma" type="button">+</button></div>'+
+  '<div class="chips" id="lO"></div><div class="calc" id="lR" style="text-align:center"></div>';
+  function cols1(){ // disposição do termo (c,e) no nível lv
+    const neg=c<0,n=Math.abs(c);
+    const cs=[];
+    for(let i=0;i<n;i++){
+      if(lv===0)break;
+      if(lv===1)cs.push({neg,cards:[{k:'t'}]});
+      else cs.push({neg,cards:e===0?[{k:'o'}]:(e>0?mcards(e):icards(-e)).map(k=>({k}))});
+    }
+    return cs;
+  }
+  function stageHTML(){
+    if(lv===0)return '<div class="fused">'+fusedHTML(c,e)+'</div>';
+    let h='<div class="arr opening">';
+    cols1().forEach((co,i)=>{if(i>0||co.neg)h+='<div class="sg'+(co.neg?' n':'')+'">'+(co.neg?'−':'+')+'</div>';
+      h+='<div class="col'+(co.neg?' neg':'')+'">'+co.cards.map((cd,j)=>(j?'<div class="mul">×</div>':'')+(cd.k==='t'?fusedHTML(1,e,true).replace('cd mini','cd mini'+(co.neg?' anti':'')):cd.k==='o'?'<div class="cd one"><span>1</span></div>':faceHTML(cd.k,co.neg))).join('')+'</div>'});
+    return h+'</div>';
+  }
+  function paint(){
+    $('lY').querySelectorAll('button').forEach(b=>b.className=(+b.dataset.y===SY?'on':''));
+    $('cV').textContent='coeficiente '+fm(c);$('eV').textContent='expoente '+fm(e);
+    $("stageL").innerHTML=stageHTML();
+    const g=G();
+    let eqn=termStr(c,e)+(lv===0?'':' = '+(Math.abs(c)===1?'':Array(Math.abs(c)).fill(c<0?'(−'+termStr(1,e)+')':termStr(1,e)).join(' + ').replace(/\+ \(−/g,'− (').replace(/^\(−/,'−('))+'');
+    if(lv===0)eqn=termStr(c,e);
+    if(lv===1)eqn=termStr(c,e)+' = '+(c<0?'−':'')+'('+Array(Math.abs(c)).fill(termStr(1,e)).join(' + ')+')';
+    if(lv===2){const ex=e===0?'1':(e>0?Array(e).fill(g).join(' · '):'1 ÷ ('+Array(-e).fill(g).join(' · ')+')');eqn=termStr(c,e)+' = '+(c<0?'−':'')+'('+Array(Math.abs(c)).fill(ex).join(' + ')+')'}
+    $('eq').innerHTML=eqn;
+    $('bOpen').disabled=lv>=2;$('bFuse').disabled=lv<=0;
+    $('c2V').textContent='carta B: coeficiente '+fm(c2);$('e2V').textContent='carta B: expoente '+fm(e2);
+    $('lO').innerHTML=['+','×'].map(o=>'<button type="button" data-o="'+o+'" class="'+(o===op?'on':'')+'">A '+o+' B</button>').join('');
+    let r;
+    const A=termStr(c,e),B=termStr(c2,e2);
+    if(op==='×'){const rc=c*c2,re=e+e2;r='<div>'+A+' · '+B+' = <b>'+(re===0?fm(rc):termStr(rc,re))+'</b></div><div class="eqn">coeficientes se multiplicam ('+fm(c)+' × '+fm(c2)+' = '+fm(rc)+') e expoentes se somam ('+fm(e)+' + '+fm(e2)+' = '+fm(re)+').</div>'+(re===0?'<div class="eqn">pilha e inversos se aniquilam: sobra o 1 (x⁰).</div>':'')}
+    else if(e===e2){const rc=c+c2;r='<div>'+A+' + '+B+' = <b>'+(rc===0?'0':(e===0?fm(rc):termStr(rc,e)))+'</b></div><div class="eqn">mesma pilha: as colunas se juntam e a antimatéria aniquila matéria ('+fm(c)+' + '+fm(c2)+' = '+fm(rc)+').</div>'}
+    else r='<div>'+A+' + '+B+' = <b>'+A+(c2<0?' − ':' + ')+(c2<0?termStr(-c2,e2):B)+'</b></div><div class="eqn">pilhas de alturas diferentes não se fundem: ficam como duas cartas (termos que não são semelhantes).</div>';
+    $('lR').innerHTML=r;
+  }
+  paint();
+  S.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.y!==undefined){SY=+b.dataset.y;paint();return}
+    if(b.dataset.o){op=b.dataset.o;paint();return}
+    const id=b.id;
+    if(id==='cMe'){c=c-1===0?-1:Math.max(-5,c-1)}else if(id==='cMa'){c=c+1===0?1:Math.min(5,c+1)}
+    else if(id==='eMe'){e=Math.max(-3,e-1)}else if(id==='eMa'){e=Math.min(4,e+1)}
+    else if(id==='c2Me'){c2=c2-1===0?-1:Math.max(-5,c2-1)}else if(id==='c2Ma'){c2=c2+1===0?1:Math.min(5,c2+1)}
+    else if(id==='e2Me'){e2=Math.max(-3,e2-1)}else if(id==='e2Ma'){e2=Math.min(4,e2+1)}
+    else if(id==='bOpen'){lv=Math.min(2,lv+1)}else if(id==='bFuse'){lv=Math.max(0,lv-1)}
+    else return;
+    paint()};
+}
+$('bnext').onclick=()=>{
+  if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else{hits=0;nextQ()}}
+  else nextQ();
+};
+$('bsym').onclick=()=>{SY=(SY+1)%SYMS.length;rerender();if(Q&&Q.type==='card'&&curS===null)$('opts').querySelectorAll('button').forEach((b,i)=>{b.innerHTML=fusedHTML(Q.opts[i].c,Q.opts[i].e,true)})};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))};
+$('breset').onclick=()=>{prog={};save();specDef()};
+specDef();
+})();
+</script>
+</body>
+</html>
