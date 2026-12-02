@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ygor B. F. Ferreira">
+<title>Oficina dos Polinômios · Matematkês</title>
+<style>
+:root{--bg:#f6f1e6;--fg:#2a241b;--card:#fffdf8;--bd:#d9cfb8;--ac:#9a4f10;--ac2:#2f6f4f;--bad:#b3261e;--tok:#e9b44c;--tokfg:#3a2a00;--mut:#7a6e58}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1a15;--fg:#efe8da;--card:#28241d;--bd:#40392d;--ac:#e8a45a;--ac2:#6fcf9a;--bad:#ff8a80;--tok:#c98a1e;--tokfg:#fff4d6;--mut:#a89c85}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--ac);outline:2px solid var(--ac)}
+.lv.done{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--ac);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.15rem;margin:6px 0 10px}
+.viz{min-height:60px;padding:10px;border:1px dashed var(--bd);border-radius:10px;margin:8px 0;overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0}
+.grp{display:inline-flex;gap:3px;padding:3px 5px;border:1px solid var(--bd);border-radius:8px;margin-right:6px;flex-wrap:wrap}
+.tok{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 3px;border-radius:50%;background:var(--tok);color:var(--tokfg);font-weight:700;font-size:.95rem}
+.tok.x{opacity:.3;text-decoration:line-through}
+.tok.b{background:#4a7fb5;color:#fff}
+.tok.n{background:#b3261e;color:#fff}
+.op{color:var(--mut);margin:0 2px}
+.frac{display:inline-flex;flex-direction:column;align-items:center}
+.frac .ln{width:100%;border-top:2px solid var(--fg);margin:3px 0}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:110px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--ac)}
+button.ch{font:inherit;font-size:1.1rem;padding:10px 14px;border-radius:10px;border:2px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer;min-height:44px}
+button.ch:hover{border-color:var(--ac)}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(47,111,79,.18);border:1px solid var(--ac2)}
+#fb.no{display:block;background:rgba(179,38,30,.14);border:1px solid var(--bad)}
+.bar{height:10px;background:var(--bd);border-radius:6px;margin:10px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ac2);width:0;transition:width .3s}
+sup{font-size:.7em}
+details{margin-top:14px;color:var(--mut);font-size:.85rem}
+.pw{white-space:nowrap}
+.calc{padding:10px;border:1px dashed var(--bd);border-radius:10px;margin:8px 0;overflow-x:auto;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{font:inherit;min-width:46px;height:44px;border-radius:10px;border:2px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer;padding:0 8px}
+.chips button.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.st{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.st button{width:48px;height:48px;font-size:1.5rem;border-radius:12px;border:2px solid var(--ac);background:var(--card);color:var(--ac);cursor:pointer}
+.st span{min-width:70px;text-align:center;font-size:1.2rem;font-weight:700}
+.note{padding:8px 10px;border-radius:10px;background:rgba(47,111,79,.14);border:1px solid var(--ac2);margin:8px 0;font-size:.95rem}
+.rad{position:relative;display:inline-block;white-space:nowrap}
+.rad.hi{padding-left:.6em}
+.rad .idx{position:absolute;left:0;top:-.15em;font-size:.6em;color:var(--ac2);font-weight:700;line-height:1}
+.rad .rs{font-size:1.15em;line-height:1;color:var(--ac)}
+.rad .rc{border-top:2px solid var(--ac);padding:0 3px;margin-left:-1px}
+table.t{width:100%;border-collapse:collapse;margin-top:8px;font-size:.95rem}
+table.t td,table.t th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:center}
+.eq{color:var(--ac2);font-weight:700}.ne{color:var(--bad);font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0}
+.pgrid div{text-align:center;font-size:.8rem;color:var(--mut)}
+.pgrid button{width:100%;height:34px;border-radius:8px;border:2px solid var(--ac);background:var(--card);color:var(--ac);font-size:1.1rem;cursor:pointer;padding:0}
+.pgrid b{display:block;font-size:1.15rem;color:var(--fg);padding:2px 0}
+#symbar{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:.9rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Oficina dos Polinômios</h1>
+<p class="sub">Matematkês · vários termos juntos: some, subtraia, multiplique e divida</p>
+<div id="nav"></div>
+<div class="card">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div class="viz" id="viz"></div>
+  <div class="row"><button class="b o" id="bsym" type="button">🔁 Trocar o símbolo</button></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Cada nível pede 5 acertos. Polinômio é uma soma de termos; o botão "Trocar o símbolo" mostra que a letra não importa. Progresso guardado só neste aparelho.</p>
+<p><button class="b o" id="breset" type="button">Zerar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+'use strict';
+//#GEN-START
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function fm(v){return String(v).replace('-','−')}
+// T(c,v,e): termo com coeficiente c (1 e -1 ficam escondidos), variável v e expoente e
+function T(c,v,e){e=e||1;return (c===1?'':c===-1?'−':fm(c))+v+(e>1?'<sup>'+e+'</sup>':'')}
+function toks(v,n,cls){let s='';for(let i=0;i<n;i++)s+='<span class="tok '+(cls||'')+'">'+v+'</span>';return s}
+function fr(top,bot){return '<span class="frac"><span>'+top+'</span><span class="ln"></span><span>'+bot+'</span></span>'}
+function fracViz(v,m,n){const c=Math.min(m,n);let t='',d='';
+  for(let i=0;i<m;i++)t+='<span class="tok'+(i<c?' x':'')+'">'+v+'</span>';
+  for(let i=0;i<n;i++)d+='<span class="tok'+(i<c?' x':'')+'">'+v+'</span>';
+  return '<span class="frac"><span class="row">'+t+'</span><span class="ln"></span><span class="row">'+d+'</span></span>'}
+function rad(n,a){return '<span class="rad'+(n===2?'':' hi')+'">'+(n===2?'':'<span class="idx">'+n+'</span>')+'<span class="rs">√</span><span class="rc">'+a+'</span></span>'}
+// ---- polinômios: termos {c,e}; letra principal @ ----
+function tm(c,e,first){const a=Math.abs(c);const body=e===0?String(a):T(a,'@',e);return first?(c<0?'−':'')+body:(c<0?' − ':' + ')+body}
+function ps(terms){if(!terms.length)return '0';return terms.map((x,i)=>tm(x.c,x.e,i===0)).join('')}
+function pc(arr){const ts=[];for(let e=arr.length-1;e>=0;e--)if(arr[e])ts.push({c:arr[e],e});return ps(ts)}
+function par(s){return '('+s+')'}
+function pr(x){return x<0?'('+fm(x)+')':String(x)}
+function ev(arr,x){let r=0;for(let e=0;e<arr.length;e++)r+=arr[e]*Math.pow(x,e);return r}
+function nz(a,b){let v;do{v=ri(a,b)}while(v===0);return v}
+function rpoly(deg,lo,hi,full){const arr=[];for(let e=0;e<=deg;e++)arr.push(e===deg||full?nz(lo,hi):(Math.random()<.25?0:nz(lo,hi)));return arr}
+function padd(a,b){const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push((a[i]||0)+(b[i]||0));return r}
+function psub(a,b){return padd(a,b.map(x=>-x))}
+function pmul(a,b){const r=Array(a.length+b.length-1).fill(0);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)r[i+j]+=a[i]*b[j];return r}
+function where(k){return k===0?'o termo sem letra':'o termo em @'+(k>1?'<sup>'+k+'</sup>':'')}
+function cof(k){return k===0?'<b>?</b>':'<b>?</b>@'+(k>1?'<sup>'+k+'</sup>':'')}
+const LEVELS=[
+ {id:'1.1',ph:'1 · Anatomia do termo',rule:'Coeficiente é o número que multiplica a parte da letra. Se ele não aparece, é 1 (ou −1 se houver o sinal).',
+  g(){const e=ri(1,4);let c=nz(-9,9);if(Math.random()<.3)c=pick([1,-1]);return{q:'Qual é o coeficiente de '+T(c,'@',e)+'?',viz:'row:<span class="op">coeficiente × parte da letra</span>',type:'num',ans:c,why:'O número que multiplica @'+(e>1?'<sup>'+e+'</sup>':'')+' é '+fm(c)+'.'+(Math.abs(c)===1?' O 1 fica escondido: '+T(c,'@',e)+' = '+fm(c)+'·@'+(e>1?'<sup>'+e+'</sup>':'')+'.':'')}}},
+ {id:'1.2',ph:'1 · Anatomia do termo',rule:'Grau do termo: some os expoentes das letras. Número sozinho tem grau 0.',
+  g(){const k=ri(0,2),c=nz(-9,9);
+   if(k===0){const e=ri(1,5);return{q:'Qual é o grau de '+T(c,'@',e)+'?',viz:'row:<span class="op">expoente da letra</span>',type:'num',ans:e,why:'O expoente de @ é '+e+', então o grau é '+e+'.'}}
+   if(k===1){const a=ri(1,4),b=ri(1,4);return{q:'Qual é o grau de '+T(c,'@',a)+'#'+(b>1?'<sup>'+b+'</sup>':'')+'?',viz:'row:<span class="op">'+a+' + '+b+'</span>',type:'num',ans:a+b,why:'Somam-se os expoentes das letras: '+a+' + '+b+' = '+(a+b)+'.'}}
+   return{q:'Qual é o grau do número '+fm(c)+'?',viz:'row:<span class="op">'+fm(c)+' = '+fm(c)+'·@<sup>0</sup></span>',type:'num',ans:0,why:'Um número sozinho não tem letra: é '+fm(c)+'·@⁰, então o grau é 0.'}}},
+ {id:'1.3',ph:'1 · Anatomia do termo',rule:'Grau do polinômio: o maior grau entre os termos. A ordem em que aparecem não importa.',
+  g(){const d=ri(2,5);const es=[d];while(es.length<ri(3,4)){const e=ri(0,d-1);if(!es.includes(e))es.push(e)}const ts=sh(es.map(e=>({c:nz(-9,9),e})));return{q:'Qual é o grau de '+ps(ts)+'?',viz:'row:<span class="op">graus dos termos: '+ts.map(x=>x.e).join(', ')+'</span>',type:'num',ans:d,why:'Os graus dos termos são '+ts.map(x=>x.e).join(', ')+'. O maior é '+d+', então o polinômio tem grau '+d+'.'}}},
+ {id:'2.1',ph:'2 · Valor numérico',rule:'Valor numérico: troque a letra pelo número e calcule. Cuidado com os sinais e a ordem das contas.',
+  g(){const c=nz(-5,5),e=ri(1,3),a=pick([-3,-2,-1,2,3]);return{q:'Se @ = '+fm(a)+', quanto vale '+T(c,'@',e)+'?',viz:'row:<span class="op">'+fm(c)+' × ('+fm(a)+')<sup>'+e+'</sup></span>',type:'num',ans:c*Math.pow(a,e),why:'Primeiro a potência: ('+fm(a)+')<sup>'+e+'</sup> = '+fm(Math.pow(a,e))+'. Depois multiplica por '+fm(c)+': '+fm(c*Math.pow(a,e))+'.'}}},
+ {id:'2.2',ph:'2 · Valor numérico',rule:'Substitua em cada termo, depois some tudo.',
+  g(){const p=rpoly(2,-5,5,true),a=pick([-2,-1,0,1,2,3]);return{q:'Se P = '+pc(p)+', quanto vale P para @ = '+fm(a)+'?',viz:'row:<span class="op">'+p.map((c,e)=>c?pr(c)+(e?'·('+fm(a)+')'+(e>1?'<sup>'+e+'</sup>':''):''):'').filter(Boolean).reverse().join(' + ')+'</span>',type:'num',ans:ev(p,a),why:'Substituindo @ = '+fm(a)+' em cada termo e somando, o resultado é '+fm(ev(p,a))+'.'}}},
+ {id:'2.3',ph:'2 · Valor numérico',rule:'Raiz de um polinômio: um valor da letra que faz o polinômio dar 0.',
+  g(){const r=ri(-4,4),s=ri(-4,4),arr=pmul([-r,1],[-s,1]);const t=pick([r,s,r+1,s-1,ri(-5,5)]);const v=ev(arr,t);return{q:'O número '+fm(t)+' é raiz de P = '+pc(arr)+'?',viz:'row:<span class="op">P('+fm(t)+') = ?</span>',type:'choice',opts:['Sim','Não'],ans:v===0?'Sim':'Não',why:'P('+fm(t)+') = '+fm(v)+'. '+(v===0?'Deu 0: é raiz.':'Não deu 0: não é raiz.')}}},
+ {id:'3.1',ph:'3 · Termos semelhantes',rule:'Termos semelhantes têm a mesma parte da letra (mesma letra, mesmo expoente). Some só os coeficientes.',
+  g(){const e=ri(1,3),a=nz(-8,8);let b=nz(-8,8);while(a+b===0)b=nz(-8,8);return{q:T(a,'@',e)+(b<0?' − ':' + ')+T(Math.abs(b),'@',e)+' = '+cof(e).replace('<b>?</b>','<b>?</b>'),viz:'row:<span class="op">'+fm(a)+' '+(b<0?'−':'+')+' '+Math.abs(b)+'</span>',type:'num',ans:a+b,why:'Termos semelhantes: '+fm(a)+' '+(b<0?'−':'+')+' '+Math.abs(b)+' = '+fm(a+b)+'. A parte da letra não muda.'}}},
+ {id:'3.2',ph:'3 · Termos semelhantes',rule:'Reduzir: agrupe os semelhantes (mesmo expoente) e some os coeficientes.',
+  g(){let a1,a2,b1,b2;do{a1=nz(-6,6);a2=nz(-6,6)}while(a1+a2===0);do{b1=nz(-6,6);b2=nz(-6,6)}while(b1+b2===0);const c=nz(-9,9);const ts=sh([{c:a1,e:2},{c:b1,e:1},{c:a2,e:2},{c:b2,e:1},{c:c,e:0}]);const k=pick([1,2]);
+   return{q:'Reduza '+ps(ts)+'. Qual é o coeficiente do termo em @'+(k>1?'<sup>2</sup>':'')+'?',viz:'row:<span class="op">junte os termos com a mesma parte da letra</span>',type:'num',ans:k===2?a1+a2:b1+b2,why:'Termos em @'+(k>1?'²':'')+': '+fm(k===2?a1:b1)+' e '+fm(k===2?a2:b2)+' → '+fm(k===2?a1+a2:b1+b2)+'. Reduzido: '+ps([{c:a1+a2,e:2},{c:b1+b2,e:1},{c:c,e:0}])+'.'}}},
+ {id:'3.3',ph:'3 · Termos semelhantes',rule:'Termos que se cancelam (soma 0) desaparecem. Quantos termos sobram?',
+  g(){const a=nz(-6,6),b=nz(-6,6),c=nz(-6,6);const kill=pick([0,1]);let a2,b2;if(kill){a2=-a;b2=nz(-6,6);while(b+b2===0)b2=nz(-6,6)}else{a2=nz(-6,6);while(a+a2===0)a2=nz(-6,6);b2=-b}
+   const ts=sh([{c:a,e:2},{c:a2,e:2},{c:b,e:1},{c:b2,e:1},{c:c,e:0}]);const left=[a+a2,b+b2,c].filter(x=>x!==0).length;
+   return{q:'Depois de reduzir '+ps(ts)+', quantos termos sobram?',viz:'row:<span class="op">termos que somam 0 somem</span>',type:'num',ans:left,why:'Em @²: '+fm(a)+' + '+pr(a2)+' = '+fm(a+a2)+'. Em @: '+fm(b)+' + '+pr(b2)+' = '+fm(b+b2)+'. Número: '+fm(c)+'. Termos diferentes de zero: '+left+'.'}}},
+ {id:'4.1',ph:'4 · Somar e subtrair polinômios',rule:'Somar: tire os parênteses e junte os termos semelhantes.',
+  g(){const A=rpoly(2,-6,6,true),B=rpoly(2,-6,6,true);const k=ri(0,2);return{q:par(pc(A))+' + '+par(pc(B))+'. Qual é o coeficiente d'+where(k)+'?',viz:'row:<span class="op">'+fm(A[k])+' + '+(B[k]<0?'('+fm(B[k])+')':B[k])+'</span>',type:'num',ans:A[k]+B[k],why:'Termos em '+(k===0?'número':'@'+(k>1?'²':''))+': '+fm(A[k])+' + '+(B[k]<0?'('+fm(B[k])+')':B[k])+' = '+fm(A[k]+B[k])+'. Resultado: '+pc(padd(A,B))+'.'}}},
+ {id:'4.2',ph:'4 · Somar e subtrair polinômios',rule:'Subtrair: o menos na frente do parênteses troca o sinal de TODOS os termos de dentro.',
+  g(){const A=rpoly(2,-6,6,true),B=rpoly(2,-6,6,true);const k=ri(0,2);const R=psub(A,B);return{q:par(pc(A))+' − '+par(pc(B))+'. Qual é o coeficiente d'+where(k)+'?',viz:'row:<span class="op">−'+par(pc(B))+' = '+pc(B.map(x=>-x))+'</span>',type:'num',ans:R[k],why:'O menos troca os sinais de B: '+pc(B.map(x=>-x))+'. Então '+fm(A[k])+' + ('+fm(-B[k])+') = '+fm(R[k])+'. Resultado: '+pc(R)+'.'}}},
+ {id:'4.3',ph:'4 · Somar e subtrair polinômios',rule:'Misture soma e subtração, com polinômios de grau até 3.',
+  g(){const d=pick([2,3]);const A=rpoly(d,-5,5,false),B=rpoly(d,-5,5,false);const sub=Math.random()<.5;const R=sub?psub(A,B):padd(A,B);const k=ri(0,d);return{q:par(pc(A))+(sub?' − ':' + ')+par(pc(B))+'. Qual é o coeficiente d'+where(k)+'?',viz:'row:<span class="op">'+(sub?'troque os sinais de B e some':'some os semelhantes')+'</span>',type:'num',ans:R[k],why:'Resultado: '+pc(R)+'. O coeficiente d'+where(k)+' é '+fm(R[k])+'.'}}},
+ {id:'5.1',ph:'5 · Multiplicar',rule:'Termo vezes termo: multiplique os coeficientes e some os expoentes.',
+  g(){const a=nz(-5,5),b=nz(-5,5),m=ri(1,3),n=ri(1,3);return{q:T(a,'@',m)+' · '+(b<0?'('+T(b,'@',n)+')':T(b,'@',n))+' = <b>?</b>@<sup>'+(m+n)+'</sup>',viz:'row:<span class="op">'+fm(a)+' × '+(b<0?'('+fm(b)+')':b)+' e @<sup>'+m+'</sup> · @<sup>'+n+'</sup></span>',type:'num',ans:a*b,why:'Coeficientes: '+fm(a)+' × '+(b<0?'('+fm(b)+')':b)+' = '+fm(a*b)+'. Letras: @<sup>'+m+'</sup> · @<sup>'+n+'</sup> = @<sup>'+(m+n)+'</sup>.'}}},
+ {id:'5.2',ph:'5 · Multiplicar',rule:'Propriedade distributiva: o termo de fora multiplica cada termo de dentro.',
+  g(){const k=nz(-5,5),p=ri(1,2),a=nz(-5,5),b=nz(-6,6);const R=[k*b,0,k*a];const out=p===1?[0,k]:[0,0,k];const A=[b,a];const res=pmul(out,A);const idx=pick(res.map((c,i)=>c?i:-1).filter(i=>i>=0));
+   return{q:T(k,'@',p)+'·'+par(pc(A))+'. Qual é o coeficiente d'+where(idx)+'?',viz:'row:<span class="op">'+T(k,'@',p)+' · '+tm(a,1,true)+' e '+T(k,'@',p)+' · '+fm(b)+'</span>',type:'num',ans:res[idx],why:'O termo de fora multiplica cada termo de dentro. Resultado: '+pc(res)+'.'}}},
+ {id:'5.3',ph:'5 · Multiplicar',rule:'Cada termo do primeiro multiplica cada termo do segundo; depois reduza os semelhantes.',
+  g(){const a=pick([1,1,2,3]),c=pick([1,1,2]),b=nz(-6,6),d=nz(-6,6);const A=[b,a],B=[d,c];const R=pmul(A,B);const k=ri(0,2);return{q:par(pc(A))+par(pc(B))+'. Qual é o coeficiente d'+where(k)+'?',viz:'row:<span class="op">'+tm(a,1,true)+'·'+tm(c,1,true)+', '+tm(a,1,true)+'·'+fm(d)+', '+fm(b)+'·'+tm(c,1,true)+', '+fm(b)+'·'+fm(d)+'</span>',type:'num',ans:R[k],why:'Distribuindo os 4 produtos e juntando os semelhantes: '+pc(R)+'. O coeficiente d'+where(k)+' é '+fm(R[k])+'.'}}},
+ {id:'6.1',ph:'6 · Dividir por monômio',rule:'Divida os coeficientes e subtraia os expoentes.',
+  g(){const c=nz(-5,5),d=pick([-3,-2,2,3,4]),m=ri(1,3),n=ri(1,2);const top=T(c*d,'@',m+n),bot=T(d,'@',n);return{q:fr(top,bot)+' = <b>?</b>@'+(m>1?'<sup>'+m+'</sup>':''),viz:'row:<span class="op">'+fm(c*d)+' ÷ '+(d<0?'('+fm(d)+')':d)+' e @<sup>'+(m+n)+'</sup> ÷ @<sup>'+n+'</sup></span>',type:'num',ans:c,why:fm(c*d)+' ÷ '+(d<0?'('+fm(d)+')':d)+' = '+fm(c)+' e @<sup>'+(m+n)+'</sup> ÷ @<sup>'+n+'</sup> = @<sup>'+m+'</sup>. Resultado: '+T(c,'@',m)+'.'}}},
+ {id:'6.2',ph:'6 · Dividir por monômio',rule:'Polinômio ÷ monômio: divida CADA termo do polinômio pelo monômio.',
+  g(){const k=pick([2,3,4,5]),p=ri(1,2),a=nz(-5,5),b=nz(-5,5);const num=[0,0,0];const arr=Array(p+2).fill(0);arr[p+1]=a*k;arr[p]=b*k;const res=[];const R=Array(2).fill(0);R[1]=a;R[0]=b;const idx=pick([0,1]);
+   return{q:fr(par(pc(arr)),T(k,'@',p))+'. Qual é o coeficiente d'+where(idx)+'?',viz:'row:<span class="op">divida cada termo de cima por '+T(k,'@',p)+'</span>',type:'num',ans:R[idx],why:'Cada termo: '+fm(a*k)+'@<sup>'+(p+1)+'</sup> ÷ '+T(k,'@',p)+' = '+T(a,'@',1)+' e '+fm(b*k)+'@<sup>'+p+'</sup> ÷ '+T(k,'@',p)+' = '+fm(b)+'. Resultado: '+pc(R)+'.'}}},
+ {id:'6.3',ph:'6 · Dividir por monômio',rule:'Mesma ideia com três termos.',
+  g(){const k=pick([2,3,4]),a=nz(-4,4),b=nz(-4,4),c=nz(-4,4);const arr=[0,c*k,b*k,a*k];const R=[c,b,a];const idx=ri(0,2);
+   return{q:fr(par(pc(arr)),T(k,'@'))+'. Qual é o coeficiente d'+where(idx)+'?',viz:'row:<span class="op">cada termo ÷ '+T(k,'@')+'</span>',type:'num',ans:R[idx],why:'Dividindo cada termo por '+T(k,'@')+': '+pc(R)+'. O coeficiente d'+where(idx)+' é '+fm(R[idx])+'.'}}},
+ {id:'7',ph:'7 · Desafio final',rule:'Misture tudo. Troque o símbolo quando quiser!',
+  g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+//#GEN-END
+const NEED=5;
+const PAIRS=[['x','y'],['a','b'],['☆','♥'],['🍎','🍌'],['Δ','□'],['k','m'],['😀','🐢']];
+let SY=0,cur=0,Q=null,hits=0,answered=false,curS='def',lastFb=null,prog={};
+try{prog=JSON.parse(localStorage.getItem('oficinaPoli')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('oficinaPoli',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function sub(s){const p=PAIRS[SY];return String(s).replace(/@/g,p[0]).replace(/#/g,p[1])}
+function vizHTML(v){if(!v)return '';if(v.indexOf('row:')===0)return '<div class="row">'+v.slice(4)+'</div>';return v}
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Lab</button>';
+  $('nav').innerHTML=h;
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function symChips(id){return '<div class="chips" id="'+id+'">'+PAIRS.map((p,i)=>'<button type="button" data-y="'+i+'" class="'+(i===SY?'on':'')+'">'+p[0]+'</button>').join('')+'</div>'}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;lastFb=null;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;
+  $('rule').innerHTML=sub(L.rule);
+  render();
+  const fb=$('fb');fb.className='';fb.innerHTML='';
+  $('bnext').style.display='none';
+  const a=$('ans');
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    a.innerHTML=Q.opts.map(o=>'<button class="ch" type="button" data-v="'+o.replace(/"/g,'&quot;')+'">'+sub(o)+'</button>').join('');
+    a.querySelectorAll('button').forEach(b=>b.onclick=()=>check(b.getAttribute('data-v')));
+  }
+}
+function render(){
+  $('q').innerHTML=sub(Q.q);$('viz').innerHTML=sub(vizHTML(Q.viz));$('rule').innerHTML=sub(LEVELS[cur].rule);
+  $('pb').style.width=(hits/NEED*100)+'%';
+  if(Q.type==='choice')document.querySelectorAll('#ans .ch').forEach((b,i)=>{b.innerHTML=sub(Q.opts.find(o=>o.replace(/"/g,'&quot;')===b.getAttribute('data-v'))||b.getAttribute('data-v'))});
+  if(lastFb)$('fb').innerHTML=sub(lastFb);
+}
+function check(v){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){
+    const s=($('inp').value||'').trim().replace('−','-').replace(',','.');
+    if(s===''||isNaN(+s))return;
+    ok=(+s===Q.ans);
+  }else ok=(String(v)===String(Q.ans).replace(/"/g,'&quot;')||String(v)===String(Q.ans));
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';lastFb='✔ Certo! '+Q.why}
+  else{fb.className='no';lastFb='✖ Quase. A resposta era <b>'+(Q.type==='num'?fm(Q.ans):Q.ans)+'</b>. '+Q.why}
+  fb.innerHTML=sub(lastFb);
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Oficina completa!'}
+  else bn.textContent='Próxima ▶';
+}
+// ---------- telas especiais ----------
+const EXS=[
+ {l:[{c:5,e:3},{c:-2,e:1},{c:7,e:0}]},
+ {l:[{c:4,e:2},{c:-3,e:0}]},
+ {l:[{c:-6,e:4}]},
+ {l:[{c:2,e:2},{c:-1,e:1},{c:1,e:0},{c:3,e:5}]}
+];
+function nome(n){return n===1?'monômio (1 termo)':n===2?'binômio (2 termos)':n===3?'trinômio (3 termos)':'polinômio ('+n+' termos)'}
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let c=3,e=2,ex=0;
+  S.innerHTML='<div class="ph">Começando: as partes de um polinômio</div>'+
+  '<p style="margin:6px 0">Um <b>termo</b> tem duas partes: o <b style="color:var(--ac)">coeficiente</b> (número que multiplica) e a <b style="color:var(--ac2)">parte da letra</b> (letra com expoente). Um <b>polinômio</b> é uma soma de termos. O nome da letra não importa!</p>'+
+  '<div>Nome da caixa:</div>'+symChips('dY')+
+  '<div class="st"><button id="cMe" type="button" aria-label="diminuir coeficiente">−</button><span id="cV" style="min-width:120px"></span><button id="cMa" type="button" aria-label="aumentar coeficiente">+</button></div>'+
+  '<div class="st"><button id="eMe" type="button" aria-label="diminuir expoente">−</button><span id="eV" style="min-width:120px"></span><button id="eMa" type="button" aria-label="aumentar expoente">+</button></div>'+
+  '<div class="calc" id="dT"></div>'+
+  '<div>Um polinômio, termo a termo:</div><div class="chips" id="dE"></div><div class="calc" id="dP"></div>'+
+  '<div class="note">O <b>grau</b> do polinômio é o maior grau entre os termos. Os termos podem aparecer em qualquer ordem.</div>'+
+  '<div class="row"><button class="b" id="dGo" type="button">Começar os níveis ▶</button></div>';
+  function paint(){
+    $('dY').querySelectorAll('button').forEach(b=>b.className=(+b.dataset.y===SY?'on':''));
+    $('cV').textContent='coeficiente '+fm(c);$('eV').textContent='expoente '+e;
+    $('dT').innerHTML='<div style="font-size:1.8rem">'+sub(e===0?String(fm(c)):T(c,'@',e))+'</div>'+
+      '<div style="margin-top:6px"><span style="color:var(--ac)">coeficiente: <b>'+fm(c)+'</b></span> &nbsp; <span style="color:var(--ac2)">parte da letra: <b>'+sub(e===0?'(nenhuma)':'@'+(e>1?'<sup>'+e+'</sup>':''))+'</b></span> &nbsp; grau: <b>'+e+'</b></div>';
+    $('dE').innerHTML=EXS.map((x,i)=>'<button type="button" data-e="'+i+'" class="'+(i===ex?'on':'')+'">'+sub(ps(x.l))+'</button>').join('');
+    const ts=EXS[ex].l;const g=Math.max(...ts.map(x=>x.e));
+    $('dP').innerHTML='<div style="font-size:1.4rem;margin-bottom:6px">'+sub(ps(ts))+'</div>'+ts.map(x=>'<div>'+sub(tm(x.c,x.e,true))+' → coeficiente '+fm(x.c)+', grau '+x.e+'</div>').join('')+
+      '<div style="margin-top:6px"><b>'+nome(ts.length)+'</b> · grau do polinômio: <b>'+g+'</b></div>';
+  }
+  paint();
+  $('dY').onclick=ev2=>{const b=ev2.target.closest('button');if(b){SY=+b.dataset.y;paint()}};
+  $('dE').onclick=ev2=>{const b=ev2.target.closest('button');if(b){ex=+b.dataset.e;paint()}};
+  $('cMe').onclick=()=>{c=c-1===0?-1:c-1;if(c<-9)c=-9;paint()};$('cMa').onclick=()=>{c=c+1===0?1:c+1;if(c>9)c=9;paint()};
+  $('eMe').onclick=()=>{if(e>0){e--;paint()}};$('eMa').onclick=()=>{if(e<5){e++;paint()}};
+  $('dGo').onclick=()=>load(0);
+}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let A=[2,-1,3,0],B=[1,2,-2,1],op='+';// índice = expoente (0..3)
+  S.innerHTML='<div class="ph">Laboratório: dois polinômios</div>'+
+  '<p style="margin:4px 0;font-size:.95rem">Monte A e B (grau até 3), escolha uma operação e confira o resultado com valores numéricos.</p>'+
+  symChips('lY')+'<div><b>A</b></div><div class="pgrid" id="gA"></div><div><b>B</b></div><div class="pgrid" id="gB"></div>'+
+  '<div class="chips" id="lO"></div><div class="calc" id="lC"></div>';
+  function grid(id,arr){let h='';for(let e=3;e>=0;e--)h+='<div>'+sub(e===0?'número':'@'+(e>1?'<sup>'+e+'</sup>':''))+'</div>';for(let e=3;e>=0;e--)h+='<button type="button" data-p="'+id+'" data-e="'+e+'" data-d="1" aria-label="aumentar">＋</button>';for(let e=3;e>=0;e--)h+='<div><b>'+fm(arr[e])+'</b></div>';for(let e=3;e>=0;e--)h+='<button type="button" data-p="'+id+'" data-e="'+e+'" data-d="-1" aria-label="diminuir">−</button>';return h}
+  function paint(){
+    $('lY').querySelectorAll('button').forEach(b=>b.className=(+b.dataset.y===SY?'on':''));
+    $('gA').innerHTML=grid('A',A);$('gB').innerHTML=grid('B',B);
+    $('lO').innerHTML=['+','−','×'].map(o=>'<button type="button" data-o="'+o+'" class="'+(o===op?'on':'')+'">A '+o+' B</button>').join('');
+    const R=op==='+'?padd(A,B):op==='−'?psub(A,B):pmul(A,B);
+    let rows='';let all=true;
+    for(let x=-2;x<=3;x++){
+      const a=ev(A,x),b=ev(B,x),o=op==='+'?a+b:op==='−'?a-b:a*b,r=ev(R,x);
+      if(o!==r)all=false;
+      rows+='<tr><td>'+fm(x)+'</td><td>'+fm(a)+'</td><td>'+fm(b)+'</td><td>'+fm(o)+'</td><td>'+fm(r)+'</td><td class="'+(o===r?'eq':'ne')+'">'+(o===r?'=':'≠')+'</td></tr>';
+    }
+    $('lC').innerHTML='<div>A = '+sub(pc(A))+'</div><div>B = '+sub(pc(B))+'</div><div style="margin-top:6px;font-size:1.1rem"><b>A '+op+' B = '+sub(pc(R))+'</b></div>'+
+      '<div style="color:var(--mut);font-size:.88rem">grau do resultado: '+(R.some(x=>x)?R.map((c,e)=>c?e:-1).reduce((m,x)=>Math.max(m,x),-1):'—')+'</div>'+
+      '<table class="t"><tr><th>'+sub('@')+'</th><th>A</th><th>B</th><th>A '+op+' B</th><th>resultado</th><th></th></tr>'+rows+'</table>'+
+      '<div style="margin-top:6px">'+(all?'<span class="eq">Conferiu: o resultado reduzido vale o mesmo que a conta, para todos os valores testados.</span>':'<span class="ne">Algo não confere.</span>')+'</div>';
+  }
+  paint();
+  S.onclick=ev2=>{const b=ev2.target.closest('button');if(!b)return;
+    if(b.dataset.y!==undefined){SY=+b.dataset.y;paint();return}
+    if(b.dataset.o){op=b.dataset.o;paint();return}
+    if(b.dataset.p){const arr=b.dataset.p==='A'?A:B;const e=+b.dataset.e;arr[e]=Math.max(-9,Math.min(9,arr[e]+(+b.dataset.d)));paint()}};
+}
+$('bnext').onclick=()=>{
+  if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else{hits=0;nextQ()}}
+  else nextQ();
+};
+$('bsym').onclick=()=>{SY=(SY+1)%PAIRS.length;render()};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))};
+$('breset').onclick=()=>{prog={};save();specDef()};
+specDef();
+})();
+</script>
+</body>
+</html>
