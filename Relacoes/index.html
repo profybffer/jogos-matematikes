@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pontes entre os Reinos · Relações</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(1px 1px at 40% 85%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,#stageL,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.el{fill:#12183a;stroke-width:2.5}
+.el.a{stroke:#f6c453}.el.b{stroke:#4fd8ff}
+.el.dom{fill:#4a3a12;filter:drop-shadow(0 0 6px #f6c453)}
+.el.img{fill:#10404f;filter:drop-shadow(0 0 6px #4fd8ff)}
+.el.bad{stroke:#ff8a80;fill:#52201f;filter:drop-shadow(0 0 6px #ff8a80)}
+.el.sel{stroke:#fff;stroke-width:4}
+.lab{fill:#e9ecff;font:700 16px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.nm{font:700 14px system-ui,sans-serif;text-anchor:middle}
+.ar{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:110px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:30px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+.tbl{width:100%;border-collapse:collapse;margin:6px 0;font-size:.95rem;text-align:left}
+.tbl td{border:1px solid var(--bd);padding:5px 8px}
+.tbl td:first-child{color:var(--gold);font-weight:700;width:34%}
+.good{color:var(--ok);font-weight:700}.badc{color:var(--bad);font-weight:700}.dim{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🌉 Pontes entre os Reinos</h1>
+<p class="sub">Matematkês · relações: setas que ligam um reino a outro</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 ler setas e pares ordenados · 2 domínio, contradomínio e imagem · 3 o que é (e o que não é) função · 4 injetiva, sobrejetiva e bijetiva · 5 ida e volta (quando a volta também é função) · 6 desafio. Cada fase pede 5 acertos. O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function subset(pool,n){const idx=sh(pool.map((_,i)=>i)).slice(0,n).sort((a,b)=>a-b);return idx.map(i=>pool[i])}
+const NUMS=[1,2,3,4,5,6,7,8,9],LETS=['a','b','c','d','e','f','g'];
+function setStr(s){return '{'+s.join(', ')+'}'}
+function pairsStr(P){return '{'+P.map(p=>'('+p[0]+', '+p[1]+')').join(', ')+'}'}
+function order(A,B,P){return P.slice().sort((p,q)=>A.indexOf(p[0])-A.indexOf(q[0])||B.indexOf(p[1])-B.indexOf(q[1]))}
+function analyse(A,B,P){
+  const out=A.map(a=>P.filter(p=>p[0]===a).length),inn=B.map(b=>P.filter(p=>p[1]===b).length);
+  const dom=A.filter((a,i)=>out[i]>0),img=B.filter((b,i)=>inn[i]>0);
+  const missing=A.filter((a,i)=>out[i]===0),multi=A.filter((a,i)=>out[i]>1);
+  const coll=B.filter((b,i)=>inn[i]>1),unhit=B.filter((b,i)=>inn[i]===0);
+  const isF=missing.length===0&&multi.length===0;
+  return{dom,img,missing,multi,coll,unhit,isF,inj:isF&&coll.length===0,sur:isF&&unhit.length===0,bij:isF&&coll.length===0&&unhit.length===0};
+}
+function reverse(P){return P.map(p=>[p[1],p[0]])}
+let UID=0;
+function dg(o){
+  const A=o.A,B=o.B,P=o.P||[],n=Math.max(A.length,B.length,2),gap=52,H=n*gap+44,u=++UID;
+  const xA=84,xB=256,yA=i=>H/2+14-0+(i-(A.length-1)/2)*gap-14+14,yB=i=>H/2+14+(i-(B.length-1)/2)*gap-14+14;
+  const nm=o.names||['A','B'],hl=o.hl||{},bad=o.bad||{},an=analyse(A,B,P);
+  const cols=['#f6c453','#4fd8ff','#ff8a80'];
+  let s='<svg viewBox="0 0 340 '+H+'" width="340" role="img" aria-label="diagrama de setas"><defs>'+cols.map((c,k)=>'<marker id="mk'+u+'_'+k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+c+'"/></marker>').join('')+'</defs>';
+  function blob(x,m,y,color,name,cod){const top=y(0)-36,h=(m-1)*gap+72;return '<rect x="'+(x-44)+'" y="'+top+'" width="88" height="'+h+'" rx="34" fill="'+color+'" fill-opacity="'+(cod?.2:.08)+'" stroke="'+color+'" stroke-width="'+(cod?3:1.5)+'" stroke-dasharray="'+(cod?'0':'5 4')+'"/><text class="nm" x="'+x+'" y="'+(top-4)+'" fill="'+color+'">'+name+'</text>'}
+  s+=blob(xA,A.length,yA,'#f6c453',nm[0],false)+blob(xB,B.length,yB,'#4fd8ff',nm[1],hl.cod);
+  P.forEach((p,k)=>{const i=A.indexOf(p[0]),j=B.indexOf(p[1]);if(i<0||j<0)return;
+    const y1=yA(i),y2=yB(j),c=p.cls==='bad'?2:p.cls==='hl'?1:0;
+    const d='M'+(xA+20)+','+y1+' C'+(xA+86)+','+y1+' '+(xB-86)+','+y2+' '+(xB-24)+','+y2;
+    s+='<path class="ar" d="'+d+'" stroke="'+cols[c]+'" marker-end="url(#mk'+u+'_'+c+')" style="animation-delay:'+(k*0.08)+'s"/>';
+    if(o.flow){const dr='M'+(xA+20)+','+y1+' C'+(xA+86)+','+y1+' '+(xB-86)+','+y2+' '+(xB-24)+','+y2;
+      const dv='M'+(xB-24)+','+y2+' C'+(xB-86)+','+y2+' '+(xA+86)+','+y1+' '+(xA+20)+','+y1;
+      const bg=(0.9+k*0.25)+'s';s+='<circle r="4.5" opacity="0" fill="'+(o.flow==='volta'?'#4fd8ff':'#f6c453')+'"><animate attributeName="opacity" values="0;1" dur="0.01s" begin="'+bg+'" fill="freeze"/><animateMotion dur="2.2s" begin="'+bg+'" repeatCount="indefinite" path="'+(o.flow==='volta'?dv:dr)+'"/></circle>'}});
+  A.forEach((a,i)=>{const cl='el a'+(hl.dom&&an.dom.includes(a)?' dom':'')+((bad.a||[]).includes(a)?' bad':'')+(o.sel&&o.sel.s==='A'&&o.sel.v===a?' sel':'');
+    s+='<circle class="'+cl+'" cx="'+xA+'" cy="'+yA(i)+'" r="18" data-s="A" data-v="'+a+'" style="cursor:pointer"/><text class="lab" x="'+xA+'" y="'+(yA(i)+6)+'">'+a+'</text>'});
+  B.forEach((b,i)=>{const cl='el b'+(hl.img&&an.img.includes(b)?' img':'')+((bad.b||[]).includes(b)?' bad':'');
+    s+='<circle class="'+cl+'" cx="'+xB+'" cy="'+yB(i)+'" r="18" data-s="B" data-v="'+b+'" style="cursor:pointer"/><text class="lab" x="'+xB+'" y="'+(yB(i)+6)+'">'+b+'</text>'});
+  return s+'</svg>';
+}
+function dgRev(A,B,P,flow){const R=reverse(P),an=analyse(B,A,R);return dg({A:B,B:A,P:R,names:['B','A'],flow:flow||null,bad:{a:an.missing.concat(an.multi.filter(x=>!an.missing.includes(x))),b:[]}})}
+// ---- geradores de relações ----
+function genRel(A,B,k){const all=[];A.forEach(a=>B.forEach(b=>all.push([a,b])));return order(A,B,sh(all).slice(0,k))}
+function genFunc(A,B,target){
+  for(let t=0;t<800;t++){const P=A.map(a=>[a,pick(B)]),an=analyse(A,B,P);
+    if(target==='any'||(target==='inj'&&an.inj&&!an.sur)||(target==='sur'&&an.sur&&!an.inj)||(target==='bij'&&an.bij)||(target==='none'&&!an.inj&&!an.sur)||(target==='injany'&&an.inj)||(target==='notinj'&&!an.inj)||(target==='surany'&&an.sur)||(target==='notsur'&&!an.sur))return P}
+  return null;
+}
+function sizesFor(target){
+  switch(target){case 'bij':{const n=ri(3,4);return[n,n]}
+   case 'inj':{const a=ri(2,4);return[a,a+ri(1,2)]}
+   case 'sur':{const b=ri(2,3);return[b+ri(1,2),b]}
+   default:{return[ri(3,4),ri(3,4)]}}
+}
+function mkFunc(target){for(let t=0;t<50;t++){const[na,nb]=sizesFor(target),A=subset(NUMS,na),B=subset(LETS,nb),P=genFunc(A,B,target);if(P)return{A,B,P}}return null}
+function uniqOpts(list,fill){
+  const seen=new Set(),out=[];list.forEach(o=>{if(!seen.has(o.key)){seen.add(o.key);out.push(o)}});
+  (fill||[]).forEach(o=>{if(out.length<4&&!seen.has(o.key)){seen.add(o.key);out.push(o)}});
+  return out;
+}
+function pickOpts(list,key){const c=list.find(o=>o.key===key),r=sh(list.filter(o=>o.key!==key)).slice(0,3);return sh([c].concat(r))}
+function setOpt(s){return{h:setStr(s),key:setStr(s)}}
+function minusOne(s){return s.map((_,i)=>s.filter((x,j)=>j!==i)).filter(x=>x.length>0)}
+const YN=[{h:'✔ Sim',key:'S'},{h:'✖ Não',key:'N'}];
+// ---- níveis ----
+const RULES=[
+ {t:'cada x se liga ao seu dobro (y = 2x)',f:(x,y)=>y===2*x},
+ {t:'y = x + 1',f:(x,y)=>y===x+1},
+ {t:'y = x + 3',f:(x,y)=>y===x+3},
+ {t:'y é maior que x (y > x)',f:(x,y)=>y>x},
+ {t:'x é divisor de y',f:(x,y)=>y%x===0},
+ {t:'y = x²',f:(x,y)=>y===x*x}
+];
+const LEVELS=[
+ {id:'1.1',ph:'1 · Ler as setas',rule:'Cada seta é um par ordenado: (de onde sai, onde chega).',
+  g(){const A=subset(NUMS,3),B=subset(LETS,ri(3,4)),P=genRel(A,B,ri(3,4)),ks=pairsStr(P);
+   const wrongs=[
+    pairsStr(order(B,A,P.map(p=>[p[1],p[0]]))),
+    (()=>{const i=ri(0,P.length-1),b2=pick(B.filter(b=>b!==P[i][1]));return pairsStr(order(A,B,P.map((p,k)=>k===i?[p[0],b2]:p)))})(),
+    (()=>{const ex=[];A.forEach(a=>B.forEach(b=>{if(!P.some(p=>p[0]===a&&p[1]===b))ex.push([a,b])}));return pairsStr(order(A,B,P.concat([pick(ex)])))})(),
+    (()=>pairsStr(P.slice(0,P.length-1)))()
+   ];
+   const list=uniqOpts([{h:ks,key:ks}].concat(sh(wrongs).map(w=>({h:w,key:w}))));
+   return{type:'opt',stage:dg({A,B,P}),q:'Leia as setas. Qual conjunto de pares ordenados representa a relação?',opts:pickOpts(list,ks),ans:ks,
+    why:'Cada seta vira um par (começo, fim): '+ks+'. Repare que (a, b) e (b, a) são pares diferentes: a ordem importa.'}}},
+ {id:'1.2',ph:'1 · Ler as setas',rule:'Uma regra decide quais setas existem. Teste cada par na regra.',
+  g(){for(let t=0;t<200;t++){const R=pick(RULES),A=subset(NUMS.slice(0,6),3),B=subset([2,3,4,5,6,7,8,9,10,12],4);
+    const sat=[],uns=[];A.forEach(a=>B.forEach(b=>(R.f(a,b)?sat:uns).push([a,b])));
+    if(sat.length<1||uns.length<3)continue;
+    const c=pick(sat),w=sh(uns).slice(0,3),opts=sh([c].concat(w)).map(p=>({h:'('+p[0]+', '+p[1]+')',key:p[0]+','+p[1]}));
+    return{type:'opt',stage:'<div class="note" style="text-align:center">Regra: '+R.t+'</div>'+dg({A,B,P:[]}),q:'Qual par ordenado pertence a essa relação?',opts,ans:c[0]+','+c[1],
+      why:'Só ('+c[0]+', '+c[1]+') obedece à regra ('+R.t+'). Os outros pares não obedecem, então não têm seta.',after:dg({A,B,P:sat})}}
+   return LEVELS[0].g()}},
+ {id:'1.3',ph:'1 · Ler as setas',rule:'(a, b) significa: a seta SAI de a e CHEGA em b. Não dá para inverter.',
+  g(){const A=subset(NUMS,3),B=subset(LETS,3),a=pick(A),b=pick(B),a2=pick(A.filter(x=>x!==a)),b2=pick(B.filter(x=>x!==b));
+   const o=[['('+a+', '+b+')',a+','+b],['('+b+', '+a+')',b+','+a],['('+a+', '+b2+')',a+','+b2],['('+a2+', '+b+')',a2+','+b]];
+   return{type:'opt',stage:dg({A,B,P:[Object.assign([a,b],{cls:'hl'})]}),q:'A seta destacada sai do reino A e chega ao reino B. Qual par ordenado a representa?',
+    opts:sh(o.map(x=>({h:x[0],key:x[1]}))),ans:a+','+b,why:'A seta sai de '+a+' (em A) e chega em '+b+' (em B): o par é ('+a+', '+b+'). O par ('+b+', '+a+') seria uma seta saindo de '+b+', no sentido contrário.'}}},
+ {id:'2.1',ph:'2 · Domínio, contradomínio e imagem',rule:'Domínio: de onde as setas SAEM (em uma função, todo o reino A). Contradomínio: onde elas PODEM chegar (todo o reino B).',
+  g(){const f=mkFunc('any'),{A,B,P}=f,an=analyse(A,B,P),kind=pick(['dom','cod']),ans=kind==='dom'?A:B;
+   const list=uniqOpts([setOpt(ans),setOpt(kind==='dom'?B:A),setOpt(an.img)],minusOne(ans).map(setOpt).concat(minusOne(kind==='dom'?B:A).map(setOpt)));
+   return{type:'opt',stage:dg({A,B,P}),q:'Qual é o '+(kind==='dom'?'<b>domínio</b>':'<b>contradomínio</b>')+' dessa função?',opts:pickOpts(list,setStr(ans)),ans:setStr(ans),
+    why:kind==='dom'?'Domínio é o conjunto de onde saem as setas: todo o reino A = '+setStr(A)+'.':'Contradomínio é o conjunto onde as setas podem chegar: todo o reino B = '+setStr(B)+', mesmo que algum elemento não receba seta.',
+    after:dg({A,B,P,hl:{dom:kind==='dom',cod:kind==='cod'}})}}},
+ {id:'2.2',ph:'2 · Domínio, contradomínio e imagem',rule:'Imagem: só os elementos de B que RECEBEM alguma seta.',
+  g(){let f,an;for(let t=0;t<30;t++){f=mkFunc('any');an=analyse(f.A,f.B,f.P);if(an.img.length<f.B.length||Math.random()<.2)break}
+   const{A,B,P}=f,ans=an.img,extra=B.filter(b=>!ans.includes(b));
+   const list=uniqOpts([setOpt(ans),setOpt(B),setOpt(A)].concat(extra.length?[setOpt(ans.concat(extra[0]).sort((x,y)=>B.indexOf(x)-B.indexOf(y)))]:[]),minusOne(ans).map(setOpt).concat(minusOne(B).map(setOpt)));
+   return{type:'opt',stage:dg({A,B,P}),q:'Qual é a <b>imagem</b> dessa função?',opts:pickOpts(list,setStr(ans)),ans:setStr(ans),
+    why:'Imagem = elementos de B que recebem seta: '+setStr(ans)+'.'+(extra.length?' '+setStr(extra)+' pertence ao contradomínio, mas não à imagem: ninguém chega lá.':' Aqui todo B recebe seta, então imagem e contradomínio coincidem.'),
+    after:dg({A,B,P,hl:{img:true,cod:true}})}}},
+ {id:'2.3',ph:'2 · Domínio, contradomínio e imagem',rule:'Numa relação qualquer: domínio = quem tem seta saindo; imagem = quem tem seta chegando.',
+  g(){const A=subset(NUMS,4),B=subset(LETS,ri(3,4));let P,an;for(let t=0;t<40;t++){P=genRel(A,B,ri(3,5));an=analyse(A,B,P);if(an.dom.length<A.length&&an.img.length<B.length)break}
+   const kind=pick(['dom','img']),ans=kind==='dom'?an.dom:an.img,pool=kind==='dom'?A:B;
+   const list=uniqOpts([setOpt(ans),setOpt(pool),setOpt(kind==='dom'?an.img:an.dom)],minusOne(ans).map(setOpt).concat(minusOne(pool).map(setOpt)));
+   return{type:'opt',stage:dg({A,B,P}),q:'Nessa relação, qual é o '+(kind==='dom'?'<b>domínio</b> (elementos de A com seta saindo)':'<b>conjunto imagem</b> (elementos de B com seta chegando)')+'?',opts:pickOpts(list,setStr(ans)),ans:setStr(ans),
+    why:(kind==='dom'?'Saem setas de ':'Chegam setas em ')+setStr(ans)+(kind==='dom'?'. Em uma relação qualquer, o domínio pode ser só uma parte de A.':'. Em uma relação qualquer, a imagem pode ser só uma parte de B.'),after:dg({A,B,P,hl:{dom:kind==='dom',img:kind==='img'}})}}},
+ {id:'3.1',ph:'3 · O que é função',rule:'Função: TODO elemento de A tem EXATAMENTE uma seta saindo.',
+  g(){const f=mkFunc('any');let{A,B,P}=f;const valid=Math.random()<.45;let culprit=null,mode=null;
+   if(!valid){culprit=pick(A);mode=Math.random()<.5?'missing':'double';
+     if(mode==='missing')P=P.filter(p=>p[0]!==culprit);else{const b2=pick(B.filter(b=>!P.some(p=>p[0]===culprit&&p[1]===b)));if(!b2){mode='missing';P=P.filter(p=>p[0]!==culprit)}else P=order(A,B,P.concat([[culprit,b2]]))}}
+   const an=analyse(A,B,P);
+   return{type:'opt',stage:dg({A,B,P}),q:'Essa relação de A em B é uma função?',opts:YN,ans:an.isF?'S':'N',
+    why:an.isF?'Todo elemento de A tem exatamente uma seta saindo. É função!':(an.missing.length?'O '+an.missing[0]+' não tem seta saindo: sobrou sem imagem.':'O '+an.multi[0]+' tem '+P.filter(p=>p[0]===an.multi[0]).length+' setas saindo: uma função não pode "ficar em dúvida".')+' Então NÃO é função.',
+    after:dg({A,B,P,bad:{a:an.missing.concat(an.multi)}})}}},
+ {id:'3.2',ph:'3 · O que é função',rule:'Procure o elemento de A sem seta ou com duas setas.',
+  g(){const f=mkFunc('any');let{A,B,P}=f;const culprit=pick(A);let mode=Math.random()<.5?'missing':'double';
+   if(mode==='missing')P=P.filter(p=>p[0]!==culprit);else{const b2=pick(B.filter(b=>!P.some(p=>p[0]===culprit&&p[1]===b)));if(!b2){mode='missing';P=P.filter(p=>p[0]!==culprit)}else P=order(A,B,P.concat([[culprit,b2]]))}
+   return{type:'opt',stage:dg({A,B,P}),q:'Qual elemento de A impede essa relação de ser função?',opts:A.map(a=>({h:String(a),key:String(a)})),ans:String(culprit),
+    why:mode==='missing'?'O '+culprit+' não tem seta saindo.':'O '+culprit+' tem duas setas saindo.',after:dg({A,B,P,bad:{a:[culprit]}})}}},
+ {id:'3.3',ph:'3 · O que é função',rule:'Três diagnósticos possíveis: é função; falta seta; sobra seta.',
+  g(){const f=mkFunc('any');let{A,B,P}=f;const t=pick(['f','m','d']);let culprit=pick(A);
+   if(t==='m')P=P.filter(p=>p[0]!==culprit);
+   if(t==='d'){const b2=pick(B.filter(b=>!P.some(p=>p[0]===culprit&&p[1]===b)));if(b2)P=order(A,B,P.concat([[culprit,b2]]));else{P=P.filter(p=>p[0]!==culprit);}}
+   const an=analyse(A,B,P),key=an.isF?'f':an.missing.length?'m':'d';
+   return{type:'opt',stage:dg({A,B,P}),q:'Qual é o diagnóstico?',opts:[{h:'✔ É função',key:'f'},{h:'✖ Não é: falta seta em algum elemento de A',key:'m'},{h:'✖ Não é: algum elemento de A tem duas setas',key:'d'}],ans:key,
+    why:key==='f'?'Todo elemento de A tem exatamente uma seta.':key==='m'?'O '+an.missing[0]+' ficou sem seta.':'O '+an.multi[0]+' tem duas setas.',after:dg({A,B,P,bad:{a:an.missing.concat(an.multi)}})}}},
+ {id:'4.1',ph:'4 · Injetiva, sobrejetiva, bijetiva',rule:'Injetiva: elementos diferentes de A vão para elementos diferentes de B (ninguém recebe duas setas).',
+  g(){const t=pick(['injany','notinj']),f=mkFunc(t==='injany'?'inj':'any');let{A,B,P}=f;
+   if(t==='notinj'){const g=genFunc(A,B,'notinj');if(g)P=g}
+   const an=analyse(A,B,P);
+   return{type:'opt',stage:dg({A,B,P}),q:'Essa função é <b>injetiva</b>?',opts:YN,ans:an.inj?'S':'N',
+    why:an.inj?'Cada elemento de B recebe no máximo uma seta. É injetiva!':'O '+an.coll[0]+' recebe '+P.filter(p=>p[1]===an.coll[0]).length+' setas (de '+P.filter(p=>p[1]===an.coll[0]).map(p=>p[0]).join(' e ')+'). Duas entradas diferentes com a mesma saída: NÃO é injetiva.',after:dg({A,B,P,bad:{b:an.coll}})}}},
+ {id:'4.2',ph:'4 · Injetiva, sobrejetiva, bijetiva',rule:'Sobrejetiva: todo elemento de B recebe pelo menos uma seta (imagem = contradomínio).',
+  g(){const t=pick(['surany','notsur']),f=mkFunc(t==='surany'?'sur':'any');let{A,B,P}=f;
+   if(t==='notsur'){const g=genFunc(A,B,'notsur');if(g)P=g}
+   const an=analyse(A,B,P);
+   return{type:'opt',stage:dg({A,B,P}),q:'Essa função é <b>sobrejetiva</b>?',opts:YN,ans:an.sur?'S':'N',
+    why:an.sur?'Todo elemento de B recebe seta: imagem = contradomínio. É sobrejetiva!':'O '+an.unhit[0]+' (em B) não recebe seta: a imagem não preenche o contradomínio. NÃO é sobrejetiva.',after:dg({A,B,P,bad:{b:an.unhit}})}}},
+ {id:'4.3',ph:'4 · Injetiva, sobrejetiva, bijetiva',rule:'Bijetiva = injetiva E sobrejetiva: cada elemento de B recebe exatamente uma seta.',
+  g(){const t=pick(['inj','sur','bij','none']),f=mkFunc(t);if(!f)return LEVELS[9].g();const{A,B,P}=f,an=analyse(A,B,P);
+   const key=an.bij?'bij':an.inj?'inj':an.sur?'sur':'none';
+   return{type:'opt',stage:dg({A,B,P}),q:'Classifique a função.',opts:[{h:'Só injetiva',key:'inj'},{h:'Só sobrejetiva',key:'sur'},{h:'Bijetiva',key:'bij'},{h:'Nem injetiva nem sobrejetiva',key:'none'}],ans:key,
+    why:key==='bij'?'Ninguém recebe duas setas E ninguém fica sem seta: bijetiva.':key==='inj'?'Ninguém recebe duas setas (injetiva), mas sobra '+setStr(an.unhit)+' sem seta (não é sobrejetiva).':key==='sur'?'Todo elemento de B recebe seta (sobrejetiva), mas '+setStr(an.coll)+' recebe mais de uma (não é injetiva).':'Há elemento recebendo duas setas e há elemento sem seta.',after:dg({A,B,P,bad:{b:an.coll.concat(an.unhit)}})}}},
+ {id:'5.1',ph:'5 · Ida e volta',rule:'Volta = inverter todas as setas. Quando a volta também é função?',
+  g(){const t=pick(['bij','inj','sur','none']),f=mkFunc(t);if(!f)return LEVELS[10].g();const{A,B,P}=f,an=analyse(A,B,P),R=reverse(P),ar=analyse(B,A,R);
+   return{type:'opt',stage:dg({A,B,P,flow:'ida'}),q:'Se invertermos todas as setas (volta, de B para A), a volta também é uma função?',opts:YN,ans:ar.isF?'S':'N',
+    why:ar.isF?'Cada elemento de B recebe exatamente uma seta, então na volta cada um tem exatamente uma saída. A volta é função!':(ar.missing.length?setStr(ar.missing)+' não recebe seta na ida, então na volta não tem para onde ir. ':'')+(ar.multi.length?setStr(ar.multi)+' recebe mais de uma seta na ida, então na volta teria que escolher entre dois destinos. ':'')+'A volta NÃO é função.',after:dgRev(A,B,P,'volta')}}},
+ {id:'5.2',ph:'5 · Ida e volta',rule:'Só a bijetiva tem volta que é função. O que falta nas outras?',
+  g(){const t=pick(['bij','inj','sur','none']),f=mkFunc(t);if(!f)return LEVELS[11].g();const{A,B,P}=f,an=analyse(A,B,P);
+   const key=an.bij?'ok':an.inj?'sur':an.sur?'inj':'both';
+   return{type:'opt',stage:dg({A,B,P,flow:'ida'}),q:'Para a volta ser função, o que falta nessa função?',opts:[{h:'Nada: a volta já é função',key:'ok'},{h:'Falta ser injetiva (alguém recebe duas setas)',key:'inj'},{h:'Falta ser sobrejetiva (alguém não recebe seta)',key:'sur'},{h:'Faltam as duas coisas',key:'both'}],ans:key,
+    why:key==='ok'?'Já é bijetiva: a volta é função.':key==='sur'?'É injetiva, mas '+setStr(an.unhit)+' não recebe seta: na volta não teria para onde ir.':key==='inj'?'É sobrejetiva, mas '+setStr(an.coll)+' recebe duas setas: na volta teria dois destinos.':'Tem elemento recebendo duas setas e elemento sem seta.',after:dgRev(A,B,P,'volta')}}},
+ {id:'6',ph:'6 · Desafio final',rule:'Misture tudo o que viu nos reinos.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+//#GEN-END
+const NEED=5;
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('pontesReinos')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('pontesReinos',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Oficina</button>';
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts');
+  o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+  o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+}
+function check(i){
+  if(answered)return;
+  const bs=$('opts').querySelectorAll('button'),ok=(Q.opts[i].key===Q.ans);
+  bs[i].classList.add(ok?'right':'wrong');
+  if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')});
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Pontes concluídas!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. ----------
+const EX={
+ 'Função qualquer':{A:[1,2,3],B:['a','b','c','d'],P:[[1,'b'],[2,'b'],[3,'d']]},
+ 'Injetiva':{A:[1,2,3],B:['a','b','c','d'],P:[[1,'a'],[2,'c'],[3,'d']]},
+ 'Sobrejetiva':{A:[1,2,3,4],B:['a','b','c'],P:[[1,'a'],[2,'b'],[3,'c'],[4,'c']]},
+ 'Bijetiva':{A:[1,2,3],B:['a','b','c'],P:[[1,'b'],[2,'c'],[3,'a']]},
+ 'Não é função':{A:[1,2,3],B:['a','b','c'],P:[[1,'a'],[1,'c'],[3,'b']]}
+};
+let dEx='Função qualquer',dHl={dom:false,cod:false,img:false},dFlow=null;
+function yn(b){return b?'<span class="good">✔ sim</span>':'<span class="badc">✖ não</span>'}
+function demoPanel(A,B,P,hl,flow,rev){
+  const an=analyse(A,B,P),R=reverse(P),ar=analyse(B,A,R);
+  let h='<div class="demo">'+(rev?dgRev(A,B,P,flow||null):dg({A,B,P,hl,flow,bad:{}}))+'</div><table class="tbl">';
+  h+='<tr><td>Pares</td><td>'+pairsStr(order(A,B,P))+'</td></tr>';
+  h+='<tr><td>Domínio</td><td>'+setStr(an.dom)+'</td></tr><tr><td>Contradomínio</td><td>'+setStr(B)+'</td></tr><tr><td>Imagem</td><td>'+setStr(an.img)+'</td></tr>';
+  h+='<tr><td>É função?</td><td>'+yn(an.isF)+(an.isF?'':'<span class="dim"> — '+(an.missing.length?'o '+an.missing[0]+' não tem seta':'o '+an.multi[0]+' tem duas setas')+'</span>')+'</td></tr>';
+  if(an.isF){h+='<tr><td>Injetiva?</td><td>'+yn(an.inj)+'</td></tr><tr><td>Sobrejetiva?</td><td>'+yn(an.sur)+'</td></tr><tr><td>Bijetiva?</td><td>'+yn(an.bij)+'</td></tr>'}
+  h+='<tr><td>Volta é função?</td><td>'+yn(ar.isF)+(ar.isF?'':'<span class="dim"> — '+(ar.missing.length?setStr(ar.missing)+' sem destino':setStr(ar.multi)+' com dois destinos')+'</span>')+'</td></tr></table>';
+  return h;
+}
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: pontes entre dois reinos</div>'+
+  '<p style="margin:6px 0">Dois reinos, <b>A</b> e <b>B</b>. Uma <b>relação</b> é um conjunto de setas que ligam elementos de A a elementos de B. Cada seta é um <b>par ordenado</b>: (de onde sai, onde chega).</p>'+
+  '<p style="margin:6px 0">Quando <b>todo</b> elemento de A tem <b>exatamente uma</b> seta saindo, a relação é uma <b>função</b>.</p>'+
+  '<div class="row" id="dex"></div><div class="row" id="dhl"></div><div id="dpan"></div>';
+  const dex=$('dex');Object.keys(EX).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='b o sm'+(k===dEx?' on':'');b.textContent=k;b.onclick=()=>{dEx=k;specDef()};dex.appendChild(b)});
+  const dh=$('dhl');[['dom','Domínio'],['cod','Contradomínio'],['img','Imagem'],['ida','▶ Ida'],['volta','◀ Volta'],['rev','↩ Inverter']].forEach(p=>{
+    const b=document.createElement('button');b.type='button';
+    const isOn=p[0]==='ida'||p[0]==='volta'?dFlow===p[0]:p[0]==='rev'?dRev:dHl[p[0]];
+    b.className='b o sm'+(isOn?' on':'');b.textContent=p[1];
+    b.onclick=()=>{if(p[0]==='ida'||p[0]==='volta')dFlow=dFlow===p[0]?null:p[0];else if(p[0]==='rev')dRev=!dRev;else dHl[p[0]]=!dHl[p[0]];specDef2()};dh.appendChild(b)});
+  specDef2(true);
+}
+let dRev=false;
+function specDef2(first){
+  const e=EX[dEx];
+  if(!first){
+    $('dex').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===dEx));
+    $('dhl').querySelectorAll('button').forEach(b=>{const t=b.textContent;const on=t==='Domínio'?dHl.dom:t==='Contradomínio'?dHl.cod:t==='Imagem'?dHl.img:t==='▶ Ida'?dFlow==='ida':t==='◀ Volta'?dFlow==='volta':dRev;b.classList.toggle('on',!!on)});
+  }
+  $('dpan').innerHTML=demoPanel(e.A,e.B,e.P,dHl,dFlow,dRev)+'<div class="note">Toque em <b>Domínio</b>, <b>Contradomínio</b> e <b>Imagem</b> para iluminar cada conjunto. Em <b>▶ Ida</b> e <b>◀ Volta</b>, pontos de luz percorrem as setas; em <b>↩ Inverter</b> as setas viram do avesso. Experimente o exemplo <b>Bijetiva</b>: só nele a volta também é função.</div>';
+}
+// ---------- Oficina ----------
+let la=3,lb=3,PL=[],lsel=null,lflow=null,lrev=false;
+function labSets(){return{A:NUMS.slice(0,la),B:LETS.slice(0,lb)}}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Oficina: construa as suas pontes</div>'+
+  '<div class="step"><b>Elementos de A</b><button data-p="a-" type="button">−</button><span id="va"></span><button data-p="a+" type="button">+</button></div>'+
+  '<div class="step"><b>Elementos de B</b><button data-p="b-" type="button">−</button><span id="vb"></span><button data-p="b+" type="button">+</button></div>'+
+  '<div class="note" id="lmsg">Toque num elemento de A e depois num de B para criar (ou apagar) uma seta.</div>'+
+  '<div class="row" id="lbt"></div><div id="lpan"></div>';
+  S.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.getAttribute('data-p');
+    if(p==='a+')la=Math.min(5,la+1);if(p==='a-')la=Math.max(2,la-1);if(p==='b+')lb=Math.min(5,lb+1);if(p==='b-')lb=Math.max(2,lb-1);
+    const s=labSets();PL=PL.filter(q=>s.A.includes(q[0])&&s.B.includes(q[1]));lsel=null;lrev=false;labDraw()});
+  const bt=$('lbt');
+  [['↩ Inverter as setas','rev'],['▶ Ida','ida'],['◀ Volta','volta'],['🧹 Limpar','clr'],['Exemplo: bijetiva','ex1'],['Exemplo: não é função','ex2']].forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.className='b o sm';b.setAttribute('data-x',p[1]);b.textContent=p[0];
+    b.onclick=()=>{const k=p[1];
+      if(k==='rev')lrev=!lrev;else if(k==='ida'||k==='volta')lflow=lflow===k?null:k;
+      else if(k==='clr'){PL=[];lsel=null;lrev=false}
+      else if(k==='ex1'){la=3;lb=3;PL=[[1,'b'],[2,'c'],[3,'a']];lsel=null;lrev=false}
+      else if(k==='ex2'){la=3;lb=3;PL=[[1,'a'],[1,'c'],[3,'b']];lsel=null;lrev=false}
+      labDraw()};bt.appendChild(b)});
+  labDraw();
+}
+function labDraw(){
+  const{A,B}=labSets();$('va').textContent=la;$('vb').textContent=lb;
+  $('lbt').querySelectorAll('button').forEach(b=>{const k=b.getAttribute('data-x');b.classList.toggle('on',k==='rev'?lrev:k==='ida'||k==='volta'?lflow===k:false)});
+  const P=order(A,B,PL);let h;
+  if(lrev){const R=reverse(P),ar=analyse(B,A,R);
+    h='<div class="demo">'+dgRev(A,B,P,lflow==='ida'?null:lflow)+'</div><div class="note">Setas invertidas: agora saem de B e chegam em A. A volta é função? '+yn(ar.isF)+(ar.isF?'':'<br><span class="dim">'+(ar.missing.length?setStr(ar.missing)+' (de B) ficou sem seta saindo. ':'')+(ar.multi.length?setStr(ar.multi)+' (de B) ficou com mais de uma seta.':'')+'</span>')+'</div>';
+  }else h='<div class="demo" id="labsvg">'+dg({A,B,P,sel:lsel?{s:'A',v:lsel}:null,hl:{dom:true,img:true,cod:true},flow:lflow,bad:{}})+'</div>'+demoPanelTable(A,B,P);
+  $('lpan').innerHTML=h;
+  const sv=$('lpan').querySelector('svg');
+  if(sv&&!lrev)sv.onclick=e=>{const c=e.target.closest('circle[data-s]');if(!c)return;const s=c.getAttribute('data-s'),v=s==='A'?+c.getAttribute('data-v'):c.getAttribute('data-v');
+    if(s==='A'){lsel=(lsel===v)?null:v;labDraw();return}
+    if(lsel===null){$('lmsg').textContent='Toque primeiro num elemento de A (ele fica com borda branca).';return}
+    const i=PL.findIndex(q=>q[0]===lsel&&q[1]===v);if(i>=0)PL.splice(i,1);else PL.push([lsel,v]);labDraw()};
+}
+function demoPanelTable(A,B,P){
+  const an=analyse(A,B,P),R=reverse(P),ar=analyse(B,A,R);
+  let h='<table class="tbl"><tr><td>Pares</td><td>'+(P.length?pairsStr(P):'(nenhuma seta ainda)')+'</td></tr>';
+  h+='<tr><td>Domínio</td><td>'+setStr(an.dom)+'</td></tr><tr><td>Contradomínio</td><td>'+setStr(B)+'</td></tr><tr><td>Imagem</td><td>'+setStr(an.img)+'</td></tr>';
+  h+='<tr><td>É função?</td><td>'+yn(an.isF)+(an.isF?'':'<span class="dim"> — '+(an.missing.length?'o '+an.missing[0]+' não tem seta':'o '+an.multi[0]+' tem duas setas')+'</span>')+'</td></tr>';
+  if(an.isF)h+='<tr><td>Injetiva?</td><td>'+yn(an.inj)+'</td></tr><tr><td>Sobrejetiva?</td><td>'+yn(an.sur)+'</td></tr><tr><td>Bijetiva?</td><td>'+yn(an.bij)+'</td></tr>';
+  h+='<tr><td>Volta é função?</td><td>'+yn(ar.isF)+'</td></tr></table>';
+  return h;
+}
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>
