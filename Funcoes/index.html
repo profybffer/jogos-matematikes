@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forja das Funções · f(x)</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:120px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:90px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:36px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+div.tw{overflow-x:auto;max-width:100%}
+table.tb{border-collapse:collapse;margin:8px auto;font-size:1.05rem}
+table.tb td{border:1px solid var(--bd);padding:6px 8px;min-width:38px;text-align:center}
+table.tb td:first-child{color:var(--gold);font-weight:700;background:rgba(246,196,83,.08)}
+table.tb td.q{background:rgba(255,95,177,.18);color:var(--mg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips button{min-width:42px;height:42px;border-radius:10px;border:2px solid var(--bd);background:rgba(255,255,255,.05);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--cy);background:rgba(79,216,255,.18)}
+.fx{font-size:1.25rem;font-weight:700;margin:4px 0}
+input[type=range]{width:100%}
+sup{font-size:.7em}
+.gw{touch-action:pan-y}
+.zb{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.zb button{height:38px;min-width:48px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:var(--cy);font:inherit;font-weight:700;cursor:pointer}
+.zb span{min-width:40px;font-weight:700;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚙️ Forja das Funções</h1>
+<p class="sub">Matematkês · a máquina que, para cada x, entrega um único f(x)</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 a máquina de funções (entra x, sai f(x)) · 2 tabelas (x, f(x)) · 3 descobrir a regra pela tabela · 4 o gráfico e os pares ordenados · 5 testes da reta vertical (é função?) e da horizontal (é injetiva?) · 6 problemas da marcenaria · 7 desafio. Cada fase pede 5 acertos. Continuação natural do jogo "Pontes entre os Reinos" (diagramas de setas). O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function fm(n){return n<0?'−'+(-n):''+n}
+function coefS(a,sym){return a===1?sym:a===-1?'−'+sym:fm(a)+sym}
+function addS(b){return b>0?' + '+b:b<0?' − '+(-b):''}
+function bTerm(b){return b===0?'':b>0?' + '+(b===1?'x':b+'x'):' − '+(b===-1?'x':(-b)+'x')}
+function rhs(f){
+  const b=f.b||0;
+  switch(f.t){
+   case 'lin':return coefS(f.a,'x')+addS(f.b);
+   case 'quad':return coefS(f.a,'x<sup>2</sup>')+bTerm(b)+addS(f.c);
+   case 'abs':return coefS(f.a,'|x|')+addS(f.c);
+   case 'sqrt':return coefS(f.a,'√x')+addS(f.c);
+   case 'inv':return (f.a===1?'1/x':f.a===-1?'−1/x':fm(f.a)+'/x')+addS(f.c);
+   case 'exp':return (f.a===1?'':f.a===-1?'−':fm(f.a)+'·')+'2<sup>x</sup>'+addS(f.c);
+   default:return 'x<sup>3</sup>';
+  }
+}
+function fstr(f){return 'f(x) = '+rhs(f)}
+function ev(f,x){
+  switch(f.t){
+   case 'lin':return f.a*x+f.b;
+   case 'quad':return f.a*x*x+(f.b||0)*x+f.c;
+   case 'abs':return f.a*Math.abs(x)+f.c;
+   case 'sqrt':return x<0?NaN:f.a*Math.sqrt(x)+f.c;
+   case 'inv':return x===0?NaN:f.a/x+f.c;
+   case 'exp':return f.a*Math.pow(2,x)+f.c;
+   default:return x*x*x/(f.s||1);
+  }
+}
+function fmv(n){if(n===null||n===undefined||isNaN(n))return '—';if(Number.isInteger(n))return fm(n);return fm(Math.round(n*100)/100).replace('.',',')}
+function fkey(f){return f.t+'|'+(f.a)+'|'+(f.t==='lin'?f.b:f.c)}
+function mkLinPos(){return{t:'lin',a:ri(1,4),b:ri(0,5)}}
+function mkLin(){let a=0;while(a===0)a=ri(-4,4);return{t:'lin',a,b:ri(-6,6)}}
+function mkQuad(){return{t:'quad',a:pick([1,1,-1,2]),c:ri(-4,4)}}
+function parseNum(s){s=String(s).trim().replace('−','-').replace('–','-');if(!/^-?\d+$/.test(s))return NaN;return +s}
+// ---- desenhos ----
+let MU=0;
+function supTxt(t){return t.replace(/<sup>2<\/sup>/g,'²').replace(/<sup>3<\/sup>/g,'³').replace(/<sup>x<\/sup>/g,'ˣ')}
+function machine(f,xin,yout){
+  const u=++MU;
+  return '<svg viewBox="0 0 340 120" width="340" role="img" aria-label="máquina de função">'+
+  '<defs><marker id="mkm'+u+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f6c453"/></marker><marker id="mkn'+u+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4fd8ff"/></marker></defs>'+
+  '<line x1="8" y1="62" x2="96" y2="62" stroke="#f6c453" stroke-width="3" marker-end="url(#mkm'+u+')"/>'+
+  '<text x="52" y="46" text-anchor="middle" fill="#f6c453" font-weight="700" font-size="15">entra x = '+fm(xin)+'</text>'+
+  '<rect x="100" y="18" width="140" height="88" rx="16" fill="#12183a" stroke="#8f9ac8" stroke-width="2.5"/>'+
+  '<text x="170" y="42" text-anchor="middle" font-size="16" fill="#8f9ac8">⚙ máquina</text>'+
+  '<text x="170" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#e9ecff">'+supTxt(fstr(f).replace('f(x) = ',''))+'</text>'+
+  '<line x1="244" y1="62" x2="332" y2="62" stroke="#4fd8ff" stroke-width="3" marker-end="url(#mkn'+u+')"/>'+
+  '<text x="288" y="46" text-anchor="middle" fill="#4fd8ff" font-weight="700" font-size="15">sai f('+fm(xin)+')</text>'+
+  '<text x="288" y="90" text-anchor="middle" fill="#4fd8ff" font-weight="700" font-size="20">'+(yout===null||yout===undefined?'?':(isNaN(yout)?'∄':fmv(yout)))+'</text></svg>';
+}
+function tableHTML(xs,ys,qx,qy){
+  let h='<div class="tw"><table class="tb"><tr><td>x</td>'+xs.map((x,i)=>'<td'+(qx===i?' class="q"':'')+'>'+(qx===i?'?':fmv(x))+'</td>').join('')+'</tr><tr><td>f(x)</td>'+ys.map((y,i)=>'<td'+(qy===i?' class="q"':'')+'>'+(qy===i?'?':fmv(y))+'</td>').join('')+'</tr></table></div>';
+  return h;
+}
+function curveSegs(d,R){
+  const st=R/60;
+  function smp(fn,lo,hi){const seg=[];for(let x=lo;x<=hi+1e-9;x+=st){const y=fn(x);if(isFinite(y))seg.push([x,Math.max(-4*R,Math.min(4*R,y))])}return seg}
+  if(d.k==='circle'){const seg=[];for(let t=0;t<=Math.PI*2+1e-9;t+=0.05)seg.push([d.r*Math.cos(t),d.r*Math.sin(t)]);return[seg]}
+  if(d.k==='side'){const seg=[];for(let y=-R;y<=R+1e-9;y+=st)seg.push([y*y/2-3,y]);return[seg]}
+  if(d.k==='cub'){const sc=d.s||1;return[smp(x=>x*x*x/sc,-R,R)]}
+  const f=d.f;
+  if(f.t==='inv')return[smp(x=>ev(f,x),-R,-st/2),smp(x=>ev(f,x),st/2,R)];
+  if(f.t==='sqrt')return[smp(x=>ev(f,x),0,R)];
+  return[smp(x=>ev(f,x),-R,R)];
+}
+let GU=0;
+function grBody(o){
+  const R=o.rng||6,S=300,pad=14,cell=(S-2*pad)/(2*R),X=x=>S/2+x*cell,Y=y=>S/2-y*cell,u='c'+(++GU);
+  const tk=R<=6?1:R<=12?2:R<=24?4:8,inR=(x,y)=>Math.abs(x)<=R+1e-9&&Math.abs(y)<=R+1e-9;
+  let s='<svg viewBox="0 0 '+S+' '+S+'" width="300" role="img" aria-label="plano cartesiano" style="touch-action:pan-y"><defs><clipPath id="'+u+'"><rect x="'+pad+'" y="'+pad+'" width="'+(S-2*pad)+'" height="'+(S-2*pad)+'"/></clipPath></defs>';
+  for(let k=-R;k<=R;k++){if(k%tk!==0)continue;s+='<line x1="'+X(k)+'" y1="'+pad+'" x2="'+X(k)+'" y2="'+(S-pad)+'" stroke="#2a3566" stroke-width="'+(k===0?0:1)+'"/><line x1="'+pad+'" y1="'+Y(k)+'" x2="'+(S-pad)+'" y2="'+Y(k)+'" stroke="#2a3566" stroke-width="'+(k===0?0:1)+'"/>'}
+  s+='<line x1="'+pad+'" y1="'+Y(0)+'" x2="'+(S-pad)+'" y2="'+Y(0)+'" stroke="#c9d0ff" stroke-width="2"/><line x1="'+X(0)+'" y1="'+pad+'" x2="'+X(0)+'" y2="'+(S-pad)+'" stroke="#c9d0ff" stroke-width="2"/>';
+  for(let k=-R;k<=R;k++){if(k===0||k%tk!==0)continue;s+='<text x="'+X(k)+'" y="'+(Y(0)+11)+'" font-size="9" fill="#8f9ac8" text-anchor="middle">'+fm(k)+'</text><text x="'+(X(0)-4)+'" y="'+(Y(k)+3)+'" font-size="9" fill="#8f9ac8" text-anchor="end">'+fm(k)+'</text>'}
+  s+='<text x="'+(S-8)+'" y="'+(Y(0)-5)+'" font-size="12" fill="#c9d0ff" text-anchor="end">x</text><text x="'+(X(0)+8)+'" y="'+(pad+10)+'" font-size="12" fill="#c9d0ff">y</text>';
+  s+='<g clip-path="url(#'+u+')">';
+  (o.curves||[]).forEach(c=>{curveSegs(c.d,R).forEach(seg=>{if(seg.length>1)s+='<polyline fill="none" stroke="'+(c.c||'#4fd8ff')+'" stroke-width="3" points="'+seg.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')+'"/>'})});
+  if(o.vline!==undefined&&o.vline!==null)s+='<line x1="'+X(o.vline)+'" y1="'+pad+'" x2="'+X(o.vline)+'" y2="'+(S-pad)+'" stroke="#ff5fb1" stroke-width="2" stroke-dasharray="6 4"/>';
+  if(o.hline!==undefined&&o.hline!==null)s+='<line x1="'+pad+'" y1="'+Y(o.hline)+'" x2="'+(S-pad)+'" y2="'+Y(o.hline)+'" stroke="#ff5fb1" stroke-width="2" stroke-dasharray="6 4"/>';
+  (o.guides||[]).forEach(g=>{s+='<line x1="'+X(g.x)+'" y1="'+Y(0)+'" x2="'+X(g.x)+'" y2="'+Y(g.y)+'" stroke="#f6c453" stroke-dasharray="4 3"/><line x1="'+X(0)+'" y1="'+Y(g.y)+'" x2="'+X(g.x)+'" y2="'+Y(g.y)+'" stroke="#f6c453" stroke-dasharray="4 3"/>'});
+  s+='</g>';
+  (o.pts||[]).forEach(p=>{if(!inR(p.x,p.y))return;s+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(p.r||5.5)+'" fill="'+(p.c||'#ff5fb1')+'" stroke="#fff" stroke-width="1.5"/>'+(p.t?'<text x="'+(X(p.x)+8)+'" y="'+(Y(p.y)-8)+'" font-size="12" font-weight="700" fill="'+(p.c||'#ff5fb1')+'">'+p.t+'</text>':'')});
+  s+='</svg>';
+  if(o.zoom!==false)s+='<div class="zb"><button type="button" data-z="out" aria-label="afastar">🔍−</button><span>'+(R===6?'±6':'±'+R)+'</span><button type="button" data-z="in" aria-label="aproximar">🔍+</button><button type="button" data-z="reset" aria-label="voltar">↺</button></div>';
+  return s;
+}
+function gr(o){return '<div class="gw" data-spec="'+encodeURIComponent(JSON.stringify(o))+'">'+grBody(o)+'</div>'}
+function curveOf(f){return{d:{k:'f',f}}}
+function shapeCurve(sh){
+  if(sh.k==='circle')return{d:{k:'circle',r:sh.r}};
+  if(sh.k==='side')return{d:{k:'side'}};
+  return curveOf(sh.f)
+}
+const pstr=(x,y)=>'('+fmv(x)+', '+fmv(y)+')';
+function pairOpts(x,y,extra){
+  const c=[[x,y],[y,x],[x,-y],[-x,y],[x,y+1],[x+1,y],[x,y-1]],seen=new Set([x+','+y]),out=[[x,y]];
+  sh(c.slice(1)).forEach(p=>{const k=p[0]+','+p[1];if(!seen.has(k)&&out.length<4){seen.add(k);out.push(p)}});
+  return sh(out).map(p=>({h:pstr(p[0],p[1]),key:p[0]+','+p[1]}));
+}
+function ruleOpts(f){
+  const L=[f],seen=new Set([fkey(f)]);
+  function add(g){const k=fkey(g);if(!seen.has(k)&&L.length<4){seen.add(k);L.push(g)}}
+  const sw=f.t==='lin'?{t:'lin',a:f.b,b:f.a}:null;
+  const cand=f.t==='lin'?[{t:'lin',a:f.a+pick([1,-1]),b:f.b},{t:'lin',a:f.a,b:f.b+pick([1,-1,2,-2])},{t:'lin',a:-f.a,b:f.b},sw,{t:'lin',a:f.a+pick([1,-1]),b:f.b+pick([1,-1])}]:
+   [{t:'quad',a:f.a+pick([1,-1]),c:f.c},{t:'quad',a:f.a,c:f.c+pick([1,-1,2,-2])},{t:'quad',a:-f.a,c:f.c},{t:'lin',a:f.a,b:f.c},{t:'quad',a:f.a,c:-f.c}];
+  sh(cand).forEach(c=>{if(c&&c.a!==0)add(c)});
+  let g=0;while(L.length<4&&g++<30)add(f.t==='lin'?{t:'lin',a:ri(-4,4)||1,b:ri(-6,6)}:{t:'quad',a:pick([1,-1,2,3]),c:ri(-4,4)});
+  return sh(L).map(g=>({h:fstr(g),key:fkey(g)}));
+}
+function inRange(y){return y>=-6&&y<=6}
+// ---- níveis ----
+const CTX=[
+ {fix:'entrega',unit:'cadeira',f:(a,b)=>'Uma marcenaria cobra R$ '+b+' de entrega mais R$ '+a+' por cadeira. O preço total é f(x) = '+a+'x + '+b+', com x = número de cadeiras.',val:n=>'Qual é o preço de '+n+' cadeiras?',inv:t=>'Quantas cadeiras dá para comprar com R$ '+t+' exatos?'},
+ {fix:'bandeirada',unit:'km',f:(a,b)=>'Um táxi cobra R$ '+b+' de bandeirada mais R$ '+a+' por km rodado. O preço é f(x) = '+a+'x + '+b+', com x = km.',val:n=>'Quanto custa uma corrida de '+n+' km?',inv:t=>'Com R$ '+t+', quantos km dá para rodar (preço exato)?'},
+ {fix:'frete',unit:'tábua',f:(a,b)=>'Uma loja vende tábuas a R$ '+a+' cada e cobra R$ '+b+' de frete. O total é f(x) = '+a+'x + '+b+', com x = número de tábuas.',val:n=>'Quanto custa comprar '+n+' tábuas?',inv:t=>'Quantas tábuas dá para comprar com R$ '+t+' exatos?'}
+];
+const LEVELS=[
+ {id:'1.1',ph:'1 · A máquina',rule:'A máquina recebe x, aplica a regra e entrega f(x). Troque x pelo número e calcule.',
+  g(){const f=mkLinPos(),x=ri(0,6),y=ev(f,x);
+   return{type:'num',stage:machine(f,x,null),q:'Entra <b>x = '+x+'</b>. Quanto vale <b>f('+x+')</b>?',ans:y,why:'f('+x+') = '+f.a+'·'+x+(f.b?' + '+f.b:'')+' = '+y+'. Substituímos o x pelo número e fizemos a conta.',after:machine(f,x,y)}}},
+ {id:'1.2',ph:'1 · A máquina',rule:'Com x negativo, use parênteses: a·(−2) é negativo se a é positivo. Cuidado com os sinais!',
+  g(){const f=mkLin(),x=ri(-5,5),y=ev(f,x);
+   return{type:'num',stage:machine(f,x,null),q:'Entra <b>x = '+fm(x)+'</b>. Quanto vale <b>f('+fm(x)+')</b>?',ans:y,why:'f('+fm(x)+') = '+f.a+'·('+fm(x)+')'+addS(f.b)+' = '+fm(f.a*x)+addS(f.b)+' = '+fm(y)+'.',after:machine(f,x,y)}}},
+ {id:'1.3',ph:'1 · A máquina',rule:'Com x², eleva-se ao quadrado ANTES de multiplicar: (−3)² = 9, mas −3² = −9.',
+  g(){const f=mkQuad(),x=ri(-4,4),y=ev(f,x);
+   return{type:'num',stage:machine(f,x,null),q:'Entra <b>x = '+fm(x)+'</b>. Quanto vale <b>f('+fm(x)+')</b>?',ans:y,why:'x² = ('+fm(x)+')² = '+(x*x)+'. Depois: '+f.a+'·'+(x*x)+addS(f.c)+' = '+fm(y)+'. Entradas opostas (x e −x) dão a mesma saída.',after:machine(f,x,y)}}},
+ {id:'2.1',ph:'2 · Tabelas (x, f(x))',rule:'Cada coluna da tabela é um par (x, f(x)): uma entrada e a sua saída.',
+  g(){const f=pick([mkLin,mkLinPos,mkQuad])(),s=ri(-3,0),xs=[s,s+1,s+2,s+3,s+4],ys=xs.map(x=>ev(f,x)),k=ri(0,4);
+   return{type:'num',stage:'<div class="fx">'+fstr(f)+'</div>'+tableHTML(xs,ys,null,k),q:'Complete a tabela: qual é o valor que falta em f(x)?',ans:ys[k],why:'Para x = '+fm(xs[k])+': '+fstr(f).replace('f(x) = ','').replace(/<sup>2<\/sup>/,'²')+' → f('+fm(xs[k])+') = '+fm(ys[k])+'.',after:tableHTML(xs,ys)}}},
+ {id:'2.2',ph:'2 · Tabelas (x, f(x))',rule:'Agora ao contrário: conhecemos a saída f(x) e queremos descobrir qual x a produziu.',
+  g(){const f=mkLin(),s=ri(-3,0),xs=[s,s+1,s+2,s+3],ys=xs.map(x=>ev(f,x)),k=ri(0,3);
+   return{type:'num',stage:'<div class="fx">'+fstr(f)+'</div>'+tableHTML(xs,ys,k,null),q:'Qual x produz f(x) = <b>'+fm(ys[k])+'</b>?',ans:xs[k],why:'Queremos '+f.a+'x'+addS(f.b)+' = '+fm(ys[k])+' → '+f.a+'x = '+fm(ys[k]-f.b)+' → x = '+fm(xs[k])+'.',after:tableHTML(xs,ys)}}},
+ {id:'2.3',ph:'2 · Tabelas (x, f(x))',rule:'Observe a tabela: quando x sobe 1, quanto f(x) muda? Em f(x) = ax + b, muda sempre a.',
+  g(){const f=mkLin(),s=ri(-2,1),xs=[s,s+1,s+2,s+3],ys=xs.map(x=>ev(f,x)),k=ri(1,3);
+   const shown=ys.slice();
+   return{type:'num',stage:tableHTML(xs,shown,null,k)+'<div class="note">Dica: veja de quanto em quanto f(x) varia na tabela.</div>',q:'Sem a regra: qual é o valor que falta em f(x)?',ans:ys[k],why:'A cada +1 em x, f(x) muda '+fm(f.a)+'. Logo o valor que falta é '+fm(ys[k])+'. (Essa variação constante é o "a" da regra ax + b.)',after:tableHTML(xs,ys)}}},
+ {id:'3.1',ph:'3 · Descobrir a regra',rule:'Com x = 0 a tabela entrega o b direto: f(0) = b. Depois descubra o a pela variação.',
+  g(){const f=mkLin(),xs=[0,1,2,3],ys=xs.map(x=>ev(f,x));
+   return{type:'opt',stage:tableHTML(xs,ys),q:'Qual é a regra dessa função?',opts:ruleOpts(f),ans:fkey(f),why:'f(0) = '+fm(f.b)+', então b = '+fm(f.b)+'. De x = 0 para 1, f(x) muda '+fm(f.a)+', então a = '+fm(f.a)+'. Regra: '+fstr(f)+'.'}}},
+ {id:'3.2',ph:'3 · Descobrir a regra',rule:'Sem o x = 0: ache o a pela variação e depois use um ponto para achar o b.',
+  g(){const f=mkLin(),s=ri(1,3),xs=[s,s+1,s+2,s+3],ys=xs.map(x=>ev(f,x));
+   return{type:'opt',stage:tableHTML(xs,ys),q:'Qual é a regra dessa função?',opts:ruleOpts(f),ans:fkey(f),why:'Variação por +1 em x: a = '+fm(f.a)+'. Com x = '+xs[0]+': '+fm(f.a)+'·'+xs[0]+' + b = '+fm(ys[0])+' → b = '+fm(f.b)+'. Regra: '+fstr(f)+'.'}}},
+ {id:'3.3',ph:'3 · Descobrir a regra',rule:'Nem toda função é uma reta! Se f(−x) = f(x), desconfie de x².',
+  g(){const f=pick([mkQuad,mkLin])(),xs=[-2,-1,0,1,2],ys=xs.map(x=>ev(f,x));
+   return{type:'opt',stage:tableHTML(xs,ys),q:'Qual é a regra dessa função?',opts:ruleOpts(f),ans:fkey(f),why:f.t==='quad'?'f(−1) = f(1) e f(−2) = f(2): saídas repetidas para entradas opostas indicam x². f(0) = '+fm(f.c)+' dá o termo solto. Regra: '+fstr(f)+'.':'f(0) = '+fm(f.b)+' e a cada +1 em x, f(x) muda '+fm(f.a)+'. Regra: '+fstr(f)+'.'}}},
+ {id:'4.1',ph:'4 · O gráfico',rule:'Cada coluna da tabela vira um ponto (x, f(x)): x na horizontal, f(x) na vertical.',
+  g(){let f,x,y;for(let t=0;t<200;t++){f=pick([mkLin,mkQuad])();x=ri(-4,4);y=ev(f,x);if(inRange(y)&&inRange(x))break}
+   return{type:'opt',stage:gr({curves:[curveOf(f)],pts:[{x,y}]}),q:'Qual é o par ordenado do <b>ponto rosa</b>?',opts:pairOpts(x,y),ans:x+','+y,why:'O ponto está em x = '+fm(x)+' (horizontal) e y = '+fm(y)+' (vertical): '+pstr(x,y)+'. Primeiro o x, depois o y — como na seta (de onde sai, onde chega).',after:gr({curves:[curveOf(f)],pts:[{x,y,t:pstr(x,y)}],guides:[{x,y}]})}}},
+ {id:'4.2',ph:'4 · O gráfico',rule:'Um ponto está no gráfico de f quando y = f(x). Calcule f(x) e confira.',
+  g(){let f,x,y;for(let t=0;t<200;t++){f=pick([mkLin,mkQuad])();x=ri(-4,4);y=ev(f,x);if(inRange(y))break}
+   return{type:'opt',stage:'<div class="fx">'+fstr(f)+'</div>'+gr({}),q:'Qual destes pontos pertence ao gráfico de f?',opts:pairOpts(x,y),ans:x+','+y,why:'f('+fm(x)+') = '+fm(y)+', então o ponto '+pstr(x,y)+' está no gráfico. Os outros têm y diferente de f(x).',after:gr({curves:[curveOf(f)],pts:[{x,y,t:pstr(x,y)}],guides:[{x,y}]})}}},
+ {id:'4.3',ph:'4 · O gráfico',rule:'Para ler f(x₀) no gráfico: suba (ou desça) da posição x₀ até a curva e leia a altura.',
+  g(){let f,x,y;for(let t=0;t<300;t++){f=pick([mkLin,mkQuad])();x=ri(-4,4);y=ev(f,x);if(inRange(y)&&x!==0)break}
+   return{type:'num',stage:gr({curves:[curveOf(f)]}),q:'Pelo gráfico, quanto vale <b>f('+fm(x)+')</b>?',ans:y,why:'Em x = '+fm(x)+' a curva está na altura '+fm(y)+': f('+fm(x)+') = '+fm(y)+'.',after:gr({curves:[curveOf(f)],pts:[{x,y,t:pstr(x,y)}],guides:[{x,y}]})}}},
+ {id:'5.1',ph:'5 · É função? (reta vertical)',rule:'Teste da reta vertical: se alguma reta vertical corta a figura em DOIS pontos, há um x com dois y: não é função.',
+  g(){const shapes=[
+    {k:'line',f:mkLin(),fun:true},{k:'par',f:mkQuad(),fun:true},{k:'circle',r:ri(3,5),fun:false},{k:'side',fun:false}];
+   const s=pick(shapes);let k,cuts;
+   if(s.k==='circle'){k=ri(-(s.r-1),s.r-1);cuts=2}else if(s.k==='side'){k=ri(-2,4);cuts=2}else{k=ri(-3,3);cuts=1}
+   const cv=shapeCurve(s);
+   const dots=[];if(s.k==='circle'){const h=Math.sqrt(s.r*s.r-k*k);dots.push({x:k,y:h},{x:k,y:-h})}else if(s.k==='side'){const h=Math.sqrt(2*(k+3));dots.push({x:k,y:h},{x:k,y:-h})}else dots.push({x:k,y:ev(s.f,k)});
+   return{type:'opt',stage:gr({curves:[cv]}),q:'Essa figura é o gráfico de uma <b>função</b> de x?',opts:[{h:'✔ Sim, é função',key:'S'},{h:'✖ Não é função',key:'N'}],ans:s.fun?'S':'N',
+    why:s.fun?'Toda reta vertical corta a figura em um único ponto: cada x tem um só y. É função!':'Uma reta vertical corta a figura em dois pontos: o mesmo x teria dois valores de y. NÃO é função (lembra o elemento com duas setas).',after:gr({curves:[cv],vline:k,pts:dots.filter(d=>inRange(d.y)).map(d=>({x:d.x,y:d.y,c:'#f6c453'}))})}}},
+ {id:'5.2',ph:'5 · Injetiva? (reta horizontal)',rule:'Teste da reta horizontal: se alguma reta horizontal corta o gráfico duas vezes, dois x diferentes dão o mesmo y: não é injetiva.',
+  g(){const t=pick(['line','par','cub']);let f,inj,h,dots=[];
+   if(t==='line'){f=mkLin();inj=true;const x0=ri(-3,3);h=ev(f,x0);dots=[{x:x0,y:h}]}
+   else if(t==='par'){f=mkQuad();inj=false;const x0=ri(1,3);h=ev(f,x0);dots=[{x:x0,y:h},{x:-x0,y:h}]}
+   else{f={t:'cub'};inj=true;const x0=ri(-2,2);h=x0*x0*x0;dots=[{x:x0,y:h}]}
+   const fn=f.t==='cub'?{d:{k:'cub',s:2}}:curveOf(f);
+   if(f.t==='cub'){h=dots[0].x**3/2;dots[0].y=h}
+   if(!inRange(h)){return LEVELS.find(l=>l.id==='5.2').g()}
+   return{type:'opt',stage:gr({curves:[fn]}),q:'Essa função é <b>injetiva</b>?',opts:YN(),ans:inj?'S':'N',
+    why:inj?'Nenhuma reta horizontal corta duas vezes: cada y vem de um único x. É injetiva.':'Uma reta horizontal corta o gráfico em dois pontos: dois x diferentes (opostos) dão o mesmo y. NÃO é injetiva.',after:gr({curves:[fn],hline:h,pts:dots.map(d=>({x:d.x,y:d.y,c:'#f6c453'}))})}}},
+ {id:'6.1',ph:'6 · Problemas da marcenaria',rule:'Entrada = quantidade; saída = preço. Substitua x pela quantidade.',
+  g(){const c=pick(CTX),a=ri(4,20),b=ri(10,60),n=ri(2,9),y=a*n+b;
+   return{type:'num',stage:'<div class="note">'+c.f(a,b)+'</div>',q:c.val(n),ans:y,why:'f('+n+') = '+a+'·'+n+' + '+b+' = '+y+'.'}}},
+ {id:'6.2',ph:'6 · Problemas da marcenaria',rule:'Agora o preço é conhecido: resolva a·x + b = preço para achar x.',
+  g(){const c=pick(CTX),a=ri(4,20),b=ri(10,60),n=ri(2,9),t=a*n+b;
+   return{type:'num',stage:'<div class="note">'+c.f(a,b)+'</div>',q:c.inv(t),ans:n,why:a+'x + '+b+' = '+t+' → '+a+'x = '+(t-b)+' → x = '+n+'.'}}},
+ {id:'7',ph:'7 · Desafio final',rule:'Misture tudo o que a forja ensinou.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+function YN(){return [{h:'✔ Sim',key:'S'},{h:'✖ Não',key:'N'}]}
+//#GEN-END
+const NEED=5;
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('forjaFuncoes')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('forjaFuncoes',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Forja</button>';
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const v=parseNum($('inp').value||'');if(isNaN(v))return;ok=(v===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Forja concluída!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. ----------
+const PRE=[{n:'2x + 1',f:{t:'lin',a:2,b:1}},{n:'−x + 3',f:{t:'lin',a:-1,b:3}},{n:'x² − 1',f:{t:'quad',a:1,c:-1}},{n:'x² − 2x − 3',f:{t:'quad',a:1,b:-2,c:-3}}];
+let dp=0,dx=2,dvis=[2],dcurve=false;
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: a máquina de funções</div>'+
+  '<p style="margin:6px 0">Uma <b>função</b> é uma máquina com uma regra: para <b>cada</b> entrada <b>x</b> ela entrega <b>uma única</b> saída <b>f(x)</b>. É a mesma ideia das setas dos reinos: de cada x sai exatamente uma seta.</p>'+
+  '<div class="row" id="dpre"></div><div class="demo" id="dmach"></div><div class="chips" id="dchips"></div>'+
+  '<div class="row"><button class="b o sm" id="dall" type="button">Todos</button><button class="b o sm" id="dclr" type="button">Limpar</button><button class="b o sm" id="dcur" type="button">Mostrar a curva</button></div>'+
+  '<div id="dtab"></div><div class="demo" id="dgraph"></div>'+
+  '<div class="note">Toque em um número para enviá-lo pela máquina. Cada envio acrescenta uma coluna na <b>tabela (x, f(x))</b> e um <b>ponto</b> no gráfico. Com muitos pontos, aparece a curva da função.</div>';
+  const pre=$('dpre');PRE.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='b o sm'+(i===dp?' on':'');b.textContent='f(x) = '+p.n;b.onclick=()=>{dp=i;dvis=[dx];defDraw()};pre.appendChild(b)});
+  const ch=$('dchips');for(let x=-5;x<=5;x++){const b=document.createElement('button');b.type='button';b.setAttribute('data-x',x);b.textContent=fm(x);b.onclick=()=>{dx=x;const i=dvis.indexOf(x);if(i<0)dvis.push(x);defDraw()};ch.appendChild(b)}
+  $('dall').onclick=()=>{dvis=[-5,-4,-3,-2,-1,0,1,2,3,4,5];defDraw()};
+  $('dclr').onclick=()=>{dvis=[];defDraw()};
+  $('dcur').onclick=()=>{dcurve=!dcurve;defDraw()};
+  defDraw();
+}
+function defDraw(){
+  const f=PRE[dp].f;
+  $('dpre').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===dp));
+  $('dchips').querySelectorAll('button').forEach(b=>{const x=+b.getAttribute('data-x');b.classList.toggle('on',dvis.includes(x))});
+  $('dcur').classList.toggle('on',dcurve);
+  $('dmach').innerHTML=machine(f,dx,ev(f,dx));
+  const xs=dvis.slice().sort((a,b)=>a-b),ys=xs.map(x=>ev(f,x));
+  $('dtab').innerHTML=xs.length?tableHTML(xs,ys):'<div class="dim" style="color:var(--mut)">Tabela vazia: envie um número pela máquina.</div>';
+  $('dgraph').innerHTML=gr({curves:dcurve?[curveOf(f)]:[],pts:xs.filter(x=>inRange(ev(f,x))).map(x=>({x,y:ev(f,x),c:x===dx?'#f6c453':'#ff5fb1'}))});
+}
+// ---------- Forja (laboratório) ----------
+const FT=[['lin','ax + b'],['quad','ax² + bx + c'],['abs','a|x| + c'],['sqrt','a√x + c'],['inv','a/x + c'],['exp','a·2ˣ + c'],['cub','x³']];
+const TIPS={
+ lin:'Reta: <b>a</b> é a inclinação (quanto f(x) muda quando x sobe 1) e <b>b</b> é f(0), onde a reta corta o eixo y.',
+ quad:'Parábola: <b>a</b> &gt; 0 abre para cima, a &lt; 0 para baixo. <b>c</b> é f(0). O <b>b</b> desloca o vértice.',
+ abs:'Módulo: forma de V. O vértice fica em (0, c) e as duas metades são simétricas.',
+ sqrt:'Raiz: só existe para x ≥ 0 (esse é o domínio). Para x &lt; 0 a máquina mostra ∄ (não existe).',
+ inv:'Inverso: só existe para x ≠ 0. O gráfico tem dois ramos e nunca toca o eixo y.',
+ exp:'Exponencial: o valor dobra a cada +1 em x. Para a &gt; 0 e c = 0, f(x) fica sempre positivo.',
+ cub:'Cúbica: passa pela origem e é "crescente" o tempo todo: duas entradas diferentes nunca dão a mesma saída.'
+};
+let lt='lin',la=2,lq=0,lc=1,lx=1;
+function labF(){const a=la===0?1:la;
+  switch(lt){case 'lin':return{t:'lin',a,b:lc};case 'quad':return{t:'quad',a,b:lq,c:lc};case 'cub':return{t:'cub'};default:return{t:lt,a,c:lc}}}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Forja: monte a sua função</div>'+
+  '<div class="row" id="ltype"></div>'+
+  '<div class="step" id="sa"><b>a</b><button data-p="a-" type="button">−</button><span id="va"></span><button data-p="a+" type="button">+</button></div>'+
+  '<div class="step" id="sq"><b>b</b><button data-p="q-" type="button">−</button><span id="vq"></span><button data-p="q+" type="button">+</button></div>'+
+  '<div class="step" id="sb"><b id="bl">b</b><button data-p="c-" type="button">−</button><span id="vb"></span><button data-p="c+" type="button">+</button></div>'+
+  '<div class="step"><b>testar x</b><input type="range" id="rx" min="-6" max="6" step="1" style="flex:1;min-width:140px"><span id="vx"></span></div>'+
+  '<div class="note" id="ltip"></div><div class="demo" id="lm"></div><div id="lt"></div><div class="demo" id="lg"></div>';
+  const tp=$('ltype');FT.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.setAttribute('data-t',p[0]);b.textContent=p[1];b.onclick=()=>{lt=p[0];labDraw()};tp.appendChild(b)});
+  S.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.getAttribute('data-p');
+    if(p==='a+'){la=la===-1?1:Math.min(4,la+1)}
+    if(p==='a-'){la=la===1?-1:Math.max(-4,la-1)}
+    if(p==='q+')lq=Math.min(6,lq+1);if(p==='q-')lq=Math.max(-6,lq-1);
+    if(p==='c+')lc=Math.min(6,lc+1);if(p==='c-')lc=Math.max(-6,lc-1);labDraw()});
+  $('rx').value=lx;$('rx').oninput=()=>{lx=+$('rx').value;labDraw()};
+  labDraw();
+}
+function labDraw(){
+  const f=labF();
+  $('ltype').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-t')===lt));
+  $('sa').style.display=lt==='cub'?'none':'';$('sq').style.display=lt==='quad'?'':'none';$('sb').style.display=lt==='cub'?'none':'';
+  $('bl').textContent=lt==='lin'?'b':'c';
+  $('va').textContent=fm(la===0?1:la);$('vq').textContent=fm(lq);$('vb').textContent=fm(lc);$('vx').textContent=fm(lx);
+  const xs=[-3,-2,-1,0,1,2,3],ys=xs.map(x=>ev(f,x)),y=ev(f,lx);
+  let tip=TIPS[lt];
+  if(lt==='quad'){const a=f.a,xv=-f.b/(2*a),yv=f.c-f.b*f.b/(4*a);tip+='<br>Vértice: <b>('+fmv(xv)+', '+fmv(yv)+')</b>.'}
+  if(lt==='abs')tip+=' Vértice: <b>(0, '+fm(f.c)+')</b>.';
+  $('ltip').innerHTML=tip;
+  $('lm').innerHTML=machine(f,lx,y);
+  $('lt').innerHTML=tableHTML(xs,ys);
+  const pts=(isNaN(y)?[]:[{x:lx,y:y,c:'#f6c453',t:pstr(lx,Math.round(y*100)/100)}]);
+  $('lg').innerHTML=gr({curves:[curveOf(f)],pts:pts,guides:isNaN(y)?[]:[{x:lx,y}]});
+}
+
+// ---------- zoom dos gráficos ----------
+const ZS=[2,3,4,6,9,12,18,24];
+function zoomGw(gw,dir){
+  let spec;try{spec=JSON.parse(decodeURIComponent(gw.getAttribute('data-spec')))}catch(e){return}
+  let i=ZS.indexOf(spec.rng||6);if(i<0)i=3;
+  if(dir==='reset')i=3;else i=Math.max(0,Math.min(ZS.length-1,i+(dir==='in'?-1:1)));
+  spec.rng=ZS[i];gw.setAttribute('data-spec',encodeURIComponent(JSON.stringify(spec)));gw.innerHTML=grBody(spec);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.zb button');if(!b)return;const gw=b.closest('.gw');if(gw)zoomGw(gw,b.getAttribute('data-z'))});
+const PT={};let pinchBase=0,pinchGw=null;
+document.addEventListener('pointerdown',e=>{const gw=e.target.closest('.gw');if(!gw)return;PT[e.pointerId]={x:e.clientX,y:e.clientY,gw};
+  const ks=Object.keys(PT);if(ks.length===2){const a=PT[ks[0]],c=PT[ks[1]];pinchBase=Math.hypot(a.x-c.x,a.y-c.y);pinchGw=gw}});
+document.addEventListener('pointermove',e=>{if(!PT[e.pointerId])return;PT[e.pointerId].x=e.clientX;PT[e.pointerId].y=e.clientY;
+  const ks=Object.keys(PT);if(ks.length!==2||!pinchBase||!pinchGw)return;
+  const a=PT[ks[0]],c=PT[ks[1]],d=Math.hypot(a.x-c.x,a.y-c.y);
+  if(d/pinchBase>1.3){zoomGw(pinchGw,'in');pinchBase=d}else if(d/pinchBase<0.77){zoomGw(pinchGw,'out');pinchBase=d}});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{delete PT[e.pointerId];if(Object.keys(PT).length<2){pinchBase=0;pinchGw=null}}));
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>
