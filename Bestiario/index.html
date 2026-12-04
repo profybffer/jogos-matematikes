@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bestiário das Funções · f(x)</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:120px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:90px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:36px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+div.tw{overflow-x:auto;max-width:100%}
+table.tb{border-collapse:collapse;margin:8px auto;font-size:1.05rem}
+table.tb td{border:1px solid var(--bd);padding:6px 8px;min-width:38px;text-align:center}
+table.tb td:first-child{color:var(--gold);font-weight:700;background:rgba(246,196,83,.08)}
+table.pr{width:100%;font-size:.95rem}table.pr td{text-align:left!important}table.pr td:last-child{background:none!important;color:var(--tx,#e9ecff);font-weight:400}table.tb td.q{background:rgba(255,95,177,.18);color:var(--mg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips button{min-width:42px;height:42px;border-radius:10px;border:2px solid var(--bd);background:rgba(255,255,255,.05);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--cy);background:rgba(79,216,255,.18)}
+.fx{font-size:1.25rem;font-weight:700;margin:4px 0}
+input[type=range]{width:100%}
+sup{font-size:.7em}
+.gw{touch-action:pan-y}
+.zb{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.zb button{height:38px;min-width:48px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:var(--cy);font:inherit;font-weight:700;cursor:pointer}
+.zb span{min-width:40px;font-weight:700;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🐉 Bestiário das Funções</h1>
+<p class="sub">Matematkês · conheça as famílias de funções, seus gráficos e seus segredos</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 reconhecer a família pelo gráfico (afim, quadrática, módulo, raiz, exponencial, inverso) · 2 domínio e imagem · 3 raízes e vértice · 4 crescimento e decrescimento · 5 descobrir a regra por pontos e tabelas · 6 desafio. Cada fase pede 5 acertos. Continuação do jogo "Forja das Funções". O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function fm(n){return n<0?'−'+(-n):''+n}
+function coefS(a,sym){return a===1?sym:a===-1?'−'+sym:fm(a)+sym}
+function addS(b){return b>0?' + '+b:b<0?' − '+(-b):''}
+function bTerm(b){return b===0?'':b>0?' + '+(b===1?'x':b+'x'):' − '+(b===-1?'x':(-b)+'x')}
+function rhs(f){
+  const b=f.b||0,k=f.k||0;
+  const inner=k===0?'x':(k>0?'(x − '+k+')':'(x + '+(-k)+')');
+  switch(f.t){
+   case 'lin':return f.a===0?fm(f.b):coefS(f.a,'x')+addS(f.b);
+   case 'quad':return coefS(f.a,'x<sup>2</sup>')+bTerm(b)+addS(f.c);
+   case 'abs':return coefS(f.a,'|x|')+addS(f.c);
+   case 'sqrt':return coefS(f.a,'√'+inner)+addS(f.c);
+   case 'inv':return (f.a===1?'1':f.a===-1?'−1':fm(f.a))+'/'+inner+addS(f.c);
+   case 'exp':return (f.a===1?'':f.a===-1?'−':fm(f.a)+'·')+'2<sup>x</sup>'+addS(f.c);
+   default:return 'x<sup>3</sup>';
+  }
+}
+function fstr(f){return 'f(x) = '+rhs(f)}
+function ev(f,x){
+  const k=f.k||0;
+  switch(f.t){
+   case 'lin':return f.a*x+f.b;
+   case 'quad':return f.a*x*x+(f.b||0)*x+f.c;
+   case 'abs':return f.a*Math.abs(x)+f.c;
+   case 'sqrt':return x<k?NaN:f.a*Math.sqrt(x-k)+f.c;
+   case 'inv':return x===k?NaN:f.a/(x-k)+f.c;
+   case 'exp':return f.a*Math.pow(2,x)+f.c;
+   default:return x*x*x/(f.s||1);
+  }
+}
+function fmv(n){if(n===null||n===undefined||isNaN(n))return '—';if(Number.isInteger(n))return fm(n);return fm(Math.round(n*100)/100).replace('.',',')}
+
+function parseNum(s){s=String(s).trim().replace('−','-').replace('–','-');if(!/^-?\d+$/.test(s))return NaN;return +s}
+// ---- desenhos ----
+let MU=0;
+function supTxt(t){return t.replace(/<sup>2<\/sup>/g,'²').replace(/<sup>3<\/sup>/g,'³').replace(/<sup>x<\/sup>/g,'ˣ')}
+function machine(f,xin,yout){
+  const u=++MU;
+  return '<svg viewBox="0 0 340 120" width="340" role="img" aria-label="máquina de função">'+
+  '<defs><marker id="mkm'+u+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f6c453"/></marker><marker id="mkn'+u+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4fd8ff"/></marker></defs>'+
+  '<line x1="8" y1="62" x2="96" y2="62" stroke="#f6c453" stroke-width="3" marker-end="url(#mkm'+u+')"/>'+
+  '<text x="52" y="46" text-anchor="middle" fill="#f6c453" font-weight="700" font-size="15">entra x = '+fm(xin)+'</text>'+
+  '<rect x="100" y="18" width="140" height="88" rx="16" fill="#12183a" stroke="#8f9ac8" stroke-width="2.5"/>'+
+  '<text x="170" y="42" text-anchor="middle" font-size="16" fill="#8f9ac8">⚙ máquina</text>'+
+  '<text x="170" y="80" text-anchor="middle" font-size="'+(fstr(f).length>20?13:17)+'" font-weight="700" fill="#e9ecff">'+supTxt(fstr(f).replace('f(x) = ',''))+'</text>'+
+  '<line x1="244" y1="62" x2="332" y2="62" stroke="#4fd8ff" stroke-width="3" marker-end="url(#mkn'+u+')"/>'+
+  '<text x="288" y="46" text-anchor="middle" fill="#4fd8ff" font-weight="700" font-size="15">sai f('+fm(xin)+')</text>'+
+  '<text x="288" y="90" text-anchor="middle" fill="#4fd8ff" font-weight="700" font-size="20">'+(yout===null||yout===undefined?'?':(isNaN(yout)?'∄':fmv(yout)))+'</text></svg>';
+}
+function tableHTML(xs,ys,qx,qy){
+  let h='<div class="tw"><table class="tb"><tr><td>x</td>'+xs.map((x,i)=>'<td'+(qx===i?' class="q"':'')+'>'+(qx===i?'?':fmv(x))+'</td>').join('')+'</tr><tr><td>f(x)</td>'+ys.map((y,i)=>'<td'+(qy===i?' class="q"':'')+'>'+(qy===i?'?':fmv(y))+'</td>').join('')+'</tr></table></div>';
+  return h;
+}
+function curveSegs(d,R){
+  const st=R/60;
+  function smp(fn,lo,hi,s){s=s||st;const seg=[];if(hi<lo)return seg;for(let x=lo;x<=hi+1e-9;x+=s){const y=fn(x);if(isFinite(y))seg.push([x,Math.max(-4*R,Math.min(4*R,y))])}const y=fn(hi);if(isFinite(y))seg.push([hi,Math.max(-4*R,Math.min(4*R,y))]);return seg}
+  const f=d.f,k=f.k||0;
+  if(f.t==='inv')return[smp(x=>ev(f,x),-R,k-0.03,st/3),smp(x=>ev(f,x),k+0.03,R,st/3)];
+  if(f.t==='sqrt'){const seg=[],tm=Math.sqrt(Math.max(0,R-k));for(let i=0;i<=90;i++){const t=tm*i/90,x=k+t*t,y=ev(f,x);if(isFinite(y))seg.push([x,Math.max(-4*R,Math.min(4*R,y))])}return[seg]}
+  return[smp(x=>ev(f,x),-R,R)];
+}
+let GU=0;
+function grBody(o){
+  const R=o.rng||6,S=300,pad=14,cell=(S-2*pad)/(2*R),X=x=>S/2+x*cell,Y=y=>S/2-y*cell,u='c'+(++GU);
+  const tk=R<=6?1:R<=12?2:R<=24?4:8,inR=(x,y)=>Math.abs(x)<=R+1e-9&&Math.abs(y)<=R+1e-9;
+  let s='<svg viewBox="0 0 '+S+' '+S+'" width="300" role="img" aria-label="plano cartesiano" style="touch-action:pan-y"><defs><clipPath id="'+u+'"><rect x="'+pad+'" y="'+pad+'" width="'+(S-2*pad)+'" height="'+(S-2*pad)+'"/></clipPath></defs>';
+  for(let k=-R;k<=R;k++){if(k%tk!==0)continue;s+='<line x1="'+X(k)+'" y1="'+pad+'" x2="'+X(k)+'" y2="'+(S-pad)+'" stroke="#2a3566" stroke-width="'+(k===0?0:1)+'"/><line x1="'+pad+'" y1="'+Y(k)+'" x2="'+(S-pad)+'" y2="'+Y(k)+'" stroke="#2a3566" stroke-width="'+(k===0?0:1)+'"/>'}
+  s+='<line x1="'+pad+'" y1="'+Y(0)+'" x2="'+(S-pad)+'" y2="'+Y(0)+'" stroke="#c9d0ff" stroke-width="2"/><line x1="'+X(0)+'" y1="'+pad+'" x2="'+X(0)+'" y2="'+(S-pad)+'" stroke="#c9d0ff" stroke-width="2"/>';
+  for(let k=-R;k<=R;k++){if(k===0||k%tk!==0)continue;s+='<text x="'+X(k)+'" y="'+(Y(0)+11)+'" font-size="9" fill="#8f9ac8" text-anchor="middle">'+fm(k)+'</text><text x="'+(X(0)-4)+'" y="'+(Y(k)+3)+'" font-size="9" fill="#8f9ac8" text-anchor="end">'+fm(k)+'</text>'}
+  s+='<text x="'+(S-8)+'" y="'+(Y(0)-5)+'" font-size="12" fill="#c9d0ff" text-anchor="end">x</text><text x="'+(X(0)+8)+'" y="'+(pad+10)+'" font-size="12" fill="#c9d0ff">y</text>';
+  s+='<g clip-path="url(#'+u+')">';
+  (o.curves||[]).forEach(c=>{curveSegs(c.d,R).forEach(seg=>{if(seg.length>1)s+='<polyline fill="none" stroke="'+(c.c||'#4fd8ff')+'" stroke-width="3" points="'+seg.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')+'"/>'})});
+  if(o.vline!==undefined&&o.vline!==null)s+='<line x1="'+X(o.vline)+'" y1="'+pad+'" x2="'+X(o.vline)+'" y2="'+(S-pad)+'" stroke="#ff5fb1" stroke-width="2" stroke-dasharray="6 4"/>';
+  if(o.hline!==undefined&&o.hline!==null)s+='<line x1="'+pad+'" y1="'+Y(o.hline)+'" x2="'+(S-pad)+'" y2="'+Y(o.hline)+'" stroke="#ff5fb1" stroke-width="2" stroke-dasharray="6 4"/>';
+  (o.guides||[]).forEach(g=>{s+='<line x1="'+X(g.x)+'" y1="'+Y(0)+'" x2="'+X(g.x)+'" y2="'+Y(g.y)+'" stroke="#f6c453" stroke-dasharray="4 3"/><line x1="'+X(0)+'" y1="'+Y(g.y)+'" x2="'+X(g.x)+'" y2="'+Y(g.y)+'" stroke="#f6c453" stroke-dasharray="4 3"/>'});
+  s+='</g>';
+  (o.pts||[]).forEach(p=>{if(!inR(p.x,p.y))return;s+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(p.r||5.5)+'" fill="'+(p.c||'#ff5fb1')+'" stroke="#fff" stroke-width="1.5"/>'+(p.t?'<text x="'+(X(p.x)+8)+'" y="'+(Y(p.y)-8)+'" font-size="12" font-weight="700" fill="'+(p.c||'#ff5fb1')+'">'+p.t+'</text>':'')});
+  s+='</svg>';
+  if(o.zoom!==false)s+='<div class="zb"><button type="button" data-z="out" aria-label="afastar">🔍−</button><span>'+(R===6?'±6':'±'+R)+'</span><button type="button" data-z="in" aria-label="aproximar">🔍+</button><button type="button" data-z="reset" aria-label="voltar">↺</button></div>';
+  return s;
+}
+function gr(o){return '<div class="gw" data-spec="'+encodeURIComponent(JSON.stringify(o))+'">'+grBody(o)+'</div>'}
+function curveOf(f){return{d:{k:'f',f}}}
+const pstr=(x,y)=>'('+fmv(x)+', '+fmv(y)+')';
+function pairOpts(x,y){
+  const c=[[x,y],[y,x],[x,-y],[-x,y],[x,y+1],[x+1,y],[x,y-1]],seen=new Set([x+','+y]),out=[[x,y]];
+  sh(c.slice(1)).forEach(p=>{const k=p[0]+','+p[1];if(!seen.has(k)&&out.length<4){seen.add(k);out.push(p)}});
+  return sh(out).map(p=>({h:pstr(p[0],p[1]),key:p[0]+','+p[1]}));
+}
+function inRange(y){return y>=-6&&y<=6}
+function pickOpts(list,key){const c=list.find(o=>o.key===key),r=sh(list.filter(o=>o.key!==key)).slice(0,3);return sh([c].concat(r))}
+const FAMN={lin:'Afim (reta)',quad:'Quadrática (parábola)',abs:'Módulo (V)',sqrt:'Raiz',inv:'Inverso (dois ramos)',exp:'Exponencial'};
+const FAMWHY={lin:'É uma reta: a função afim muda sempre o mesmo tanto quando x sobe 1.',quad:'É uma parábola: simétrica em torno do vértice.',abs:'É um V com a ponta no vértice: o módulo "dobra" o gráfico para cima ou para baixo.',sqrt:'É meia parábola deitada: começa num ponto e só segue para a direita.',inv:'São dois ramos separados por linhas que o gráfico nunca toca (assíntotas).',exp:'É uma curva que quase gruda num eixo de um lado e dispara do outro.'};
+function rnd(t){
+  switch(t){
+   case 'lin':return{t:'lin',a:pick([-3,-2,-1,1,2,3]),b:ri(-3,3)};
+   case 'quad':return{t:'quad',a:pick([-1,1,1,2]),b:0,c:ri(-3,3)};
+   case 'abs':return{t:'abs',a:pick([-2,-1,1,2]),c:ri(-3,3)};
+   case 'sqrt':return{t:'sqrt',a:pick([-2,-1,1,2]),k:ri(-3,2),c:ri(-3,3)};
+   case 'inv':return{t:'inv',a:pick([-2,-1,1,2,3]),k:ri(-2,2),c:ri(-2,2)};
+   default:return{t:'exp',a:pick([1,1,2,-1]),c:ri(-3,2)};
+  }
+}
+function props(f){
+  const a=f.a,b=f.b||0,c=f.c,k=f.k||0,R=[];
+  switch(f.t){
+   case 'lin':R.push(['Domínio','ℝ (todos os reais)'],['Imagem','ℝ (todos os reais)'],['Crescimento',a>0?'crescente':'decrescente'],['Raiz (f(x) = 0)','x = '+fmv(-b/a)],['Corta o eixo y','em (0, '+fm(b)+')']);break;
+   case 'quad':{const xv=-b/(2*a),yv=c-b*b/(4*a),D=b*b-4*a*c;
+     R.push(['Domínio','ℝ (todos os reais)'],['Imagem',a>0?'y ≥ '+fmv(yv):'y ≤ '+fmv(yv)],['Vértice',pstr(xv,yv)+(a>0?' (ponto mais baixo)':' (ponto mais alto)')],
+      ['Crescimento',a>0?'decresce até x = '+fmv(xv)+' e depois cresce':'cresce até x = '+fmv(xv)+' e depois decresce']);
+     if(D>0){const r1=(-b-Math.sqrt(D))/(2*a),r2=(-b+Math.sqrt(D))/(2*a);R.push(['Raízes','x = '+fmv(Math.min(r1,r2))+' e x = '+fmv(Math.max(r1,r2))])}
+     else if(D===0)R.push(['Raízes','x = '+fmv(-b/(2*a))+' (raiz dupla)']);else R.push(['Raízes','não tem raízes reais (não corta o eixo x)']);
+     R.push(['Corta o eixo y','em (0, '+fm(c)+')']);break}
+   case 'abs':{const t=-c/a;R.push(['Domínio','ℝ (todos os reais)'],['Imagem',a>0?'y ≥ '+fm(c):'y ≤ '+fm(c)],['Vértice','(0, '+fm(c)+')'],['Crescimento',a>0?'decresce até x = 0 e depois cresce':'cresce até x = 0 e depois decresce'],['Raízes',t>0?'x = '+fmv(-t)+' e x = '+fmv(t):t===0?'x = 0':'não tem raízes reais']);break}
+   case 'sqrt':{const t=-c/a;R.push(['Domínio','x ≥ '+fm(k)],['Imagem',a>0?'y ≥ '+fm(c):'y ≤ '+fm(c)],['Crescimento',a>0?'crescente':'decrescente'],['Raiz',t>=0?'x = '+fmv(k+t*t):'não tem raiz']);break}
+   case 'inv':R.push(['Domínio','x ≠ '+fm(k)],['Imagem','y ≠ '+fm(c)],['Assíntotas','x = '+fm(k)+' e y = '+fm(c)],['Crescimento',a>0?'decrescente em cada ramo':'crescente em cada ramo'],['Raiz',c!==0?'x = '+fmv(k-a/c):'não tem raiz']);break;
+   default:{const t=-c/a;R.push(['Domínio','ℝ (todos os reais)'],['Imagem',a>0?'y > '+fm(c):'y < '+fm(c)],['Crescimento',a>0?'crescente':'decrescente'],['Raiz',t>0?'x = '+fmv(Math.log2(t)):'não tem raiz'],['Corta o eixo y','em (0, '+fm(a+c)+')']);
+  }}
+  return R;
+}
+function ruleOpts(f){
+  const L=[f],seen=new Set([fstr(f)]);
+  function add(g){if(g.a===0)return;const k=fstr(g);if(!seen.has(k)&&L.length<4){seen.add(k);L.push(g)}}
+  const cands=f.t==='lin'?[{t:'lin',a:f.a+pick([1,-1]),b:f.b},{t:'lin',a:f.a,b:f.b+pick([1,-1,2,-2])},{t:'lin',a:-f.a,b:f.b},{t:'lin',a:f.b,b:f.a},{t:'lin',a:f.a+pick([1,-1]),b:f.b+pick([1,-1])}]:
+   [{t:'quad',a:f.a+pick([1,-1]),b:0,c:f.c},{t:'quad',a:f.a,b:0,c:f.c+pick([1,-1,2,-2])},{t:'quad',a:-f.a,b:0,c:f.c},{t:'quad',a:f.a,b:0,c:-f.c},{t:'quad',a:f.c===0?2:f.c,b:0,c:f.a}];
+  sh(cands).forEach(add);
+  let g=0;while(L.length<4&&g++<40)add(f.t==='lin'?{t:'lin',a:ri(-3,3),b:ri(-4,4)}:{t:'quad',a:pick([-2,-1,1,2]),b:0,c:ri(-3,3)});
+  return sh(L).map(x=>({h:fstr(x),key:fstr(x)}));
+}
+function behav(f,p,q){
+  const d=[];let prev=ev(f,p);
+  for(let x=p+0.05;x<=q+1e-9;x+=0.05){const y=ev(f,x);if(!isFinite(y)||!isFinite(prev))return null;d.push(y-prev);prev=y}
+  if(d.every(v=>v>1e-9))return'inc';if(d.every(v=>v<-1e-9))return'dec';if(d.every(v=>Math.abs(v)<1e-9))return'const';return'mix';
+}
+function famLevel(id,list,rule){return{id,ph:'1 · Quem é essa criatura?',rule,
+  g(){const fam=pick(list),f=rnd(fam);
+   return{type:'opt',stage:gr({curves:[{d:{k:'f',f}}]}),q:'De qual <b>família</b> é a função desse gráfico?',opts:sh(list).map(t=>({h:FAMN[t],key:t})),ans:fam,
+    why:FAMN[fam]+'. '+FAMWHY[fam],after:'<div class="fx">'+fstr(f)+'</div>'}}}}
+const DOMO=k=>[{h:'ℝ (todos os reais)',key:'R'},{h:'x ≥ '+fm(k),key:'ge'},{h:'x ≤ '+fm(k),key:'le'},{h:'x ≠ '+fm(k),key:'ne'},{h:'x > '+fm(k),key:'gt'}];
+const LEVELS=[
+ famLevel('1.1',['lin','quad','abs'],'Reta, parábola e V: observe o formato da curva.'),
+ famLevel('1.2',['lin','quad','abs','sqrt','exp'],'Agora com a raiz (meia parábola deitada) e a exponencial (que dispara).'),
+ famLevel('1.3',['lin','quad','abs','sqrt','inv','exp'],'Todas as criaturas do bestiário. Os dois ramos do inverso são inconfundíveis.'),
+ {id:'2.1',ph:'2 · Onde a máquina funciona (domínio)',rule:'Domínio: os valores de x que a máquina aceita. Não existe raiz de número negativo nem divisão por zero.',
+  g(){const fam=pick(['sqrt','inv','sqrt','inv','lin','quad','abs']),k=fam==='sqrt'||fam==='inv'?ri(-3,4):0;
+   const f=fam==='sqrt'||fam==='inv'?{t:fam,a:1,k,c:0}:rnd(fam),ans=fam==='sqrt'?'ge':fam==='inv'?'ne':'R';
+   const why=fam==='sqrt'?'Não existe raiz de número negativo: precisamos de x − '+fm(k)+' ≥ 0, ou seja, x ≥ '+fm(k)+'.':fam==='inv'?'Não existe divisão por zero: x − '+fm(k)+' ≠ 0, ou seja, x ≠ '+fm(k)+'.':'Não há nenhuma restrição: qualquer x pode entrar na máquina (domínio = ℝ).';
+   const extra=(fam==='sqrt'||fam==='inv')?{vline:k}:{};
+   return{type:'opt',stage:'<div class="fx">'+fstr(f)+'</div>',q:'Qual é o <b>domínio</b> dessa função?',opts:pickOpts(DOMO(k),ans),ans,why,after:gr(Object.assign({curves:[{d:{k:'f',f}}]},extra))}}},
+ {id:'2.2',ph:'2 · Onde a máquina funciona (domínio)',rule:'Procure o valor de x que "quebra" a máquina: zera o denominador ou é a fronteira da raiz.',
+  g(){const fam=pick(['sqrt','inv']),k=ri(-3,4),f={t:fam,a:pick([1,1,2,-1]),k,c:pick([0,0,1,-1])};
+   return{type:'num',stage:'<div class="fx">'+fstr(f)+'</div>',q:fam==='inv'?'Para qual valor de x a máquina <b>não consegue</b> calcular f(x)?':'Qual é o <b>menor valor de x</b> que a máquina aceita?',ans:k,
+    why:fam==='inv'?'O denominador x − '+fm(k)+' vira zero quando x = '+fm(k)+'. Nesse valor a máquina trava (∄).':'O radicando x − '+fm(k)+' só não é negativo a partir de x = '+fm(k)+'. Esse é o menor x aceito.',after:gr({curves:[{d:{k:'f',f}}],vline:k})}}},
+ {id:'2.3',ph:'2 · Onde a máquina funciona (domínio)',rule:'Imagem: os valores de y que a curva alcança. Procure o "piso" ou o "teto" da curva.',
+  g(){const fam=pick(['quad','abs','sqrt','exp','inv']),f=rnd(fam),c=f.c,a=f.a;
+   const ans=fam==='inv'?'ne':fam==='exp'?(a>0?'gt':'lt'):(a>0?'ge':'le');
+   const all=[{h:'y ≥ '+fm(c),key:'ge'},{h:'y ≤ '+fm(c),key:'le'},{h:'y > '+fm(c),key:'gt'},{h:'y < '+fm(c),key:'lt'},{h:'y ≠ '+fm(c),key:'ne'},{h:'ℝ (todos os reais)',key:'R'}];
+   const why=fam==='inv'?'A curva se aproxima de y = '+fm(c)+' mas nunca chega lá: imagem y ≠ '+fm(c)+'.':fam==='exp'?'A curva se aproxima de y = '+fm(c)+' sem tocar: imagem '+(a>0?'y > ':'y < ')+fm(c)+'.':'O vértice/ponta fica em y = '+fm(c)+' e a curva '+(a>0?'sobe':'desce')+' a partir dali: imagem '+(a>0?'y ≥ ':'y ≤ ')+fm(c)+'.';
+   return{type:'opt',stage:gr({curves:[{d:{k:'f',f}}]}),q:'Qual é a <b>imagem</b> dessa função?',opts:pickOpts(all,ans),ans,why,after:gr({curves:[{d:{k:'f',f}}],hline:c})}}},
+ {id:'3.1',ph:'3 · Raízes e vértice',rule:'Raiz: o x onde f(x) = 0, ou seja, onde o gráfico corta o eixo x.',
+  g(){const r=ri(-4,4),a=pick([-3,-2,-1,1,2,3]),f={t:'lin',a,b:-a*r};
+   return{type:'num',stage:'<div class="fx">'+fstr(f)+'</div>'+gr({curves:[{d:{k:'f',f}}]}),q:'Qual é a <b>raiz</b> dessa função?',ans:r,why:'f(x) = 0 → '+rhs(f)+' = 0 → '+fm(a)+'x = '+fm(-f.b)+' → x = '+fm(r)+'. É onde a reta corta o eixo x.',after:gr({curves:[{d:{k:'f',f}}],pts:[{x:r,y:0,t:pstr(r,0)}]})}}},
+ {id:'3.2',ph:'3 · Raízes e vértice',rule:'As raízes de uma quadrática são as soluções da equação f(x) = 0 (equação do 2º grau!).',
+  g(){let r1,r2;do{r1=ri(-4,4);r2=ri(-4,4)}while(r1>=r2);const a=pick([1,1,-1]),f={t:'quad',a,b:-a*(r1+r2),c:a*r1*r2};
+   const norm=(x,y)=>x<=y?[x,y]:[y,x],cs=[norm(r1,r2),norm(-r1,-r2),norm(r1,-r2),norm(-r1,r2),norm(r1+1,r2),norm(r1,r2-1),norm(r1-1,r2+1)],seen=new Set(),opts=[];
+   cs.forEach(p=>{const k=p[0]+','+p[1];if(!seen.has(k)){seen.add(k);opts.push({h:'{'+fm(p[0])+', '+fm(p[1])+'}',key:k})}});
+   const ans=r1+','+r2;
+   return{type:'opt',stage:'<div class="fx">'+fstr(f)+'</div>'+gr({curves:[{d:{k:'f',f}}]}),q:'Quais são as <b>raízes</b> dessa função?',opts:pickOpts(opts,ans),ans,
+    why:'Onde a parábola corta o eixo x: x = '+fm(r1)+' e x = '+fm(r2)+'. Conferindo: f('+fm(r1)+') = 0 e f('+fm(r2)+') = 0.',after:gr({curves:[{d:{k:'f',f}}],pts:[{x:r1,y:0,t:fm(r1)},{x:r2,y:0,t:fm(r2)}]})}}},
+ {id:'3.3',ph:'3 · Raízes e vértice',rule:'O x do vértice fica no meio das raízes e vale xv = −b ÷ (2a).',
+  g(){const a=pick([1,1,-1,2]),xv=ri(-3,3),yv=ri(-4,4),f={t:'quad',a,b:-2*a*xv,c:a*xv*xv+yv};
+   return{type:'num',stage:'<div class="fx">'+fstr(f)+'</div>'+gr({curves:[{d:{k:'f',f}}]}),q:'Qual é o <b>x do vértice</b>? (use xv = −b / 2a)',ans:xv,why:'a = '+fm(a)+' e b = '+fm(f.b)+'. xv = −('+fm(f.b)+') ÷ (2·'+fm(a)+') = '+fm(-f.b)+' ÷ '+fm(2*a)+' = '+fm(xv)+'.',after:gr({curves:[{d:{k:'f',f}}],pts:[{x:xv,y:yv,t:pstr(xv,yv)}]})}}},
+ {id:'3.4',ph:'3 · Raízes e vértice',rule:'Ache xv = −b/2a e depois calcule yv = f(xv). O vértice é o ponto mais alto (a < 0) ou mais baixo (a > 0).',
+  g(){const a=pick([1,1,-1,2,-2]),xv=ri(-3,3),yv=ri(-4,4),f={t:'quad',a,b:-2*a*xv,c:a*xv*xv+yv};
+   return{type:'opt',stage:'<div class="fx">'+fstr(f)+'</div>'+gr({curves:[{d:{k:'f',f}}]}),q:'Qual é o <b>vértice</b> dessa parábola?',opts:pairOpts(xv,yv),ans:xv+','+yv,why:'xv = −b/2a = '+fm(xv)+'. yv = f('+fm(xv)+') = '+fm(yv)+'. Vértice '+pstr(xv,yv)+', ponto mais '+(a>0?'baixo':'alto')+' da parábola.',after:gr({curves:[{d:{k:'f',f}}],pts:[{x:xv,y:yv,t:pstr(xv,yv)}]})}}},
+ {id:'4.1',ph:'4 · Crescimento',rule:'Crescente: sobe da esquerda para a direita. Decrescente: desce. Constante: fica na mesma altura.',
+  g(){const a=pick([-3,-2,-1,0,1,2,3]),f={t:'lin',a,b:ri(-3,3)},ans=a>0?'inc':a<0?'dec':'const';
+   return{type:'opt',stage:'<div class="fx">'+fstr(f)+'</div>'+gr({curves:[{d:{k:'f',f}}]}),q:'Essa função é crescente, decrescente ou constante?',opts:[{h:'Crescente',key:'inc'},{h:'Decrescente',key:'dec'},{h:'Constante',key:'const'}],ans,
+    why:a>0?'a = '+fm(a)+' é positivo: quando x sobe, f(x) sobe. Crescente.':a<0?'a = '+fm(a)+' é negativo: quando x sobe, f(x) desce. Decrescente.':'a = 0: f(x) nunca muda. Constante.'}}},
+ {id:'4.2',ph:'4 · Crescimento',rule:'Siga a curva da esquerda para a direita, só dentro do intervalo pedido. Ela sobe, desce ou muda de sentido?',
+  g(){for(let t=0;t<200;t++){const fam=pick(['quad','abs','exp','inv','sqrt','lin']),f=rnd(fam);let p=ri(-4,2),q=p+ri(2,4);
+    if(fam==='sqrt'){p=f.k+ri(0,2);q=p+ri(2,3)}
+    if(fam==='inv'){if(p<=f.k&&f.k<=q){if(Math.random()<.5){q=f.k-1;p=q-ri(1,2)}else{p=f.k+1;q=p+ri(1,3)}}}
+    if(q>5||p<-5)continue;const y1=ev(f,p),y2=ev(f,q),r=behav(f,p,q);
+    if(!r||!inRange(y1)||!inRange(y2))continue;
+    const why={inc:'Os valores de f(x) só sobem de x = '+p+' até x = '+q+': crescente.',dec:'Os valores de f(x) só descem de x = '+p+' até x = '+q+': decrescente.',const:'f(x) fica igual: constante.',mix:'Nesse intervalo a curva sobe e desce (ou desce e sobe): muda de sentido no vértice.'}[r];
+    return{type:'opt',stage:gr({curves:[{d:{k:'f',f}}],pts:[{x:p,y:y1,c:'#f6c453',t:'x='+p},{x:q,y:y2,c:'#f6c453',t:'x='+q}]}),q:'De <b>x = '+p+'</b> até <b>x = '+q+'</b>, a função é...?',
+     opts:[{h:'Crescente',key:'inc'},{h:'Decrescente',key:'dec'},{h:'Constante',key:'const'},{h:'Muda de sentido',key:'mix'}],ans:r,why,after:'<div class="fx">'+fstr(f)+'</div>'}}
+   return LEVELS.find(l=>l.id==='4.2').g()}},
+ {id:'4.3',ph:'4 · Crescimento',rule:'Na exponencial, a cada +1 em x o valor é multiplicado por 2: ele dobra.',
+  g(){const a=pick([1,2,3,5]),n=ri(3,6),f={t:'exp',a,c:0},xs=[],ys=[];for(let x=0;x<n;x++){xs.push(x);ys.push(ev(f,x))}
+   return{type:'num',stage:'<div class="fx">'+fstr(f)+'</div>'+tableHTML(xs,ys),q:'Qual é o valor de <b>f('+n+')</b>?',ans:a*Math.pow(2,n),why:'Cada passo dobra: f('+(n-1)+') = '+fm(ys[n-1])+' e o dobro é '+fm(a*Math.pow(2,n))+'. Pela regra: '+a+'·2^'+n+' = '+fm(a*Math.pow(2,n))+'.'}}},
+ {id:'5.1',ph:'5 · Qual é a regra?',rule:'Dois pontos da reta bastam: a variação de y dividida pela variação de x dá o a; depois acerte o b.',
+  g(){for(let t=0;t<200;t++){const f={t:'lin',a:pick([-3,-2,-1,1,2,3]),b:ri(-3,3)},x1=ri(-3,0),x2=x1+ri(1,2),y1=ev(f,x1),y2=ev(f,x2);
+    if(!inRange(y1)||!inRange(y2))continue;
+    return{type:'opt',stage:gr({curves:[{d:{k:'f',f}}],pts:[{x:x1,y:y1,t:pstr(x1,y1)},{x:x2,y:y2,t:pstr(x2,y2)}]}),q:'A reta passa pelos pontos marcados. Qual é a regra?',opts:ruleOpts(f),ans:fstr(f),
+     why:'De x = '+fm(x1)+' para x = '+fm(x2)+', y vai de '+fm(y1)+' a '+fm(y2)+': a = ('+fm(y2)+' − ('+fm(y1)+')) ÷ ('+fm(x2)+' − ('+fm(x1)+')) = '+fm(f.a)+'. Com x = '+fm(x1)+': '+fm(f.a)+'·('+fm(x1)+') + b = '+fm(y1)+' → b = '+fm(f.b)+'.'}}
+   return LEVELS.find(l=>l.id==='5.1').g()}},
+ {id:'5.2',ph:'5 · Qual é a regra?',rule:'Parábola com vértice no eixo y: o vértice dá o c e um segundo ponto dá o a.',
+  g(){for(let t=0;t<200;t++){const f={t:'quad',a:pick([-2,-1,1,2]),b:0,c:ri(-3,3)},y1=ev(f,1);if(!inRange(y1))continue;
+    return{type:'opt',stage:gr({curves:[{d:{k:'f',f}}],pts:[{x:0,y:f.c,t:pstr(0,f.c)},{x:1,y:y1,t:pstr(1,y1)}]}),q:'A parábola passa pelos pontos marcados (o primeiro é o vértice). Qual é a regra?',opts:ruleOpts(f),ans:fstr(f),
+     why:'O vértice (0, '+fm(f.c)+') diz que c = '+fm(f.c)+'. O ponto (1, '+fm(y1)+') dá a + c = '+fm(y1)+', então a = '+fm(f.a)+'. Regra: '+fstr(f).replace(/<sup>2<\/sup>/,'²')+'.'}}
+   return LEVELS.find(l=>l.id==='5.2').g()}},
+ {id:'5.3',ph:'5 · Qual é a regra?',rule:'Compare a tabela com cada regra: simetria, variação constante ou razão constante (dobro) revelam a família.',
+  g(){const fams=['lin','quad','abs','exp'];for(let t=0;t<300;t++){const fam=pick(fams),f=rnd(fam);if(fam==='exp'&&f.a===-1)continue;
+    const xs=[-2,-1,0,1,2],ys=xs.map(x=>ev(f,x)),others=sh(fams.filter(x=>x!==fam)).slice(0,3),L=[f];let okc=true;
+    others.forEach(o=>{let g2=null;for(let u=0;u<60&&!g2;u++){const c=rnd(o);if(!xs.every((x,i)=>Math.abs(ev(c,x)-ys[i])<1e-9))g2=c}if(g2)L.push(g2);else okc=false});
+    if(!okc||new Set(L.map(fstr)).size<4)continue;
+    return{type:'opt',stage:tableHTML(xs,ys),q:'Qual regra gera essa tabela?',opts:sh(L).map(x=>({h:fstr(x),key:fstr(x)})),ans:fstr(f),why:FAMN[fam]+': '+FAMWHY[fam]+' Conferindo a regra nos valores da tabela, ela fecha em todos os pontos.'}}
+   return LEVELS.find(l=>l.id==='5.3').g()}},
+ {id:'6',ph:'6 · Desafio final',rule:'Misture tudo o que viu no bestiário.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+function YN(){return [{h:'✔ Sim',key:'S'},{h:'✖ Não',key:'N'}]}
+
+//#GEN-END
+const NEED=5;
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('bestiarioFuncoes')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('bestiarioFuncoes',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Laboratório</button>';
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const v=parseNum($('inp').value||'');if(isNaN(v))return;ok=(v===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Bestiário completo!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. ----------
+const PRE=[
+ {t:'lin',n:'Afim',f:{t:'lin',a:2,b:-1}},
+ {t:'quad',n:'Quadrática',f:{t:'quad',a:1,b:-2,c:-3}},
+ {t:'abs',n:'Módulo',f:{t:'abs',a:1,c:-2}},
+ {t:'sqrt',n:'Raiz',f:{t:'sqrt',a:1,k:-1,c:1}},
+ {t:'exp',n:'Exponencial',f:{t:'exp',a:1,c:-1}},
+ {t:'inv',n:'Inverso',f:{t:'inv',a:2,k:1,c:1}}
+];
+function propsHTML(f){return '<table class="tb pr">'+props(f).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'}
+function marks(f){const o={};if(f.t==='inv'){o.vline=f.k;o.hline=f.c}else if(f.t==='sqrt')o.vline=f.k;else if(f.t==='exp')o.hline=f.c;return o}
+let dp=0,dx=2;
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: as criaturas do bestiário</div>'+
+  '<p style="margin:6px 0">Cada <b>família</b> de funções tem um formato de gráfico e segredos próprios: onde a máquina funciona (<b>domínio</b>), quais valores ela entrega (<b>imagem</b>), onde corta o eixo x (<b>raízes</b>) e se sobe ou desce (<b>crescimento</b>). Escolha uma criatura:</p>'+
+  '<div class="row" id="dpre"></div><div class="note" id="dwhy"></div><div class="fx" id="dfx"></div>'+
+  '<div class="demo" id="dgraph"></div><div id="dprops"></div>'+
+  '<div class="step"><b>testar x</b><input type="range" id="drx" min="-6" max="6" step="1" style="flex:1;min-width:140px"><span id="dvx"></span></div><div class="demo" id="dmach"></div>'+
+  '<div class="note">As linhas rosas tracejadas marcam o que o gráfico <b>nunca toca</b> ou o ponto onde a raiz começa. Use os botões 🔍 para aproximar e afastar.</div>';
+  const pre=$('dpre');PRE.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='b o sm'+(i===dp?' on':'');b.textContent=p.n;b.onclick=()=>{dp=i;defDraw()};pre.appendChild(b)});
+  $('drx').value=dx;$('drx').oninput=()=>{dx=+$('drx').value;defDraw()};
+  defDraw();
+}
+function defDraw(){
+  const f=PRE[dp].f,y=ev(f,dx);
+  $('dpre').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===dp));
+  $('dwhy').innerHTML='<b>'+FAMN[f.t]+'.</b> '+FAMWHY[f.t];
+  $('dfx').innerHTML=fstr(f);
+  $('dvx').textContent=fm(dx);
+  const pts=isNaN(y)?[]:[{x:dx,y:y,c:'#f6c453',t:pstr(dx,Math.round(y*100)/100)}];
+  $('dgraph').innerHTML=gr(Object.assign({curves:[{d:{k:'f',f}}],pts:inRange(y)?pts:[]},marks(f)));
+  $('dprops').innerHTML=propsHTML(f);
+  $('dmach').innerHTML=machine(f,dx,y);
+}
+// ---------- Laboratório ----------
+const FT=[['lin','ax + b'],['quad','ax² + bx + c'],['abs','a|x| + c'],['sqrt','a√(x−k) + c'],['inv','a/(x−k) + c'],['exp','a·2ˣ + c']];
+let lt='quad',la=1,lq=0,lk=0,lc=0,lx=1;
+function labF(){
+  switch(lt){case 'lin':return{t:'lin',a:la,b:lc};case 'quad':return{t:'quad',a:la,b:lq,c:lc};case 'sqrt':case 'inv':return{t:lt,a:la,k:lk,c:lc};default:return{t:lt,a:la,c:lc}}}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Laboratório: monte a sua criatura</div>'+
+  '<div class="row" id="ltype"></div>'+
+  '<div class="step" id="sa"><b>a</b><button data-p="a-" type="button">−</button><span id="va"></span><button data-p="a+" type="button">+</button></div>'+
+  '<div class="step" id="sq"><b>b</b><button data-p="q-" type="button">−</button><span id="vq"></span><button data-p="q+" type="button">+</button></div>'+
+  '<div class="step" id="sk"><b>k</b><button data-p="k-" type="button">−</button><span id="vk"></span><button data-p="k+" type="button">+</button></div>'+
+  '<div class="step" id="sb"><b id="bl">c</b><button data-p="c-" type="button">−</button><span id="vb"></span><button data-p="c+" type="button">+</button></div>'+
+  '<div class="step"><b>testar x</b><input type="range" id="rx" min="-6" max="6" step="1" style="flex:1;min-width:140px"><span id="vx"></span></div>'+
+  '<div class="fx" id="lfx"></div><div class="demo" id="lg"></div><div id="lprops"></div><div class="demo" id="lm"></div><div id="lt"></div>';
+  const tp=$('ltype');FT.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.setAttribute('data-t',p[0]);b.textContent=p[1];b.onclick=()=>{lt=p[0];labDraw()};tp.appendChild(b)});
+  S.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.getAttribute('data-p');
+    if(p==='a+'){la=la===-1?1:Math.min(4,la+1)}
+    if(p==='a-'){la=la===1?-1:Math.max(-4,la-1)}
+    if(p==='q+')lq=Math.min(6,lq+1);if(p==='q-')lq=Math.max(-6,lq-1);
+    if(p==='k+')lk=Math.min(5,lk+1);if(p==='k-')lk=Math.max(-5,lk-1);
+    if(p==='c+')lc=Math.min(6,lc+1);if(p==='c-')lc=Math.max(-6,lc-1);labDraw()});
+  $('rx').value=lx;$('rx').oninput=()=>{lx=+$('rx').value;labDraw()};
+  labDraw();
+}
+function labDraw(){
+  const f=labF();
+  $('ltype').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-t')===lt));
+  $('sq').style.display=lt==='quad'?'':'none';$('sk').style.display=(lt==='sqrt'||lt==='inv')?'':'none';
+  $('bl').textContent=lt==='lin'?'b':'c';
+  $('va').textContent=fm(la);$('vq').textContent=fm(lq);$('vk').textContent=fm(lk);$('vb').textContent=fm(lc);$('vx').textContent=fm(lx);
+  const xs=[-3,-2,-1,0,1,2,3],ys=xs.map(x=>ev(f,x)),y=ev(f,lx);
+  $('lfx').innerHTML=fstr(f);
+  $('lm').innerHTML=machine(f,lx,y);
+  $('lt').innerHTML=tableHTML(xs,ys);
+  $('lprops').innerHTML=propsHTML(f);
+  const pts=(isNaN(y)?[]:[{x:lx,y:y,c:'#f6c453',t:pstr(lx,Math.round(y*100)/100)}]);
+  $('lg').innerHTML=gr(Object.assign({curves:[{d:{k:'f',f}}],pts:pts,guides:isNaN(y)?[]:[{x:lx,y}]},marks(f)));
+}
+
+// ---------- zoom dos gráficos ----------
+
+// ---------- zoom dos gráficos ----------
+const ZS=[2,3,4,6,9,12,18,24];
+function zoomGw(gw,dir){
+  let spec;try{spec=JSON.parse(decodeURIComponent(gw.getAttribute('data-spec')))}catch(e){return}
+  let i=ZS.indexOf(spec.rng||6);if(i<0)i=3;
+  if(dir==='reset')i=3;else i=Math.max(0,Math.min(ZS.length-1,i+(dir==='in'?-1:1)));
+  spec.rng=ZS[i];gw.setAttribute('data-spec',encodeURIComponent(JSON.stringify(spec)));gw.innerHTML=grBody(spec);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.zb button');if(!b)return;const gw=b.closest('.gw');if(gw)zoomGw(gw,b.getAttribute('data-z'))});
+const PT={};let pinchBase=0,pinchGw=null;
+document.addEventListener('pointerdown',e=>{const gw=e.target.closest('.gw');if(!gw)return;PT[e.pointerId]={x:e.clientX,y:e.clientY,gw};
+  const ks=Object.keys(PT);if(ks.length===2){const a=PT[ks[0]],c=PT[ks[1]];pinchBase=Math.hypot(a.x-c.x,a.y-c.y);pinchGw=gw}});
+document.addEventListener('pointermove',e=>{if(!PT[e.pointerId])return;PT[e.pointerId].x=e.clientX;PT[e.pointerId].y=e.clientY;
+  const ks=Object.keys(PT);if(ks.length!==2||!pinchBase||!pinchGw)return;
+  const a=PT[ks[0]],c=PT[ks[1]],d=Math.hypot(a.x-c.x,a.y-c.y);
+  if(d/pinchBase>1.3){zoomGw(pinchGw,'in');pinchBase=d}else if(d/pinchBase<0.77){zoomGw(pinchGw,'out');pinchBase=d}});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{delete PT[e.pointerId];if(Object.keys(PT).length<2){pinchBase=0;pinchGw=null}}));
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>
