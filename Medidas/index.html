@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medidas dos Reinos · Estatística</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:120px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:90px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:36px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+div.tw{overflow-x:auto;max-width:100%}
+table.tb{border-collapse:collapse;margin:8px auto;font-size:1.05rem}
+table.tb td{border:1px solid var(--bd);padding:6px 8px;min-width:38px;text-align:center}
+table.tb td:first-child{color:var(--gold);font-weight:700;background:rgba(246,196,83,.08)}
+table.tb td.q{background:rgba(255,95,177,.18);color:var(--mg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips button{min-width:42px;height:42px;border-radius:10px;border:2px solid var(--bd);background:rgba(255,255,255,.05);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--cy);background:rgba(79,216,255,.18)}
+.fx{font-size:1.25rem;font-weight:700;margin:4px 0}
+input[type=range]{width:100%}
+sup{font-size:.7em}
+.gw{touch-action:pan-y}
+.zb{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.zb button{height:38px;min-width:48px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:var(--cy);font:inherit;font-weight:700;cursor:pointer}
+.zb span{min-width:40px;font-weight:700;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr span:last-child{padding:1px 4px 0}
+.oc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.oc span,.oc button{min-width:40px;height:40px;line-height:36px;padding:0 6px;border:2px solid var(--bd);border-radius:10px;font:inherit;font-weight:700;color:var(--fg);background:rgba(255,255,255,.05);text-align:center}
+.oc .f{background:var(--gold);color:#241a00;border-color:#fff}
+.oc .d{opacity:.4}
+.oc.die span{min-width:54px;height:54px;line-height:50px;font-size:1.5rem;background:#f4f1e6;color:#241a00;border-color:#8f9ac8}
+.oc.die span.f{background:var(--gold)}
+.oc .coin{border-radius:50%;min-width:74px;height:74px;line-height:70px;background:radial-gradient(circle at 35% 30%,#ffe9a6,#d9a62c);color:#3a2800;border-color:#8a6a14}
+.oc button{cursor:pointer;min-height:44px;min-width:44px}
+.oc button.bl{border-radius:50%;border-color:#0b1130}
+.oc button.bl.f{border-color:#fff;outline:3px solid #fff}
+.oc button.f:not(.bl){background:var(--gold);color:#241a00}
+table.dg{border-collapse:collapse;margin:6px auto;font-size:.85rem}
+table.dg td{border:1px solid var(--bd);width:36px;height:34px;text-align:center}
+table.dg td.hd{background:rgba(246,196,83,.15);color:var(--gold);font-weight:700}
+table.dg td.c0{font-size:.65rem;color:var(--mut)}
+table.dg td.f{background:var(--gold);color:#241a00;font-weight:700}
+table.dg td.d{opacity:.4}
+.lb{text-align:left;margin:8px 0}
+.lt{font-size:.92rem}
+.bt{position:relative;height:16px;background:#1b2350;border-radius:8px;margin:3px 0;overflow:hidden}
+.bt .fill{height:100%}
+.bt .mk{position:absolute;top:0;width:3px;height:100%;background:#fff}
+.fx .fr{font-size:1.1rem}
+.oc.dd span{min-width:0;height:28px;line-height:24px;font-size:.8rem;padding:0 8px;border-radius:14px;border:none}
+table.ft td:not(:first-child){text-align:center}
+table.ft td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📏 Medidas dos Reinos</h1>
+<p class="sub">Matematkês · estatística: média, mediana, moda e amplitude</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 média (nivelar pilhas, soma ÷ quantidade, valor que falta) · 2 moda e mediana (ordenar; quantidade par) · 3 amplitude e reconhecer a medida · 4 o valor extremo (média puxada, mediana estável) · 5 medidas a partir da tabela de frequência · 6 desafio. Cada fase pede 5 acertos. Continuação da Oficina dos Gráficos. O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function frac(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'}
+function fmtN(v){return String(Math.round(v*100)/100).replace('.',',')}
+const PAL=['#4fd8ff','#ff5fb1','#f6c453','#5ee6a8','#b48cff','#ff9d4f'];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const srt=a=>a.slice().sort((x,y)=>x-y);
+function chips(a,hi){return '<div class="oc dd">'+a.map((v,i)=>{const on=hi&&hi(v,i);return '<span style="background:'+(on?'#f6c453':'#2a3566')+';color:'+(on?'#10142e':'#e9ecff')+'">'+v+'</span>'}).join('')+'</div>'}
+function pilhas(vals,o){o=o||{};const n=vals.length,mx=Math.max.apply(null,vals.concat([o.level||0])),u=Math.min(20,170/Math.max(mx,1)),cw=Math.min(48,300/n),W=340,H=Math.max(mx*u,20)+40,x0=(W-n*cw)/2,B=H-24;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="340" role="img" aria-label="pilhas de blocos">';
+  vals.forEach((v,i)=>{const x=x0+i*cw+4,w=cw-8,on=o.hi&&o.hi.has(i);
+    if(mx<=12){for(let k=0;k<v;k++)s+='<rect x="'+x.toFixed(1)+'" y="'+(B-(k+1)*u+1).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(u-2).toFixed(1)+'" rx="3" fill="'+PAL[i%6]+'" stroke="'+(on?'#fff':'none')+'" stroke-width="2"/>'}
+    else s+='<rect x="'+x.toFixed(1)+'" y="'+(B-v*u).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(v*u).toFixed(1)+'" rx="3" fill="'+PAL[i%6]+'" stroke="'+(on?'#fff':'none')+'" stroke-width="2"/>';
+    s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(B+15)+'" text-anchor="middle" font-size="12" fill="#e9ecff">'+(o.names?o.names[i]:v)+'</text>'});
+  s+='<line x1="'+(x0-6)+'" y1="'+B+'" x2="'+(x0+n*cw+6)+'" y2="'+B+'" stroke="#c9d0ff" stroke-width="2"/>';
+  if(o.level!==undefined)s+='<line x1="'+(x0-6)+'" y1="'+(B-o.level*u).toFixed(1)+'" x2="'+(x0+n*cw+6)+'" y2="'+(B-o.level*u).toFixed(1)+'" stroke="#f6c453" stroke-width="2.5" stroke-dasharray="7 4"/><text x="'+(x0+n*cw+2)+'" y="'+(B-o.level*u-5).toFixed(1)+'" text-anchor="end" font-size="12" font-weight="700" fill="#f6c453">média '+fmtN(o.level)+'</text>';
+  return s+'</svg>'}
+function freqT(vals,fs,o){o=o||{};return '<div class="tw"><table class="tb"><tr><td>'+(o.head||'Valor')+'</td>'+vals.map(v=>'<td>'+v+'</td>').join('')+'</tr><tr><td>Freq.</td>'+fs.map(v=>'<td>'+v+'</td>').join('')+'</tr></table></div>'}
+function intMean(n,lo,hi,distinct){for(let t=0;t<500;t++){const a=[];for(let i=0;i<n;i++)a.push(ri(lo,hi));if(distinct&&new Set(a).size!==n)continue;if(sum(a)%n===0&&new Set(a).size>1)return a}return null}
+function modeOf(a){const m={};a.forEach(v=>m[v]=(m[v]||0)+1);const mx=Math.max.apply(null,Object.values(m)),w=Object.keys(m).filter(k=>m[k]===mx);return{mx,w:w.map(Number)}}
+const NAMES=['A','B','C','D','E','F'];
+const MS=[['o valor que <b>mais se repete</b>','moda'],['a <b>soma de todos os valores dividida pela quantidade</b> deles','media'],['o valor que fica <b>no meio</b> dos dados ordenados','mediana'],['a <b>diferença entre o maior e o menor</b> valor','amplitude'],['o valor que seria igual para todos se os dados fossem <b>"nivelados"</b>','media'],['o valor de <b>maior frequência</b> numa tabela','moda'],['o <b>maior valor menos o menor valor</b>','amplitude'],['o valor que deixa <b>metade dos dados abaixo e metade acima</b>','mediana']];
+const LEVELS=[
+ {id:'1.1',ph:'1 · Média',rule:'Média: se as pilhas fossem "niveladas", todas ficariam com a mesma altura. Some tudo e divida pela quantidade de pilhas.',
+  g(){const n=ri(3,4),a=intMean(n,1,9,false),m=sum(a)/n;
+   return{type:'num',stage:'<div class="note">Blocos de '+n+' pessoas. Se todos ficassem com a mesma quantidade...</div>'+pilhas(a,{names:NAMES.slice(0,n)}),q:'Quantos blocos cada pessoa teria? (a <b>média</b>)',ans:m,why:'Total de blocos: '+a.join(' + ')+' = '+sum(a)+'. Dividindo igualmente por '+n+' pessoas: '+sum(a)+' ÷ '+n+' = '+m+'.',after:pilhas(a,{names:NAMES.slice(0,n),level:m})}}},
+ {id:'1.2',ph:'1 · Média',rule:'Média = (soma dos valores) ÷ (quantidade de valores).',
+  g(){const n=pick([4,5,6]),a=intMean(n,2,20,false),m=sum(a)/n;
+   return{type:'num',stage:chips(a),q:'Qual é a <b>média</b> desses '+n+' valores?',ans:m,why:'Soma: '+a.join(' + ')+' = '+sum(a)+'. Média: '+sum(a)+' ÷ '+n+' = '+m+'.'}}},
+ {id:'1.3',ph:'1 · Média',rule:'Se a média é m e há n valores, a soma total é n × m. Descubra o que falta.',
+  g(){for(let t=0;t<300;t++){const n=pick([4,5]),m=ri(5,9),a=[];for(let i=0;i<n-1;i++)a.push(ri(2,10));const x=n*m-sum(a);if(x<1||x>10)continue;
+    return{type:'num',stage:'<div class="note">As notas de '+n+' provas têm média <b>'+m+'</b>. '+(n-1)+' notas são:</div>'+chips(a),q:'Qual é a nota que falta?',ans:x,why:'Soma total = '+n+' × '+m+' = '+(n*m)+'. As notas conhecidas somam '+sum(a)+'. Falta '+(n*m)+' − '+sum(a)+' = '+x+'.'}}
+   return LEVELS.find(l=>l.id==='1.3').g()}},
+ {id:'2.1',ph:'2 · Moda e mediana',rule:'Moda: o valor que mais aparece. Conte quantas vezes cada valor aparece.',
+  g(){for(let t=0;t<300;t++){const n=ri(9,12),a=[];for(let i=0;i<n;i++)a.push(ri(1,7));const m=modeOf(a);if(m.w.length!==1||m.mx<3)continue;
+    return{type:'num',stage:chips(a),q:'Qual é a <b>moda</b> desses valores?',ans:m.w[0],why:'O valor '+m.w[0]+' aparece '+m.mx+' vezes, mais que qualquer outro. Moda = '+m.w[0]+'.',after:chips(a,v=>v===m.w[0])}}
+   return LEVELS.find(l=>l.id==='2.1').g()}},
+ {id:'2.2',ph:'2 · Moda e mediana',rule:'Mediana: ORDENE os valores e pegue o do meio. Com quantidade ímpar, sobra um só no centro.',
+  g(){const n=pick([5,7]),a=sh([...new Set(Array.from({length:40},()=>ri(1,25)))]).slice(0,n),s=srt(a),med=s[(n-1)/2];
+   return{type:'num',stage:chips(a),q:'Qual é a <b>mediana</b> desses '+n+' valores?',ans:med,why:'Ordenando: '+s.join(', ')+'. O do meio (o '+((n+1)/2)+'º) é '+med+'.',after:chips(s,v=>v===med)}}},
+ {id:'2.3',ph:'2 · Moda e mediana',rule:'Quantidade par: não existe um só no meio. A mediana é a média dos DOIS do meio.',
+  g(){for(let t=0;t<300;t++){const n=pick([4,6]),a=sh([...new Set(Array.from({length:40},()=>ri(1,25)))]).slice(0,n),s=srt(a),x=s[n/2-1],y=s[n/2];if((x+y)%2!==0)continue;
+    return{type:'num',stage:chips(a),q:'Qual é a <b>mediana</b> desses '+n+' valores?',ans:(x+y)/2,why:'Ordenando: '+s.join(', ')+'. Os dois do meio são '+x+' e '+y+'. Mediana = ('+x+' + '+y+') ÷ 2 = '+(x+y)/2+'.',after:chips(s,(v)=>v===x||v===y)}}
+   return LEVELS.find(l=>l.id==='2.3').g()}},
+ {id:'3.1',ph:'3 · Amplitude e qual medida',rule:'Amplitude: o quanto os dados se espalham = maior valor − menor valor.',
+  g(){const n=ri(5,8),a=Array.from({length:n},()=>ri(3,45));if(Math.max.apply(null,a)===Math.min.apply(null,a))return LEVELS.find(l=>l.id==='3.1').g();const mx=Math.max.apply(null,a),mn=Math.min.apply(null,a);
+   return{type:'num',stage:chips(a),q:'Qual é a <b>amplitude</b> desses valores?',ans:mx-mn,why:'Maior: '+mx+'. Menor: '+mn+'. Amplitude = '+mx+' − '+mn+' = '+(mx-mn)+'.',after:chips(a,v=>v===mx||v===mn)}}},
+ {id:'3.2',ph:'3 · Amplitude e qual medida',rule:'Média (nivelar), mediana (meio), moda (repete mais), amplitude (maior − menor).',
+  g(){const p=pick(MS),O={media:'Média',mediana:'Mediana',moda:'Moda',amplitude:'Amplitude'},W={media:'Média: soma ÷ quantidade (o "nivelamento").',mediana:'Mediana: o valor do meio dos dados ordenados.',moda:'Moda: o valor que mais aparece.',amplitude:'Amplitude: maior − menor.'};
+   return{type:'opt',stage:'<div class="note">Estamos procurando '+p[0]+'.</div>',q:'De qual <b>medida</b> estamos falando?',opts:['media','mediana','moda','amplitude'].map(k=>({h:O[k],key:k})),ans:p[1],why:W[p[1]]}}},
+ {id:'4.1',ph:'4 · O valor extremo',rule:'Um valor muito maior que os outros "puxa" a média para cima. A mediana quase não se mexe.',
+  g(){for(let t=0;t<300;t++){const n=pick([4,5]),a=sh([...new Set(Array.from({length:30},()=>ri(2,8)))]).slice(0,n),big=ri(30,60),d=a.concat([big]),m=sum(d)/d.length,s=srt(d),med=(s.length%2)?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2;
+    return{type:'opt',stage:'<div class="note">Salários (em R$ mil) numa oficina: os funcionários ganham valores parecidos, mas o dono ganha muito mais.</div>'+chips(sh(d),v=>v===big),q:'Qual medida representa melhor o salário <b>típico</b> dos funcionários?',opts:[{h:'Média',key:'media'},{h:'Mediana',key:'mediana'},{h:'Amplitude',key:'amplitude'}],ans:'mediana',why:'A média é '+fmtN(m)+', puxada pelo valor '+big+'. A mediana é '+fmtN(med)+', bem mais perto do que a maioria ganha. Com valor extremo, a mediana é mais confiável.'}}
+   return LEVELS.find(l=>l.id==='4.1').g()}},
+ {id:'4.2',ph:'4 · O valor extremo',rule:'Calcule a média com o valor extremo incluído: veja o quanto ela sobe.',
+  g(){for(let t=0;t<400;t++){const a=sh([...new Set(Array.from({length:30},()=>ri(2,8)))]).slice(0,4),big=ri(20,60),d=a.concat([big]);if(sum(d)%5!==0)continue;const m=sum(d)/5,s=srt(a),med=srt(d)[2];
+    return{type:'num',stage:'<div class="note">Idades de 5 amigos num clube: quatro jovens e uma pessoa bem mais velha.</div>'+chips(sh(d),v=>v===big),q:'Qual é a <b>média</b> das 5 idades?',ans:m,why:'Soma: '+d.join(' + ')+' = '+sum(d)+'. Média: '+sum(d)+' ÷ 5 = '+m+'. Repare: só '+(big)+' fica acima da média; a mediana seria '+med+'.'}}
+   return LEVELS.find(l=>l.id==='4.2').g()}},
+ {id:'4.3',ph:'4 · O valor extremo',rule:'Mediana: ordene e pegue o do meio. O valor extremo, de tão grande, só ocupa a última posição.',
+  g(){const a=sh([...new Set(Array.from({length:30},()=>ri(2,8)))]).slice(0,4),big=ri(20,60),d=a.concat([big]),s=srt(d),med=s[2];
+   return{type:'num',stage:'<div class="note">Idades de 5 amigos num clube.</div>'+chips(sh(d)),q:'Qual é a <b>mediana</b> das 5 idades?',ans:med,why:'Ordenando: '+s.join(', ')+'. O do meio (3º) é '+med+'. O valor '+big+' não mexe na mediana: ele só fica na última posição.',after:chips(s,v=>v===med)}}},
+ {id:'5.1',ph:'5 · Tabela de frequência',rule:'Média com tabela: multiplique cada valor pela sua frequência, some e divida pelo total de dados.',
+  g(){for(let t=0;t<500;t++){const s0=ri(2,6),vals=[s0,s0+1,s0+2,s0+3],fs=vals.map(()=>ri(1,5)),N=sum(fs),S=vals.reduce((a,v,i)=>a+v*fs[i],0);if(S%N!==0)continue;
+    return{type:'num',stage:'<div class="note">Notas de uma turma.</div>'+freqT(vals,fs,{head:'Nota'}),q:'Qual é a <b>média</b> das notas?',ans:S/N,why:'Soma das notas: '+vals.map((v,i)=>v+'×'+fs[i]).join(' + ')+' = '+S+'. Total de alunos: '+fs.join(' + ')+' = '+N+'. Média = '+S+' ÷ '+N+' = '+S/N+'.'}}
+   return LEVELS.find(l=>l.id==='5.1').g()}},
+ {id:'5.2',ph:'5 · Tabela de frequência',rule:'Moda na tabela: o valor de maior frequência.',
+  g(){for(let t=0;t<300;t++){const s0=ri(2,6),vals=[s0,s0+1,s0+2,s0+3,s0+4].slice(0,pick([4,5])),fs=vals.map(()=>ri(1,9)),mx=Math.max.apply(null,fs);if(fs.filter(x=>x===mx).length!==1)continue;const v=vals[fs.indexOf(mx)];
+    return{type:'num',stage:'<div class="note">Número de irmãos dos alunos de uma turma.</div>'+freqT(vals,fs,{head:'Irmãos'}),q:'Qual é a <b>moda</b>?',ans:v,why:'A maior frequência é '+mx+', do valor '+v+'. Moda = '+v+' (e não '+mx+': a moda é o VALOR, não quantas vezes ele aparece).'}}
+   return LEVELS.find(l=>l.id==='5.2').g()}},
+ {id:'5.3',ph:'5 · Tabela de frequência',rule:'Mediana na tabela: ache a posição do meio e vá somando as frequências (frequência acumulada).',
+  g(){for(let t=0;t<300;t++){const s0=ri(2,6),vals=[s0,s0+1,s0+2,s0+3],fs=vals.map(()=>ri(1,5)),N=sum(fs);if(N%2===0)continue;const pos=(N+1)/2;let acc=0,v=null,accs=[];fs.forEach((f,i)=>{acc+=f;accs.push(acc);if(v===null&&acc>=pos)v=vals[i]});
+    return{type:'num',stage:'<div class="note">Notas de uma turma ('+N+' alunos).</div>'+freqT(vals,fs,{head:'Nota'}),q:'Qual é a <b>mediana</b> das notas?',ans:v,why:'Com '+N+' alunos, o do meio é o '+pos+'º. Frequências acumuladas: '+accs.join(', ')+'. O '+pos+'º aluno está na nota '+v+'.'}}
+   return LEVELS.find(l=>l.id==='5.3').g()}},
+ {id:'6',ph:'6 · Desafio final',rule:'Misture tudo: média, mediana, moda, amplitude e o valor extremo.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+
+//#GEN-END
+const NEED=5;
+function parseNum(s){s=String(s).trim().replace('−','-');if(!/^-?\d+$/.test(s))return NaN;return +s}
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('medidasReinos')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('medidasReinos',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const v=parseNum($('inp').value||'');if(isNaN(v))return;ok=(v===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Medidas concluídas!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. (as pilhas) ----------
+let dA=[3,7,2,5,8],dSorted=false,dLevel=false,dExt=false;
+function stats(a){const n=a.length,s=srt(a),S=sum(a),med=(n%2)?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,m=modeOf(a);
+  return{n,S,mean:S/n,med,mode:m.mx>1?(m.w.length===a.length?null:m.w):null,amp:s[n-1]-s[0],s}}
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let h='<div class="ph">Começando: os dados e suas medidas</div><p style="margin:6px 0">Cada pilha é um dado. Quatro medidas resumem o conjunto: a <b>média</b> (nivelar as pilhas), a <b>mediana</b> (a do meio, depois de ordenar), a <b>moda</b> (a que mais se repete) e a <b>amplitude</b> (maior − menor). Mexa nas pilhas:</p>';
+  dA.forEach((v,i)=>{h+='<div class="step"><b>'+NAMES[i]+'</b><input type="range" min="0" max="10" value="'+v+'" data-i="'+i+'" style="flex:1;min-width:120px" aria-label="pilha '+NAMES[i]+'"><span id="pv'+i+'"></span></div>'});
+  h+='<div class="row"><button class="b o sm" id="bsort" type="button">Ordenar</button><button class="b o sm" id="blev" type="button">Nivelar (média)</button><button class="b o sm" id="bext" type="button">💥 Valor extremo</button></div><div class="demo" id="dpil"></div><div id="dst"></div><div class="note" id="dnt"></div>';
+  S.innerHTML=h;
+  S.querySelectorAll('input').forEach(r=>r.oninput=()=>{dA[+r.getAttribute('data-i')]=+r.value;dExt=false;defDraw()});
+  $('bsort').onclick=()=>{dSorted=!dSorted;defDraw()};$('blev').onclick=()=>{dLevel=!dLevel;defDraw()};
+  $('bext').onclick=()=>{dExt=!dExt;if(dExt)dA[4]=50;else dA[4]=8;S.querySelector('input[data-i="4"]').value=Math.min(10,dA[4]);defDraw()};
+  defDraw();
+}
+function defDraw(){
+  dA.forEach((v,i)=>{$('pv'+i).textContent=v});
+  const st=stats(dA),show=dSorted?st.s:dA;
+  $('bsort').classList.toggle('on',dSorted);$('blev').classList.toggle('on',dLevel);$('bext').classList.toggle('on',dExt);
+  const mi=(dA.length-1)/2;
+  $('dpil').innerHTML=pilhas(show,{names:dSorted?show.map(v=>v):NAMES.slice(0,dA.length),hi:dSorted?new Set([mi]):null,level:dLevel?st.mean:undefined});
+  $('dst').innerHTML='<div class="tw"><table class="tb" style="min-width:260px"><tr><td>Média</td><td>'+st.S+' ÷ '+st.n+' = <b>'+fmtN(st.mean)+'</b></td></tr><tr><td>Mediana</td><td>ordenados: '+st.s.join(', ')+' → <b>'+st.med+'</b></td></tr><tr><td>Moda</td><td><b>'+(st.mode?st.mode.join(' e '):'não há')+'</b></td></tr><tr><td>Amplitude</td><td>'+st.s[st.n-1]+' − '+st.s[0]+' = <b>'+st.amp+'</b></td></tr></table></div>';
+  $('dnt').innerHTML=dExt?'Com a pilha E enorme, a <b>média</b> disparou, mas a <b>mediana</b> quase não mudou. Por isso a mediana é melhor quando há valores extremos.':dSorted?'Ordenadas, a pilha do meio (destacada) dá a <b>mediana</b>.':dLevel?'A linha tracejada é a <b>média</b>: a altura que todas teriam se os blocos fossem redistribuídos igualmente.':'Experimente <b>Ordenar</b>, <b>Nivelar</b> e o <b>valor extremo</b>.';
+}
+
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>

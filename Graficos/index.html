@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oficina dos Gráficos · Estatística</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:120px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:90px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:36px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+div.tw{overflow-x:auto;max-width:100%}
+table.tb{border-collapse:collapse;margin:8px auto;font-size:1.05rem}
+table.tb td{border:1px solid var(--bd);padding:6px 8px;min-width:38px;text-align:center}
+table.tb td:first-child{color:var(--gold);font-weight:700;background:rgba(246,196,83,.08)}
+table.tb td.q{background:rgba(255,95,177,.18);color:var(--mg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips button{min-width:42px;height:42px;border-radius:10px;border:2px solid var(--bd);background:rgba(255,255,255,.05);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--cy);background:rgba(79,216,255,.18)}
+.fx{font-size:1.25rem;font-weight:700;margin:4px 0}
+input[type=range]{width:100%}
+sup{font-size:.7em}
+.gw{touch-action:pan-y}
+.zb{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.zb button{height:38px;min-width:48px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:var(--cy);font:inherit;font-weight:700;cursor:pointer}
+.zb span{min-width:40px;font-weight:700;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr span:last-child{padding:1px 4px 0}
+.oc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.oc span,.oc button{min-width:40px;height:40px;line-height:36px;padding:0 6px;border:2px solid var(--bd);border-radius:10px;font:inherit;font-weight:700;color:var(--fg);background:rgba(255,255,255,.05);text-align:center}
+.oc .f{background:var(--gold);color:#241a00;border-color:#fff}
+.oc .d{opacity:.4}
+.oc.die span{min-width:54px;height:54px;line-height:50px;font-size:1.5rem;background:#f4f1e6;color:#241a00;border-color:#8f9ac8}
+.oc.die span.f{background:var(--gold)}
+.oc .coin{border-radius:50%;min-width:74px;height:74px;line-height:70px;background:radial-gradient(circle at 35% 30%,#ffe9a6,#d9a62c);color:#3a2800;border-color:#8a6a14}
+.oc button{cursor:pointer;min-height:44px;min-width:44px}
+.oc button.bl{border-radius:50%;border-color:#0b1130}
+.oc button.bl.f{border-color:#fff;outline:3px solid #fff}
+.oc button.f:not(.bl){background:var(--gold);color:#241a00}
+table.dg{border-collapse:collapse;margin:6px auto;font-size:.85rem}
+table.dg td{border:1px solid var(--bd);width:36px;height:34px;text-align:center}
+table.dg td.hd{background:rgba(246,196,83,.15);color:var(--gold);font-weight:700}
+table.dg td.c0{font-size:.65rem;color:var(--mut)}
+table.dg td.f{background:var(--gold);color:#241a00;font-weight:700}
+table.dg td.d{opacity:.4}
+.lb{text-align:left;margin:8px 0}
+.lt{font-size:.92rem}
+.bt{position:relative;height:16px;background:#1b2350;border-radius:8px;margin:3px 0;overflow:hidden}
+.bt .fill{height:100%}
+.bt .mk{position:absolute;top:0;width:3px;height:100%;background:#fff}
+.fx .fr{font-size:1.1rem}
+.oc.dd span{min-width:0;height:28px;line-height:24px;font-size:.8rem;padding:0 8px;border-radius:14px;border:none}
+table.ft td:not(:first-child){text-align:center}
+table.ft td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📊 Oficina dos Gráficos</h1>
+<p class="sub">Matematkês · estatística: tabela de frequência, barras, setores, linhas e histograma</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 tabela de frequência (contar, completar, porcentagem) · 2 gráfico de barras (ler, comparar, subtrair) · 3 gráfico de setores (porcentagem, ângulo em graus, quantidade) · 4 gráfico de linhas (ler pontos, maior aumento, variação) · 5 histograma (classes, contar valores, ler barras encostadas) · 6 escolher o gráfico e reconhecer eixo que não começa no zero · 7 desafio. Cada fase pede 5 acertos. Próximo passo da série: média, mediana e moda. O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function red(a,b){const g=gcd(a,b)||1;return[a/g,b/g]}
+function frac(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'}
+function fmtN(v){return String(Math.round(v*10)/10).replace('.',',')}
+const PAL=['#4fd8ff','#ff5fb1','#f6c453','#5ee6a8','#b48cff'];
+const CATS=[
+ {q:'Qual é o seu esporte favorito?',items:['Futebol','Vôlei','Natação','Basquete','Judô']},
+ {q:'Qual é a sua fruta preferida?',items:['Maçã','Banana','Uva','Laranja','Manga']},
+ {q:'Qual animal de estimação você tem?',items:['Cão','Gato','Peixe','Pássaro','Coelho']},
+ {q:'Qual é o seu lanche preferido?',items:['Pão de queijo','Pipoca','Sanduíche','Bolo','Biscoito']},
+ {q:'Qual é a sua matéria preferida?',items:['Matemática','História','Ciências','Artes','Geografia']}];
+const TS=[
+ {w:'a temperatura',unit:'°C',labels:['Seg','Ter','Qua','Qui','Sex','Sáb'],lo:16,hi:36,base:[20,32]},
+ {w:'o número de cadeiras vendidas na marcenaria',unit:'cadeiras',labels:['Jan','Fev','Mar','Abr','Mai','Jun'],lo:0,hi:24,base:[4,20]},
+ {w:'a altura de uma planta',unit:'cm',labels:['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6'],lo:0,hi:30,base:[3,26]}];
+function comp(N,k,mn){const out=new Array(k).fill(mn);let left=N-mn*k;while(left>0){out[ri(0,k-1)]++;left--}return out}
+function mkCat(k,N,mn){const c=pick(CATS),items=sh(c.items).slice(0,k||ri(3,4));return{q:c.q,items,vals:comp(N,items.length,mn||1)}}
+function axisInfo(maxV){const major=maxV<=12?2:maxV<=30?5:10,hi=Math.ceil((maxV+1)/major)*major;return{lo:0,hi,major}}
+function barSVG(labels,vals,o){o=o||{};const A=o.lo!==undefined?o:Object.assign({},o,axisInfo(Math.max.apply(null,vals)));
+  const W=340,H=216,PL=34,PR=8,PT=14,PB=186,n=vals.length,u=(PB-PT)/(A.hi-A.lo),X=(W-PL-PR)/n,bw=Math.min(52,X*0.6);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="340" role="img" aria-label="gráfico de barras">';
+  for(let v=A.lo;v<=A.hi;v++){const y=PB-(v-A.lo)*u,mj=(v-A.lo)%A.major===0;if(!mj&&(A.hi-A.lo)>14)continue;
+    s+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="'+(mj?'#3a4784':'#222c58')+'" stroke-width="'+(mj?1.2:.6)+'"/>'+(mj?'<text x="'+(PL-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8f9ac8">'+v+'</text>':'')}
+  s+='<line x1="'+PL+'" y1="'+PT+'" x2="'+PL+'" y2="'+PB+'" stroke="#c9d0ff" stroke-width="2"/><line x1="'+PL+'" y1="'+PB+'" x2="'+(W-PR)+'" y2="'+PB+'" stroke="#c9d0ff" stroke-width="2"/>';
+  vals.forEach((v,i)=>{const cx=PL+X*(i+.5),h=(v-A.lo)*u,on=o.hiIdx&&o.hiIdx.has(i),dim=o.hiIdx&&!on;
+    s+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+(PB-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+PAL[i%5]+'" stroke="'+(on?'#fff':'none')+'" stroke-width="2.5" opacity="'+(dim?.4:1)+'"/>'+
+    (o.showVals||on?'<text x="'+cx.toFixed(1)+'" y="'+(PB-h-4).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">'+v+'</text>':'')+
+    '<text x="'+cx.toFixed(1)+'" y="'+(PB+16)+'" text-anchor="middle" font-size="11" fill="#e9ecff">'+labels[i]+'</text>'});
+  return s+'</svg>'}
+function pieSVG(labels,vals,o){o=o||{};const tot=vals.reduce((a,b)=>a+b,0),cx=92,cy=95,r=82;let a0=-Math.PI/2,s='<svg viewBox="0 0 340 190" width="340" role="img" aria-label="gráfico de setores">';
+  vals.forEach((v,i)=>{const a1=a0+v/tot*Math.PI*2,big=(a1-a0)>Math.PI?1:0,on=o.hiIdx&&o.hiIdx.has(i),dim=o.hiIdx&&!on;
+    if(vals.length===1||v===tot)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+PAL[i%5]+'"/>';
+    else s+='<path d="M'+cx+','+cy+' L'+(cx+r*Math.cos(a0)).toFixed(1)+','+(cy+r*Math.sin(a0)).toFixed(1)+' A'+r+','+r+' 0 '+big+' 1 '+(cx+r*Math.cos(a1)).toFixed(1)+','+(cy+r*Math.sin(a1)).toFixed(1)+' Z" fill="'+PAL[i%5]+'" stroke="'+(on?'#fff':'#0b1130')+'" stroke-width="'+(on?3.5:2)+'" opacity="'+(dim?.4:1)+'"/>';
+    a0=a1});
+  vals.forEach((v,i)=>{const y=24+i*30,t=o.txt?o.txt(i):'',on=o.hiIdx&&o.hiIdx.has(i);
+    s+='<rect x="190" y="'+(y-11)+'" width="16" height="16" rx="4" fill="'+PAL[i%5]+'"/><text x="212" y="'+(y+2)+'" font-size="13" font-weight="'+(on?700:400)+'" fill="'+(on?'#f6c453':'#e9ecff')+'">'+labels[i]+(t?' · '+t:'')+'</text>'});
+  return s+'</svg>'}
+function lineSVG(labels,vals,o){const W=340,H=216,PL=34,PR=26,PT=14,PB=186,n=vals.length,u=(PB-PT)/(o.hi-o.lo),X=(W-PL-PR)/(n-1);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="340" role="img" aria-label="gráfico de linhas">';
+  for(let v=o.lo;v<=o.hi;v++){const y=PB-(v-o.lo)*u,mj=(v-o.lo)%o.major===0;if(!mj&&(o.hi-o.lo)>14)continue;
+    s+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="'+(mj?'#3a4784':'#222c58')+'" stroke-width="'+(mj?1.2:.6)+'"/>'+(mj?'<text x="'+(PL-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8f9ac8">'+v+'</text>':'')}
+  s+='<line x1="'+PL+'" y1="'+PT+'" x2="'+PL+'" y2="'+PB+'" stroke="#c9d0ff" stroke-width="2"/><line x1="'+PL+'" y1="'+PB+'" x2="'+(W-PR)+'" y2="'+PB+'" stroke="#c9d0ff" stroke-width="2"/>';
+  const P=vals.map((v,i)=>[PL+X*i,PB-(v-o.lo)*u]);
+  s+='<polyline fill="none" stroke="#4fd8ff" stroke-width="3" points="'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
+  P.forEach((p,i)=>{const on=o.hiIdx&&o.hiIdx.has(i);s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(on?6.5:4.5)+'" fill="'+(on?'#f6c453':'#4fd8ff')+'" stroke="#fff" stroke-width="1.5"/>'+(o.showVals||on?'<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-10).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+vals[i]+'</text>':'')+'<text x="'+p[0].toFixed(1)+'" y="'+(PB+16)+'" text-anchor="middle" font-size="11" fill="#e9ecff">'+labels[i]+'</text>'});
+  return s+'</svg>'}
+function chipsData(items,vals){const L=[];vals.forEach((v,i)=>{for(let k=0;k<v;k++)L.push(i)});return '<div class="oc dd">'+sh(L).map(i=>'<span style="background:'+PAL[i%5]+';color:#10142e">'+items[i]+'</span>').join('')+'</div>'}
+function freqTable(items,vals,o){o=o||{};const T=vals.reduce((a,b)=>a+b,0);
+  let h='<div class="tw"><table class="tb ft"><tr><td>'+(o.head||'Categoria')+'</td><td>Alunos</td>'+(o.pct?'<td>Fração</td><td>%</td>':'')+'</tr>';
+  items.forEach((it,i)=>{h+='<tr><td>'+it+'</td><td'+(o.mask===i?' class="q"':'')+'>'+(o.mask===i?'?':vals[i])+'</td>'+(o.pct?'<td>'+frac(vals[i],T)+'</td><td>'+fmtN(vals[i]/T*100)+'%</td>':'')+'</tr>'});
+  h+='<tr><td>Total</td><td>'+(o.showTotal===false?'?':T)+'</td>'+(o.pct?'<td>'+frac(T,T)+'</td><td>100%</td>':'')+'</tr></table></div>';return h}
+function ctx(c){return '<div class="note">Pesquisa numa turma: «'+c.q+'»</div>'}
+function pieData(){let u;for(let t=0;t<200;t++){const k=ri(3,4);u=comp(20,k,2);if(Math.max.apply(null,u)<=12)break}return u.map(x=>x*5)}
+function LA(vals,t){const mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);let lo=Math.max(t.lo,2*Math.floor((mn-2)/2)),hi=Math.min(t.hi+4,2*Math.ceil((mx+2)/2));if(hi-lo<8)hi=lo+8;return{lo,hi,major:2}}
+function histSVG(lo,wid,freqs,o){o=o||{};const k=freqs.length,mx=Math.max.apply(null,freqs),hi=Math.max(4,Math.ceil((mx+1)/2)*2),W=340,H=216,PL=34,PR=14,PT=14,PB=180,u=(PB-PT)/hi,bw=(W-PL-PR)/k;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="340" role="img" aria-label="histograma">';
+  for(let v=0;v<=hi;v+=1){const y=PB-v*u,mj=v%2===0;if(!mj&&hi>14)continue;s+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="'+(mj?'#3a4784':'#222c58')+'" stroke-width="'+(mj?1.2:.6)+'"/>'+(mj?'<text x="'+(PL-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8f9ac8">'+v+'</text>':'')}
+  freqs.forEach((f,i)=>{const on=o.hiIdx&&o.hiIdx.has(i),dim=o.hiIdx&&!on,x=PL+i*bw;s+='<rect x="'+x.toFixed(1)+'" y="'+(PB-f*u).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(f*u).toFixed(1)+'" fill="'+(on?'#f6c453':'#4fd8ff')+'" stroke="#0b1130" stroke-width="1.5" opacity="'+(dim?.4:1)+'"/>'+(o.showVals||on?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(PB-f*u-4).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">'+f+'</text>':'')});
+  for(let i=0;i<=k;i++)s+='<text x="'+(PL+i*bw).toFixed(1)+'" y="'+(PB+16)+'" text-anchor="middle" font-size="11" fill="#e9ecff">'+(lo+i*wid)+'</text>';
+  s+='<line x1="'+PL+'" y1="'+PT+'" x2="'+PL+'" y2="'+PB+'" stroke="#c9d0ff" stroke-width="2"/><line x1="'+PL+'" y1="'+PB+'" x2="'+(W-PR)+'" y2="'+PB+'" stroke="#c9d0ff" stroke-width="2"/>';
+  return s+'</svg>'}
+const HC=[{w:'as alturas (cm) de alunos',lo:140,wid:10,unit:'cm'},{w:'o tempo (min) que alunos levam para chegar à escola',lo:0,wid:10,unit:'min'},{w:'as idades dos visitantes de uma feira',lo:10,wid:10,unit:'anos'}];
+function mkHist(uniqMax){for(let t=0;t<300;t++){const h=pick(HC),k=4,N=ri(12,20),f=comp(N,k,1);if(uniqMax&&f.filter(x=>x===Math.max.apply(null,f)).length!==1)continue;
+  const data=[];f.forEach((n,i)=>{for(let j=0;j<n;j++){const a=h.lo+i*h.wid;data.push(Math.random()<.25?a:a+ri(0,h.wid-1))}});return{h,f,data:sh(data),k}}return mkHist(false)}
+function numChips(a,hi){return '<div class="oc dd">'+a.map((v,i)=>'<span style="background:'+(hi&&hi(v,i)?'#f6c453':'#2a3566')+';color:'+(hi&&hi(v,i)?'#10142e':'#e9ecff')+'">'+v+'</span>').join('')+'</div>'}
+function pickSeg(segs,key){const c=segs.find(x=>x.key===key),r=sh(segs.filter(x=>x.key!==key)).slice(0,3);return sh([c].concat(r))}
+const NS=[20,40,50,100,200];
+const LEVELS=[
+ {id:'1.1',ph:'1 · Tabela de frequência',rule:'Frequência: quantas vezes cada resposta aparece. Conte uma categoria de cada vez.',
+  g(){const N=ri(12,20),c=mkCat(0,N,2),k=ri(0,c.items.length-1);
+   return{type:'num',stage:ctx(c)+chipsData(c.items,c.vals),q:'Quantos alunos escolheram <b>'+c.items[k]+'</b>?',ans:c.vals[k],why:'Contando as respostas «'+c.items[k]+'» chegamos a '+c.vals[k]+'. Esse número é a <b>frequência</b> dessa resposta.',after:freqTable(c.items,c.vals)}}},
+ {id:'1.2',ph:'1 · Tabela de frequência',rule:'A soma de todas as frequências é o total de pesquisados.',
+  g(){const N=ri(14,30),c=mkCat(0,N,2),k=ri(0,c.items.length-1);
+   return{type:'num',stage:ctx(c)+'<div class="note">Total de alunos pesquisados: <b>'+N+'</b>.</div>'+freqTable(c.items,c.vals,{mask:k}),q:'Qual é a frequência que falta (<b>?</b>) na linha de <b>'+c.items[k]+'</b>?',ans:c.vals[k],why:'O total é '+N+'. Somando as outras linhas ('+c.vals.filter((v,i)=>i!==k).join(' + ')+' = '+(N-c.vals[k])+') falta '+N+' − '+(N-c.vals[k])+' = '+c.vals[k]+'.',after:freqTable(c.items,c.vals)}}},
+ {id:'1.3',ph:'1 · Tabela de frequência',rule:'Frequência relativa = frequência ÷ total. Multiplique por 100 para ter a porcentagem.',
+  g(){const N=pick([10,20,25,50]),c=mkCat(0,N,1),k=ri(0,c.items.length-1),p=c.vals[k]*100/N;
+   return{type:'num',stage:ctx(c)+freqTable(c.items,c.vals),q:'Qual é a <b>porcentagem</b> de alunos que escolheu <b>'+c.items[k]+'</b>? (só o número)',ans:p,why:'Fração: '+frac(c.vals[k],N)+' = '+c.vals[k]+' ÷ '+N+' = '+(c.vals[k]/N).toString().replace('.',',')+' = '+p+'%.',after:freqTable(c.items,c.vals,{pct:true})}}},
+ {id:'2.1',ph:'2 · Gráfico de barras',rule:'Leia a altura da barra no eixo vertical. As linhas mais finas marcam de 1 em 1.',
+  g(){const c=mkCat(0,0,0),vals=c.items.map(()=>ri(2,11)),k=ri(0,vals.length-1);c.vals=vals;
+   return{type:'num',stage:ctx(c)+barSVG(c.items,vals,{lo:0,hi:12,major:2}),q:'Quantos alunos escolheram <b>'+c.items[k]+'</b>?',ans:vals[k],why:'A barra de '+c.items[k]+' chega à marca '+vals[k]+' no eixo vertical.',after:barSVG(c.items,vals,{lo:0,hi:12,major:2,showVals:true,hiIdx:new Set([k])})}}},
+ {id:'2.2',ph:'2 · Gráfico de barras',rule:'A barra mais alta é a maior frequência; a mais baixa, a menor.',
+  g(){for(let t=0;t<200;t++){const c=mkCat(0,0,0),vals=c.items.map(()=>ri(1,11)),mx=Math.max.apply(null,vals),mn=Math.min.apply(null,vals),wantMax=Math.random()<.5,tgt=wantMax?mx:mn;if(vals.filter(v=>v===tgt).length!==1)continue;const k=vals.indexOf(tgt);
+    return{type:'opt',stage:ctx(c)+barSVG(c.items,vals,{lo:0,hi:12,major:2}),q:'Qual resposta teve a <b>'+(wantMax?'maior':'menor')+'</b> quantidade de alunos?',opts:c.items.map(x=>({h:x,key:x})),ans:c.items[k],why:'A barra '+(wantMax?'mais alta':'mais baixa')+' é a de '+c.items[k]+', com '+tgt+' alunos.',after:barSVG(c.items,vals,{lo:0,hi:12,major:2,showVals:true,hiIdx:new Set([k])})}}
+   return LEVELS.find(l=>l.id==='2.2').g()}},
+ {id:'2.3',ph:'2 · Gráfico de barras',rule:'Para comparar duas barras, leia as duas e subtraia.',
+  g(){for(let t=0;t<200;t++){const c=mkCat(0,0,0),vals=c.items.map(()=>ri(1,11)),a=ri(0,vals.length-1),b=ri(0,vals.length-1);if(a===b||vals[a]<=vals[b])continue;
+    return{type:'num',stage:ctx(c)+barSVG(c.items,vals,{lo:0,hi:12,major:2}),q:'Quantos alunos a mais escolheram <b>'+c.items[a]+'</b> do que <b>'+c.items[b]+'</b>?',ans:vals[a]-vals[b],why:c.items[a]+': '+vals[a]+' · '+c.items[b]+': '+vals[b]+'. Diferença: '+vals[a]+' − '+vals[b]+' = '+(vals[a]-vals[b])+'.',after:barSVG(c.items,vals,{lo:0,hi:12,major:2,showVals:true,hiIdx:new Set([a,b])})}}
+   return LEVELS.find(l=>l.id==='2.3').g()}},
+ {id:'3.1',ph:'3 · Gráfico de setores',rule:'O círculo inteiro é 100% do total. Quantidade = porcentagem × total.',
+  g(){const c=mkCat(0,0,0),k0=ri(3,4);c.items=c.items.slice(0,k0);const p=pieData();while(p.length>c.items.length)p.pop();const s=p.reduce((a,b)=>a+b,0);p[0]+=100-s;const N=pick(NS),k=ri(0,p.length-1),ans=N*p[k]/100;
+   if(!Number.isInteger(ans)||p.some(x=>x<=0))return LEVELS.find(l=>l.id==='3.1').g();
+   return{type:'num',stage:ctx(c)+'<div class="note">Foram pesquisados <b>'+N+'</b> alunos.</div>'+pieSVG(c.items,p,{txt:i=>p[i]+'%'}),q:'Quantos alunos escolheram <b>'+c.items[k]+'</b>?',ans:ans,why:p[k]+'% de '+N+' = '+p[k]+' ÷ 100 × '+N+' = '+ans+'.',after:pieSVG(c.items,p,{txt:i=>p[i]+'%',hiIdx:new Set([k])})}}},
+ {id:'3.2',ph:'3 · Gráfico de setores',rule:'O círculo todo tem 360°. Ângulo do setor = porcentagem × 360° ÷ 100.',
+  g(){const c=mkCat(0,0,0),p=pieData();while(p.length>c.items.length)p.pop();const s=p.reduce((a,b)=>a+b,0);p[0]+=100-s;const k=ri(0,p.length-1),ans=p[k]*3.6;
+   if(!Number.isInteger(ans)||p.some(x=>x<=0))return LEVELS.find(l=>l.id==='3.2').g();
+   return{type:'num',stage:ctx(c)+pieSVG(c.items,p,{txt:i=>p[i]+'%'}),q:'Qual é o <b>ângulo</b> do setor de <b>'+c.items[k]+'</b>, em graus? (só o número)',ans:ans,why:'360° × '+p[k]+'% = 360 × '+(p[k]/100).toString().replace('.',',')+' = '+ans+'°.',after:pieSVG(c.items,p,{txt:i=>Math.round(p[i]*3.6)+'°',hiIdx:new Set([k])})}}},
+ {id:'3.3',ph:'3 · Gráfico de setores',rule:'Do ângulo para a quantidade: fração do círculo = ângulo ÷ 360, depois multiplique pelo total.',
+  g(){const c=mkCat(0,0,0),p=pieData();while(p.length>c.items.length)p.pop();const s=p.reduce((a,b)=>a+b,0);p[0]+=100-s;const N=pick(NS),k=ri(0,p.length-1),ang=Math.round(p[k]*3.6),ans=N*p[k]/100;
+   if(!Number.isInteger(ans)||p.some(x=>x<=0))return LEVELS.find(l=>l.id==='3.3').g();
+   return{type:'num',stage:ctx(c)+'<div class="note">Foram pesquisados <b>'+N+'</b> alunos. Os setores mostram o ângulo de cada resposta.</div>'+pieSVG(c.items,p,{txt:i=>Math.round(p[i]*3.6)+'°'}),q:'Quantos alunos escolheram <b>'+c.items[k]+'</b>?',ans:ans,why:'Fração do círculo: '+frac(ang,360)+' = '+p[k]+'%. '+p[k]+'% de '+N+' = '+ans+' alunos.',after:pieSVG(c.items,p,{txt:i=>p[i]+'%',hiIdx:new Set([k])})}}},
+ {id:'4.1',ph:'4 · Gráfico de linhas',rule:'No gráfico de linhas, cada ponto é o valor num momento. Leia a altura do ponto no eixo vertical.',
+  g(){const t=pick(TS),vals=[];let v=ri(t.base[0],t.base[1]);t.labels.forEach(()=>{vals.push(v);v=Math.max(t.lo+2,Math.min(t.hi-2,v+ri(-5,5)))});const k=ri(0,vals.length-1),o={...LA(vals,t)};
+   return{type:'num',stage:'<div class="note">Gráfico: '+t.w+' ('+t.unit+') ao longo do tempo.</div>'+lineSVG(t.labels,vals,o),q:'Qual era o valor em <b>'+t.labels[k]+'</b>? (em '+t.unit+')',ans:vals[k],why:'O ponto de '+t.labels[k]+' está na altura '+vals[k]+'.',after:lineSVG(t.labels,vals,Object.assign({hiIdx:new Set([k]),showVals:true},o))}}},
+ {id:'4.2',ph:'4 · Gráfico de linhas',rule:'A linha mais inclinada para cima é o maior aumento. Compare a subida em cada trecho.',
+  g(){for(let q=0;q<300;q++){const t=pick(TS),vals=[];let v=ri(t.base[0],t.base[1]);t.labels.forEach(()=>{vals.push(v);v=Math.max(t.lo+2,Math.min(t.hi-2,v+ri(-6,6)))});const d=[];for(let i=1;i<vals.length;i++)d.push(vals[i]-vals[i-1]);const mx=Math.max.apply(null,d);if(mx<=0||d.filter(x=>x===mx).length!==1)continue;const j=d.indexOf(mx)+1;
+    const segs=d.map((x,i)=>({h:t.labels[i]+' → '+t.labels[i+1],key:''+(i+1)}));
+    return{type:'opt',stage:'<div class="note">Gráfico: '+t.w+' ('+t.unit+').</div>'+lineSVG(t.labels,vals,{...LA(vals,t)}),q:'Em qual trecho houve o <b>maior aumento</b>?',opts:pickSeg(segs,''+j),ans:''+j,why:'De '+t.labels[j-1]+' para '+t.labels[j]+' o valor foi de '+vals[j-1]+' a '+vals[j]+': aumento de '+mx+'.',after:lineSVG(t.labels,vals,{...LA(vals,t),showVals:true,hiIdx:new Set([j-1,j])})}}
+   return LEVELS.find(l=>l.id==='4.2').g()}},
+ {id:'4.3',ph:'4 · Gráfico de linhas',rule:'Variação = valor final − valor inicial. Positiva: aumentou. Negativa: diminuiu.',
+  g(){for(let q=0;q<300;q++){const t=pick(TS),vals=[];let v=ri(t.base[0],t.base[1]);t.labels.forEach(()=>{vals.push(v);v=Math.max(t.lo+2,Math.min(t.hi-2,v+ri(-6,6)))});const a=ri(0,4),b=ri(a+1,5),d=vals[b]-vals[a];if(d===0)continue;
+    return{type:'num',stage:'<div class="note">Gráfico: '+t.w+' ('+t.unit+').</div>'+lineSVG(t.labels,vals,{...LA(vals,t)}),q:'De <b>'+t.labels[a]+'</b> para <b>'+t.labels[b]+'</b>, em quanto o valor '+(d>0?'<b>aumentou</b>':'<b>diminuiu</b>')+'? (em '+t.unit+')',ans:Math.abs(d),why:t.labels[a]+': '+vals[a]+' · '+t.labels[b]+': '+vals[b]+'. '+(d>0?vals[b]+' − '+vals[a]:vals[a]+' − '+vals[b])+' = '+Math.abs(d)+'.',after:lineSVG(t.labels,vals,{...LA(vals,t),showVals:true,hiIdx:new Set([a,b])})}}
+   return LEVELS.find(l=>l.id==='4.3').g()}},
+ {id:'5.1',ph:'5 · Histograma',rule:'Classe [a, b): inclui o valor a e NÃO inclui o valor b. Um valor igual ao limite de cima vai para a classe seguinte.',
+  g(){const d=mkHist(false),i=ri(0,d.k-1),a=d.h.lo+i*d.h.wid,b=a+d.h.wid,inC=v=>v>=a&&v<b;
+   return{type:'num',stage:'<div class="note">Dados soltos: '+d.h.w+'.</div>'+numChips(d.data),q:'Quantos valores estão na classe de <b>'+a+'</b> até <b>'+b+'</b>? (inclui '+a+', não inclui '+b+')',ans:d.f[i],why:'Valores com '+a+' ≤ valor < '+b+': '+d.data.filter(inC).sort((x,y)=>x-y).join(', ')+' → '+d.f[i]+' valores.',after:numChips(d.data,inC)+histSVG(d.h.lo,d.h.wid,d.f,{hiIdx:new Set([i]),showVals:true})}}},
+ {id:'5.2',ph:'5 · Histograma',rule:'No histograma as barras se encostam: os dados são contínuos e as classes não deixam buracos. A altura é a frequência.',
+  g(){const d=mkHist(true),mx=Math.max.apply(null,d.f),i=d.f.indexOf(mx),lab=j=>({h:(d.h.lo+j*d.h.wid)+' a '+(d.h.lo+(j+1)*d.h.wid),key:''+j});
+   return{type:'opt',stage:'<div class="note">Histograma: '+d.h.w+'.</div>'+histSVG(d.h.lo,d.h.wid,d.f),q:'Qual classe tem a <b>maior frequência</b>?',opts:d.f.map((f,j)=>lab(j)),ans:''+i,why:'A barra mais alta é a da classe de '+(d.h.lo+i*d.h.wid)+' a '+(d.h.lo+(i+1)*d.h.wid)+', com '+mx+' valores.',after:histSVG(d.h.lo,d.h.wid,d.f,{hiIdx:new Set([i]),showVals:true})}}},
+ {id:'5.3',ph:'5 · Histograma',rule:'"Menos que X": some as barras das classes que ficam antes de X.',
+  g(){const d=mkHist(false),j=ri(1,d.k-1),X=d.h.lo+j*d.h.wid,ans=d.f.slice(0,j).reduce((a,b)=>a+b,0),idx=new Set();for(let i=0;i<j;i++)idx.add(i);
+   return{type:'num',stage:'<div class="note">Histograma: '+d.h.w+'.</div>'+histSVG(d.h.lo,d.h.wid,d.f,{showVals:true}),q:'Quantos valores são <b>menores que '+X+'</b>?',ans:ans,why:'Somamos as classes antes de '+X+': '+d.f.slice(0,j).join(' + ')+' = '+ans+'.',after:histSVG(d.h.lo,d.h.wid,d.f,{hiIdx:idx,showVals:true})}}},
+ {id:'6.1',ph:'6 · Qual gráfico usar?',rule:'Barras comparam categorias. Setores mostram partes de um todo. Linhas mostram mudança ao longo do tempo.',
+  g(){const P=[['mostrar como os 30 alunos se dividem entre os esportes favoritos (cada parte do total)','pie'],['mostrar que parte do orçamento da marcenaria vai para madeira, tinta e ferragens','pie'],['mostrar a fatia de cada cor no total de bolinhas de uma urna','pie'],['comparar quantos alunos escolheram cada fruta, lado a lado','bar'],['comparar a quantidade vendida de cada tipo de móvel','bar'],['comparar a altura de cinco alunos','bar'],['acompanhar a temperatura dia após dia','line'],['mostrar como as vendas mudaram de janeiro a junho','line'],['acompanhar o crescimento de uma planta semana a semana','line']],p=pick(P);
+   const O={bar:'Gráfico de barras',pie:'Gráfico de setores',line:'Gráfico de linhas'},W={pie:'Setores mostram partes de um todo: as fatias somam 100%.',bar:'Barras servem para comparar categorias lado a lado.',line:'Linhas mostram como algo muda ao longo do tempo.'};
+   return{type:'opt',stage:'<div class="note">Objetivo: '+p[0]+'.</div>',q:'Qual gráfico é o <b>mais adequado</b>?',opts:['bar','pie','line'].map(k=>({h:O[k],key:k})),ans:p[1],why:W[p[1]]}}},
+ {id:'6.2',ph:'6 · Qual gráfico usar?',rule:'Cuidado: se o eixo vertical não começa no zero, a diferença entre as barras parece maior do que é.',
+  g(){const trunc=Math.random()<.5,base=ri(4,8)*10,labels=sh(['A','B','C','D']).slice(0,3),vals=labels.map(()=>base+ri(1,6));const mn=Math.min.apply(null,vals);if(new Set(vals).size<3)return LEVELS.find(l=>l.id==='6.2').g();
+   const lo=trunc?base:0,hi=trunc?base+8:Math.ceil((Math.max.apply(null,vals)+1)/10)*10,major=trunc?2:(hi<=60?10:20);
+   return{type:'opt',stage:'<div class="note">Vendas de três lojas (em unidades).</div>'+barSVG(labels,vals,{lo,hi,major}),q:'Olhando o eixo vertical: esse gráfico <b>exagera</b> a diferença entre as barras?',opts:[{h:'Sim: o eixo não começa no zero',key:'S'},{h:'Não: o eixo começa no zero',key:'N'}],ans:trunc?'S':'N',why:trunc?'O eixo começa em '+lo+', não em 0: as barras são cortadas e a diferença parece enorme. Os valores reais ('+vals.join(', ')+') são bem próximos.':'O eixo começa no zero, então a altura de cada barra é proporcional ao valor. Nada é exagerado.',after:barSVG(labels,vals,{lo,hi,major,showVals:true})}}},
+ {id:'6.3',ph:'6 · Qual gráfico usar?',rule:'Em eixo que não começa no zero, leia os números do eixo, não o tamanho da barra.',
+  g(){const base=ri(4,8)*10,labels=['A','B','C'],vals=labels.map(()=>base+ri(1,7)),k=ri(0,2);
+   return{type:'num',stage:'<div class="note">Vendas de três lojas (em unidades). Atenção ao começo do eixo!</div>'+barSVG(labels,vals,{lo:base,hi:base+8,major:2}),q:'Qual é o valor da barra <b>'+labels[k]+'</b>?',ans:vals[k],why:'O eixo começa em '+base+'. A barra '+labels[k]+' chega ao número '+vals[k]+' do eixo (e não perto de 0, como o tamanho da barra sugere).',after:barSVG(labels,vals,{lo:base,hi:base+8,major:2,showVals:true,hiIdx:new Set([k])})}}},
+ {id:'7',ph:'7 · Desafio final',rule:'Misture tudo: tabela, barras, setores, linhas e a escolha do gráfico.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+
+//#GEN-END
+const NEED=5;
+function parseNum(s){s=String(s).trim().replace('−','-');if(!/^-?\d+$/.test(s))return NaN;return +s}
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('oficinaGraficos')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('oficinaGraficos',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const v=parseNum($('inp').value||'');if(isNaN(v))return;ok=(v===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Oficina concluída!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. (oficina) ----------
+const PRE=[
+ {n:'Esporte favorito',kind:'cat',labels:['Futebol','Vôlei','Natação','Basquete'],vals:[8,5,3,4],max:20,unit:'alunos'},
+ {n:'Fruta preferida',kind:'cat',labels:['Maçã','Banana','Uva','Laranja'],vals:[6,7,2,5],max:20,unit:'alunos'},
+ {n:'Alturas da turma (histograma)',kind:'hist',labels:['140 a 150','150 a 160','160 a 170','170 a 180'],vals:[3,7,6,2],max:15,unit:'alunos'},
+ {n:'Temperatura da semana',kind:'ts',labels:['Seg','Ter','Qua','Qui','Sex','Sáb'],vals:[22,24,23,27,30,28],max:40,unit:'°C'}];
+let dP=0,dV=PRE[0].vals.slice(),dT='bar';
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: dos dados ao gráfico</div>'+
+  '<p style="margin:6px 0">Estatística começa organizando dados. A <b>frequência</b> conta quantas vezes cada resposta aparece. Com a tabela pronta, o mesmo conjunto de dados vira <b>barras</b> (comparar), <b>setores</b> (partes de um todo) ou <b>linhas</b> (mudança no tempo).</p>'+
+  '<div class="row" id="dpre"></div><div id="dsl"></div><div class="row" id="dty"></div><div class="demo" id="dch"></div><div id="dtb"></div><div class="note" id="dnote"></div>';
+  const pre=$('dpre');PRE.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.textContent=p.n;b.onclick=()=>{dP=i;dV=p.vals.slice();if(p.kind==='hist')dT='hist';else if(dT==='hist')dT='bar';if(p.kind==='ts'&&dT==='pie')dT='line';defDraw(true)};pre.appendChild(b)});
+  const ty=$('dty');[['bar','📊 Barras'],['pie','🥧 Setores'],['line','📈 Linhas'],['hist','📶 Histograma']].forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.setAttribute('data-t',p[0]);b.textContent=p[1];b.onclick=()=>{dT=p[0];defDraw(false)};ty.appendChild(b)});
+  defDraw(true);
+}
+function defDraw(rebuild){
+  const P=PRE[dP];
+  $('dpre').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===dP));
+  $('dty').querySelectorAll('button').forEach(b=>{const t=b.getAttribute('data-t');b.classList.toggle('on',t===dT);b.disabled=(P.kind==='ts'&&(t==='pie'||t==='hist'))||(P.kind==='hist'&&(t==='pie'||t==='line'))||(P.kind==='cat'&&t==='hist');b.style.opacity=b.disabled?.4:1});
+  if(rebuild){let h='';P.labels.forEach((l,i)=>{h+='<div class="step"><b>'+l+'</b><input type="range" min="0" max="'+P.max+'" value="'+dV[i]+'" data-i="'+i+'" style="flex:1;min-width:120px" aria-label="'+l+'"><span id="sv'+i+'">'+dV[i]+'</span></div>'});$('dsl').innerHTML=h;
+    $('dsl').querySelectorAll('input').forEach(r=>r.oninput=()=>{dV[+r.getAttribute('data-i')]=+r.value;defDraw(false)})}
+  P.labels.forEach((l,i)=>{const e=$('sv'+i);if(e)e.textContent=dV[i]});
+  const T=dV.reduce((a,b)=>a+b,0);
+  if(P.kind!=='ts'&&T===0){$('dch').innerHTML='Aumente algum valor para ver o gráfico.';$('dtb').innerHTML='';$('dnote').innerHTML='';return}
+  const A=axisInfo(Math.max.apply(null,dV)),mx=Math.max.apply(null,dV);
+  if(dT==='hist')$('dch').innerHTML=histSVG(140,10,dV,{showVals:true});
+  else if(dT==='bar')$('dch').innerHTML=barSVG(P.labels,dV,{lo:0,hi:A.hi,major:A.major,showVals:true});
+  else if(dT==='pie')$('dch').innerHTML=pieSVG(P.labels,dV,{txt:i=>fmtN(dV[i]/T*100)+'%'});
+  else{const lo=P.kind==='ts'?Math.max(0,Math.floor((Math.min.apply(null,dV)-2)/2)*2):0,hi=Math.ceil((mx+2)/2)*2;$('dch').innerHTML=lineSVG(P.labels,dV,{lo,hi:Math.max(hi,lo+4),major:2,showVals:true})}
+  if(P.kind==='hist')$('dtb').innerHTML='<div class="tw"><table class="tb"><tr><td>Altura (cm)</td>'+P.labels.map(l=>'<td>'+l+'</td>').join('')+'</tr><tr><td>Alunos</td>'+dV.map(v=>'<td>'+v+'</td>').join('')+'</tr></table></div>';
+  else if(P.kind==='cat'){$('dtb').innerHTML=freqTable(P.labels,dV,{pct:true})+'<div class="tw"><table class="tb"><tr><td>Ângulo</td>'+dV.map(v=>'<td>'+fmtN(v/T*360)+'°</td>').join('')+'</tr></table></div>'}
+  else $('dtb').innerHTML='<div class="tw"><table class="tb"><tr><td>Dia</td>'+P.labels.map(l=>'<td>'+l+'</td>').join('')+'</tr><tr><td>'+P.unit+'</td>'+dV.map(v=>'<td>'+v+'</td>').join('')+'</tr></table></div>';
+  $('dnote').innerHTML=P.kind==='hist'?(dT==='hist'?'No <b>histograma</b> as barras se encostam: as classes (140 a 150, 150 a 160…) não deixam buracos, pois altura é um dado contínuo. Cada classe inclui o limite de baixo e não inclui o de cima.':'Em barras comuns as colunas ficam separadas. Para dados contínuos em classes, o histograma é o mais adequado.'):P.kind==='ts'?'Dados que mudam no tempo pedem <b>linhas</b>. Setores só servem para partes de um todo, e temperaturas não são partes de um total.':dT==='line'?'Atenção: linhas ligam os pontos como se houvesse algo entre eles. Para categorias (esportes, frutas), prefira <b>barras</b> ou <b>setores</b>.':dT==='pie'?'Cada setor é a fração da turma: ângulo = 360° × fração. A soma dos setores é sempre 100%.':'Compare a altura das barras. O eixo começa em zero, para a altura ser proporcional ao valor.';
+}
+
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>
