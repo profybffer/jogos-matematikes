@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorteio dos Reinos · Probabilidade</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:120px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:90px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:36px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+div.tw{overflow-x:auto;max-width:100%}
+table.tb{border-collapse:collapse;margin:8px auto;font-size:1.05rem}
+table.tb td{border:1px solid var(--bd);padding:6px 8px;min-width:38px;text-align:center}
+table.tb td:first-child{color:var(--gold);font-weight:700;background:rgba(246,196,83,.08)}
+table.tb td.q{background:rgba(255,95,177,.18);color:var(--mg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips button{min-width:42px;height:42px;border-radius:10px;border:2px solid var(--bd);background:rgba(255,255,255,.05);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--cy);background:rgba(79,216,255,.18)}
+.fx{font-size:1.25rem;font-weight:700;margin:4px 0}
+input[type=range]{width:100%}
+sup{font-size:.7em}
+.gw{touch-action:pan-y}
+.zb{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.zb button{height:38px;min-width:48px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:var(--cy);font:inherit;font-weight:700;cursor:pointer}
+.zb span{min-width:40px;font-weight:700;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr span:last-child{padding:1px 4px 0}
+.oc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.oc span,.oc button{min-width:40px;height:40px;line-height:36px;padding:0 6px;border:2px solid var(--bd);border-radius:10px;font:inherit;font-weight:700;color:var(--fg);background:rgba(255,255,255,.05);text-align:center}
+.oc .f{background:var(--gold);color:#241a00;border-color:#fff}
+.oc .d{opacity:.4}
+.oc.die span{min-width:54px;height:54px;line-height:50px;font-size:1.5rem;background:#f4f1e6;color:#241a00;border-color:#8f9ac8}
+.oc.die span.f{background:var(--gold)}
+.oc .coin{border-radius:50%;min-width:74px;height:74px;line-height:70px;background:radial-gradient(circle at 35% 30%,#ffe9a6,#d9a62c);color:#3a2800;border-color:#8a6a14}
+.oc button{cursor:pointer;min-height:44px;min-width:44px}
+.oc button.bl{border-radius:50%;border-color:#0b1130}
+.oc button.bl.f{border-color:#fff;outline:3px solid #fff}
+.oc button.f:not(.bl){background:var(--gold);color:#241a00}
+table.dg{border-collapse:collapse;margin:6px auto;font-size:.85rem}
+table.dg td{border:1px solid var(--bd);width:36px;height:34px;text-align:center}
+table.dg td.hd{background:rgba(246,196,83,.15);color:var(--gold);font-weight:700}
+table.dg td.c0{font-size:.65rem;color:var(--mut)}
+table.dg td.f{background:var(--gold);color:#241a00;font-weight:700}
+table.dg td.d{opacity:.4}
+.lb{text-align:left;margin:8px 0}
+.lt{font-size:.92rem}
+.bt{position:relative;height:16px;background:#1b2350;border-radius:8px;margin:3px 0;overflow:hidden}
+.bt .fill{height:100%}
+.bt .mk{position:absolute;top:0;width:3px;height:100%;background:#fff}
+.fx .fr{font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🏺 Sorteio dos Reinos</h1>
+<p class="sub">Matematkês · probabilidade: espaço amostral, casos favoráveis e a fração</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 espaço amostral (resultados possíveis, favoráveis, sorteios em etapas) · 2 a fração P = favoráveis ÷ possíveis · 3 simplificar, porcentagem e comparar probabilidades · 4 evento impossível, certo, complementar e "A ou B" · 5 duas e três moedas, dois dados (tabela de somas) · 6 desafio. Cada fase pede 5 acertos. O laboratório sorteia mil vezes para mostrar a frequência se aproximando da probabilidade. O progresso fica salvo neste aparelho. Próximo passo da série: a árvore de caminhos.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function red(a,b){const g=gcd(a,b)||1;return[a/g,b/g]}
+function frac(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'}
+function fmtPct(v){const r=Math.round(v*10)/10;return String(r).replace('.',',')}
+const COL={vermelha:'#ff5d6c',azul:'#4fa8ff',verde:'#4fdc8a',amarela:'#f6c453',cinza:'#8f9ac8'};
+const CN=['vermelha','azul','verde','amarela'];
+const FEM=n=>n; // todas as cores concordam com "bolinha"
+function urnTot(c){return Object.keys(c).reduce((a,k)=>a+c[k],0)}
+function mkUrn(){const k=ri(2,4),cols=sh(CN).slice(0,k);let c;do{c={};cols.forEach(n=>c[n]=ri(1,6))}while(urnTot(c)<5||urnTot(c)>14);const o={};CN.forEach(n=>{if(c[n])o[n]=c[n]});return o}
+function urnSVG(c,hi,hiIdx){
+  const balls=[];Object.keys(c).forEach(n=>{for(let i=0;i<c[n];i++)balls.push(n)});
+  const per=7,rows=Math.ceil(balls.length/per),H=50+rows*38+14;
+  let s='<svg viewBox="0 0 300 '+H+'" width="300" role="img" aria-label="urna com '+balls.length+' bolinhas"><rect x="70" y="6" width="160" height="26" rx="7" fill="#12183a" stroke="#8f9ac8" stroke-width="3"/><rect x="14" y="26" width="272" height="'+(H-34)+'" rx="24" fill="rgba(255,255,255,.04)" stroke="#8f9ac8" stroke-width="3"/>';
+  balls.forEach((n,i)=>{const row=Math.floor(i/per),col=i%per,cnt=Math.min(per,balls.length-row*per),x=150+(col-(cnt-1)/2)*38,y=H-32-row*38;
+    const on=hiIdx?hiIdx.has(i):(hi?hi.has(n):null),dim=(hiIdx||hi)&&!on;
+    s+='<g opacity="'+(dim?0.28:1)+'"><circle cx="'+x+'" cy="'+y+'" r="15" fill="'+COL[n]+'" stroke="'+(on?'#fff':'#0b1130')+'" stroke-width="'+(on?3.5:1.5)+'"/><circle cx="'+(x-5)+'" cy="'+(y-5)+'" r="4" fill="#fff" opacity=".45"/></g>'});
+  return s+'</svg>'}
+function spinSVG(N,hi){
+  const cx=110,cy=118,r=98;let s='<svg viewBox="0 0 220 226" width="230" role="img" aria-label="roleta com '+N+' setores"><polygon points="100,0 120,0 110,20" fill="#ff5fb1"/>';
+  for(let i=0;i<N;i++){const a0=(-90+i*360/N)*Math.PI/180,a1=(-90+(i+1)*360/N)*Math.PI/180,am=(a0+a1)/2,on=hi?hi.has(i+1):false,dim=hi&&!on;
+    s+='<path d="M'+cx+','+cy+' L'+(cx+r*Math.cos(a0)).toFixed(1)+','+(cy+r*Math.sin(a0)).toFixed(1)+' A'+r+','+r+' 0 0 1 '+(cx+r*Math.cos(a1)).toFixed(1)+','+(cy+r*Math.sin(a1)).toFixed(1)+' Z" fill="'+(on?'#f6c453':(i%2?'#22306a':'#2d3d85'))+'" stroke="#0b1130" stroke-width="2" opacity="'+(dim?0.4:1)+'"/><text x="'+(cx+66*Math.cos(am)).toFixed(1)+'" y="'+(cy+66*Math.sin(am)+6).toFixed(1)+'" text-anchor="middle" font-size="17" font-weight="700" fill="'+(on?'#10142e':'#e9ecff')+'">'+(i+1)+'</text>'}
+  return s+'<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#0b1130" stroke="#8f9ac8" stroke-width="2"/></svg>'}
+function cardsHTML(items,fav,cls){return '<div class="oc '+(cls||'')+'">'+items.map((t,i)=>'<span class="'+(fav&&fav.has(i)?'f':(fav?'d':''))+'">'+t+'</span>').join('')+'</div>'}
+function coinHTML(hi){return '<div class="oc coins">'+['Cara','Coroa'].map(n=>'<span class="coin'+(hi?(hi.has(n)?' f':' d'):'')+'">'+n+'</span>').join('')+'</div>'}
+function diceHTML(hi){return '<div class="oc die">'+[1,2,3,4,5,6].map(n=>'<span class="'+(hi?(hi.has(n)?'f':'d'):'')+'">'+n+'</span>').join('')+'</div>'}
+function gridHTML(hf){let h='<div class="tw"><table class="dg"><tr><td class="c0">1º\\2º</td>';for(let j=1;j<=6;j++)h+='<td class="hd">'+j+'</td>';h+='</tr>';
+  for(let i=1;i<=6;i++){h+='<tr><td class="hd">'+i+'</td>';for(let j=1;j<=6;j++)h+='<td class="'+(hf?(hf(i,j)?'f':'d'):'')+'">'+(i+j)+'</td>';h+='</tr>'}return h+'</table></div>'}
+function numEvents(N){const L=[];
+  L.push({s:'par',t:'sair um número <b>par</b>',f:x=>x%2===0},{s:'ímpar',t:'sair um número <b>ímpar</b>',f:x=>x%2===1},{s:'múltiplo de 3',t:'sair um número <b>múltiplo de 3</b>',f:x=>x%3===0});
+  for(let k=2;k<=N-2;k++)L.push({s:'maior que '+k,t:'sair um número <b>maior que '+k+'</b>',f:x=>x>k});
+  for(let k=3;k<=N-1;k++)L.push({s:'menor que '+k,t:'sair um número <b>menor que '+k+'</b>',f:x=>x<k});
+  if(N===6)L.push({s:'primo',t:'sair um número <b>primo</b>',f:x=>[2,3,5].includes(x)});
+  return L.filter(e=>{let c=0;for(let x=1;x<=N;x++)if(e.f(x))c++;return c>=1&&c<=N-1})}
+function scen(types){const t=pick(types);
+  if(t==='urn'){const c=mkUrn();return{t,c,tot:urnTot(c)}}
+  if(t==='dice')return{t,N:6,tot:6};
+  if(t==='spin'){const N=pick([8,10,12]);return{t,N,tot:N}}
+  return{t:'coin',tot:2}}
+function vis(s,hi){
+  if(s.t==='urn')return urnSVG(s.c,hi);
+  if(s.t==='dice')return diceHTML(hi);
+  if(s.t==='spin')return spinSVG(s.N,hi);
+  return coinHTML(hi)}
+function evOf(s,notNum){
+  if(s.t==='urn'){const n=pick(Object.keys(s.c));return{txt:'sair uma bolinha <b>'+n+'</b>',short:n,fav:s.c[n],hi:new Set([n]),ex:s.c[n]+' bolinhas '+n+'s'}}
+  if(s.t==='coin'){return{txt:'sair <b>cara</b>',short:'cara',fav:1,hi:new Set(['Cara']),ex:'1 resultado (cara)'}}
+  const e=pick(numEvents(s.N)),hi=new Set();for(let x=1;x<=s.N;x++)if(e.f(x))hi.add(x);
+  return{txt:e.t,short:e.s,fav:hi.size,hi,ex:'os números '+[...hi].join(', ')+' ('+hi.size+' resultados)'}}
+function compHi(s,e){const h=new Set();
+  if(s.t==='urn'){Object.keys(s.c).forEach(n=>{if(!e.hi.has(n))h.add(n)})}
+  else if(s.t==='coin'){h.add('Coroa')}
+  else for(let x=1;x<=s.N;x++)if(!e.hi.has(x))h.add(x);return h}
+const HOW={urn:'Sortear uma bolinha da urna.',dice:'Lançar um dado comum (faces de 1 a 6).',spin:'Girar a roleta (setores iguais).',coin:'Lançar uma moeda.'};
+function spaceTxt(s){return s.t==='urn'?'Cada bolinha é um resultado possível: são '+s.tot+'.':s.t==='dice'?'O espaço amostral é {1, 2, 3, 4, 5, 6}: 6 resultados.':s.t==='spin'?'Cada setor é um resultado possível: o espaço amostral é {1, …, '+s.N+'}, com '+s.N+' resultados.':'O espaço amostral é {cara, coroa}: 2 resultados.'}
+function fracOpts(f,t,raw){
+  const norm=raw?((a,b)=>[a,b]):red,ok=(a,b)=>b>0&&a>=0&&a<=b;
+  const c=norm(f,t),out=[c],seen=new Set([c.join('/')]);
+  function add(a,b){if(out.length>=4||!ok(a,b))return;if(Math.abs(a/b-f/t)<1e-9)return;const q=norm(a,b),k=q.join('/');if(seen.has(k))return;seen.add(k);out.push(q)}
+  sh([[f,t-f],[t-f,t],[f,t+1],[f+1,t],[f,t+2],[t-f,f],[f+1,t+1],[Math.max(f-1,0),t],[f,t-1]]).forEach(p=>add(p[0],p[1]));
+  let g=0;while(out.length<4&&g++<80){const b=ri(2,Math.max(t,6)+2);add(ri(0,b),b)}
+  return sh(out).map(p=>({h:frac(p[0],p[1]),key:p.join('/')}))}
+const CL3=[{h:'Impossível · P = 0',key:'imp'},{h:'Certo · P = 1',key:'cer'},{h:'Possível · 0 &lt; P &lt; 1',key:'pos'}];
+function coinsAll(n){let L=[''];for(let i=0;i<n;i++){const M=[];L.forEach(s=>{M.push(s+'C');M.push(s+'K')});L=M}return L}
+const LEG='<div class="note">C = cara · K = coroa. Cada quadro é um resultado possível.</div>';
+const LEVELS=[
+ {id:'1.1',ph:'1 · O espaço amostral',rule:'Espaço amostral: a lista de todos os resultados possíveis de um sorteio.',
+  g(){const s=scen(['urn','dice','spin','coin']);
+   return{type:'num',stage:'<div class="note">'+HOW[s.t]+'</div>'+vis(s,null),q:'Quantos <b>resultados possíveis</b> tem este sorteio?',ans:s.tot,why:spaceTxt(s)}}},
+ {id:'1.2',ph:'1 · O espaço amostral',rule:'Evento: o que queremos que aconteça. Casos favoráveis: os resultados que realizam o evento.',
+  g(){const s=scen(['urn','dice','spin']),e=evOf(s);
+   return{type:'num',stage:'<div class="note">'+HOW[s.t]+'</div>'+vis(s,null),q:'Quantos resultados são <b>favoráveis</b> ao evento «'+e.txt+'»?',ans:e.fav,why:'Favoráveis são os que realizam o evento: '+e.ex+'.',after:vis(s,e.hi)}}},
+ {id:'1.3',ph:'1 · O espaço amostral',rule:'Em sorteios em etapas, cada resultado da 1ª etapa combina com cada resultado da 2ª: multiplicamos.',
+  g(){const P=[{d:'lançar <b>duas moedas</b>',n:4,ex:'2 × 2 = 4',L:coinsAll(2)},{d:'lançar <b>três moedas</b>',n:8,ex:'2 × 2 × 2 = 8',L:coinsAll(3)},{d:'lançar <b>uma moeda e um dado</b>',n:12,ex:'2 × 6 = 12',L:null},{d:'lançar <b>dois dados</b>',n:36,ex:'6 × 6 = 36',L:null}],p=pick(P);
+   return{type:'num',stage:'<div class="note">Cada etapa tem os seus resultados; as etapas se combinam.</div>',q:'Quantos <b>resultados possíveis</b> existem ao '+p.d+'?',ans:p.n,why:'Multiplicamos os resultados de cada etapa: '+p.ex+'.',after:p.L?cardsHTML(p.L,null):(p.n===12?cardsHTML([1,2,3,4,5,6].map(x=>'C'+x).concat([1,2,3,4,5,6].map(x=>'K'+x)),null):gridHTML(null))}}},
+ {id:'2.1',ph:'2 · A fração da probabilidade',rule:'P(evento) = casos favoráveis ÷ casos possíveis. Conte as bolinhas que servem e o total.',
+  g(){const s=scen(['urn']),e=evOf(s);
+   return{type:'opt',stage:'<div class="note">'+HOW.urn+'</div>'+vis(s,null),q:'Qual é a probabilidade de '+e.txt+'?',opts:fracOpts(e.fav,s.tot,true),ans:e.fav+'/'+s.tot,why:'Favoráveis: '+e.fav+'. Possíveis: '+s.tot+'. P = '+frac(e.fav,s.tot)+' (favoráveis sobre possíveis, nessa ordem).',after:vis(s,e.hi)}}},
+ {id:'2.2',ph:'2 · A fração da probabilidade',rule:'Primeiro liste os favoráveis, depois divida pelo total de resultados.',
+  g(){const s=scen(['dice','spin']),e=evOf(s);
+   return{type:'opt',stage:'<div class="note">'+HOW[s.t]+'</div>'+vis(s,null),q:'Qual é a probabilidade de '+e.txt+'?',opts:fracOpts(e.fav,s.tot,true),ans:e.fav+'/'+s.tot,why:'Favoráveis: '+e.ex+'. Possíveis: '+s.tot+'. P = '+frac(e.fav,s.tot)+'.',after:vis(s,e.hi)}}},
+ {id:'2.3',ph:'2 · A fração da probabilidade',rule:'Frações equivalentes: a/b = (a·m)/(b·m). Use o total de bolinhas para achar quantas servem.',
+  g(){const pr=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5]]),a=pr[0],b=pr[1];let m=ri(2,Math.floor(14/b));if(m<2)m=2;const tot=b*m,cnt=a*m,n=pick(CN),o=pick(CN.filter(x=>x!==n));
+   const c={};c[n]=cnt;c[o]=tot-cnt;
+   return{type:'num',stage:'<div class="note">Há <b>'+tot+' bolinhas</b> na urna (as cores estão escondidas). A probabilidade de sortear uma bolinha <b>'+n+'</b> é '+frac(a,b)+'.</div>'+urnSVG({cinza:tot},null),q:'Quantas bolinhas <b>'+n+'</b> há na urna?',ans:cnt,why:frac(a,b)+' = '+frac(a+'·'+m,b+'·'+m)+' = '+frac(cnt,tot)+'. Como o total é '+tot+', há '+cnt+' bolinhas '+n+'.',after:urnSVG(c,new Set([n]))}}},
+ {id:'3.1',ph:'3 · Simplificar e porcentagem',rule:'Simplifique dividindo numerador e denominador pelo mesmo número (o MDC).',
+  g(){let s,e;for(let t=0;t<300;t++){s=scen(['urn','dice','spin']);e=evOf(s);if(gcd(e.fav,s.tot)>1)break}
+   const r=red(e.fav,s.tot);
+   return{type:'opt',stage:vis(s,null),q:'A probabilidade de '+e.txt+' é '+frac(e.fav,s.tot)+'. Qual é a fração <b>simplificada</b>?',opts:fracOpts(e.fav,s.tot,false),ans:r.join('/'),why:'Dividimos os dois por '+gcd(e.fav,s.tot)+': '+frac(e.fav,s.tot)+' = '+frac(r[0],r[1])+'.',after:vis(s,e.hi)}}},
+ {id:'3.2',ph:'3 · Simplificar e porcentagem',rule:'Porcentagem = fração × 100. Com total 10, 5 ou 4 as contas ficam exatas.',
+  g(){const tot=pick([4,5,10,10]),k=ri(2,Math.min(3,tot-1)),cols=sh(CN).slice(0,k);let cs=[];let left=tot;for(let i=0;i<k;i++){const x=i===k-1?left:ri(1,left-(k-1-i));cs.push(x);left-=x}
+   const c={};cols.forEach((n,i)=>c[n]=cs[i]);const n=pick(cols),f=c[n],p=f/tot*100;
+   return{type:'num',stage:'<div class="note">'+HOW.urn+' (só o número, sem %)</div>'+urnSVG(c,null),q:'Qual é a probabilidade de sortear uma bolinha <b>'+n+'</b>, em <b>porcentagem</b>?',ans:p,why:'P = '+frac(f,tot)+' = '+f+' ÷ '+tot+' = '+(f/tot).toString().replace('.',',')+' = '+p+'%. (Multiplicamos por 100.)',after:urnSVG(c,new Set([n]))}}},
+ {id:'3.3',ph:'3 · Simplificar e porcentagem',rule:'Mais bolinhas da mesma cor = mais casos favoráveis = maior probabilidade.',
+  g(){let c,mx,n;for(let t=0;t<300;t++){c=mkUrn();const ks=Object.keys(c);mx=Math.max.apply(null,ks.map(k=>c[k]));const w=ks.filter(k=>c[k]===mx);if(w.length===1){n=w[0];break}}
+   return{type:'opt',stage:urnSVG(c,null),q:'Qual cor tem a <b>maior probabilidade</b> de ser sorteada?',opts:Object.keys(c).map(k=>({h:k.charAt(0).toUpperCase()+k.slice(1),key:k})),ans:n,why:'A cor '+n+' tem '+mx+' de '+urnTot(c)+' bolinhas: é a que tem mais casos favoráveis, então é a mais provável.',after:urnSVG(c,new Set([n]))}}},
+ {id:'4.1',ph:'4 · Eventos especiais',rule:'Impossível: nenhum caso favorável (P = 0). Certo: todos os casos servem (P = 1). Senão, P fica entre 0 e 1.',
+  g(){const cl=pick(['imp','cer','pos']),k=pick(['urn','dice']);let stage,txt,why;
+   if(k==='urn'){const c=mkUrn(),ks=Object.keys(c);stage=urnSVG(c,null);
+    if(cl==='imp'){const miss=CN.filter(x=>!c[x]);if(!miss.length)return LEVELS.find(l=>l.id==='4.1').g();txt='sair uma bolinha <b>'+pick(miss)+'</b>';why='Não há bolinha dessa cor: 0 casos favoráveis. P = 0 ÷ '+urnTot(c)+' = 0. Evento impossível.'}
+    else if(cl==='cer'){txt='sair uma bolinha <b>'+ks.join('</b>, <b>')+'</b> (qualquer das cores da urna)';txt=ks.length===2?'sair uma bolinha <b>'+ks[0]+'</b> ou <b>'+ks[1]+'</b>':'sair uma bolinha de uma das cores da urna ('+ks.join(', ')+')';why='Toda bolinha da urna tem uma dessas cores: '+urnTot(c)+' favoráveis em '+urnTot(c)+'. P = 1. Evento certo.'}
+    else{const n=pick(ks);txt='sair uma bolinha <b>'+n+'</b>';why='Há '+c[n]+' favoráveis em '+urnTot(c)+': P = '+frac(c[n],urnTot(c))+', entre 0 e 1. Evento possível (mas não certo).'}}
+   else{stage=diceHTML(null);
+    if(cl==='imp'){txt=pick(['sair o número <b>7</b>','sair um número <b>maior que 6</b>','sair o número <b>0</b>','sair um número <b>maior que 10</b>']);why='Nenhuma face do dado serve: 0 favoráveis em 6. P = 0. Evento impossível.'}
+    else if(cl==='cer'){txt=pick(['sair um número <b>menor que 7</b>','sair um número <b>maior que 0</b>','sair um número <b>de 1 a 6</b>']);why='Todas as 6 faces servem: 6 favoráveis em 6. P = 1. Evento certo.'}
+    else{const e=pick(numEvents(6));txt=e.t;let c=0;for(let x=1;x<=6;x++)if(e.f(x))c++;why='Servem '+c+' faces das 6: P = '+frac(c,6)+', entre 0 e 1. Evento possível.'}}
+   return{type:'opt',stage:stage,q:'O evento «'+txt+'» é...?',opts:CL3,ans:cl,why:why}}},
+ {id:'4.2',ph:'4 · Eventos especiais',rule:'Evento complementar: "NÃO acontecer". P(não A) = 1 − P(A) = (total − favoráveis) ÷ total.',
+  g(){const s=scen(['urn','dice','spin']),e=evOf(s),nf=s.tot-e.fav,ch=compHi(s,e);
+   return{type:'opt',stage:vis(s,null)+'<div class="note">P('+e.txt.replace(/<\/?b>/g,'')+') = '+frac(e.fav,s.tot)+'</div>',q:'Qual é a probabilidade de <b>NÃO</b> acontecer? (contrário de «'+e.txt+'»)',opts:fracOpts(nf,s.tot,true),ans:nf+'/'+s.tot,why:'Os que NÃO servem são '+nf+' de '+s.tot+': P = '+frac(nf,s.tot)+'. Confira: 1 − '+frac(e.fav,s.tot)+' = '+frac(nf,s.tot)+'. As duas probabilidades somam 1.',after:vis(s,ch)}}},
+ {id:'4.3',ph:'4 · Eventos especiais',rule:'"A ou B": junte os casos favoráveis dos dois, mas o que está nos dois conta só uma vez.',
+  g(){const N=pick([6,6,8,10,12]);for(let t=0;t<300;t++){const L=numEvents(N),A=pick(L),B=pick(L);if(A.s===B.s)continue;const a=[],b=[],u=[];for(let x=1;x<=N;x++){const ia=A.f(x),ib=B.f(x);if(ia)a.push(x);if(ib)b.push(x);if(ia||ib)u.push(x)}
+    if(u.length>=N||u.length<2||(a.length+b.length===u.length&&Math.random()<.6))continue;
+    const s=N===6?{t:'dice',N:6}:{t:'spin',N};
+    return{type:'num',stage:vis(s,null),q:'Evento: sair um número «<b>'+A.s+'</b>» <b>ou</b> «<b>'+B.s+'</b>». Quantos resultados são favoráveis?',ans:u.length,why:A.s+': {'+a.join(', ')+'} · '+B.s+': {'+b.join(', ')+'}. Juntando sem repetir: {'+u.join(', ')+'} = '+u.length+' resultados.'+(a.length+b.length>u.length?' (Os que aparecem nos dois grupos contam uma vez só.)':''),after:vis(s,new Set(u))}}
+   return LEVELS.find(l=>l.id==='4.3').g()}},
+ {id:'5.1',ph:'5 · Dois ou mais sorteios',rule:'Liste todos os resultados do sorteio em etapas e conte os favoráveis. C = cara, K = coroa.',
+  g(){const A=coinsAll(2),E=[{s:'sair <b>duas caras</b>',f:x=>x==='CC'},{s:'sair <b>duas coroas</b>',f:x=>x==='KK'},{s:'sair <b>uma cara e uma coroa</b> (em qualquer ordem)',f:x=>x==='CK'||x==='KC'},{s:'sair <b>pelo menos uma cara</b>',f:x=>x.indexOf('C')>=0},{s:'sair <b>pelo menos uma coroa</b>',f:x=>x.indexOf('K')>=0}],e=pick(E),fav=new Set();A.forEach((x,i)=>{if(e.f(x))fav.add(i)});const r=red(fav.size,4);
+   return{type:'opt',stage:cardsHTML(A,null)+LEG,q:'Lançando <b>duas moedas</b>, qual é a probabilidade de '+e.s+'?',opts:fracOpts(fav.size,4,false),ans:r.join('/'),why:'Dos 4 resultados possíveis, servem '+fav.size+': P = '+frac(fav.size,4)+(r[0]!==fav.size?' = '+frac(r[0],r[1]):'')+'.',after:cardsHTML(A,fav)}}},
+ {id:'5.2',ph:'5 · Dois ou mais sorteios',rule:'Com três moedas há 8 resultados possíveis. Liste-os com calma, sem repetir.',
+  g(){const A=coinsAll(3),cnt=x=>x.split('C').length-1,E=[{s:'sair <b>três caras</b>',f:x=>cnt(x)===3},{s:'sair <b>nenhuma cara</b>',f:x=>cnt(x)===0},{s:'sair <b>exatamente duas caras</b>',f:x=>cnt(x)===2},{s:'sair <b>exatamente uma cara</b>',f:x=>cnt(x)===1},{s:'sair <b>pelo menos uma coroa</b>',f:x=>cnt(x)<3},{s:'sair <b>pelo menos duas caras</b>',f:x=>cnt(x)>=2}],e=pick(E),fav=new Set();A.forEach((x,i)=>{if(e.f(x))fav.add(i)});const r=red(fav.size,8);
+   return{type:'opt',stage:cardsHTML(A,null)+LEG,q:'Lançando <b>três moedas</b>, qual é a probabilidade de '+e.s+'?',opts:fracOpts(fav.size,8,false),ans:r.join('/'),why:'Dos 8 resultados, servem '+fav.size+': P = '+frac(fav.size,8)+(r[0]!==fav.size?' = '+frac(r[0],r[1]):'')+'.',after:cardsHTML(A,fav)}}},
+ {id:'5.3',ph:'5 · Dois ou mais sorteios',rule:'Dois dados têm 36 combinações. Cada célula da tabela mostra a soma dos dois dados.',
+  g(){const S=ri(2,12);let c=0;for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(i+j===S)c++;
+   return{type:'num',stage:gridHTML(null)+'<div class="note">Linhas: 1º dado · colunas: 2º dado · cada célula = soma.</div>',q:'Lançando <b>dois dados</b>, em quantas das 36 combinações a soma é <b>'+S+'</b>?',ans:c,why:'Contando as células com soma '+S+' na tabela: '+c+' combinações.',after:gridHTML((i,j)=>i+j===S)}}},
+ {id:'5.4',ph:'5 · Dois ou mais sorteios',rule:'P = combinações favoráveis ÷ 36. Conte na tabela e simplifique.',
+  g(){const E=[];for(let S=2;S<=12;S++)E.push({s:'a soma ser <b>'+S+'</b>',f:(i,j)=>i+j===S});E.push({s:'a soma ser <b>maior que 9</b>',f:(i,j)=>i+j>9},{s:'a soma ser <b>menor que 5</b>',f:(i,j)=>i+j<5},{s:'a soma ser <b>par</b>',f:(i,j)=>(i+j)%2===0},{s:'os <b>dois dados mostrarem o mesmo número</b>',f:(i,j)=>i===j},{s:'o <b>1º dado ser maior que o 2º</b>',f:(i,j)=>i>j});
+   const e=pick(E);let c=0;for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(e.f(i,j))c++;const r=red(c,36);
+   return{type:'opt',stage:gridHTML(null)+'<div class="note">Linhas: 1º dado · colunas: 2º dado · cada célula = soma.</div>',q:'Lançando <b>dois dados</b>, qual é a probabilidade de '+e.s+'?',opts:fracOpts(c,36,false),ans:r.join('/'),why:c+' combinações favoráveis em 36: P = '+frac(c,36)+(r[0]!==c?' = '+frac(r[0],r[1]):'')+'.',after:gridHTML(e.f)}}},
+ {id:'6',ph:'6 · Desafio final',rule:'Misture tudo: espaço amostral, fração, porcentagem, complementar e sorteios em etapas.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+//#GEN-END
+const NEED=5;
+function parseNum(s){s=String(s).trim().replace('−','-');if(!/^-?\d+$/.test(s))return NaN;return +s}
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('sorteioReinos')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('sorteioReinos',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  h+='<button class="lv'+(curS==='lab'?' on':'')+'" data-s="lab" type="button">🔬 Laboratório</button>';
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else if(s==='lab')specLab();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const v=parseNum($('inp').value||'');if(isNaN(v))return;ok=(v===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Sorteio concluído!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. ----------
+const SCN=[{k:'coin',n:'🪙 Moeda'},{k:'dice',n:'🎲 Dado'},{k:'urn',n:'🏺 Urna'},{k:'spin',n:'🎡 Roleta'}];
+const DU={vermelha:4,azul:3,verde:1,amarela:2};
+let dK='dice',dFav=new Set();
+function dItems(){
+  if(dK==='coin')return['Cara','Coroa'];
+  if(dK==='dice')return[1,2,3,4,5,6];
+  if(dK==='spin')return[1,2,3,4,5,6,7,8];
+  const L=[];Object.keys(DU).forEach(n=>{for(let i=0;i<DU[n];i++)L.push(n)});return L}
+function dQuick(){
+  if(dK==='coin')return[];
+  if(dK==='urn')return Object.keys(DU).map(n=>({n:'só '+n+'s',f:(v)=>v===n}));
+  const N=dK==='dice'?6:8;return[{n:'pares',f:x=>x%2===0},{n:'ímpares',f:x=>x%2===1},{n:'múltiplos de 3',f:x=>x%3===0},{n:'maiores que '+(N-3),f:x=>x>N-3}]}
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  S.innerHTML='<div class="ph">Começando: o sorteio</div>'+
+  '<p style="margin:6px 0">Num sorteio, o <b>espaço amostral</b> é a lista de todos os resultados possíveis. O <b>evento</b> é o que queremos que aconteça, e os resultados que o realizam são os <b>casos favoráveis</b>. A <b>probabilidade</b> é a fração <b>favoráveis ÷ possíveis</b>.</p>'+
+  '<div class="row" id="dsc"></div><div class="demo" id="dvis"></div>'+
+  '<div class="note">Espaço amostral: <b>toque nos resultados favoráveis</b> (ou use os atalhos).</div>'+
+  '<div id="dcards"></div><div class="row" id="dq"></div>'+
+  '<div class="demo" id="dres"></div>';
+  const sc=$('dsc');SCN.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.setAttribute('data-k',p.k);b.textContent=p.n;b.onclick=()=>{dK=p.k;dFav=new Set();defDraw()};sc.appendChild(b)});
+  defDraw();
+}
+function defDraw(){
+  const it=dItems(),tot=it.length,f=dFav.size;
+  $('dsc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-k')===dK));
+  const hasF=f>0;let v='';
+  if(dK==='urn')v=urnSVG(DU,null,hasF?dFav:new Set());
+  else if(dK==='spin')v=spinSVG(8,hasF?new Set([...dFav].map(i=>i+1)):null);
+  else if(dK==='dice')v=diceHTML(hasF?new Set([...dFav].map(i=>i+1)):null);
+  else v=coinHTML(hasF?new Set([...dFav].map(i=>it[i])):null);
+  $('dvis').innerHTML=v;
+  const dc=$('dcards');dc.innerHTML='';const box=document.createElement('div');box.className='oc sel';
+  it.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className=dFav.has(i)?'f':'';b.setAttribute('data-i',i);b.setAttribute('aria-label','resultado '+(dK==='urn'?'bolinha '+x:x));
+    if(dK==='urn'){b.className+=' bl';b.style.background=COL[x]}else b.textContent=x;
+    b.onclick=()=>{if(dFav.has(i))dFav.delete(i);else dFav.add(i);defDraw()};box.appendChild(b)});
+  dc.appendChild(box);
+  const q=$('dq');q.innerHTML='';
+  dQuick().forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b o sm';b.textContent=p.n;b.onclick=()=>{dFav=new Set();it.forEach((x,i)=>{if(p.f(x))dFav.add(i)});defDraw()};q.appendChild(b)});
+  const c=document.createElement('button');c.type='button';c.className='b o sm';c.textContent='Limpar';c.onclick=()=>{dFav=new Set();defDraw()};q.appendChild(c);
+  let r='<div>Casos possíveis: <b>'+tot+'</b> · Casos favoráveis: <b>'+f+'</b></div><div class="fx">P = '+frac(f,tot);
+  if(f>0){const g=gcd(f,tot);if(g>1){const rr=red(f,tot);r+=' = '+frac(rr[0],rr[1])}}
+  r+=' = '+fmtPct(f/tot*100)+'%</div>';
+  r+=f===0?'<div class="note">Nenhum favorável: evento <b>impossível</b> (P = 0).</div>':f===tot?'<div class="note">Todos favoráveis: evento <b>certo</b> (P = 1).</div>':'';
+  $('dres').innerHTML=r;
+}
+// ---------- Laboratório de sorteios ----------
+let LC={vermelha:3,azul:2,verde:1,amarela:0},lcnt={},ltot=0,llast=null;
+function labReset(){lcnt={};CN.forEach(n=>lcnt[n]=0);ltot=0;llast=null}
+labReset();
+function labDraw1(n){const cols=CN.filter(x=>LC[x]>0),T=cols.reduce((a,x)=>a+LC[x],0);
+  for(let k=0;k<n;k++){let r=ri(1,T),i=0;while(r>LC[cols[i]]){r-=LC[cols[i]];i++}lcnt[cols[i]]++;ltot++;llast=cols[i]}}
+function specLab(){
+  curS='lab';cur=-1;nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let h='<div class="ph">Laboratório: sorteie muitas vezes</div><p style="margin:6px 0">Monte a urna e sorteie. No começo a frequência balança; com muitos sorteios ela se aproxima da probabilidade (a fração).</p>';
+  CN.forEach(n=>{h+='<div class="step" data-c="'+n+'"><b style="color:'+COL[n]+'">'+n+'</b><button type="button" data-d="-1">−</button><span id="lc_'+n+'"></span><button type="button" data-d="1">+</button></div>'});
+  h+='<div class="row"><button class="b sm" data-n="1" type="button">Sortear 1</button><button class="b sm" data-n="10" type="button">×10</button><button class="b sm" data-n="100" type="button">×100</button><button class="b sm" data-n="1000" type="button">×1000</button><button class="b o sm" data-n="0" type="button">Zerar</button></div>'+
+  '<div class="demo" id="lvis"></div><div class="demo" id="lres"></div>';
+  S.innerHTML=h;
+  S.querySelectorAll('.step[data-c] button').forEach(b=>b.onclick=()=>{const n=b.parentNode.getAttribute('data-c'),d=+b.getAttribute('data-d'),T=CN.reduce((a,x)=>a+LC[x],0);
+    const nv=Math.max(0,Math.min(8,LC[n]+d));if(T-LC[n]+nv<1)return;LC[n]=nv;labReset();labShow()});
+  S.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{const n=+b.getAttribute('data-n');if(n===0)labReset();else labDraw1(n);labShow()});
+  labShow();
+}
+function labShow(){
+  CN.forEach(n=>{const e=$('lc_'+n);if(e)e.textContent=LC[n]});
+  const T=CN.reduce((a,x)=>a+LC[x],0);
+  $('lvis').innerHTML=urnSVG(Object.keys(LC).reduce((o,k)=>{if(LC[k])o[k]=LC[k];return o},{}),null)+'<div style="margin-top:6px">'+(llast?'Último sorteio: <b style="color:'+COL[llast]+'">'+llast+'</b>':'Ainda não sorteou.')+' · Sorteios: <b>'+ltot+'</b></div>';
+  let r='';
+  CN.filter(n=>LC[n]>0).forEach(n=>{const p=LC[n]/T*100,fr=ltot?lcnt[n]/ltot*100:0;
+    r+='<div class="lb"><div class="lt"><b style="color:'+COL[n]+'">'+n+'</b> · P = '+frac(LC[n],T)+' = '+fmtPct(p)+'%</div><div class="bt"><div class="fill" style="width:'+fr+'%;background:'+COL[n]+'"></div><div class="mk" style="left:'+p+'%"></div></div><div class="lt">'+lcnt[n]+' sorteadas · frequência <b>'+(ltot?fmtPct(fr)+'%':'—')+'</b></div></div>'});
+  r+='<div class="note">A barra colorida é a frequência real; a marca branca é a probabilidade (teórica).</div>';
+  $('lres').innerHTML=r;
+}
+
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>

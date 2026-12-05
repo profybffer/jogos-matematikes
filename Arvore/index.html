@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Árvore de Caminhos · Probabilidade</title>
+<style>
+:root{--bg:#070b1d;--fg:#e9ecff;--card:#101733;--bd:#2a3566;--gold:#f6c453;--cy:#4fd8ff;--mg:#ff5fb1;--ok:#5ee6a8;--bad:#ff8a80;--mut:#8f9ac8}
+*{box-sizing:border-box}
+html{background:#060814}
+body{margin:0;color:var(--fg);font:17px/1.4 system-ui,sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff7,transparent),radial-gradient(ellipse at 50% -10%,#1b2460 0,#070b1d 60%)}
+.wrap{max-width:720px;margin:auto;padding:12px 14px 40px}
+h1{margin:4px 0 0;font-size:1.35rem}
+.sub{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lv{flex:0 0 auto;min-width:46px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer;text-align:center}
+.lv.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.lv.done{background:#1c5b45;border-color:var(--ok)}
+.panel{background:rgba(16,23,51,.85);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.ph{color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:2px}
+.q{font-size:1.08rem;margin:6px 0 8px}
+.bar{height:8px;background:#1b2350;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+#stage,.demo{padding:6px;border:1px dashed var(--bd);border-radius:12px;margin:8px 0;text-align:center;background:rgba(5,8,25,.6)}
+#stage:empty{display:none}
+svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+button.opt{font:inherit;font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.05);border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;color:var(--fg);min-height:48px}
+button.opt:hover,button.opt:focus{border-color:var(--cy)}
+button.opt.right{border-color:var(--ok);background:rgba(94,230,168,.15)}
+button.opt.wrong{border-color:var(--bad);background:rgba(255,138,128,.14)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input.n{width:120px;font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--bd);border-radius:10px;background:#0b1130;color:var(--fg)}
+button.b{font:inherit;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#241a00;font-weight:700;cursor:pointer;min-height:44px}
+button.b.o{background:transparent;color:var(--gold)}
+button.b.o.on{background:var(--gold);color:#241a00}
+button.b.sm{padding:6px 12px;min-height:40px;font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#fb{margin-top:10px;padding:10px;border-radius:10px;display:none}
+#fb.ok{display:block;background:rgba(94,230,168,.14);border:1px solid var(--ok)}
+#fb.no{display:block;background:rgba(255,138,128,.12);border:1px solid var(--bad)}
+details{margin-top:12px;color:var(--mut);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.step b{min-width:90px}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:1.3rem;font-weight:700;color:var(--cy);cursor:pointer}
+.step span{min-width:36px;text-align:center;font-weight:700;font-size:1.15rem}
+.note{background:rgba(246,196,83,.1);border:1px solid #6b5a22;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95rem;text-align:left}
+div.tw{overflow-x:auto;max-width:100%}
+table.tb{border-collapse:collapse;margin:8px auto;font-size:1.05rem}
+table.tb td{border:1px solid var(--bd);padding:6px 8px;min-width:38px;text-align:center}
+table.tb td:first-child{color:var(--gold);font-weight:700;background:rgba(246,196,83,.08)}
+table.tb td.q{background:rgba(255,95,177,.18);color:var(--mg);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chips button{min-width:42px;height:42px;border-radius:10px;border:2px solid var(--bd);background:rgba(255,255,255,.05);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--cy);background:rgba(79,216,255,.18)}
+.fx{font-size:1.25rem;font-weight:700;margin:4px 0}
+input[type=range]{width:100%}
+sup{font-size:.7em}
+.gw{touch-action:pan-y}
+.zb{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.zb button{height:38px;min-width:48px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:var(--cy);font:inherit;font-weight:700;cursor:pointer}
+.zb span{min-width:40px;font-weight:700;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr span:last-child{padding:1px 4px 0}
+.oc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.oc span,.oc button{min-width:40px;height:40px;line-height:36px;padding:0 6px;border:2px solid var(--bd);border-radius:10px;font:inherit;font-weight:700;color:var(--fg);background:rgba(255,255,255,.05);text-align:center}
+.oc .f{background:var(--gold);color:#241a00;border-color:#fff}
+.oc .d{opacity:.4}
+.oc.die span{min-width:54px;height:54px;line-height:50px;font-size:1.5rem;background:#f4f1e6;color:#241a00;border-color:#8f9ac8}
+.oc.die span.f{background:var(--gold)}
+.oc .coin{border-radius:50%;min-width:74px;height:74px;line-height:70px;background:radial-gradient(circle at 35% 30%,#ffe9a6,#d9a62c);color:#3a2800;border-color:#8a6a14}
+.oc button{cursor:pointer;min-height:44px;min-width:44px}
+.oc button.bl{border-radius:50%;border-color:#0b1130}
+.oc button.bl.f{border-color:#fff;outline:3px solid #fff}
+.oc button.f:not(.bl){background:var(--gold);color:#241a00}
+table.dg{border-collapse:collapse;margin:6px auto;font-size:.85rem}
+table.dg td{border:1px solid var(--bd);width:36px;height:34px;text-align:center}
+table.dg td.hd{background:rgba(246,196,83,.15);color:var(--gold);font-weight:700}
+table.dg td.c0{font-size:.65rem;color:var(--mut)}
+table.dg td.f{background:var(--gold);color:#241a00;font-weight:700}
+table.dg td.d{opacity:.4}
+.lb{text-align:left;margin:8px 0}
+.lt{font-size:.92rem}
+.bt{position:relative;height:16px;background:#1b2350;border-radius:8px;margin:3px 0;overflow:hidden}
+.bt .fill{height:100%}
+.bt .mk{position:absolute;top:0;width:3px;height:100%;background:#fff}
+.fx .fr{font-size:1.1rem}
+.dt{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 2px;vertical-align:middle;border:1px solid #0b1130}
+.oc button .dt{width:16px;height:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🌳 Árvore de Caminhos</h1>
+<p class="sub">Matematkês · probabilidade em etapas: árvore, multiplicar e somar</p>
+<div id="nav"></div>
+<div class="panel">
+ <div id="spec" style="display:none"></div>
+ <div id="quiz">
+  <div class="ph" id="ph"></div>
+  <div id="rule" style="color:var(--mut);font-size:.92rem"></div>
+  <div class="bar"><div id="pb"></div></div>
+  <div class="q" id="q"></div>
+  <div id="stage"></div>
+  <div class="opts" id="opts"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div id="aft"></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="bnext" type="button" style="display:none">Próxima ▶</button></div>
+ </div>
+</div>
+<details><summary>Painel do professor</summary>
+<p>Fases: 1 os caminhos da árvore (princípio multiplicativo, caminhos que existem ou não) · 2 probabilidade nos galhos com reposição (multiplicar no caminho, somar caminhos) · 3 sem reposição (a urna muda) · 4 com ou sem reposição, "pelo menos uma" e três moedas · 5 em qualquer ordem · 6 desafio. Cada fase pede 5 acertos. Continuação do jogo "Sorteio dos Reinos". O progresso fica salvo neste aparelho.</p>
+<p><button class="b o sm" id="reset" type="button">Apagar progresso</button></p>
+<p>© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</p>
+</details>
+</div>
+<script>
+(function(){
+//#GEN-START
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[ri(0,a.length-1)]}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function red(a,b){const g=gcd(a,b)||1;return[a/g,b/g]}
+function frac(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>'}
+function fmtPct(v){const r=Math.round(v*10)/10;return String(r).replace('.',',')}
+const COL={vermelha:'#ff5d6c',azul:'#4fa8ff',verde:'#4fdc8a',amarela:'#f6c453',cinza:'#8f9ac8'};
+const CN=['vermelha','azul','verde','amarela'];
+const FEM=n=>n; // todas as cores concordam com "bolinha"
+function urnTot(c){return Object.keys(c).reduce((a,k)=>a+c[k],0)}
+function mkUrn(){const k=ri(2,4),cols=sh(CN).slice(0,k);let c;do{c={};cols.forEach(n=>c[n]=ri(1,6))}while(urnTot(c)<5||urnTot(c)>14);const o={};CN.forEach(n=>{if(c[n])o[n]=c[n]});return o}
+function urnSVG(c,hi,hiIdx){
+  const balls=[];Object.keys(c).forEach(n=>{for(let i=0;i<c[n];i++)balls.push(n)});
+  const per=7,rows=Math.ceil(balls.length/per),H=50+rows*38+14;
+  let s='<svg viewBox="0 0 300 '+H+'" width="300" role="img" aria-label="urna com '+balls.length+' bolinhas"><rect x="70" y="6" width="160" height="26" rx="7" fill="#12183a" stroke="#8f9ac8" stroke-width="3"/><rect x="14" y="26" width="272" height="'+(H-34)+'" rx="24" fill="rgba(255,255,255,.04)" stroke="#8f9ac8" stroke-width="3"/>';
+  balls.forEach((n,i)=>{const row=Math.floor(i/per),col=i%per,cnt=Math.min(per,balls.length-row*per),x=150+(col-(cnt-1)/2)*38,y=H-32-row*38;
+    const on=hiIdx?hiIdx.has(i):(hi?hi.has(n):null),dim=(hiIdx||hi)&&!on;
+    s+='<g opacity="'+(dim?0.28:1)+'"><circle cx="'+x+'" cy="'+y+'" r="15" fill="'+COL[n]+'" stroke="'+(on?'#fff':'#0b1130')+'" stroke-width="'+(on?3.5:1.5)+'"/><circle cx="'+(x-5)+'" cy="'+(y-5)+'" r="4" fill="#fff" opacity=".45"/></g>'});
+  return s+'</svg>'}
+function spinSVG(N,hi){
+  const cx=110,cy=118,r=98;let s='<svg viewBox="0 0 220 226" width="230" role="img" aria-label="roleta com '+N+' setores"><polygon points="100,0 120,0 110,20" fill="#ff5fb1"/>';
+  for(let i=0;i<N;i++){const a0=(-90+i*360/N)*Math.PI/180,a1=(-90+(i+1)*360/N)*Math.PI/180,am=(a0+a1)/2,on=hi?hi.has(i+1):false,dim=hi&&!on;
+    s+='<path d="M'+cx+','+cy+' L'+(cx+r*Math.cos(a0)).toFixed(1)+','+(cy+r*Math.sin(a0)).toFixed(1)+' A'+r+','+r+' 0 0 1 '+(cx+r*Math.cos(a1)).toFixed(1)+','+(cy+r*Math.sin(a1)).toFixed(1)+' Z" fill="'+(on?'#f6c453':(i%2?'#22306a':'#2d3d85'))+'" stroke="#0b1130" stroke-width="2" opacity="'+(dim?0.4:1)+'"/><text x="'+(cx+66*Math.cos(am)).toFixed(1)+'" y="'+(cy+66*Math.sin(am)+6).toFixed(1)+'" text-anchor="middle" font-size="17" font-weight="700" fill="'+(on?'#10142e':'#e9ecff')+'">'+(i+1)+'</text>'}
+  return s+'<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#0b1130" stroke="#8f9ac8" stroke-width="2"/></svg>'}
+function cardsHTML(items,fav,cls){return '<div class="oc '+(cls||'')+'">'+items.map((t,i)=>'<span class="'+(fav&&fav.has(i)?'f':(fav?'d':''))+'">'+t+'</span>').join('')+'</div>'}
+function coinHTML(hi){return '<div class="oc coins">'+['Cara','Coroa'].map(n=>'<span class="coin'+(hi?(hi.has(n)?' f':' d'):'')+'">'+n+'</span>').join('')+'</div>'}
+function diceHTML(hi){return '<div class="oc die">'+[1,2,3,4,5,6].map(n=>'<span class="'+(hi?(hi.has(n)?'f':'d'):'')+'">'+n+'</span>').join('')+'</div>'}
+function gridHTML(hf){let h='<div class="tw"><table class="dg"><tr><td class="c0">1º\\2º</td>';for(let j=1;j<=6;j++)h+='<td class="hd">'+j+'</td>';h+='</tr>';
+  for(let i=1;i<=6;i++){h+='<tr><td class="hd">'+i+'</td>';for(let j=1;j<=6;j++)h+='<td class="'+(hf?(hf(i,j)?'f':'d'):'')+'">'+(i+j)+'</td>';h+='</tr>'}return h+'</table></div>'}
+function fracOpts(f,t,raw){
+  const norm=raw?((a,b)=>[a,b]):red,ok=(a,b)=>b>0&&a>=0&&a<=b;
+  const c=norm(f,t),out=[c],seen=new Set([c.join('/')]);
+  function add(a,b){if(out.length>=4||!ok(a,b))return;if(Math.abs(a/b-f/t)<1e-9)return;const q=norm(a,b),k=q.join('/');if(seen.has(k))return;seen.add(k);out.push(q)}
+  sh([[f,t-f],[t-f,t],[f,t+1],[f+1,t],[f,t+2],[t-f,f],[f+1,t+1],[Math.max(f-1,0),t],[f,t-1]]).forEach(p=>add(p[0],p[1]));
+  let g=0;while(out.length<4&&g++<80){const b=ri(2,Math.max(t,6)+2);add(ri(0,b),b)}
+  return sh(out).map(p=>({h:frac(p[0],p[1]),key:p.join('/')}))}
+
+const DN={vermelha:'vermelha',azul:'azul',verde:'verde',amarela:'amarela'};
+function mkUrn2(){let c;for(let t=0;t<200;t++){const k=pick([2,2,3]),cols=sh(CN).slice(0,k);c={};cols.forEach(n=>c[n]=ri(1,4));const T=urnTot(c);if(T>=4&&T<=8){const o={};CN.forEach(n=>{if(c[n])o[n]=c[n]});return o}}return{vermelha:3,azul:2}}
+function buildTree(c,rep){const T=urnTot(c),ks=Object.keys(c),root={id:'r',kids:[]};
+  ks.forEach((n,i)=>{const a={id:''+i,l:n,col:n,p:[c[n],T],kids:[]};
+    ks.forEach(m=>{const cnt=rep?c[m]:c[m]-(m===n?1:0),tot=rep?T:T-1;if(cnt>0)a.kids.push({id:i+'-'+a.kids.length,l:m,col:m,p:[cnt,tot]})});
+    root.kids.push(a)});return root}
+function leavesOf(root){const L=[];(function w(n,path){if(!n.kids||!n.kids.length){if(path.length)L.push({id:n.id,path:path.slice()});return}n.kids.forEach(k=>{path.push(k);w(k,path);path.pop()})})(root,[]);
+  L.forEach(l=>{let a=1,b=1;l.path.forEach(n=>{if(n.p){a*=n.p[0];b*=n.p[1]}});l.pn=a;l.pd=b;l.ids=l.path.map(n=>n.id)});return L}
+function treeSVG(root,o){o=o||{};let li=0;const Y=16,SP=28;
+  function lay(n,d){n.d=d;if(!n.kids||!n.kids.length){n.y=Y+li*SP;li++;return}n.kids.forEach(k=>lay(k,d+1));n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2}
+  lay(root,0);let D=0;(function md(n){D=Math.max(D,n.d);(n.kids||[]).forEach(md)})(root);
+  const W=340,colW=(W-110)/D,X=d=>14+d*colW,H=li*SP+8;
+  let e='',nd='',lb='';
+  (function dr(n){(n.kids||[]).forEach(k=>{const x0=X(n.d),x1=X(k.d),on=o.hi&&o.hi.has(k.id);
+    e+='<line x1="'+x0+'" y1="'+n.y+'" x2="'+x1+'" y2="'+k.y+'" stroke="'+(on?'#f6c453':'#5a67a8')+'" stroke-width="'+(on?3.5:1.6)+'"/>';
+    if(k.p&&!o.noP){const tx=x0+(x1-x0)*0.62,ty=n.y+(k.y-n.y)*0.62-4,q=o.mask===k.id;
+      lb+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="'+(q?15:11.5)+'" font-weight="700" fill="'+(q?'#ff5fb1':(on?'#f6c453':'#c9d0ff'))+'" stroke="#0b1130" stroke-width="3" style="paint-order:stroke">'+(q?'?':k.p[0]+'/'+k.p[1])+'</text>'}
+    nd+='<circle cx="'+x1+'" cy="'+k.y+'" r="8" fill="'+(k.col?COL[k.col]:'#8f9ac8')+'" stroke="'+(on?'#fff':'#0b1130')+'" stroke-width="'+(on?2.5:1.5)+'"/>'+(!k.col?'<text x="'+x1+'" y="'+(k.y+3.5)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#0b1130">'+k.l+'</text>':'');
+    dr(k)})})(root);
+  nd+='<circle cx="'+X(0)+'" cy="'+root.y+'" r="6" fill="#e9ecff"/>';
+  const lv=leavesOf(root);let ll='';
+  lv.forEach(l=>{const leaf=l.path[l.path.length-1],y=leaf.y,x=X(D)+16,on=o.hi&&o.hi.has(l.id);
+    if(l.path[0].col){l.path.forEach((n,i)=>{ll+='<circle cx="'+(x+i*13)+'" cy="'+y+'" r="5.5" fill="'+COL[n.col]+'" stroke="'+(on?'#fff':'#0b1130')+'" stroke-width="1.2"/>'})}
+    else ll+='<text x="'+x+'" y="'+(y+4)+'" font-size="12" font-weight="700" fill="'+(on?'#f6c453':'#e9ecff')+'">'+l.path.map(n=>n.l).join('')+'</text>';
+    if(o.leafP&&on){const t=o.leafP(l);ll+='<text x="'+(x+l.path.length*13+4)+'" y="'+(y+4)+'" font-size="11" font-weight="700" fill="#f6c453">'+t+'</text>'}});
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="340" role="img" aria-label="árvore de caminhos">'+e+nd+lb+ll+'</svg>'}
+function dots(path){return path.map(n=>'<span class="dt" style="background:'+COL[n.col]+'"></span>').join('')}
+const NMS={vermelha:'vermelha',azul:'azul',verde:'verde',amarela:'amarela'};
+function urnNote(c,rep){return '<div class="note">Urna com '+Object.keys(c).map(n=>'<b>'+c[n]+' '+n+(c[n]>1?'s':'')+'</b>').join(', ')+' ('+urnTot(c)+' bolinhas). Sorteiam-se <b>duas</b> bolinhas, uma de cada vez, '+(rep?'<b>com reposição</b> (a bolinha volta para a urna).':'<b>sem reposição</b> (a bolinha sorteada não volta).')+'</div>'}
+const REPQ=r=>r?'com reposição':'sem reposição';
+function sameLeaves(lv){return lv.filter(l=>l.path[0].l===l.path[1].l)}
+function hiOf(ls){const s=new Set();ls.forEach(l=>{s.add(l.id);l.ids.forEach(i=>s.add(i))});return s}
+const RP=(n,d)=>{const r=red(n,d);return r[0]===n?frac(n,d):frac(n,d)+' = '+frac(r[0],r[1])};
+const LEVELS=[
+ {id:'1.1',ph:'1 · Os caminhos da árvore',rule:'Cada etapa abre galhos. O número de caminhos é o produto do número de galhos de cada etapa.',
+  g(){const D=pick([2,2,3]),ns=[];for(let i=0;i<D;i++)ns.push(ri(2,3));const sets=[['A','B','C'],['1','2','3'],['x','y','z']];
+   const root={id:'r',kids:[]};(function mk(n,d,pid){if(d===D)return;for(let i=0;i<ns[d];i++){const k={id:pid+(pid?'-':'')+i,l:sets[d][i],kids:[]};n.kids.push(k);mk(k,d+1,k.id)}})(root,0,'');
+   const tot=ns.reduce((a,b)=>a*b,1),stories=['Pedro escolhe uma camisa, uma bermuda'+(D===3?' e um par de tênis':''),'Para ir do Reino A ao Reino C passa-se por cidades intermediárias, com várias estradas em cada trecho','Um lanche é montado escolhendo '+(D===3?'um pão, um recheio e um suco':'um pão e um recheio')];
+   return{type:'num',stage:'<div class="note">'+pick(stories)+'. Há <b>'+ns.join(' · ')+'</b> opções em cada etapa.</div>',q:'Quantos <b>caminhos</b> (combinações) existem ao todo?',ans:tot,why:'Multiplicamos as opções de cada etapa: '+ns.join(' × ')+' = '+tot+'. É o número de folhas da árvore.',after:treeSVG(root,{noP:true})}}},
+ {id:'1.2',ph:'1 · Os caminhos da árvore',rule:'Cada caminho da raiz até uma folha é um resultado possível. Conte os que realizam o evento.',
+  g(){const c=mkUrn2(),root=buildTree(c,true),lv=leavesOf(root),sm=sameLeaves(lv);
+   return{type:'num',stage:urnNote(c,true)+treeSVG(root,{noP:true}),q:'Quantos <b>caminhos</b> terminam com as <b>duas bolinhas da mesma cor</b>?',ans:sm.length,why:'Os caminhos de cor repetida são os que passam duas vezes pela mesma cor: '+sm.length+' (um para cada cor).',after:treeSVG(root,{noP:true,hi:hiOf(sm)})}}},
+ {id:'1.3',ph:'1 · Os caminhos da árvore',rule:'Sem reposição, algumas combinações deixam de existir: a árvore perde galhos.',
+  g(){let c;for(let t=0;t<200;t++){c=mkUrn2();if(Object.keys(c).some(n=>c[n]===1))break}const root=buildTree(c,false),lv=leavesOf(root),k=Object.keys(c),full=k.length*k.length,miss=k.filter(n=>c[n]===1);
+   return{type:'num',stage:urnNote(c,false)+'<div class="note">Dica: se só existe 1 bolinha de uma cor, ela não pode sair duas vezes.</div>',q:'Quantos caminhos <b>existem</b> nessa árvore? (conte os que realmente podem acontecer)',ans:lv.length,why:'Com reposição seriam '+k.length+' × '+k.length+' = '+full+'. Sem reposição, '+(miss.length?miss.join(' e ')+' tem só 1 bolinha e não pode repetir: ':'')+'sobram '+lv.length+' caminhos.',after:treeSVG(root,{noP:true})}}},
+ {id:'2.1',ph:'2 · Probabilidade nos galhos',rule:'Com reposição, a urna volta ao que era: todos os galhos da 2ª etapa repetem os da 1ª.',
+  g(){const c=mkUrn2(),root=buildTree(c,true),ks=Object.keys(c),i=ri(0,ks.length-1),j=ri(0,ks.length-1),id=i+'-'+j,m=ks[j],T=urnTot(c);
+   return{type:'opt',stage:urnNote(c,true)+treeSVG(root,{mask:id}),q:'Qual é a probabilidade escrita no galho <b>«?»</b> (sortear '+m+' na 2ª vez)?',opts:fracOpts(c[m],T,true),ans:c[m]+'/'+T,why:'A bolinha voltou: a urna tem de novo '+T+' bolinhas, das quais '+c[m]+' '+m+(c[m]>1?'s':'')+'. P = '+frac(c[m],T)+'.',after:treeSVG(root,{hi:new Set([id,''+i])})}}},
+ {id:'2.2',ph:'2 · Probabilidade nos galhos',rule:'Ao longo de um caminho, MULTIPLICAMOS as probabilidades dos galhos.',
+  g(){const c=mkUrn2(),root=buildTree(c,true),lv=leavesOf(root),l=pick(lv),T=urnTot(c);const[n,d]=[l.pn,l.pd],r=red(n,d);
+   return{type:'opt',stage:urnNote(c,true)+treeSVG(root,{hi:hiOf([l])}),q:'Qual é a probabilidade do caminho destacado: sair <b>'+l.path[0].l+'</b> e depois <b>'+l.path[1].l+'</b>?',opts:fracOpts(n,d,false),ans:r.join('/'),why:'Multiplicamos os galhos: '+frac(l.path[0].p[0],l.path[0].p[1])+' × '+frac(l.path[1].p[0],l.path[1].p[1])+' = '+RP(n,d)+'.'}}},
+ {id:'2.3',ph:'2 · Probabilidade nos galhos',rule:'Caminhos diferentes que servem ao evento: calcule cada um (multiplicando) e depois SOME.',
+  g(){const c=mkUrn2(),root=buildTree(c,true),lv=leavesOf(root),sm=sameLeaves(lv),n=sm.reduce((a,l)=>a+l.pn,0),d=lv[0].pd;
+   return{type:'opt',stage:urnNote(c,true)+treeSVG(root,{}),q:'Qual é a probabilidade de saírem <b>duas bolinhas da mesma cor</b>?',opts:fracOpts(n,d,false),ans:red(n,d).join('/'),why:'Cada caminho de cor repetida: '+sm.map(l=>l.path[0].l+' '+frac(l.pn,l.pd)).join(' · ')+'. Somamos: '+RP(n,d)+'.',after:treeSVG(root,{hi:hiOf(sm)})}}},
+ {id:'3.1',ph:'3 · Sem reposição',rule:'Sem reposição, a urna muda: o total diminui e, se a mesma cor saiu, ela também diminui.',
+  g(){const c=mkUrn2(),root=buildTree(c,false),ks=Object.keys(c),T=urnTot(c);let i,j,m,n,cnt;for(let t=0;t<100;t++){i=ri(0,ks.length-1);n=ks[i];const alive=ks.filter(x=>c[x]-(x===n?1:0)>0);m=pick(alive);cnt=c[m]-(m===n?1:0);j=root.kids[i].kids.findIndex(k=>k.l===m);if(j>=0)break}
+   const id=i+'-'+j;
+   return{type:'opt',stage:urnNote(c,false)+treeSVG(root,{mask:id,hi:new Set([''+i])}),q:'A 1ª bolinha sorteada foi <b>'+n+'</b> (não voltou). Qual é a probabilidade do galho <b>«?»</b> (2ª bolinha ser '+m+')?',opts:fracOpts(cnt,T-1,true),ans:cnt+'/'+(T-1),why:'Restam '+(T-1)+' bolinhas'+(m===n?' e, como saiu '+n+', sobram '+cnt+' '+m+'s':', '+cnt+' delas '+m+(cnt>1?'s':''))+'. P = '+frac(cnt,T-1)+'.',after:treeSVG(root,{hi:new Set([''+i,id])})}}},
+ {id:'3.2',ph:'3 · Sem reposição',rule:'Mesma regra: multiplica no caminho. Só que agora os galhos da 2ª etapa dependem da 1ª.',
+  g(){const c=mkUrn2(),root=buildTree(c,false),lv=leavesOf(root),l=pick(lv),r=red(l.pn,l.pd);
+   return{type:'opt',stage:urnNote(c,false)+treeSVG(root,{hi:hiOf([l])}),q:'Qual é a probabilidade de sair <b>'+l.path[0].l+'</b> e depois <b>'+l.path[1].l+'</b>?',opts:fracOpts(l.pn,l.pd,false),ans:r.join('/'),why:frac(l.path[0].p[0],l.path[0].p[1])+' × '+frac(l.path[1].p[0],l.path[1].p[1])+' = '+RP(l.pn,l.pd)+'.'}}},
+ {id:'3.3',ph:'3 · Sem reposição',rule:'Some os caminhos favoráveis. Atenção: os caminhos que não existem não entram.',
+  g(){const c=mkUrn2(),root=buildTree(c,false),lv=leavesOf(root),sm=sameLeaves(lv),d=lv[0].pd;if(!sm.length)return LEVELS.find(l=>l.id==='3.3').g();const n=sm.reduce((a,l)=>a+l.pn,0);
+   return{type:'opt',stage:urnNote(c,false)+treeSVG(root,{}),q:'Qual é a probabilidade de saírem <b>duas bolinhas da mesma cor</b>?',opts:fracOpts(n,d,false),ans:red(n,d).join('/'),why:'Caminhos de cor repetida: '+sm.map(l=>l.path[0].l+' '+frac(l.pn,l.pd)).join(' · ')+'. Somando: '+RP(n,d)+'.',after:treeSVG(root,{hi:hiOf(sm)})}}},
+ {id:'4.1',ph:'4 · Com ou sem reposição?',rule:'Olhe os galhos da 2ª etapa: se repetem os da 1ª, a bolinha voltou. Se mudam, não voltou.',
+  g(){const c=mkUrn2(),rep=Math.random()<.5,root=buildTree(c,rep);
+   return{type:'opt',stage:'<div class="note">Urna com '+Object.keys(c).map(n=>'<b>'+c[n]+' '+n+(c[n]>1?'s':'')+'</b>').join(', ')+'.</div>'+treeSVG(root,{}),q:'Pelos galhos da árvore, as duas retiradas foram feitas...?',opts:[{h:'Com reposição',key:'rep'},{h:'Sem reposição',key:'sem'}],ans:rep?'rep':'sem',why:rep?'Os denominadores são iguais ('+urnTot(c)+') nas duas etapas: a bolinha voltou para a urna.':'O denominador da 2ª etapa é '+(urnTot(c)-1)+', menor que o da 1ª ('+urnTot(c)+'): a bolinha não voltou.'}}},
+ {id:'4.2',ph:'4 · Com ou sem reposição?',rule:'"Pelo menos uma": é mais fácil calcular o contrário (nenhuma) e fazer 1 − P(nenhuma).',
+  g(){for(let t=0;t<200;t++){const c=mkUrn2(),rep=Math.random()<.5,root=buildTree(c,rep),lv=leavesOf(root),ks=Object.keys(c),x=pick(ks);const yes=lv.filter(l=>l.path.some(n=>n.l===x)),no=lv.filter(l=>!l.path.some(n=>n.l===x));if(!no.length||!yes.length)continue;const d=lv[0].pd,n=yes.reduce((a,l)=>a+l.pn,0),nn=no.reduce((a,l)=>a+l.pn,0);
+    return{type:'opt',stage:urnNote(c,rep)+treeSVG(root,{}),q:'Qual é a probabilidade de sair <b>pelo menos uma bolinha '+x+'</b>?',opts:fracOpts(n,d,false),ans:red(n,d).join('/'),why:'Nenhuma '+x+': '+RP(nn,d)+'. Pelo menos uma = 1 − '+frac(nn,d)+' = '+RP(n,d)+'.',after:treeSVG(root,{hi:hiOf(yes)})}}
+   return LEVELS.find(l=>l.id==='4.1').g()}},
+ {id:'4.3',ph:'4 · Com ou sem reposição?',rule:'Moeda: cada galho vale 1/2 (a moeda não "lembra"). Com 3 lançamentos há 8 caminhos.',
+  g(){const root={id:'r',kids:[]};(function mk(n,d,pid){if(d===3)return;['C','K'].forEach((s,i)=>{const k={id:pid+(pid?'-':'')+i,l:s,p:[1,2],kids:[]};n.kids.push(k);mk(k,d+1,k.id)})})(root,0,'');
+   const lv=leavesOf(root),E=[{s:'<b>exatamente uma cara</b>',f:l=>l.path.filter(n=>n.l==='C').length===1},{s:'<b>exatamente duas caras</b>',f:l=>l.path.filter(n=>n.l==='C').length===2},{s:'<b>três coroas</b>',f:l=>l.path.every(n=>n.l==='K')},{s:'<b>pelo menos duas coroas</b>',f:l=>l.path.filter(n=>n.l==='K').length>=2},{s:'<b>a 1ª moeda ser cara</b>',f:l=>l.path[0].l==='C'}],e=pick(E),sel=lv.filter(e.f),n=sel.length,r=red(n,8);
+   return{type:'opt',stage:'<div class="note">Três lançamentos de uma moeda. C = cara, K = coroa. Cada galho vale 1/2.</div>'+treeSVG(root,{}),q:'Qual é a probabilidade de sair '+e.s+'?',opts:fracOpts(n,8,false),ans:r.join('/'),why:'Cada caminho vale '+frac(1,2)+' × '+frac(1,2)+' × '+frac(1,2)+' = '+frac(1,8)+'. Há '+n+' caminho(s) favorável(is): '+RP(n,8)+'.',after:treeSVG(root,{hi:hiOf(sel)})}}},
+ {id:'5.1',ph:'5 · Em qualquer ordem',rule:'"Em qualquer ordem": os dois caminhos (X depois Y e Y depois X) servem. Calcule os dois e some.',
+  g(){for(let t=0;t<200;t++){const c=mkUrn2(),rep=Math.random()<.5,ks=Object.keys(c);if(ks.length<2)continue;const x=ks[0],y=ks[1],root=buildTree(c,rep),lv=leavesOf(root),sel=lv.filter(l=>(l.path[0].l===x&&l.path[1].l===y)||(l.path[0].l===y&&l.path[1].l===x));if(sel.length!==2)continue;const d=lv[0].pd,n=sel[0].pn+sel[1].pn;
+    return{type:'opt',stage:urnNote(c,rep)+treeSVG(root,{}),q:'Qual é a probabilidade de saírem uma bolinha <b>'+x+'</b> e uma <b>'+y+'</b>, <b>em qualquer ordem</b>?',opts:fracOpts(n,d,false),ans:red(n,d).join('/'),why:x+' e depois '+y+': '+frac(sel[0].pn,d)+' · '+y+' e depois '+x+': '+frac(sel[1].pn,d)+'. Somando os dois caminhos: '+RP(n,d)+'.',after:treeSVG(root,{hi:hiOf(sel)})}}
+   return LEVELS.find(l=>l.id==='4.1').g()}},
+ {id:'6',ph:'6 · Desafio final',rule:'Misture tudo: caminhos, multiplicar, somar, com e sem reposição.',g(){return LEVELS[ri(0,LEVELS.length-2)].g()}}
+];
+
+//#GEN-END
+const NEED=5;
+function parseNum(s){s=String(s).trim().replace('−','-');if(!/^-?\d+$/.test(s))return NaN;return +s}
+let cur=0,Q=null,hits=0,answered=false,curS='def',prog={};
+try{prog=JSON.parse(localStorage.getItem('arvoreCaminhos')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('arvoreCaminhos',JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+function nav(){
+  let h='<button class="lv'+(curS==='def'?' on':'')+'" data-s="def" type="button">Def.</button>';
+  LEVELS.forEach((l,i)=>{h+='<button class="lv'+(curS===null&&i===cur?' on':'')+(prog[l.id]?' done':'')+'" data-i="'+i+'" type="button">'+l.id+'</button>'});
+  $('nav').innerHTML=h;
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.getAttribute('data-s');if(s==='def')specDef();else load(+b.getAttribute('data-i'))});
+}
+function load(i){curS=null;$('spec').style.display='none';$('quiz').style.display='';cur=i;hits=0;nextQ();nav()}
+function nextQ(){
+  const L=LEVELS[cur];Q=L.g();answered=false;
+  $('ph').textContent='Fase '+L.ph+' · nível '+L.id;$('rule').textContent=L.rule;
+  $('fb').className='';$('fb').innerHTML='';$('bnext').style.display='none';$('aft').innerHTML='';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  $('q').innerHTML=Q.q;$('stage').innerHTML=Q.stage||'';
+  const o=$('opts'),a=$('ans');o.innerHTML='';a.innerHTML='';
+  if(Q.type==='num'){
+    a.innerHTML='<input class="n" id="inp" type="text" inputmode="text" autocomplete="off" aria-label="Resposta" placeholder="resposta"><button class="b" id="bok" type="button">Conferir</button>';
+    $('bok').onclick=()=>check();$('inp').onkeydown=e=>{if(e.key==='Enter')check()};
+  }else{
+    o.innerHTML=Q.opts.map((t,i)=>'<button class="opt" type="button" data-i="'+i+'" data-k="'+t.key+'">'+t.h+'</button>').join('');
+    o.querySelectorAll('button').forEach(b=>b.onclick=()=>check(+b.getAttribute('data-i')));
+  }
+}
+function check(i){
+  if(answered)return;
+  let ok;
+  if(Q.type==='num'){const v=parseNum($('inp').value||'');if(isNaN(v))return;ok=(v===Q.ans)}
+  else{const bs=$('opts').querySelectorAll('button');ok=(Q.opts[i].key===Q.ans);bs[i].classList.add(ok?'right':'wrong');
+    if(!ok)Q.opts.forEach((t,k)=>{if(t.key===Q.ans)bs[k].classList.add('right')})}
+  answered=true;
+  const fb=$('fb');
+  if(ok){hits++;fb.className='ok';fb.innerHTML='✔ Certo! '+Q.why}else{fb.className='no';fb.innerHTML='✖ Quase. '+Q.why}
+  if(Q.after)$('aft').innerHTML='<div class="demo">'+Q.after+'</div>';
+  $('pb').style.width=(hits/NEED*100)+'%';
+  const bn=$('bnext');bn.style.display='';
+  if(hits>=NEED){prog[LEVELS[cur].id]=1;save();nav();bn.textContent=cur<LEVELS.length-1?'Nível concluído! Próximo nível ▶':'🏆 Árvore concluída!'}
+  else bn.textContent='Próxima ▶';
+}
+$('bnext').onclick=()=>{if(hits>=NEED){if(cur<LEVELS.length-1)load(cur+1);else nextQ()}else nextQ()};
+$('reset').onclick=()=>{if(confirm('Apagar o progresso deste jogo neste aparelho?')){prog={};save();nav()}};
+// ---------- Def. (monte a árvore) ----------
+let dcC={vermelha:3,azul:2,verde:0},dRep=true,dSel=new Set();
+function specDef(){
+  curS='def';cur=-1;prog.def=1;save();nav();$('quiz').style.display='none';
+  const S=$('spec');S.style.display='';
+  let h='<div class="ph">Começando: a árvore de caminhos</div>'+
+  '<p style="margin:6px 0">Quando o sorteio tem <b>etapas</b>, desenhamos uma <b>árvore</b>: cada galho é um resultado da etapa, com a sua probabilidade. Em cada caminho <b>multiplicamos</b> os galhos. Caminhos diferentes que servem ao mesmo evento <b>somamos</b>.</p>'+
+  '<div class="row"><button class="b o sm" id="drep1" type="button">Com reposição</button><button class="b o sm" id="drep0" type="button">Sem reposição</button></div>';
+  ['vermelha','azul','verde'].forEach(n=>{h+='<div class="step" data-c="'+n+'"><b style="color:'+COL[n]+'">'+n+'</b><button type="button" data-d="-1">−</button><span id="dc_'+n+'"></span><button type="button" data-d="1">+</button></div>'});
+  h+='<div class="demo" id="dtree"></div><div class="note">Toque nos <b>caminhos</b> abaixo para destacá-los: veja a multiplicação de cada um e a soma de todos os escolhidos.</div><div class="oc sel" id="dpaths"></div><div class="demo" id="dres"></div>';
+  S.innerHTML=h;
+  $('drep1').onclick=()=>{dRep=true;dSel=new Set();defDraw()};$('drep0').onclick=()=>{dRep=false;dSel=new Set();defDraw()};
+  S.querySelectorAll('.step[data-c] button').forEach(b=>b.onclick=()=>{const n=b.parentNode.getAttribute('data-c'),d=+b.getAttribute('data-d'),T=Object.keys(dcC).reduce((a,x)=>a+dcC[x],0);const nv=Math.max(0,Math.min(4,dcC[n]+d));if(T-dcC[n]+nv<2)return;dcC[n]=nv;dSel=new Set();defDraw()});
+  defDraw();
+}
+function defDraw(){
+  $('drep1').classList.toggle('on',dRep);$('drep0').classList.toggle('on',!dRep);
+  Object.keys(dcC).forEach(n=>{$('dc_'+n).textContent=dcC[n]});
+  const c={};['vermelha','azul','verde'].forEach(n=>{if(dcC[n])c[n]=dcC[n]});
+  const root=buildTree(c,dRep),lv=leavesOf(root),sel=lv.filter(l=>dSel.has(l.id));
+  $('dtree').innerHTML=treeSVG(root,{hi:hiOf(sel)});
+  const pb=$('dpaths');pb.innerHTML='';
+  lv.forEach(l=>{const b=document.createElement('button');b.type='button';b.className=dSel.has(l.id)?'f':'';b.innerHTML=dots(l.path);b.setAttribute('aria-label','caminho '+l.path.map(n=>n.l).join(' e '));b.onclick=()=>{if(dSel.has(l.id))dSel.delete(l.id);else dSel.add(l.id);defDraw()};pb.appendChild(b)});
+  let r='';
+  if(!sel.length)r='Nenhum caminho escolhido. O total de caminhos é <b>'+lv.length+'</b> e a soma de todos eles é sempre <b>1</b>.';
+  else{let n=0;const d=lv[0].pd;
+    sel.forEach(l=>{n+=l.pn;r+='<div style="text-align:left;margin:4px 0">'+dots(l.path)+' '+frac(l.path[0].p[0],l.path[0].p[1])+' × '+frac(l.path[1].p[0],l.path[1].p[1])+' = '+frac(l.pn,l.pd)+'</div>'});
+    r+='<div class="fx">'+(sel.length>1?'Soma: ':'P = ')+frac(n,d)+(red(n,d)[0]!==n?' = '+frac(red(n,d)[0],red(n,d)[1]):'')+' = '+fmtPct(n/d*100)+'%</div>'}
+  $('dres').innerHTML=r;
+}
+
+window.__Q=()=>Q;window.__go=load;
+nav();specDef();
+})();
+</script>
+</body>
+</html>
