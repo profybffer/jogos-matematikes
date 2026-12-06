@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Transformações Geométricas: Isometrias e Homotetia — 7º Ano</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO
+       ========================================================================= */
+    :root {
+      --bg-desk: #efe9dc;
+      --bg-desk-2: #e1d7c4;
+      --mdf-light: #f5f1e8;
+      --mdf-frame: #c9b596;
+      --panel-bg: rgba(255, 253, 249, 0.97);
+      --panel-border: rgba(138, 118, 92, 0.28);
+
+      --wine: #9b2c48;         /* Figura original */
+      --wine-dark: #7a1f36;
+      --wine-soft: #fdf2f5;
+      --wine-border: #f0bfd0;
+
+      --teal: #0f766e;         /* Figura imagem (transformada) */
+      --teal-dark: #0a5751;
+      --teal-soft: #effaf9;
+      --teal-border: #99e2db;
+
+      --amber: #d97706;        /* Alças, vetores, raios, pino O */
+      --amber-dark: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+
+      --emerald: #059669;      /* Acerto / encaixe perfeito */
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+
+      --coral: #dc2626;
+      --coral-soft: #fef2f2;
+      --coral-border: #fca5a5;
+
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 14px 34px rgba(56, 42, 24, 0.16), 0 3px 8px rgba(56, 42, 24, 0.10);
+      --shadow-panel: 0 10px 26px rgba(45, 35, 22, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 24% 18%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL RESPONSIVO (100dvh SEM SCROLL GLOBAL)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Limpo */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 14px rgba(45, 35, 22, 0.07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--wine) 0%, var(--teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(155, 44, 72, 0.26);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* Abas das 3 Fases */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #efe8dc;
+      border: 1px solid #dfd4c1;
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.4rem 0.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2):not(.active-p3) {
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #b53556 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(155, 44, 72, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #14948a 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 118, 110, 0.28);
+    }
+
+    .phase-tab.active-p3 {
+      background: linear-gradient(135deg, #10b981 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(5, 150, 105, 0.28);
+    }
+
+    /* Área de Trabalho: Canvas + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 53%;
+      min-height: 215px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--mdf-light);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo Flutuante no Topo do Canvas */
+    .canvas-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.94);
+      color: #ffffff;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 0.42rem 0.92rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: none;
+      z-index: 16;
+      max-width: 94%;
+      text-align: center;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .canvas-badge.tone-emerald { background: rgba(5, 150, 105, 0.96); }
+    .canvas-badge.tone-amber { background: rgba(180, 83, 9, 0.96); }
+    .canvas-badge.tone-teal { background: rgba(15, 118, 110, 0.96); }
+
+    .canvas-badge.hidden {
+      opacity: 0;
+      transform: translate(-50%, -8px);
+    }
+
+    /* Legenda Discreta no Canto Inferior Esquerdo do Canvas */
+    .canvas-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid rgba(138, 118, 92, 0.34);
+      border-radius: 999px;
+      padding: 0.22rem 0.6rem;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-main);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Painel de Controles */
+    .control-panel {
+      flex: 1 1 47%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.54rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(138, 118, 92, 0.32); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem Larga */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.7rem 0.9rem;
+        gap: 0.65rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.5rem 0.95rem;
+      }
+
+      .brand-title { font-size: 1.03rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.85rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.85rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 360px;
+        width: 360px;
+        max-height: 100%;
+        padding: 0.95rem;
+        gap: 0.66rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 380px;
+        width: 380px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.54rem;
+    }
+
+    .section-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.22rem;
+    }
+
+    /* Sub-abas / Seletores */
+    .sub-tabs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #f1ece2;
+      border: 1px solid #dfd5c3;
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .sub-tabs-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      background: #f1ece2;
+      border: 1px solid #dfd5c3;
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.45rem 0.28rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-tab:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--text-main);
+    }
+
+    .sub-tab.active {
+      background: linear-gradient(135deg, #b53556 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(155, 44, 72, 0.24);
+    }
+
+    .sub-tab.active-emerald {
+      background: linear-gradient(135deg, #10b981 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.24);
+    }
+
+    /* Chips / Atalhos */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .chip-btn {
+      flex: 1 1 auto;
+      min-width: 50px;
+      border: 1.5px solid #d5cbb8;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 9px;
+      padding: 0.42rem 0.35rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-btn:hover { background: #f8f4ec; border-color: #b4a287; }
+    .chip-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.24);
+    }
+    .chip-btn.active-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24);
+    }
+
+    /* Botões */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.58rem 0.74rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #b53556 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(155, 44, 72, 0.25);
+    }
+    .btn-wine:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #14948a 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, var(--amber) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #f8fafc;
+      color: var(--text-main);
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Controles com Slider e -/+ */
+    .control-box {
+      background: #faf7f0;
+      border: 1px solid #e4dac8;
+      border-radius: 12px;
+      padding: 0.5rem 0.64rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-step {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-step:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-step:active { transform: scale(0.94); }
+
+    input[type="range"] {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--amber);
+    }
+
+    input[type="range"].accent-teal { accent-color: var(--teal); }
+
+    /* Cartões Informativos */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.72rem;
+      border: 1.5px solid #dfd5c3;
+      background: #faf7f0;
+      transition: all 0.18s ease;
+    }
+
+    .info-card.tone-wine { background: var(--wine-soft); border-color: var(--wine-border); }
+    .info-card.tone-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+    .info-card.tone-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .info-card.tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+
+    .info-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.76rem;
+      line-height: 1.38;
+      color: var(--text-muted);
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      margin-top: 0.38rem;
+    }
+
+    .prop-cell {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      border-radius: 9px;
+      padding: 0.34rem 0.46rem;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prop-cell strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-wine { background: var(--wine-soft); color: var(--wine-dark); border: 1px solid var(--wine-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.64rem;
+      border-radius: 11px;
+      background: #faf7f0;
+      border: 1px solid #e4dac8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #f3ede1; }
+
+    .toggle-row.is-on-wine { background: var(--wine-soft); border-color: var(--wine-border); color: var(--wine-dark); }
+    .toggle-row.is-on-teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-dark); }
+    .toggle-row.is-on-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-dark); }
+
+    .switch-track {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-wine .switch-track { background: var(--wine); }
+    .toggle-row.is-on-teal .switch-track { background: var(--teal); }
+    .toggle-row.is-on-amber .switch-track { background: var(--amber); }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-wine .switch-thumb,
+    .toggle-row.is-on-teal .switch-thumb,
+    .toggle-row.is-on-amber .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .hint-box {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: #faf7f0;
+      border: 1px dashed #d5c8b2;
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+      line-height: 1.36;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.5rem 0.6rem; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO LIMPO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="4,19 10,19 10,15 7,6 4,6" />
+            <polygon points="14,19 20,19 20,6 17,6 14,15" stroke-dasharray="2.5 2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Transformações Geométricas: Isometrias e Homotetia</h1>
+          <p class="brand-sub">7º Ano · Translação, Reflexão, Rotação e Projetor de Homotetia</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Fases do aplicativo">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          Fase 1 · Isometrias
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          Fase 2 · Homotetia
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          Fase 3 · Missão Encaixe
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA DE TRABALHO -->
+    <div class="workspace">
+      <!-- PALCO CANVAS -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="boardCanvas" aria-label="Tabuleiro Interativo de Transformações Geométricas"></canvas>
+
+        <!-- Selo Flutuante no Topo -->
+        <div id="canvasBadge" class="canvas-badge hidden" role="status" aria-live="polite">
+          <span id="canvasBadgeText"></span>
+        </div>
+
+        <!-- Legenda Discreta -->
+        <div class="canvas-legend" aria-hidden="true">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--wine);"></span>Original</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--teal);"></span>Imagem</span>
+          <span id="legTarget" class="leg-item hidden"><span class="leg-dot" style="background:var(--emerald);"></span>Alvo</span>
+        </div>
+      </main>
+
+      <!-- PAINEL LATERAL / INFERIOR -->
+      <aside class="control-panel">
+        <!-- ===================== FASE 1: AS 3 ISOMETRIAS ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <div>
+            <div class="section-label">Tipo de Isometria</div>
+            <div class="sub-tabs-3" id="p1IsoTabs">
+              <button type="button" class="sub-tab active" data-iso="translate">Translação</button>
+              <button type="button" class="sub-tab" data-iso="reflect">Reflexão</button>
+              <button type="button" class="sub-tab" data-iso="rotate">Rotação</button>
+            </div>
+          </div>
+
+          <!-- Controles: Translação -->
+          <div id="p1CtrlTranslate" class="phase-pane">
+            <div class="control-box">
+              <div class="control-head">
+                <span>Vetor de Translação (Δx, Δy)</span>
+                <span id="valP1Vec" class="badge-pill badge-amber">(+4, +1)</span>
+              </div>
+              <div class="step-row">
+                <span style="font-size:0.74rem; font-weight:800; width:24px;">Δx</span>
+                <button type="button" class="btn-step" data-step="p1-dx-dec">&minus;</button>
+                <input id="sliderP1Dx" type="range" min="-7" max="7" step="1" value="4" />
+                <button type="button" class="btn-step" data-step="p1-dx-inc">+</button>
+              </div>
+              <div class="step-row">
+                <span style="font-size:0.74rem; font-weight:800; width:24px;">Δy</span>
+                <button type="button" class="btn-step" data-step="p1-dy-dec">&minus;</button>
+                <input id="sliderP1Dy" type="range" min="-5" max="5" step="1" value="1" />
+                <button type="button" class="btn-step" data-step="p1-dy-inc">+</button>
+              </div>
+            </div>
+            <div class="chip-row" id="p1TransPresets">
+              <button type="button" class="chip-btn" data-dx="4" data-dy="0">→ +4</button>
+              <button type="button" class="chip-btn" data-dx="4" data-dy="2">(+4, +2)</button>
+              <button type="button" class="chip-btn" data-dx="-4" data-dy="1">(-4, +1)</button>
+              <button type="button" class="chip-btn" data-dx="0" data-dy="-3">↓ -3</button>
+            </div>
+          </div>
+
+          <!-- Controles: Reflexão -->
+          <div id="p1CtrlReflect" class="phase-pane hidden">
+            <div>
+              <div class="section-label">Eixo-Espelho (arrastável no canvas)</div>
+              <div class="chip-row" id="p1RefPresets">
+                <button type="button" class="chip-btn active" data-ref="vertical">Vertical</button>
+                <button type="button" class="chip-btn" data-ref="horizontal">Horizontal</button>
+                <button type="button" class="chip-btn" data-ref="diag45">Diagonal 45°</button>
+                <button type="button" class="chip-btn" data-ref="free">Livre</button>
+              </div>
+            </div>
+            <div class="hint-box">
+              Arraste as alças âmbar do <strong>espelho</strong> para mover ou inclinar o eixo. Observe como o bico e o ponto interno <strong>invertem de lado</strong>!
+            </div>
+          </div>
+
+          <!-- Controles: Rotação -->
+          <div id="p1CtrlRotate" class="phase-pane hidden">
+            <div class="control-box">
+              <div class="control-head">
+                <span>Ângulo de Rotação (centro O)</span>
+                <span id="valP1Angle" class="badge-pill badge-amber">90°</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p1-ang-dec">&minus;</button>
+                <input id="sliderP1Angle" type="range" min="-180" max="360" step="5" value="90" />
+                <button type="button" class="btn-step" data-step="p1-ang-inc">+</button>
+              </div>
+            </div>
+            <div class="chip-row" id="p1RotPresets">
+              <button type="button" class="chip-btn" data-ang="-90">-90°</button>
+              <button type="button" class="chip-btn active" data-ang="90">90°</button>
+              <button type="button" class="chip-btn" data-ang="180">180°</button>
+              <button type="button" class="chip-btn" data-ang="270">270°</button>
+            </div>
+          </div>
+
+          <!-- Botão Animar Movimento -->
+          <div class="btn-row">
+            <button id="btnP1Anim" type="button" class="btn btn-wine" style="flex:1.3;">
+              &#9654; Animar Movimento
+            </button>
+            <button id="btnResetP1" type="button" class="btn btn-secondary" style="flex:0.75;">
+              &#8634; Resetar
+            </button>
+          </div>
+
+          <!-- Cartão de Propriedades (oculto no Modo Visual Puro) -->
+          <div id="p1PropCard" class="info-card tone-teal hidden">
+            <div class="info-title">
+              <span>Propriedade das Isometrias</span>
+              <span class="badge-pill badge-emerald">Congruentes</span>
+            </div>
+            <p id="p1PropDesc" class="info-text">
+              Preserva <strong>forma e tamanho</strong>: todos os lados e ângulos correspondentes são congruentes.
+            </p>
+            <div class="prop-grid">
+              <div class="prop-cell">Lado AB = A'B'<strong>2,0 u = 2,0 u</strong></div>
+              <div class="prop-cell">Lado EA = E'A'<strong>3,0 u = 3,0 u</strong></div>
+              <div class="prop-cell">Ângulo em A<strong>90° = 90°</strong></div>
+              <div class="prop-cell">Área<strong>5 u² = 5 u²</strong></div>
+            </div>
+          </div>
+
+          <!-- Interruptores Fase 1 (Modo Visual Puro por padrão) -->
+          <div class="toggle-list">
+            <div id="togP1Guides" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Linhas-Guia</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP1Coords" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Coordenadas</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP1Props" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Mostrar Propriedades</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== FASE 2: HOMOTETIA (PROJETOR DE RAIOS) ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <div class="control-box">
+            <div class="control-head">
+              <span>Razão de Homotetia (k)</span>
+              <span id="valP2K" class="badge-pill badge-teal">k = 2,0</span>
+            </div>
+            <div class="step-row">
+              <button type="button" class="btn-step" data-step="p2-k-dec">&minus;</button>
+              <input id="sliderP2K" type="range" class="accent-teal" min="0.5" max="3" step="0.25" value="2" />
+              <button type="button" class="btn-step" data-step="p2-k-inc">+</button>
+            </div>
+          </div>
+
+          <!-- Atalhos de k -->
+          <div>
+            <div class="section-label">Atalhos da Razão k</div>
+            <div class="chip-row" id="p2KPresets">
+              <button type="button" class="chip-btn" data-k="0.5">0,5</button>
+              <button type="button" class="chip-btn" data-k="1">1</button>
+              <button type="button" class="chip-btn" data-k="1.5">1,5</button>
+              <button type="button" class="chip-btn active-teal" data-k="2">2</button>
+              <button type="button" class="chip-btn hidden" data-k="-1" data-neg="1">-1</button>
+              <button type="button" class="chip-btn hidden" data-k="-2" data-neg="1">-2</button>
+            </div>
+          </div>
+
+          <!-- Aviso especial para k = 0 ou k < 0 -->
+          <div id="p2SpecialNote" class="info-card tone-amber hidden">
+            <div id="p2SpecialTitle" class="info-title"></div>
+            <p id="p2SpecialText" class="info-text"></p>
+          </div>
+
+          <!-- Cartão de Medidas e Razões (oculto até o usuário ligar o toggle) -->
+          <div id="p2MeasuresCard" class="info-card tone-teal hidden">
+            <div class="info-title">
+              <span>Semelhança e Razões</span>
+              <span id="p2TypeBadge" class="badge-pill badge-teal">Ampliação</span>
+            </div>
+            <p class="info-text">
+              Preserva <strong>a forma e os ângulos</strong>, mas altera o tamanho multiplicando os lados por <strong>|k|</strong> e a área por <strong>k²</strong>.
+            </p>
+            <div class="prop-grid" id="p2PropGrid"></div>
+          </div>
+
+          <!-- Interruptores Fase 2 -->
+          <div class="toggle-list">
+            <div id="togP2Rays" class="toggle-row is-on-amber" role="switch" aria-checked="true" tabindex="0">
+              <span>Raios de Projeção</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP2Neg" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Permitir k negativo</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP2Measures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Mostrar Medidas e Razões</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP2Coords" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Coordenadas</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <button id="btnResetP2" type="button" class="btn btn-secondary">
+            &#8634; Resetar Homotetia
+          </button>
+
+          <div class="hint-box desktop-only">
+            <strong>Explore na bancada:</strong> arraste o pino <strong>O</strong> (Centro de Homotetia) ou a peça original vinho para ver os raios projetando a imagem em tempo real.
+          </div>
+        </div>
+
+        <!-- ===================== FASE 3: MISSÃO ENCAIXE (DESAFIOS) ===================== -->
+        <div id="paneP3" class="phase-pane hidden">
+          <div id="p3HeaderCard" class="info-card tone-emerald">
+            <div class="info-title">
+              <span id="p3Title">Missão 1 de 6 · Translação</span>
+              <div style="display:flex; gap:0.28rem;">
+                <span id="p3ScoreBadge" class="badge-pill badge-emerald">Acertos: 0</span>
+                <span id="p3StreakBadge" class="badge-pill badge-amber">Seq: 0</span>
+              </div>
+            </div>
+            <p id="p3Prompt" class="info-text"></p>
+          </div>
+
+          <!-- Seletor de Transformação (visível no Desafio Mestre #6 e modo infinito mestre) -->
+          <div id="p3MasterPickBox" class="hidden">
+            <div class="section-label">1º Passo: Identifique a Transformação</div>
+            <div class="sub-tabs-4" id="p3MasterTabs">
+              <button type="button" class="sub-tab" data-kind="translate">Translação</button>
+              <button type="button" class="sub-tab" data-kind="reflect">Reflexão</button>
+              <button type="button" class="sub-tab" data-kind="rotate">Rotação</button>
+              <button type="button" class="sub-tab" data-kind="homothety">Homotetia</button>
+            </div>
+          </div>
+
+          <!-- Controles Dinâmicos da Missão Atual -->
+          <div id="p3CtrlWrap" class="phase-pane">
+            <!-- Translação -->
+            <div id="p3CtrlTranslate" class="control-box hidden">
+              <div class="control-head">
+                <span>Ajuste o Vetor (Δx, Δy)</span>
+                <span id="valP3Vec" class="badge-pill badge-amber">(0, 0)</span>
+              </div>
+              <div class="step-row">
+                <span style="font-size:0.74rem; font-weight:800; width:24px;">Δx</span>
+                <button type="button" class="btn-step" data-step="p3-dx-dec">&minus;</button>
+                <input id="sliderP3Dx" type="range" min="-8" max="8" step="1" value="0" />
+                <button type="button" class="btn-step" data-step="p3-dx-inc">+</button>
+              </div>
+              <div class="step-row">
+                <span style="font-size:0.74rem; font-weight:800; width:24px;">Δy</span>
+                <button type="button" class="btn-step" data-step="p3-dy-dec">&minus;</button>
+                <input id="sliderP3Dy" type="range" min="-6" max="6" step="1" value="0" />
+                <button type="button" class="btn-step" data-step="p3-dy-inc">+</button>
+              </div>
+            </div>
+
+            <!-- Reflexão -->
+            <div id="p3CtrlReflect" class="phase-pane hidden">
+              <div class="section-label">Orientação do Espelho (e arraste no canvas)</div>
+              <div class="chip-row" id="p3RefPresets">
+                <button type="button" class="chip-btn active" data-ref="vertical">Vertical</button>
+                <button type="button" class="chip-btn" data-ref="horizontal">Horizontal</button>
+                <button type="button" class="chip-btn" data-ref="diag45">Diagonal 45°</button>
+              </div>
+            </div>
+
+            <!-- Rotação -->
+            <div id="p3CtrlRotate" class="phase-pane hidden">
+              <div class="control-box">
+                <div class="control-head">
+                  <span>Ângulo de Rotação (em torno de O)</span>
+                  <span id="valP3Angle" class="badge-pill badge-amber">0°</span>
+                </div>
+                <div class="step-row">
+                  <button type="button" class="btn-step" data-step="p3-ang-dec">&minus;</button>
+                  <input id="sliderP3Angle" type="range" min="-180" max="270" step="15" value="0" />
+                  <button type="button" class="btn-step" data-step="p3-ang-inc">+</button>
+                </div>
+              </div>
+              <div class="chip-row" id="p3RotPresets">
+                <button type="button" class="chip-btn" data-ang="-90">-90°</button>
+                <button type="button" class="chip-btn" data-ang="90">90°</button>
+                <button type="button" class="chip-btn" data-ang="180">180°</button>
+                <button type="button" class="chip-btn" data-ang="270">270°</button>
+              </div>
+            </div>
+
+            <!-- Homotetia -->
+            <div id="p3CtrlHomothety" class="phase-pane hidden">
+              <div class="control-box">
+                <div class="control-head">
+                  <span>Fator k (e arraste o pino O se precisar)</span>
+                  <span id="valP3K" class="badge-pill badge-teal">k = 1,0</span>
+                </div>
+                <div class="step-row">
+                  <button type="button" class="btn-step" data-step="p3-k-dec">&minus;</button>
+                  <input id="sliderP3K" type="range" class="accent-teal" min="-2" max="3" step="0.5" value="1" />
+                  <button type="button" class="btn-step" data-step="p3-k-inc">+</button>
+                </div>
+              </div>
+              <div class="chip-row" id="p3KPresets">
+                <button type="button" class="chip-btn" data-k="-1">-1</button>
+                <button type="button" class="chip-btn" data-k="0.5">0,5</button>
+                <button type="button" class="chip-btn" data-k="1.5">1,5</button>
+                <button type="button" class="chip-btn" data-k="2">2</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cartão de Dica / Celebração -->
+          <div id="p3FeedbackCard" class="info-card hidden">
+            <div id="p3FeedbackTitle" class="info-title"></div>
+            <p id="p3FeedbackText" class="info-text"></p>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP3Hint" type="button" class="btn btn-amber" style="flex:1;">
+              &#128161; Dica
+            </button>
+            <button id="btnP3Next" type="button" class="btn btn-emerald" style="flex:1.3;">
+              Próximo Desafio &rarr;
+            </button>
+          </div>
+
+          <button id="btnResetP3" type="button" class="btn btn-secondary">
+            &#8634; Reiniciar Missões
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * TRANSFORMAÇÕES GEOMÉTRICAS: ISOMETRIAS E HOMOTETIA — 7º ANO
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (HiDPI / 60fps) + Pointer Events com touch-action: none.
+     * - Peça original assimétrica de 5 vértices A(0,0), B(2,0), C(2,1), D(1,3), E(0,3)
+     *   com bico destacado em D e ponto marcador interno próximo a E, tornando
+     *   imediata a distinção entre rotação e reflexão (simetria).
+     * - Fase 1: Translação, Reflexão, Rotação + animação suave + camadas progressivas.
+     * - Fase 2: Homotetia com raios projetados, k positivo/negativo e razões de lado/área.
+     * - Fase 3: 6 Missões Encaixe progressivas (incluindo Desafio Mestre) + modo infinito.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      const stageWrap = document.getElementById('stageWrap');
+      const canvas = document.getElementById('boardCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const tabP1 = document.getElementById('tabP1');
+      const tabP2 = document.getElementById('tabP2');
+      const tabP3 = document.getElementById('tabP3');
+      const paneP1 = document.getElementById('paneP1');
+      const paneP2 = document.getElementById('paneP2');
+      const paneP3 = document.getElementById('paneP3');
+
+      const canvasBadge = document.getElementById('canvasBadge');
+      const canvasBadgeText = document.getElementById('canvasBadgeText');
+      const legTarget = document.getElementById('legTarget');
+
+      // Fase 1
+      const p1IsoTabs = document.getElementById('p1IsoTabs');
+      const p1CtrlTranslate = document.getElementById('p1CtrlTranslate');
+      const p1CtrlReflect = document.getElementById('p1CtrlReflect');
+      const p1CtrlRotate = document.getElementById('p1CtrlRotate');
+      const valP1Vec = document.getElementById('valP1Vec');
+      const sliderP1Dx = document.getElementById('sliderP1Dx');
+      const sliderP1Dy = document.getElementById('sliderP1Dy');
+      const p1TransPresets = document.getElementById('p1TransPresets');
+      const p1RefPresets = document.getElementById('p1RefPresets');
+      const valP1Angle = document.getElementById('valP1Angle');
+      const sliderP1Angle = document.getElementById('sliderP1Angle');
+      const p1RotPresets = document.getElementById('p1RotPresets');
+      const btnP1Anim = document.getElementById('btnP1Anim');
+      const btnResetP1 = document.getElementById('btnResetP1');
+      const p1PropCard = document.getElementById('p1PropCard');
+      const p1PropDesc = document.getElementById('p1PropDesc');
+      const togP1Guides = document.getElementById('togP1Guides');
+      const togP1Coords = document.getElementById('togP1Coords');
+      const togP1Props = document.getElementById('togP1Props');
+
+      // Fase 2
+      const valP2K = document.getElementById('valP2K');
+      const sliderP2K = document.getElementById('sliderP2K');
+      const p2KPresets = document.getElementById('p2KPresets');
+      const p2SpecialNote = document.getElementById('p2SpecialNote');
+      const p2SpecialTitle = document.getElementById('p2SpecialTitle');
+      const p2SpecialText = document.getElementById('p2SpecialText');
+      const p2MeasuresCard = document.getElementById('p2MeasuresCard');
+      const p2TypeBadge = document.getElementById('p2TypeBadge');
+      const p2PropGrid = document.getElementById('p2PropGrid');
+      const togP2Rays = document.getElementById('togP2Rays');
+      const togP2Neg = document.getElementById('togP2Neg');
+      const togP2Measures = document.getElementById('togP2Measures');
+      const togP2Coords = document.getElementById('togP2Coords');
+      const btnResetP2 = document.getElementById('btnResetP2');
+
+      // Fase 3
+      const p3HeaderCard = document.getElementById('p3HeaderCard');
+      const p3Title = document.getElementById('p3Title');
+      const p3ScoreBadge = document.getElementById('p3ScoreBadge');
+      const p3StreakBadge = document.getElementById('p3StreakBadge');
+      const p3Prompt = document.getElementById('p3Prompt');
+      const p3MasterPickBox = document.getElementById('p3MasterPickBox');
+      const p3MasterTabs = document.getElementById('p3MasterTabs');
+      const p3CtrlTranslate = document.getElementById('p3CtrlTranslate');
+      const p3CtrlReflect = document.getElementById('p3CtrlReflect');
+      const p3CtrlRotate = document.getElementById('p3CtrlRotate');
+      const p3CtrlHomothety = document.getElementById('p3CtrlHomothety');
+      const valP3Vec = document.getElementById('valP3Vec');
+      const sliderP3Dx = document.getElementById('sliderP3Dx');
+      const sliderP3Dy = document.getElementById('sliderP3Dy');
+      const p3RefPresets = document.getElementById('p3RefPresets');
+      const valP3Angle = document.getElementById('valP3Angle');
+      const sliderP3Angle = document.getElementById('sliderP3Angle');
+      const p3RotPresets = document.getElementById('p3RotPresets');
+      const valP3K = document.getElementById('valP3K');
+      const sliderP3K = document.getElementById('sliderP3K');
+      const p3KPresets = document.getElementById('p3KPresets');
+      const p3FeedbackCard = document.getElementById('p3FeedbackCard');
+      const p3FeedbackTitle = document.getElementById('p3FeedbackTitle');
+      const p3FeedbackText = document.getElementById('p3FeedbackText');
+      const btnP3Hint = document.getElementById('btnP3Hint');
+      const btnP3Next = document.getElementById('btnP3Next');
+      const btnResetP3 = document.getElementById('btnResetP3');
+
+      // =======================================================================
+      // CONSTANTES VISUAIS, FORMA ASSIMÉTRICA E TEXTURA MDF
+      // =======================================================================
+      const WINE = '#9b2c48';
+      const TEAL = '#0f766e';
+      const AMBER = '#d97706';
+      const EMERALD = '#059669';
+      const TWO_PI = Math.PI * 2;
+
+      // Forma original assimétrica (5 vértices A, B, C, D, E):
+      // AB = 2 u, BC = 1 u, EA = 3 u, ângulo A = B = E = 90°, Área = 5 u², bico em D(1,3).
+      const BASE_VERTS = [
+        { name: 'A', x: 0, y: 0 },
+        { name: 'B', x: 2, y: 0 },
+        { name: 'C', x: 2, y: 1 },
+        { name: 'D', x: 1, y: 3 }, // Bico colorido destacado
+        { name: 'E', x: 0, y: 3 }
+      ];
+      // Ponto marcador interno próximo a D/E para evidenciar espelhamento vs rotação
+      const BASE_EYE = { x: 0.55, y: 2.35 };
+      const BASE_AREA = 5;
+
+      let mdfPattern = null;
+      let wineHatch = null;
+      let tealHatch = null;
+
+      function buildPatterns() {
+        // Textura MDF claro
+        const off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#f5f1e8';
+        octx.fillRect(0, 0, 140, 140);
+        octx.strokeStyle = 'rgba(176, 152, 120, 0.14)';
+        octx.lineWidth = 1;
+        for (let y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2, 95, y - 2, 140, y + 0.8);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(155, 130, 98, 0.13)';
+        for (let i = 0; i < 45; i++) {
+          octx.fillRect((i * 41 + 13) % 140, (i * 67 + 23) % 140, 1.4, 1.4);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+
+        // Hachuras sutis para original (vinho) e imagem (petróleo)
+        function makeHatch(color, alpha) {
+          const c = document.createElement('canvas');
+          c.width = 10;
+          c.height = 10;
+          const x = c.getContext('2d');
+          x.strokeStyle = color;
+          x.globalAlpha = alpha;
+          x.lineWidth = 1.2;
+          x.beginPath();
+          x.moveTo(0, 10);
+          x.lineTo(10, 0);
+          x.stroke();
+          return ctx.createPattern(c, 'repeat');
+        }
+        wineHatch = makeHatch(WINE, 0.22);
+        tealHatch = makeHatch(TEAL, 0.22);
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL DA APLICAÇÃO
+      // =======================================================================
+      const state = {
+        phase: 1, // 1, 2 ou 3
+        w: 640,
+        h: 500,
+        dpr: 1,
+        cx: 320,
+        cy: 250,
+        unit: 34,
+
+        // Fase 1 · Isometrias
+        p1: {
+          iso: 'translate', // 'translate' | 'reflect' | 'rotate'
+          anchor: { x: -4, y: -1 },
+          // Translação
+          dx: 4,
+          dy: 1,
+          // Reflexão (eixo definido por dois pontos lógicos M1 e M2)
+          refMode: 'vertical', // 'vertical' | 'horizontal' | 'diag45' | 'free'
+          M1: { x: 0, y: -4 },
+          M2: { x: 0, y: 4 },
+          // Rotação
+          O: { x: 0, y: 0 },
+          angleDeg: 90,
+          // Animação suave 60fps
+          anim: null, // { start, duration }
+          // Camadas progressivas (Modo Visual Puro por padrão)
+          showGuides: false,
+          showCoords: false,
+          showProps: false
+        },
+
+        // Fase 2 · Homotetia
+        p2: {
+          O: { x: -5, y: -2 },
+          anchor: { x: -3, y: -1 },
+          k: 2,
+          allowNeg: false,
+          showRays: true,      // Visível por padrão
+          showMeasures: false, // Modo Visual Puro por padrão
+          showCoords: false
+        },
+
+        // Fase 3 · Missão Encaixe
+        p3: {
+          idx: 0,
+          score: 0,
+          streak: 0,
+          mission: null,
+          solved: false,
+          celebrateUntil: 0,
+          showHint: false,
+          // Parâmetros manipulados pelo aluno
+          selectedKind: 'translate',
+          dx: 0, dy: 0,
+          refMode: 'vertical',
+          M1: { x: 0, y: -4 },
+          M2: { x: 0, y: 4 },
+          O: { x: 0, y: 0 },
+          angleDeg: 0,
+          k: 1
+        },
+
+        // Interação Pointer Events
+        drag: null,
+        handles: [] // [{ id, x, y, r, cursor }]
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS GEOMÉTRICOS E TRANSFORMAÇÕES
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function degToRad(d) {
+        return (d * Math.PI) / 180;
+      }
+
+      function radToDeg(r) {
+        return (r * 180) / Math.PI;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function toScreen(lx, ly) {
+        return {
+          x: state.cx + lx * state.unit,
+          y: state.cy - ly * state.unit
+        };
+      }
+
+      function toLogic(sx, sy) {
+        return {
+          x: (sx - state.cx) / state.unit,
+          y: (state.cy - sy) / state.unit
+        };
+      }
+
+      function fmtNum(v) {
+        const r = Math.round(v * 100) / 100;
+        return String(r).replace('.', ',');
+      }
+
+      function getShapePoints(anchor) {
+        return {
+          verts: BASE_VERTS.map(v => ({ name: v.name, x: anchor.x + v.x, y: anchor.y + v.y })),
+          eye: { x: anchor.x + BASE_EYE.x, y: anchor.y + BASE_EYE.y }
+        };
+      }
+
+      function pointInPolygon(pt, verts) {
+        let inside = false;
+        for (let i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+          const xi = verts[i].x, yi = verts[i].y;
+          const xj = verts[j].x, yj = verts[j].y;
+          const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+            (pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      // Aplica translação, reflexão, rotação ou homotetia a um ponto (com progresso t em 0..1)
+      function transformPoint(pt, mode, params, t = 1) {
+        if (mode === 'translate') {
+          return { x: pt.x + params.dx * t, y: pt.y + params.dy * t };
+        }
+        if (mode === 'reflect') {
+          const { M1, M2 } = params;
+          const vx = M2.x - M1.x;
+          const vy = M2.y - M1.y;
+          const lenSq = vx * vx + vy * vy || 1;
+          // Projeção ortogonal F de pt sobre a reta M1-M2
+          const proj = ((pt.x - M1.x) * vx + (pt.y - M1.y) * vy) / lenSq;
+          const fx = M1.x + proj * vx;
+          const fy = M1.y + proj * vy;
+          // Reflexão suave em 3D (dobra pelo eixo usando cos(t * PI))
+          const factor = Math.cos(t * Math.PI); // 1 em t=0 -> -1 em t=1
+          return {
+            x: fx + (pt.x - fx) * factor,
+            y: fy + (pt.y - fy) * factor,
+            foot: { x: fx, y: fy }
+          };
+        }
+        if (mode === 'rotate') {
+          const { O, angleDeg } = params;
+          const rad = degToRad(angleDeg * t);
+          const cos = Math.cos(rad);
+          const sin = Math.sin(rad);
+          const dx = pt.x - O.x;
+          const dy = pt.y - O.y;
+          return {
+            x: O.x + dx * cos - dy * sin,
+            y: O.y + dx * sin + dy * cos
+          };
+        }
+        if (mode === 'homothety') {
+          const { O, k } = params;
+          const curK = 1 + (k - 1) * t;
+          return {
+            x: O.x + (pt.x - O.x) * curK,
+            y: O.y + (pt.y - O.y) * curK
+          };
+        }
+        return { x: pt.x, y: pt.y };
+      }
+
+      function transformShape(shape, mode, params, t = 1) {
+        return {
+          verts: shape.verts.map(v => ({ name: v.name + "'", ...transformPoint(v, mode, params, t) })),
+          eye: transformPoint(shape.eye, mode, params, t)
+        };
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(210, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+        state.cx = w / 2;
+        state.cy = h / 2;
+        // Garante grade ampla (~17 x 12 unidades visíveis)
+        state.unit = Math.max(20, Math.min(w / 17.5, h / 12.2));
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO (MDF, GRADE CARTESIANA, PEÇA ASSIMÉTRICA, ALÇAS)
+      // =======================================================================
+      function drawBoardAndGrid(showCoords) {
+        const { w, h, cx, cy, unit } = state;
+
+        // Fundo MDF claro
+        ctx.fillStyle = mdfPattern || '#f5f1e8';
+        ctx.fillRect(0, 0, w, h);
+
+        const grad = ctx.createRadialGradient(w * 0.42, h * 0.28, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        grad.addColorStop(1, 'rgba(176, 152, 118, 0.14)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Grade cartesiana suave
+        const maxX = Math.ceil(w / (2 * unit)) + 1;
+        const maxY = Math.ceil(h / (2 * unit)) + 1;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(120, 102, 78, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let ix = -maxX; ix <= maxX; ix++) {
+          const sx = cx + ix * unit;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+        }
+        for (let iy = -maxY; iy <= maxY; iy++) {
+          const sy = cy - iy * unit;
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+        }
+        ctx.stroke();
+
+        // Eixos X e Y
+        ctx.strokeStyle = showCoords ? 'rgba(71, 85, 105, 0.52)' : 'rgba(120, 102, 78, 0.32)';
+        ctx.lineWidth = showCoords ? 1.8 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        // Números nos eixos se Coordenadas estiver ligado
+        if (showCoords) {
+          ctx.font = '700 10.5px "Segoe UI", system-ui, sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          for (let ix = -maxX; ix <= maxX; ix++) {
+            if (ix === 0) continue;
+            const sx = cx + ix * unit;
+            if (sx > 14 && sx < w - 14) ctx.fillText(String(ix), sx, cy + 4);
+          }
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          for (let iy = -maxY; iy <= maxY; iy++) {
+            if (iy === 0) continue;
+            const sy = cy - iy * unit;
+            if (sy > 14 && sy < h - 14) ctx.fillText(String(iy), cx - 5, sy);
+          }
+        }
+
+        // Borda interna sutil
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(6, 6, w - 12, h - 12);
+        ctx.restore();
+      }
+
+      // Desenha a figura assimétrica (Original em vinho, Imagem em azul-petróleo ou Alvo tracejado)
+      function drawAsymmetricPiece(shape, style) {
+        // style: 'original' | 'image' | 'target' | 'matched'
+        const pts = shape.verts.map(v => toScreen(v.x, v.y));
+        const eye = toScreen(shape.eye.x, shape.eye.y);
+
+        const isTarget = style === 'target';
+        const isMatched = style === 'matched';
+        const mainCol = isTarget ? EMERALD : (isMatched ? EMERALD : (style === 'original' ? WINE : TEAL));
+
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+
+        if (isTarget) {
+          ctx.fillStyle = 'rgba(5, 150, 105, 0.10)';
+          ctx.fill();
+          ctx.strokeStyle = EMERALD;
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([7, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          if (isMatched) {
+            ctx.shadowColor = 'rgba(5, 150, 105, 0.45)';
+            ctx.shadowBlur = 16;
+          }
+          ctx.fillStyle = style === 'original' ? 'rgba(155, 44, 72, 0.16)' : (isMatched ? 'rgba(5, 150, 105, 0.24)' : 'rgba(15, 118, 110, 0.18)');
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          // Hachura suave
+          const hatch = style === 'original' ? wineHatch : tealHatch;
+          if (hatch) {
+            ctx.fillStyle = hatch;
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = mainCol;
+          ctx.lineWidth = isMatched ? 3.5 : 2.8;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+
+        // Bico destacado no vértice D (índice 3) — mostra direção/orientação imediatamente
+        const pD = pts[3];
+        const pC = pts[2];
+        const pE = pts[4];
+        const beakC = { x: pD.x + (pC.x - pD.x) * 0.34, y: pD.y + (pC.y - pD.y) * 0.34 };
+        const beakE = { x: pD.x + (pE.x - pD.x) * 0.45, y: pD.y + (pE.y - pD.y) * 0.45 };
+
+        ctx.beginPath();
+        ctx.moveTo(pD.x, pD.y);
+        ctx.lineTo(beakC.x, beakC.y);
+        ctx.lineTo(beakE.x, beakE.y);
+        ctx.closePath();
+        ctx.fillStyle = isTarget ? 'rgba(217, 119, 6, 0.38)' : AMBER;
+        ctx.fill();
+
+        // Ponto marcador interno (evidencia espelhamento vs rotação)
+        const eyeR = Math.max(3.5, Math.min(6.5, Math.hypot(pD.x - pE.x, pD.y - pE.y) * 0.16));
+        ctx.beginPath();
+        ctx.arc(eye.x, eye.y, eyeR, 0, TWO_PI);
+        ctx.fillStyle = isTarget ? 'rgba(5, 150, 105, 0.48)' : '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = mainCol;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Pontos nos vértices e rótulos (A..E ou A'..E')
+        if (!isTarget) {
+          const cent = pts.reduce((acc, p) => ({ x: acc.x + p.x / pts.length, y: acc.y + p.y / pts.length }), { x: 0, y: 0 });
+          const showCoords = (state.phase === 1 && state.p1.showCoords) || (state.phase === 2 && state.p2.showCoords);
+
+          pts.forEach((p, idx) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, idx === 3 ? 4.5 : 3.4, 0, TWO_PI);
+            ctx.fillStyle = idx === 3 ? AMBER : mainCol;
+            ctx.fill();
+
+            // Rótulo de vértice (A, D, E ou todos se Coordenadas ativo)
+            if (showCoords || idx === 0 || idx === 3) {
+              const dx = p.x - cent.x;
+              const dy = p.y - cent.y;
+              const len = Math.hypot(dx, dy) || 1;
+              const lx = clamp(p.x + (dx / len) * 15, 14, state.w - 14);
+              const ly = clamp(p.y + (dy / len) * 15, 14, state.h - 14);
+              ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
+              ctx.fillStyle = mainCol;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const vOrig = shape.verts[idx];
+              const lbl = showCoords && (idx === 0 || idx === 3)
+                ? `${vOrig.name}(${fmtNum(vOrig.x)},${fmtNum(vOrig.y)})`
+                : vOrig.name;
+              ctx.fillText(lbl, lx, ly);
+            }
+          });
+        }
+
+        ctx.restore();
+      }
+
+      // Alça interativa âmbar com área de toque generosa (r = 28)
+      function drawHandle(id, sx, sy, color = AMBER, label = null, cursor = 'grab') {
+        const isDragging = state.drag && state.drag.id === id;
+        state.handles.push({ id, x: sx, y: sy, r: 28, cursor });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, isDragging ? 16 : 13, 0, TWO_PI);
+        ctx.fillStyle = `${color}28`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, isDragging ? 11 : 9.5, 0, TWO_PI);
+        ctx.fillStyle = isDragging ? color : '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        if (label) {
+          ctx.fillStyle = isDragging ? '#ffffff' : color;
+          ctx.font = '800 11px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, sx, sy + 0.5);
+        } else {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.4, 0, TWO_PI);
+          ctx.fillStyle = isDragging ? '#ffffff' : color;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, width = 3, dashed = false, headSize = 11) {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 3) return;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.translate(x2, y2);
+        ctx.rotate(ang);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-headSize, -headSize * 0.48);
+        ctx.lineTo(-headSize * 0.72, 0);
+        ctx.lineTo(-headSize, headSize * 0.48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Eixo-espelho infinito com duas alças M1 e M2
+      function drawMirrorAxis(M1, M2, idPrefix) {
+        const s1 = toScreen(M1.x, M1.y);
+        const s2 = toScreen(M2.x, M2.y);
+        const dx = s2.x - s1.x;
+        const dy = s2.y - s1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        const ext = Math.max(state.w, state.h);
+
+        ctx.save();
+        // Brilho espelhado
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(s1.x - ux * ext, s1.y - uy * ext);
+        ctx.lineTo(s2.x + ux * ext, s2.y + uy * ext);
+        ctx.stroke();
+
+        // Linha do eixo
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 5]);
+        ctx.beginPath();
+        ctx.moveTo(s1.x - ux * ext, s1.y - uy * ext);
+        ctx.lineTo(s2.x + ux * ext, s2.y + uy * ext);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        drawHandle(`${idPrefix}-m1`, s1.x, s1.y, AMBER);
+        drawHandle(`${idPrefix}-m2`, s2.x, s2.y, AMBER);
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 1: AS 3 ISOMETRIAS
+      // =======================================================================
+      function renderPhase1(now) {
+        const p1 = state.p1;
+        drawBoardAndGrid(p1.showCoords);
+
+        const orig = getShapePoints(p1.anchor);
+        let tAnim = 1;
+        if (p1.anim) {
+          const raw = clamp((now - p1.anim.start) / p1.anim.duration, 0, 1);
+          tAnim = easeInOutCubic(raw);
+          if (raw >= 1) p1.anim = null;
+        }
+
+        const params = { dx: p1.dx, dy: p1.dy, M1: p1.M1, M2: p1.M2, O: p1.O, angleDeg: p1.angleDeg };
+        const imgFinal = transformShape(orig, p1.iso, params, 1);
+        const imgNow = p1.anim ? transformShape(orig, p1.iso, params, tAnim) : imgFinal;
+
+        // 1. Linhas-Guia conforme o submodo
+        if (p1.showGuides) {
+          if (p1.iso === 'translate') {
+            for (let i = 0; i < orig.verts.length; i++) {
+              const s0 = toScreen(orig.verts[i].x, orig.verts[i].y);
+              const s1 = toScreen(imgFinal.verts[i].x, imgFinal.verts[i].y);
+              drawArrow(s0.x, s0.y, s1.x, s1.y, 'rgba(217, 119, 6, 0.65)', 1.8, true, 8);
+            }
+          } else if (p1.iso === 'reflect') {
+            const sM1 = toScreen(p1.M1.x, p1.M1.y);
+            const sM2 = toScreen(p1.M2.x, p1.M2.y);
+            const axisAng = Math.atan2(sM2.y - sM1.y, sM2.x - sM1.x);
+
+            ctx.save();
+            for (let i = 0; i < orig.verts.length; i++) {
+              const s0 = toScreen(orig.verts[i].x, orig.verts[i].y);
+              const s1 = toScreen(imgFinal.verts[i].x, imgFinal.verts[i].y);
+              const foot = toScreen(imgFinal.verts[i].foot.x, imgFinal.verts[i].foot.y);
+              const d = Math.hypot(s1.x - s0.x, s1.y - s0.y);
+              if (d < 4) continue;
+
+              // Segmento perpendicular tracejado
+              ctx.strokeStyle = 'rgba(217, 119, 6, 0.62)';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              ctx.moveTo(s0.x, s0.y);
+              ctx.lineTo(s1.x, s1.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Marca de 90° no eixo (para A e D)
+              if (i === 0 || i === 3) {
+                const sz = 9;
+                const ux = Math.cos(axisAng);
+                const uy = Math.sin(axisAng);
+                const nx = (s0.x - foot.x) / (Math.hypot(s0.x - foot.x, s0.y - foot.y) || 1);
+                const ny = (s0.y - foot.y) / (Math.hypot(s0.x - foot.x, s0.y - foot.y) || 1);
+                ctx.strokeStyle = AMBER;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(foot.x + ux * sz, foot.y + uy * sz);
+                ctx.lineTo(foot.x + (ux + nx) * sz, foot.y + (uy + ny) * sz);
+                ctx.lineTo(foot.x + nx * sz, foot.y + ny * sz);
+                ctx.stroke();
+
+                // Tracinhos de distância igual nos dois lados
+                for (const pEnd of [s0, s1]) {
+                  const mx = (foot.x + pEnd.x) / 2;
+                  const my = (foot.y + pEnd.y) / 2;
+                  ctx.beginPath();
+                  ctx.moveTo(mx - ux * 5, my - uy * 5);
+                  ctx.lineTo(mx + ux * 5, my + uy * 5);
+                  ctx.stroke();
+                }
+              }
+            }
+            ctx.restore();
+          } else if (p1.iso === 'rotate') {
+            const sO = toScreen(p1.O.x, p1.O.y);
+            const rad = degToRad(p1.angleDeg);
+            ctx.save();
+            for (let i = 0; i < orig.verts.length; i++) {
+              const s0 = toScreen(orig.verts[i].x, orig.verts[i].y);
+              const s1 = toScreen(imgFinal.verts[i].x, imgFinal.verts[i].y);
+              const r = Math.hypot(s0.x - sO.x, s0.y - sO.y);
+              if (r < 4) continue;
+              const a0 = Math.atan2(s0.y - sO.y, s0.x - sO.x);
+              // No canvas Y cresce para baixo, então rotação matemática positiva (anti-horária) é -rad
+              ctx.strokeStyle = i === 3 ? 'rgba(217, 119, 6, 0.72)' : 'rgba(217, 119, 6, 0.36)';
+              ctx.lineWidth = i === 3 ? 2 : 1.3;
+              ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              ctx.arc(sO.x, sO.y, r, a0, a0 - rad, rad > 0);
+              ctx.stroke();
+              if (i === 0 || i === 3) {
+                ctx.beginPath();
+                ctx.moveTo(sO.x, sO.y); ctx.lineTo(s0.x, s0.y);
+                ctx.moveTo(sO.x, sO.y); ctx.lineTo(s1.x, s1.y);
+                ctx.stroke();
+              }
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+        }
+
+        // 2. Desenha peças (original e imagem)
+        drawAsymmetricPiece(orig, 'original');
+        drawAsymmetricPiece(imgNow, 'image');
+
+        // 3. Controles diretos no canvas (Vetor / Espelho / Centro O + Alça de Rotação)
+        if (p1.iso === 'translate') {
+          const tail = toScreen(orig.verts[0].x, orig.verts[0].y);
+          const tip = toScreen(orig.verts[0].x + p1.dx, orig.verts[0].y + p1.dy);
+          drawArrow(tail.x, tail.y, tip.x, tip.y, AMBER, 3.6, false, 13);
+          drawHandle('p1-vec-tip', tip.x, tip.y, AMBER, 'v');
+        } else if (p1.iso === 'reflect') {
+          drawMirrorAxis(p1.M1, p1.M2, 'p1-ref');
+        } else if (p1.iso === 'rotate') {
+          const sO = toScreen(p1.O.x, p1.O.y);
+          const sDImg = toScreen(imgFinal.verts[3].x, imgFinal.verts[3].y);
+          // Raio discreto até a alça circular de rotação
+          const rHandle = Math.max(46, Math.hypot(sDImg.x - sO.x, sDImg.y - sO.y));
+          const angD = Math.atan2(sDImg.y - sO.y, sDImg.x - sO.x);
+          const hx = clamp(sO.x + Math.cos(angD) * (rHandle + 16), 24, state.w - 24);
+          const hy = clamp(sO.y + Math.sin(angD) * (rHandle + 16), 24, state.h - 24);
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.5)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sO.x, sO.y);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          drawHandle('p1-rot-center', sO.x, sO.y, AMBER, 'O');
+          drawHandle('p1-rot-ang', hx, hy, AMBER, '↻');
+        }
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 2: HOMOTETIA (O PROJETOR DE RAIOS)
+      // =======================================================================
+      function renderPhase2() {
+        const p2 = state.p2;
+        drawBoardAndGrid(p2.showCoords);
+
+        const orig = getShapePoints(p2.anchor);
+        const img = transformShape(orig, 'homothety', { O: p2.O, k: p2.k }, 1);
+        const sO = toScreen(p2.O.x, p2.O.y);
+
+        // 1. Raios de projeção tracejados saindo de O (passando por original e imagem)
+        if (p2.showRays) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.56)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 5]);
+          for (let i = 0; i < orig.verts.length; i++) {
+            const pOrig = toScreen(orig.verts[i].x, orig.verts[i].y);
+            const pImg = toScreen(img.verts[i].x, img.verts[i].y);
+            const dx = pOrig.x - sO.x;
+            const dy = pOrig.y - sO.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len;
+            const uy = dy / len;
+            const ext = Math.max(state.w, state.h);
+
+            ctx.beginPath();
+            if (p2.k < 0) {
+              // Raios atravessam O nos dois sentidos
+              ctx.moveTo(sO.x - ux * ext, sO.y - uy * ext);
+              ctx.lineTo(sO.x + ux * ext, sO.y + uy * ext);
+            } else {
+              // Raios saem de O em direção aos vértices
+              ctx.moveTo(sO.x, sO.y);
+              ctx.lineTo(sO.x + ux * ext, sO.y + uy * ext);
+            }
+            ctx.stroke();
+
+            // Destaque suave sobre o segmento ligando O -> imagem
+            ctx.beginPath();
+            ctx.moveTo(sO.x, sO.y);
+            ctx.lineTo(pImg.x, pImg.y);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 2. Peça original e imagem
+        drawAsymmetricPiece(orig, 'original');
+        if (Math.abs(p2.k) < 0.01) {
+          // k = 0: toda a figura colapsa no ponto O
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sO.x, sO.y, 16, 0, TWO_PI);
+          ctx.strokeStyle = TEAL;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          drawAsymmetricPiece(img, 'image');
+        }
+
+        // 3. Cotas de lados de referência se "Mostrar Medidas e Razões" ativo
+        if (p2.showMeasures && Math.abs(p2.k) >= 0.01) {
+          function drawSideTag(p1, p2pt, txt, col) {
+            const s1 = toScreen(p1.x, p1.y);
+            const s2 = toScreen(p2pt.x, p2pt.y);
+            const mx = (s1.x + s2.x) / 2;
+            const my = (s1.y + s2.y) / 2;
+            ctx.save();
+            ctx.font = '800 11px "Segoe UI", system-ui, sans-serif';
+            const tw = ctx.measureText(txt).width + 10;
+            ctx.fillStyle = 'rgba(255, 253, 249, 0.94)';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 9);
+            else ctx.rect(mx - tw / 2, my - 9, tw, 18);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = col;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, mx, my + 0.5);
+            ctx.restore();
+          }
+          const absK = Math.abs(p2.k);
+          drawSideTag(orig.verts[0], orig.verts[1], '2 u', WINE);
+          drawSideTag(orig.verts[4], orig.verts[0], '3 u', WINE);
+          drawSideTag(img.verts[0], img.verts[1], `${fmtNum(2 * absK)} u`, TEAL);
+          drawSideTag(img.verts[4], img.verts[0], `${fmtNum(3 * absK)} u`, TEAL);
+        }
+
+        // 4. Pino arrastável O (Centro de Homotetia)
+        drawHandle('p2-center', sO.x, sO.y, AMBER, 'O');
+      }
+
+      // =======================================================================
+      // FASE 3 · MISSÃO ENCAIXE (6 DESAFIOS PROGRESSIVOS + MODO INFINITO)
+      // =======================================================================
+      function buildMission(idx) {
+        const presets = [
+          {
+            num: 1, isMaster: false, kind: 'translate',
+            title: 'Missão 1 de 6 · Translação',
+            prompt: 'Arraste o vetor âmbar (ou ajuste Δx e Δy) para transladar a peça até o alvo tracejado.',
+            hint: 'Conte quantas unidades o vértice A precisa andar na horizontal (Δx) e na vertical (Δy).',
+            anchor: { x: -5, y: -2 },
+            targetParams: { dx: 6, dy: 2 },
+            init: { dx: 2, dy: 0 }
+          },
+          {
+            num: 2, isMaster: false, kind: 'reflect',
+            title: 'Missão 2 de 6 · Reflexão',
+            prompt: 'Posicione o eixo-espelho na malha para espelhar a peça exatamente sobre o alvo.',
+            hint: 'O eixo-espelho fica exatamente no meio do caminho entre a figura original e o alvo.',
+            anchor: { x: -5, y: -1 },
+            targetParams: { M1: { x: 0, y: -4 }, M2: { x: 0, y: 4 } },
+            init: { refMode: 'vertical', M1: { x: -2, y: -4 }, M2: { x: -2, y: 4 } }
+          },
+          {
+            num: 3, isMaster: false, kind: 'rotate',
+            title: 'Missão 3 de 6 · Rotação',
+            prompt: 'Ajuste o ângulo de rotação em torno do pino O para encaixar a peça no alvo.',
+            hint: 'Observe para onde aponta o bico amarelo: um quarto de volta vale 90° ou -90°.',
+            anchor: { x: 1, y: 0 },
+            targetParams: { O: { x: 0, y: 0 }, angleDeg: 90 },
+            init: { O: { x: 0, y: 0 }, angleDeg: 0 }
+          },
+          {
+            num: 4, isMaster: false, kind: 'homothety',
+            title: 'Missão 4 de 6 · Homotetia (Ampliação)',
+            prompt: 'Ajuste a razão k (e o centro O, se necessário) para ampliar a peça até o alvo.',
+            hint: 'Compare o tamanho da base: a original mede 2 u e o alvo mede 4 u (logo k = 2).',
+            anchor: { x: -3, y: -2 },
+            targetParams: { O: { x: -5, y: -3 }, k: 2 },
+            init: { O: { x: -5, y: -3 }, k: 1 }
+          },
+          {
+            num: 5, isMaster: false, kind: 'homothety',
+            title: 'Missão 5 de 6 · Homotetia Inversa / Redução',
+            prompt: 'Use uma razão k negativa para inverter a peça através do centro O até encaixar no alvo.',
+            hint: 'O alvo tem o mesmo tamanho da original, mas está invertido do outro lado de O: teste k = -1!',
+            anchor: { x: -4, y: -1 },
+            targetParams: { O: { x: 0, y: 0 }, k: -1 },
+            init: { O: { x: 0, y: 0 }, k: 1 }
+          },
+          {
+            num: 6, isMaster: true, kind: 'reflect',
+            title: 'Missão 6 de 6 · Desafio Mestre',
+            prompt: 'Primeiro identifique qual das 4 transformações gera este alvo; depois ajuste o parâmetro até encaixar!',
+            hint: 'Compare o ponto marcador interno e o bico: o desenho foi espelhado na horizontal (eixo horizontal)!',
+            anchor: { x: -2, y: 1 },
+            targetParams: { M1: { x: -4, y: 0 }, M2: { x: 4, y: 0 } },
+            init: { dx: 0, dy: 0, refMode: 'vertical', M1: { x: 0, y: -4 }, M2: { x: 0, y: 4 }, O: { x: 0, y: 0 }, angleDeg: 0, k: 1 }
+          }
+        ];
+
+        if (idx < presets.length) {
+          const pr = presets[idx];
+          const orig = getShapePoints(pr.anchor);
+          const targetShape = transformShape(orig, pr.kind, pr.targetParams, 1);
+          return { ...pr, orig, targetShape };
+        }
+
+        // Modo Infinito Aleatório após concluir os 6 desafios
+        const kinds = ['translate', 'reflect', 'rotate', 'homothety'];
+        const kind = kinds[idx % kinds.length];
+        const isMaster = idx % 2 === 1;
+        let anchor, targetParams, hint;
+
+        if (kind === 'translate') {
+          anchor = { x: -5, y: -2 };
+          const dx = 3 + (idx % 4);
+          const dy = (idx % 3) - 1;
+          targetParams = { dx, dy };
+          hint = `Translação de (${dx >= 0 ? '+' : ''}${dx}, ${dy >= 0 ? '+' : ''}${dy}).`;
+        } else if (kind === 'reflect') {
+          const horiz = idx % 2 === 0;
+          if (horiz) {
+            anchor = { x: -2, y: 1 };
+            targetParams = { M1: { x: -4, y: 0 }, M2: { x: 4, y: 0 } };
+            hint = 'Reflexão no eixo horizontal y = 0.';
+          } else {
+            anchor = { x: -4, y: -1 };
+            targetParams = { M1: { x: 0, y: -4 }, M2: { x: 0, y: 4 } };
+            hint = 'Reflexão no eixo vertical x = 0.';
+          }
+        } else if (kind === 'rotate') {
+          anchor = { x: 1, y: -1 };
+          const angs = [90, 180, -90];
+          const angleDeg = angs[idx % angs.length];
+          targetParams = { O: { x: 0, y: 0 }, angleDeg };
+          hint = `Rotação de ${angleDeg}° em torno da origem O(0, 0).`;
+        } else {
+          anchor = { x: -3, y: -2 };
+          const ks = [2, 0.5, -1];
+          const k = ks[idx % ks.length];
+          const O = k === -1 ? { x: 0, y: 0 } : { x: -5, y: -3 };
+          targetParams = { O, k };
+          hint = `Homotetia com centro O(${O.x}, ${O.y}) e fator k = ${fmtNum(k)}.`;
+        }
+
+        const orig = getShapePoints(anchor);
+        const targetShape = transformShape(orig, kind, targetParams, 1);
+        return {
+          num: idx + 1,
+          isMaster,
+          kind,
+          title: `Desafio Infinito #${idx + 1}${isMaster ? ' · Mestre' : ''}`,
+          prompt: isMaster
+            ? 'Escolha qual das 4 transformações resolve o alvo e ajuste até encaixar!'
+            : 'Ajuste os parâmetros na bancada ou no painel até sobrepor o alvo tracejado.',
+          hint,
+          anchor,
+          targetParams,
+          orig,
+          targetShape,
+          init: {
+            dx: 0, dy: 0,
+            refMode: 'vertical',
+            M1: { x: -2, y: -4 }, M2: { x: -2, y: 4 },
+            O: targetParams.O ? { ...targetParams.O } : { x: 0, y: 0 },
+            angleDeg: 0,
+            k: 1
+          }
+        };
+      }
+
+      function loadMission(idx) {
+        const m = buildMission(idx);
+        const p3 = state.p3;
+        p3.idx = idx;
+        p3.mission = m;
+        p3.solved = false;
+        p3.showHint = false;
+        p3.selectedKind = m.isMaster ? 'translate' : m.kind;
+
+        const ini = m.init || {};
+        p3.dx = ini.dx !== undefined ? ini.dx : 0;
+        p3.dy = ini.dy !== undefined ? ini.dy : 0;
+        p3.refMode = ini.refMode || 'vertical';
+        p3.M1 = ini.M1 ? { ...ini.M1 } : { x: 0, y: -4 };
+        p3.M2 = ini.M2 ? { ...ini.M2 } : { x: 0, y: 4 };
+        p3.O = ini.O ? { ...ini.O } : { x: 0, y: 0 };
+        p3.angleDeg = ini.angleDeg !== undefined ? ini.angleDeg : 0;
+        p3.k = ini.k !== undefined ? ini.k : 1;
+      }
+
+      function checkMissionMatch(imgShape, targetShape) {
+        for (let i = 0; i < imgShape.verts.length; i++) {
+          const d = Math.hypot(
+            imgShape.verts[i].x - targetShape.verts[i].x,
+            imgShape.verts[i].y - targetShape.verts[i].y
+          );
+          if (d > 0.14) return false;
+        }
+        return true;
+      }
+
+      function renderPhase3(now) {
+        const p3 = state.p3;
+        if (!p3.mission) loadMission(0);
+        const m = p3.mission;
+
+        drawBoardAndGrid(true);
+
+        const activeKind = m.isMaster ? p3.selectedKind : m.kind;
+        const params = { dx: p3.dx, dy: p3.dy, M1: p3.M1, M2: p3.M2, O: p3.O, angleDeg: p3.angleDeg, k: p3.k };
+        const img = transformShape(m.orig, activeKind, params, 1);
+
+        // Verifica encaixe perfeito automaticamente
+        if (!p3.solved && checkMissionMatch(img, m.targetShape)) {
+          p3.solved = true;
+          p3.score++;
+          p3.streak++;
+          p3.celebrateUntil = now + 2600;
+          syncUI();
+        }
+
+        // Raios sutis quando Homotetia está ativa na missão
+        if (activeKind === 'homothety') {
+          const sO = toScreen(p3.O.x, p3.O.y);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.42)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 5]);
+          for (let i = 0; i < m.orig.verts.length; i++) {
+            const p0 = toScreen(m.orig.verts[i].x, m.orig.verts[i].y);
+            const p1 = toScreen(img.verts[i].x, img.verts[i].y);
+            ctx.beginPath();
+            ctx.moveTo(sO.x, sO.y); ctx.lineTo(p0.x, p0.y);
+            ctx.moveTo(sO.x, sO.y); ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 1. Alvo tracejado
+        drawAsymmetricPiece(m.targetShape, 'target');
+        // 2. Original
+        drawAsymmetricPiece(m.orig, 'original');
+        // 3. Imagem controlada pelo aluno (brilha em verde-esmeralda quando encaixada!)
+        drawAsymmetricPiece(img, p3.solved ? 'matched' : 'image');
+
+        // 4. Alças diretas no canvas para a transformação ativa
+        if (activeKind === 'translate') {
+          const tail = toScreen(m.orig.verts[0].x, m.orig.verts[0].y);
+          const tip = toScreen(m.orig.verts[0].x + p3.dx, m.orig.verts[0].y + p3.dy);
+          drawArrow(tail.x, tail.y, tip.x, tip.y, AMBER, 3.4, false, 12);
+          drawHandle('p3-vec-tip', tip.x, tip.y, AMBER, 'v');
+        } else if (activeKind === 'reflect') {
+          drawMirrorAxis(p3.M1, p3.M2, 'p3-ref');
+        } else if (activeKind === 'rotate') {
+          const sO = toScreen(p3.O.x, p3.O.y);
+          drawHandle('p3-rot-center', sO.x, sO.y, AMBER, 'O');
+        } else if (activeKind === 'homothety') {
+          const sO = toScreen(p3.O.x, p3.O.y);
+          drawHandle('p3-hom-center', sO.x, sO.y, AMBER, 'O');
+        }
+      }
+
+      // =======================================================================
+      // SELO FLUTUANTE NO TOPO DO CANVAS
+      // =======================================================================
+      let lastBadgeKey = '';
+      function updateCanvasBadge() {
+        let text = '';
+        let tone = '';
+
+        if (state.phase === 2 && Math.abs(state.p2.k) < 0.01) {
+          text = 'k = 0 · Todos os pontos colapsam no centro O!';
+          tone = 'tone-amber';
+        } else if (state.phase === 2 && state.p2.k < 0) {
+          text = `k = ${fmtNum(state.p2.k)} (negativo) · Imagem invertida através de O`;
+          tone = 'tone-teal';
+        } else if (state.phase === 3 && state.p3.solved) {
+          text = 'Encaixe perfeito! Missão cumprida!';
+          tone = 'tone-emerald';
+        }
+
+        const key = `${tone}|${text}`;
+        if (key === lastBadgeKey) return;
+        lastBadgeKey = key;
+
+        if (!text) {
+          canvasBadge.className = 'canvas-badge hidden';
+          return;
+        }
+        canvasBadgeText.textContent = text;
+        canvasBadge.className = `canvas-badge ${tone}`;
+      }
+
+      // =======================================================================
+      // LOOP DE RENDERIZAÇÃO (60FPS)
+      // =======================================================================
+      function frame(now) {
+        state.handles = [];
+
+        if (state.phase === 1) renderPhase1(now);
+        else if (state.phase === 2) renderPhase2();
+        else renderPhase3(now);
+
+        updateCanvasBadge();
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI DO PAINEL
+      // =======================================================================
+      function setToggleVisual(el, isOn, cls) {
+        el.classList.remove('is-on-wine', 'is-on-teal', 'is-on-amber');
+        if (isOn) el.classList.add(cls);
+        el.setAttribute('aria-checked', String(isOn));
+      }
+
+      function syncUI() {
+        const p = state.phase;
+
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.className = 'phase-tab' + (p === 3 ? ' active-p3' : '');
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+        paneP3.classList.toggle('hidden', p !== 3);
+        legTarget.classList.toggle('hidden', p !== 3);
+
+        // --- FASE 1 ---
+        if (p === 1) {
+          const p1 = state.p1;
+          p1IsoTabs.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.iso === p1.iso));
+          p1CtrlTranslate.classList.toggle('hidden', p1.iso !== 'translate');
+          p1CtrlReflect.classList.toggle('hidden', p1.iso !== 'reflect');
+          p1CtrlRotate.classList.toggle('hidden', p1.iso !== 'rotate');
+
+          valP1Vec.textContent = `(${p1.dx >= 0 ? '+' : ''}${p1.dx}, ${p1.dy >= 0 ? '+' : ''}${p1.dy})`;
+          sliderP1Dx.value = String(p1.dx);
+          sliderP1Dy.value = String(p1.dy);
+
+          p1RefPresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b.dataset.ref === p1.refMode));
+
+          valP1Angle.textContent = `${p1.angleDeg}°`;
+          sliderP1Angle.value = String(p1.angleDeg);
+          p1RotPresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.ang) === p1.angleDeg));
+
+          p1PropCard.classList.toggle('hidden', !p1.showProps);
+          if (p1.iso === 'reflect') {
+            p1PropDesc.innerHTML = 'Preserva <strong>forma e tamanho</strong> (congruentes), mas <strong>inverte a orientação</strong> (como um espelho).';
+          } else {
+            p1PropDesc.innerHTML = 'Preserva <strong>forma, tamanho e orientação</strong>: lados e ângulos correspondentes são idênticos.';
+          }
+
+          setToggleVisual(togP1Guides, p1.showGuides, 'is-on-amber');
+          setToggleVisual(togP1Coords, p1.showCoords, 'is-on-wine');
+          setToggleVisual(togP1Props, p1.showProps, 'is-on-teal');
+        }
+
+        // --- FASE 2 ---
+        if (p === 2) {
+          const p2 = state.p2;
+          sliderP2K.min = p2.allowNeg ? '-2.5' : '0.5';
+          sliderP2K.max = '3';
+          sliderP2K.value = String(p2.k);
+          valP2K.textContent = `k = ${fmtNum(p2.k)}`;
+
+          p2KPresets.querySelectorAll('.chip-btn').forEach(btn => {
+            if (btn.dataset.neg === '1') btn.classList.toggle('hidden', !p2.allowNeg);
+            btn.classList.toggle('active-teal', Math.abs(Number(btn.dataset.k) - p2.k) < 0.01);
+          });
+
+          if (Math.abs(p2.k) < 0.01) {
+            p2SpecialNote.classList.remove('hidden');
+            p2SpecialTitle.textContent = 'Caso limite: k = 0';
+            p2SpecialText.textContent = 'Multiplicando todas as distâncias por 0, todos os vértices colapsam sobre o centro O.';
+          } else if (p2.k < 0) {
+            p2SpecialNote.classList.remove('hidden');
+            p2SpecialTitle.textContent = 'Homotetia Inversa (k < 0)';
+            p2SpecialText.textContent = 'Os raios atravessam o centro O e a imagem se forma invertida do lado oposto.';
+          } else {
+            p2SpecialNote.classList.add('hidden');
+          }
+
+          p2MeasuresCard.classList.toggle('hidden', !p2.showMeasures);
+          if (p2.showMeasures) {
+            const absK = Math.abs(p2.k);
+            const k2 = p2.k * p2.k;
+            p2TypeBadge.textContent = absK > 1.01 ? 'Ampliação' : (absK < 0.99 ? 'Redução' : 'Congruente');
+            p2PropGrid.innerHTML = `
+              <div class="prop-cell">Lado AB &rarr; A'B'<strong>2 u &rarr; ${fmtNum(2 * absK)} u (${fmtNum(absK)}&times;)</strong></div>
+              <div class="prop-cell">Lado EA &rarr; E'A'<strong>3 u &rarr; ${fmtNum(3 * absK)} u (${fmtNum(absK)}&times;)</strong></div>
+              <div class="prop-cell">Ângulos internos<strong>90° = 90° (iguais)</strong></div>
+              <div class="prop-cell">Razão de Área (k²)<strong>${fmtNum(BASE_AREA)} &rarr; ${fmtNum(BASE_AREA * k2)} u² (${fmtNum(k2)}&times;)</strong></div>
+            `;
+          }
+
+          setToggleVisual(togP2Rays, p2.showRays, 'is-on-amber');
+          setToggleVisual(togP2Neg, p2.allowNeg, 'is-on-wine');
+          setToggleVisual(togP2Measures, p2.showMeasures, 'is-on-teal');
+          setToggleVisual(togP2Coords, p2.showCoords, 'is-on-wine');
+        }
+
+        // --- FASE 3 ---
+        if (p === 3) {
+          const p3 = state.p3;
+          if (!p3.mission) loadMission(0);
+          const m = p3.mission;
+          const activeKind = m.isMaster ? p3.selectedKind : m.kind;
+
+          p3Title.textContent = m.title;
+          p3ScoreBadge.textContent = `Acertos: ${p3.score}`;
+          p3StreakBadge.textContent = `Seq: ${p3.streak}`;
+          p3Prompt.textContent = m.prompt;
+          p3HeaderCard.className = 'info-card ' + (p3.solved ? 'tone-emerald' : 'tone-teal');
+
+          p3MasterPickBox.classList.toggle('hidden', !m.isMaster);
+          p3MasterTabs.querySelectorAll('.sub-tab').forEach(b => {
+            b.className = 'sub-tab' + (b.dataset.kind === p3.selectedKind ? ' active-emerald' : '');
+          });
+
+          p3CtrlTranslate.classList.toggle('hidden', activeKind !== 'translate');
+          p3CtrlReflect.classList.toggle('hidden', activeKind !== 'reflect');
+          p3CtrlRotate.classList.toggle('hidden', activeKind !== 'rotate');
+          p3CtrlHomothety.classList.toggle('hidden', activeKind !== 'homothety');
+
+          valP3Vec.textContent = `(${p3.dx >= 0 ? '+' : ''}${p3.dx}, ${p3.dy >= 0 ? '+' : ''}${p3.dy})`;
+          sliderP3Dx.value = String(p3.dx);
+          sliderP3Dy.value = String(p3.dy);
+
+          p3RefPresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b.dataset.ref === p3.refMode));
+
+          valP3Angle.textContent = `${p3.angleDeg}°`;
+          sliderP3Angle.value = String(p3.angleDeg);
+          p3RotPresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.ang) === p3.angleDeg));
+
+          valP3K.textContent = `k = ${fmtNum(p3.k)}`;
+          sliderP3K.value = String(p3.k);
+          p3KPresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active-teal', Math.abs(Number(b.dataset.k) - p3.k) < 0.01));
+
+          if (p3.solved) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card tone-emerald';
+            p3FeedbackTitle.textContent = 'Encaixe perfeito!';
+            p3FeedbackText.textContent = 'Excelente! Clique em "Próximo Desafio" para avançar.';
+          } else if (p3.showHint) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card tone-amber';
+            p3FeedbackTitle.textContent = 'Dica';
+            p3FeedbackText.textContent = m.hint;
+          } else {
+            p3FeedbackCard.classList.add('hidden');
+          }
+        }
+      }
+
+      // =======================================================================
+      // INTERAÇÕES NO CANVAS (POINTER EVENTS UNIFICADOS)
+      // =======================================================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function applyMirrorPreset(targetObj, mode) {
+        targetObj.refMode = mode;
+        if (mode === 'vertical') {
+          targetObj.M1 = { x: 0, y: -4 };
+          targetObj.M2 = { x: 0, y: 4 };
+        } else if (mode === 'horizontal') {
+          targetObj.M1 = { x: -4, y: 0 };
+          targetObj.M2 = { x: 4, y: 0 };
+        } else if (mode === 'diag45') {
+          targetObj.M1 = { x: -4, y: -4 };
+          targetObj.M2 = { x: 4, y: 4 };
+        } else {
+          targetObj.M1 = { x: -1, y: -4 };
+          targetObj.M2 = { x: 2, y: 4 };
+        }
+      }
+
+      function updateMirrorDrag(targetObj, which, logicPt) {
+        const gx = Math.round(clamp(logicPt.x, -7, 7));
+        const gy = Math.round(clamp(logicPt.y, -5, 5));
+
+        if (targetObj.refMode === 'vertical') {
+          targetObj.M1.x = gx;
+          targetObj.M2.x = gx;
+        } else if (targetObj.refMode === 'horizontal') {
+          targetObj.M1.y = gy;
+          targetObj.M2.y = gy;
+        } else if (targetObj.refMode === 'diag45') {
+          // Reta y = x + c -> c = y - x
+          const c = clamp(gy - gx, -5, 5);
+          targetObj.M1 = { x: -4, y: -4 + c };
+          targetObj.M2 = { x: 4, y: 4 + c };
+        } else {
+          const other = which === 'm1' ? targetObj.M2 : targetObj.M1;
+          if (Math.hypot(gx - other.x, gy - other.y) >= 1.5) {
+            if (which === 'm1') targetObj.M1 = { x: gx, y: gy };
+            else targetObj.M2 = { x: gx, y: gy };
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.drag) return;
+        const pt = getPointerPos(e);
+        const logic = toLogic(pt.x, pt.y);
+
+        // 1. Alças interativas (prioridade máxima)
+        for (let i = state.handles.length - 1; i >= 0; i--) {
+          const h = state.handles[i];
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) {
+            state.drag = { type: 'handle', id: h.id, pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+
+        // 2. Arrastar figura original (Fases 1 e 2)
+        if (state.phase === 1 || state.phase === 2) {
+          const anchor = state.phase === 1 ? state.p1.anchor : state.p2.anchor;
+          const shape = getShapePoints(anchor);
+          if (pointInPolygon(logic, shape.verts)) {
+            state.drag = {
+              type: 'drag-orig',
+              pointerId: e.pointerId,
+              offX: logic.x - anchor.x,
+              offY: logic.y - anchor.y
+            };
+            canvas.setPointerCapture(e.pointerId);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPointerPos(e);
+        const logic = toLogic(pt.x, pt.y);
+
+        if (!state.drag) {
+          let cur = 'default';
+          for (const h of state.handles) {
+            if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) { cur = h.cursor || 'grab'; break; }
+          }
+          if (cur === 'default' && (state.phase === 1 || state.phase === 2)) {
+            const anchor = state.phase === 1 ? state.p1.anchor : state.p2.anchor;
+            if (pointInPolygon(logic, getShapePoints(anchor).verts)) cur = 'move';
+          }
+          canvas.style.cursor = cur;
+          return;
+        }
+
+        if (e.pointerId !== state.drag.pointerId) return;
+
+        if (state.drag.type === 'drag-orig') {
+          const target = state.phase === 1 ? state.p1 : state.p2;
+          const nx = Math.round(clamp(logic.x - state.drag.offX, -7, 5));
+          const ny = Math.round(clamp(logic.y - state.drag.offY, -5, 2));
+          if (nx !== target.anchor.x || ny !== target.anchor.y) {
+            target.anchor = { x: nx, y: ny };
+            syncUI();
+          }
+          return;
+        }
+
+        if (state.drag.type === 'handle') {
+          const id = state.drag.id;
+
+          if (id === 'p1-vec-tip') {
+            const dx = Math.round(clamp(logic.x - state.p1.anchor.x, -7, 7));
+            const dy = Math.round(clamp(logic.y - state.p1.anchor.y, -5, 5));
+            if (dx !== state.p1.dx || dy !== state.p1.dy) {
+              state.p1.dx = dx;
+              state.p1.dy = dy;
+              syncUI();
+            }
+          } else if (id === 'p1-ref-m1' || id === 'p1-ref-m2') {
+            updateMirrorDrag(state.p1, id.endsWith('m1') ? 'm1' : 'm2', logic);
+            syncUI();
+          } else if (id === 'p1-rot-center') {
+            const ox = Math.round(clamp(logic.x, -6, 6));
+            const oy = Math.round(clamp(logic.y, -4, 4));
+            if (ox !== state.p1.O.x || oy !== state.p1.O.y) {
+              state.p1.O = { x: ox, y: oy };
+              syncUI();
+            }
+          } else if (id === 'p1-rot-ang') {
+            const origD = { x: state.p1.anchor.x + BASE_VERTS[3].x, y: state.p1.anchor.y + BASE_VERTS[3].y };
+            const baseAng = Math.atan2(origD.y - state.p1.O.y, origD.x - state.p1.O.x);
+            const curAng = Math.atan2(logic.y - state.p1.O.y, logic.x - state.p1.O.x);
+            let deg = Math.round(radToDeg(curAng - baseAng) / 5) * 5;
+            while (deg < -180) deg += 360;
+            while (deg > 360) deg -= 360;
+            if (deg !== state.p1.angleDeg) {
+              state.p1.angleDeg = deg;
+              syncUI();
+            }
+          } else if (id === 'p2-center') {
+            const ox = Math.round(clamp(logic.x, -7, 7));
+            const oy = Math.round(clamp(logic.y, -5, 5));
+            if (ox !== state.p2.O.x || oy !== state.p2.O.y) {
+              state.p2.O = { x: ox, y: oy };
+              syncUI();
+            }
+          } else if (id === 'p3-vec-tip') {
+            const anc = state.p3.mission.anchor;
+            const dx = Math.round(clamp(logic.x - anc.x, -8, 8));
+            const dy = Math.round(clamp(logic.y - anc.y, -6, 6));
+            if (dx !== state.p3.dx || dy !== state.p3.dy) {
+              state.p3.dx = dx;
+              state.p3.dy = dy;
+              syncUI();
+            }
+          } else if (id === 'p3-ref-m1' || id === 'p3-ref-m2') {
+            updateMirrorDrag(state.p3, id.endsWith('m1') ? 'm1' : 'm2', logic);
+            syncUI();
+          } else if (id === 'p3-rot-center' || id === 'p3-hom-center') {
+            const ox = Math.round(clamp(logic.x, -7, 7));
+            const oy = Math.round(clamp(logic.y, -5, 5));
+            if (ox !== state.p3.O.x || oy !== state.p3.O.y) {
+              state.p3.O = { x: ox, y: oy };
+              syncUI();
+            }
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // EVENTOS DE BOTÕES, ABAS, SLIDERS E TOGGLES
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        state.p1.anim = null;
+        if (next === 3 && !state.p3.mission) loadMission(0);
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', () => switchPhase(1));
+      tabP2.addEventListener('click', () => switchPhase(2));
+      tabP3.addEventListener('click', () => switchPhase(3));
+
+      // --- Fase 1 ---
+      p1IsoTabs.addEventListener('click', (e) => {
+        const b = e.target.closest('.sub-tab');
+        if (!b) return;
+        state.p1.iso = b.dataset.iso;
+        state.p1.anim = null;
+        syncUI();
+      });
+
+      sliderP1Dx.addEventListener('input', () => { state.p1.dx = Number(sliderP1Dx.value); syncUI(); });
+      sliderP1Dy.addEventListener('input', () => { state.p1.dy = Number(sliderP1Dy.value); syncUI(); });
+      sliderP1Angle.addEventListener('input', () => { state.p1.angleDeg = Number(sliderP1Angle.value); syncUI(); });
+
+      p1TransPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        state.p1.dx = Number(b.dataset.dx);
+        state.p1.dy = Number(b.dataset.dy);
+        syncUI();
+      });
+
+      p1RefPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        applyMirrorPreset(state.p1, b.dataset.ref);
+        syncUI();
+      });
+
+      p1RotPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        state.p1.angleDeg = Number(b.dataset.ang);
+        syncUI();
+      });
+
+      btnP1Anim.addEventListener('click', () => {
+        state.p1.anim = { start: performance.now(), duration: 950 };
+      });
+
+      btnResetP1.addEventListener('click', () => {
+        state.p1.anchor = { x: -4, y: -1 };
+        state.p1.dx = 4;
+        state.p1.dy = 1;
+        applyMirrorPreset(state.p1, 'vertical');
+        state.p1.O = { x: 0, y: 0 };
+        state.p1.angleDeg = 90;
+        state.p1.anim = null;
+        syncUI();
+      });
+
+      // --- Fase 2 ---
+      sliderP2K.addEventListener('input', () => {
+        state.p2.k = Number(sliderP2K.value);
+        syncUI();
+      });
+
+      p2KPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        state.p2.k = Number(b.dataset.k);
+        syncUI();
+      });
+
+      btnResetP2.addEventListener('click', () => {
+        state.p2.O = { x: -5, y: -2 };
+        state.p2.anchor = { x: -3, y: -1 };
+        state.p2.k = 2;
+        state.p2.allowNeg = false;
+        state.p2.showRays = true;
+        state.p2.showMeasures = false;
+        state.p2.showCoords = false;
+        syncUI();
+      });
+
+      // --- Fase 3 ---
+      p3MasterTabs.addEventListener('click', (e) => {
+        const b = e.target.closest('.sub-tab');
+        if (!b) return;
+        state.p3.selectedKind = b.dataset.kind;
+        syncUI();
+      });
+
+      sliderP3Dx.addEventListener('input', () => { state.p3.dx = Number(sliderP3Dx.value); syncUI(); });
+      sliderP3Dy.addEventListener('input', () => { state.p3.dy = Number(sliderP3Dy.value); syncUI(); });
+      sliderP3Angle.addEventListener('input', () => { state.p3.angleDeg = Number(sliderP3Angle.value); syncUI(); });
+      sliderP3K.addEventListener('input', () => { state.p3.k = Number(sliderP3K.value); syncUI(); });
+
+      p3RefPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        applyMirrorPreset(state.p3, b.dataset.ref);
+        syncUI();
+      });
+
+      p3RotPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        state.p3.angleDeg = Number(b.dataset.ang);
+        syncUI();
+      });
+
+      p3KPresets.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip-btn');
+        if (!b) return;
+        state.p3.k = Number(b.dataset.k);
+        syncUI();
+      });
+
+      btnP3Hint.addEventListener('click', () => {
+        state.p3.showHint = !state.p3.showHint;
+        syncUI();
+      });
+
+      btnP3Next.addEventListener('click', () => {
+        if (!state.p3.solved) state.p3.streak = 0;
+        loadMission(state.p3.idx + 1);
+        syncUI();
+      });
+
+      btnResetP3.addEventListener('click', () => {
+        state.p3.score = 0;
+        state.p3.streak = 0;
+        loadMission(0);
+        syncUI();
+      });
+
+      // Botões - / + unificados
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('.btn-step');
+        if (!b) return;
+        const st = b.dataset.step;
+        if (st === 'p1-dx-dec') state.p1.dx = clamp(state.p1.dx - 1, -7, 7);
+        else if (st === 'p1-dx-inc') state.p1.dx = clamp(state.p1.dx + 1, -7, 7);
+        else if (st === 'p1-dy-dec') state.p1.dy = clamp(state.p1.dy - 1, -5, 5);
+        else if (st === 'p1-dy-inc') state.p1.dy = clamp(state.p1.dy + 1, -5, 5);
+        else if (st === 'p1-ang-dec') state.p1.angleDeg = clamp(state.p1.angleDeg - 15, -180, 360);
+        else if (st === 'p1-ang-inc') state.p1.angleDeg = clamp(state.p1.angleDeg + 15, -180, 360);
+        else if (st === 'p2-k-dec') state.p2.k = clamp(Math.round((state.p2.k - 0.25) * 100) / 100, state.p2.allowNeg ? -2.5 : 0.5, 3);
+        else if (st === 'p2-k-inc') state.p2.k = clamp(Math.round((state.p2.k + 0.25) * 100) / 100, state.p2.allowNeg ? -2.5 : 0.5, 3);
+        else if (st === 'p3-dx-dec') state.p3.dx = clamp(state.p3.dx - 1, -8, 8);
+        else if (st === 'p3-dx-inc') state.p3.dx = clamp(state.p3.dx + 1, -8, 8);
+        else if (st === 'p3-dy-dec') state.p3.dy = clamp(state.p3.dy - 1, -6, 6);
+        else if (st === 'p3-dy-inc') state.p3.dy = clamp(state.p3.dy + 1, -6, 6);
+        else if (st === 'p3-ang-dec') state.p3.angleDeg = clamp(state.p3.angleDeg - 15, -180, 270);
+        else if (st === 'p3-ang-inc') state.p3.angleDeg = clamp(state.p3.angleDeg + 15, -180, 270);
+        else if (st === 'p3-k-dec') state.p3.k = clamp(Math.round((state.p3.k - 0.5) * 100) / 100, -2, 3);
+        else if (st === 'p3-k-inc') state.p3.k = clamp(Math.round((state.p3.k + 0.5) * 100) / 100, -2, 3);
+        syncUI();
+      });
+
+      // Toggles acessíveis (clique + teclado)
+      function bindToggle(el, fn) {
+        el.addEventListener('click', () => { fn(); syncUI(); });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); syncUI(); }
+        });
+      }
+
+      bindToggle(togP1Guides, () => { state.p1.showGuides = !state.p1.showGuides; });
+      bindToggle(togP1Coords, () => { state.p1.showCoords = !state.p1.showCoords; });
+      bindToggle(togP1Props, () => { state.p1.showProps = !state.p1.showProps; });
+
+      bindToggle(togP2Rays, () => { state.p2.showRays = !state.p2.showRays; });
+      bindToggle(togP2Neg, () => {
+        state.p2.allowNeg = !state.p2.allowNeg;
+        if (!state.p2.allowNeg && state.p2.k < 0.5) state.p2.k = 0.5;
+      });
+      bindToggle(togP2Measures, () => { state.p2.showMeasures = !state.p2.showMeasures; });
+      bindToggle(togP2Coords, () => { state.p2.showCoords = !state.p2.showCoords; });
+
+      // =======================================================================
+      // INICIALIZAÇÃO
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        buildPatterns();
+        loadMission(0);
+        resizeCanvas();
+        syncUI();
+        requestAnimationFrame(frame);
+      };
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

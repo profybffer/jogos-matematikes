@@ -1,0 +1,3200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="nocturne">
+<title>Os Desafios de Locvs — Duelo Tático no Vetorium</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+
+  /* Nocturne surfaces */
+  --background: #0a101d;
+  --surface-container-low: #0e1626;
+  --surface-container: #111b2e;
+  --surface-container-high: #17243c;
+
+  /* Text */
+  --on-surface: #f2ece1;
+  --on-surface-variant: #9ba8bf;
+
+  /* Borders */
+  --outline: #384d73;
+  --outline-variant: #21304d;
+
+  /* Accents */
+  --primary: #dfaa5b;
+  --on-primary: #0a101d;
+  --primary-container: #2b261c;
+  --on-primary-container: #f5dcb0;
+  --secondary: #687a99;
+  --tertiary: #7cc4e8;
+  --error: #f27474;
+  --on-error: #1a0606;
+
+  /* Semantic & Type-Coding Tokens */
+  --positive: #52d19c;
+  --warning: #e6b85c;
+  --focus: #dfaa5b;
+
+  --type-construct: #dfaa5b;
+  --type-construct-bg: #1e1912;
+  --type-construct-border: #8a6732;
+
+  --type-protocol: #5cc8f0;
+  --type-protocol-bg: #0f1e2e;
+  --type-protocol-border: #2c6d8a;
+
+  --type-counter: #e86f68;
+  --type-counter-bg: #251319;
+  --type-counter-border: #8a3a38;
+
+  --type-secret-bg: #151c2c;
+  --type-secret-border: #4a5d80;
+
+  /* Data series */
+  --data-1: #dfaa5b;
+  --data-2: #7cc4e8;
+  --data-3: #52d19c;
+  --data-4: #e07a5f;
+  --data-context: #4a5d80;
+
+  /* Fonts */
+  --font-headline: 'EB Garamond', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'JetBrains Mono', monospace;
+
+  /* Type scale */
+  --display-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --headline-size: clamp(1.15rem, 1rem + 0.45vw, 1.35rem);
+  --subhead-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  --body-size: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --label-size: 0.75rem;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  /* Shape & Effects */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 9999px;
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.06);
+  --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+  --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+  --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --counter-tint: color-mix(in srgb, var(--type-counter) 14%, transparent);
+  --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+  --heading-tracking: -0.015em;
+  --label-tracking: 0.06em;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 240ms;
+  --dur-long: 420ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  background-image: var(--brass-glow);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+}
+
+button, input, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+.app-shell * { min-width: 0; }
+
+/* Top Header */
+.top-bar {
+  position: static;
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.brand-block h1 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: var(--display-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.1;
+  color: var(--on-surface);
+}
+.brand-block h1 em {
+  color: var(--primary);
+  font-style: italic;
+}
+.deck-subtitle {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--tertiary);
+  margin-top: var(--space-xs);
+}
+
+.top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.control-group label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.control-select {
+  background: var(--background);
+  color: var(--on-surface);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: 0.45rem 1.75rem 0.45rem 0.65rem;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  min-height: 44px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  cursor: pointer;
+  border: var(--hairline-strong);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-low);
+  border-color: var(--primary);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+  border-color: var(--on-primary-container);
+}
+.btn-protocol {
+  background: var(--type-protocol-bg);
+  color: var(--type-protocol);
+  border-color: var(--type-protocol-border);
+}
+.btn-counter {
+  background: var(--type-counter-bg);
+  color: var(--type-counter);
+  border-color: var(--type-counter-border);
+}
+.btn-positive {
+  background: var(--positive-tint);
+  color: var(--positive);
+  border-color: var(--positive);
+}
+
+/* Color Legend Strip */
+.legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+}
+.legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+}
+.legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--rounded);
+  border: 1px solid transparent;
+}
+.legend-pill.is-construct {
+  background: var(--type-construct-bg);
+  border-color: var(--type-construct);
+  color: var(--type-construct);
+}
+.legend-pill.is-protocol {
+  background: var(--type-protocol-bg);
+  border-color: var(--type-protocol);
+  color: var(--type-protocol);
+}
+.legend-pill.is-counter {
+  background: var(--type-counter-bg);
+  border-color: var(--type-counter);
+  color: var(--type-counter);
+}
+
+/* Main Workspace Grid */
+.duel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.arena-column {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Player & Opponent HUD Bars */
+.duelist-hud {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+}
+.duelist-id {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.duelist-role {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--tertiary);
+}
+.duelist-name {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 500;
+  color: var(--on-surface);
+}
+.lp-meter {
+  display: grid;
+  gap: var(--space-xs);
+}
+.lp-numbers {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+.lp-val {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+.lp-bar-track {
+  height: 8px;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+}
+.lp-bar-fill {
+  height: 100%;
+  background: var(--positive);
+  transition: width var(--dur-long) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.lp-bar-fill.is-low { background: var(--warning); }
+.lp-bar-fill.is-critical { background: var(--error); }
+
+.zone-counters {
+  display: flex;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+}
+.counter-chip {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.3rem 0.55rem;
+  text-align: center;
+}
+.counter-chip span {
+  display: block;
+  color: var(--on-surface-variant);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+.counter-chip strong {
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Opponent Hidden Hand */
+.opp-hand-strip {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: var(--space-xs);
+}
+.opp-hand-back {
+  width: 32px;
+  height: 44px;
+  border-radius: var(--rounded);
+  background: var(--type-secret-bg);
+  border: 1px solid var(--type-secret-border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--tertiary);
+}
+
+/* Vetorium Cartesian Board */
+.vetorium-board {
+  background: var(--background);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+  position: relative;
+  background-image:
+    linear-gradient(to right, rgba(56, 77, 115, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 77, 115, 0.14) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.field-row-label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field-5grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.field-slot {
+  min-height: 134px;
+  background: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
+  border: 1px dashed var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-xs);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.field-slot.is-spell-slot { min-height: 92px; }
+.slot-empty-label {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  color: var(--secondary);
+  text-transform: uppercase;
+  text-align: center;
+  pointer-events: none;
+}
+.field-slot.is-selectable {
+  border-style: solid;
+  border-color: var(--positive);
+  background: var(--positive-tint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--positive) 35%, transparent);
+  cursor: pointer;
+}
+.field-slot.is-attack-target {
+  border-style: solid;
+  border-color: var(--error);
+  background: var(--counter-tint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 45%, transparent);
+  cursor: pointer;
+}
+
+/* Field Card Styling (Attack Upright vs Defense Horizontal) */
+.field-card {
+  width: 100%;
+  height: 100%;
+  min-height: 122px;
+  border-radius: var(--rounded);
+  padding: 0.38rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  position: relative;
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  text-align: left;
+  border: 2px solid var(--outline);
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.field-card:hover {
+  transform: translateY(-2px);
+}
+.field-card.is-inspected {
+  box-shadow: 0 0 0 2px var(--tertiary), 0 0 14px rgba(124, 196, 232, 0.3);
+}
+.field-card.is-acting {
+  box-shadow: 0 0 0 3px var(--primary), 0 0 18px rgba(223, 170, 91, 0.45);
+  transform: scale(1.03);
+}
+.field-card.is-selected-sac {
+  box-shadow: 0 0 0 3px var(--positive), 0 0 16px rgba(82, 209, 156, 0.4);
+}
+.field-card.is-construct {
+  background: var(--type-construct-bg);
+  border-color: var(--type-construct);
+}
+.field-card.is-protocol {
+  background: var(--type-protocol-bg);
+  border-color: var(--type-protocol);
+  min-height: 82px;
+}
+.field-card.is-counter {
+  background: var(--type-counter-bg);
+  border-color: var(--type-counter);
+  min-height: 82px;
+}
+.field-card.is-facedown {
+  background: var(--type-secret-bg);
+  border-color: var(--type-secret-border);
+}
+
+/* Unambiguous Horizontal Rotation for Defense Mode */
+.field-card.is-defense {
+  min-height: 84px;
+  height: 84px;
+  width: 100%;
+  border-style: solid;
+  border-left-width: 5px;
+  transform: rotate(-3deg);
+  padding: 0.3rem 0.45rem;
+}
+.field-card.is-defense::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px dashed color-mix(in srgb, var(--tertiary) 45%, transparent);
+  pointer-events: none;
+}
+
+.fc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+}
+.fc-lvl {
+  background: var(--background);
+  padding: 0.05rem 0.3rem;
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  color: var(--primary);
+}
+.fc-posture {
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0.05rem 0.32rem;
+  border-radius: var(--rounded);
+  text-transform: uppercase;
+}
+.fc-posture.pos-atk {
+  background: var(--counter-tint);
+  color: var(--error);
+  border: 1px solid var(--type-counter-border);
+}
+.fc-posture.pos-def {
+  background: var(--sky-tint);
+  color: var(--tertiary);
+  border: 1px solid var(--type-protocol-border);
+}
+.fc-posture.pos-sec {
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline);
+}
+
+.fc-name {
+  font-weight: 600;
+  font-size: 0.74rem;
+  line-height: 1.15;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fc-formula {
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  color: var(--tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.stat-box {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0.1rem 0.25rem;
+  text-align: center;
+  opacity: 0.65;
+}
+.stat-box.is-active-stat {
+  opacity: 1;
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+.stat-box.is-active-def {
+  opacity: 1;
+  border-color: var(--tertiary);
+  color: var(--tertiary);
+  font-weight: 600;
+}
+
+/* Center Axis / Chain & Phase Strip */
+.center-axis {
+  background: var(--surface-container);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.phase-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.phase-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.phase-pill {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  color: var(--on-surface-variant);
+  background: var(--background);
+}
+.phase-pill.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.chain-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: var(--space-md);
+  align-items: center;
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+}
+.chain-banner.is-ai { border-left-color: var(--error); }
+.chain-step-tag {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--primary);
+}
+.chain-banner.is-ai .chain-step-tag { color: var(--error); }
+.chain-desc {
+  font-size: 0.9rem;
+  color: var(--on-surface);
+  margin-top: 0.15rem;
+}
+.chain-math {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--tertiary);
+  margin-top: 0.2rem;
+}
+.vetorium-miniplot {
+  height: 74px;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 2px;
+}
+
+/* Composition Banner (Interactive Flow) */
+.compose-banner {
+  background: var(--primary-container);
+  border: 2px solid var(--primary);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+  display: none;
+  gap: var(--space-sm);
+}
+.compose-banner.is-open { display: grid; }
+.compose-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.compose-title {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  color: var(--on-primary-container);
+}
+.compose-preview-box {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  color: var(--tertiary);
+}
+.compose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* Player Hand */
+.hand-panel {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+.hand-scroll {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+}
+.hand-card {
+  flex: 0 0 132px;
+  min-height: 158px;
+  border-radius: var(--rounded);
+  padding: var(--space-xs) 0.45rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  border: 2px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  text-align: left;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.hand-card:hover { transform: translateY(-4px); }
+.hand-card.is-inspected {
+  box-shadow: 0 0 0 2px var(--tertiary), 0 0 14px rgba(124, 196, 232, 0.3);
+}
+.hand-card.is-construct {
+  background: var(--type-construct-bg);
+  border-color: var(--type-construct);
+}
+.hand-card.is-protocol {
+  background: var(--type-protocol-bg);
+  border-color: var(--type-protocol);
+}
+.hand-card.is-counter {
+  background: var(--type-counter-bg);
+  border-color: var(--type-counter);
+}
+.hc-type-tag {
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+.hand-card.is-construct .hc-type-tag { color: var(--type-construct); }
+.hand-card.is-protocol .hc-type-tag { color: var(--type-protocol); }
+.hand-card.is-counter .hc-type-tag { color: var(--type-counter); }
+
+/* Right Sidebar: Enlarged Card Inspector + Log */
+.sidebar-rail {
+  display: grid;
+  gap: var(--space-md);
+}
+.inspector-panel {
+  background: var(--surface-container);
+  border: var(--hairline-strong);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+.inspector-panel.type-construct { border-top: 4px solid var(--type-construct); }
+.inspector-panel.type-protocol { border-top: 4px solid var(--type-protocol); }
+.inspector-panel.type-counter { border-top: 4px solid var(--type-counter); }
+
+.insp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.insp-type-badge {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline);
+}
+.insp-title {
+  font-family: var(--font-headline);
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 0;
+}
+.insp-formula-box {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  color: var(--tertiary);
+}
+.insp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.insp-stat-tile {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-label);
+}
+.insp-stat-tile span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+}
+.insp-stat-tile strong {
+  font-size: 1.15rem;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.insp-stat-tile.is-active strong { color: var(--primary); }
+
+.insp-effect {
+  font-size: 0.86rem;
+  color: var(--on-surface);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+}
+
+.insp-history {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  max-height: 155px;
+  overflow-y: auto;
+}
+.insp-history h4 {
+  margin: 0 0 var(--space-xs) 0;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.insp-history ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  color: var(--on-surface-variant);
+  display: grid;
+  gap: 0.2rem;
+}
+
+.insp-actions {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+/* Duel Log */
+.log-panel {
+  background: var(--surface-container);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+.log-panel h3 {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--tertiary);
+}
+.log-list {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  max-height: 220px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+}
+.log-entry {
+  border-left: 2px solid var(--outline);
+  padding-left: var(--space-xs);
+  color: var(--on-surface-variant);
+}
+.log-entry.is-player { border-left-color: var(--primary); color: var(--on-surface); }
+.log-entry.is-ai { border-left-color: var(--error); color: var(--on-surface); }
+.log-entry.is-math { border-left-color: var(--tertiary); color: var(--tertiary); }
+
+/* Rules / Deck Drawer */
+.rules-drawer {
+  background: var(--surface-container);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: none;
+  gap: var(--space-md);
+}
+.rules-drawer.is-open { display: grid; }
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+.rule-card {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  font-size: 0.85rem;
+}
+.rule-card h4 {
+  margin: 0 0 var(--space-xs) 0;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+/* Victory Banner */
+.victory-banner {
+  background: var(--primary-container);
+  border: 2px solid var(--primary);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.victory-banner.is-open { display: flex; }
+
+@media (max-width: 1080px) {
+  .duel-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .app-shell { padding: var(--space-sm); }
+  .duelist-hud { grid-template-columns: 1fr; gap: var(--space-sm); }
+  .field-5grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chain-banner { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-block">
+      <h1>Os Desafios de <em>Locvs</em></h1>
+      <div class="deck-subtitle">Aleffia Futura · Duelo Tático no Vetorium · 8.000 LP · Decks de 40 Cartas</div>
+    </div>
+    <div class="top-controls">
+      <div class="control-group">
+        <label for="deck-select">Sua Matriz (Deck 40)</label>
+        <select id="deck-select" class="control-select" onchange="changePlayerDeck(this.value)">
+          <option value="vanguarda">Vanguarda Vetorial (Afim / Aggro)</option>
+          <option value="conservatorio">Conservatório Analítico (Curvas / Control)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="speed-select">Câmera Lenta</label>
+        <select id="speed-select" class="control-select" onchange="changeSpeed(this.value)">
+          <option value="1300">Lento (1,3s / passo)</option>
+          <option value="750" selected>Normal (0,75s / passo)</option>
+          <option value="320">Rápido (0,32s / passo)</option>
+        </select>
+      </div>
+      <button type="button" class="btn" onclick="toggleRules()">Manual &amp; Regras</button>
+      <button type="button" class="btn btn-primary" onclick="startNewDuel()">Novo Duelo</button>
+    </div>
+  </header>
+
+  <div class="legend-strip" aria-label="Legenda visual das cartas">
+    <div class="legend-items">
+      <span class="legend-pill is-construct">Construto (Âmbar) · Projeção no Vetorium</span>
+      <span class="legend-pill is-protocol">Protocolo (Ciano) · Translação / Operador</span>
+      <span class="legend-pill is-counter">Inversão Lógica (Coral) · Contramedida Reativa</span>
+    </div>
+    <div class="legend-items">
+      <span id="match-stats-label">Partidas: 0 · Vitórias: 0</span>
+    </div>
+  </div>
+
+  <section id="rules-drawer" class="rules-drawer" aria-label="Regras do Duelo">
+    <div class="rules-grid">
+      <div class="rule-card">
+        <h4>Estrutura &amp; Níveis (1–10)</h4>
+        <p><strong>8.000 LP</strong> (Integridade da Matriz), mão inicial de <strong>7 cartas</strong>, compra 1 por turno. <strong>Nv. 1–2</strong> possuem efeito <strong>Flip (NÃO, E, OU)</strong> em Modo Criptografado. <strong>Nv. 3–5</strong> têm ATK/DEF fixos sem efeito (1 Ativação Normal/turno).</p>
+      </div>
+      <div class="rule-card">
+        <h4>Composição Literal f(g(x)) (Nv. 6–9)</h4>
+        <p>Sem rolagem de dados! Promova <strong>1 Construto</strong> (Nv. 6–7) ou <strong>2 Construtos</strong> somando ATK (Nv. 8–9). O ATK total promovido entra como <strong>x</strong> na fórmula <strong>f(x)</strong> do sucessor. <strong>Raiz da Estabilidade (Nv. 8)</strong> verifica se x é quadrado perfeito (Racional imune vs. Irracional com sobrecarga e 300 de recuo).</p>
+      </div>
+      <div class="rule-card">
+        <h4>Nível 10 &amp; Protocolos / Inversões</h4>
+        <p><strong>Fatorius</strong> decai 7!→6!→…→0!; <strong>Vetor Soberano</strong> rola D20 (2000+100x, ataca 2x se destruir); <strong>Guardião Logarítmico</strong> rola D20 (1 comprime campo para log2(ATK) por 3 rodadas e se destrói; 2–20 ATK=dado e comprime no combate); <strong>Vórtice Inverso</strong> joga Moeda (Cara: 10→100→1000→10000; Coroa: atrai ataques, ignora dano, 4 ataques/rodada para destruir).</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="victory-banner" class="victory-banner" role="status">
+    <div>
+      <strong id="victory-title">Duelo Encerrado</strong>
+      <div id="victory-subtitle"></div>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="startNewDuel()">Jogar Novamente</button>
+  </div>
+
+  <div class="duel-grid">
+    <!-- Left / Main Arena -->
+    <main class="arena-column">
+      <!-- Opponent HUD -->
+      <section class="duelist-hud" aria-label="Status da Inteligência Artificial">
+        <div class="duelist-id">
+          <span class="duelist-role">Oponente (IA) · <span id="ai-deck-name">Conservatório Analítico</span></span>
+          <span class="duelist-name">Autômato de Eldran</span>
+        </div>
+        <div class="lp-meter">
+          <div class="lp-numbers">
+            <span>Integridade da Matriz</span>
+            <span id="ai-lp-text" class="lp-val">8000 LP</span>
+          </div>
+          <div class="lp-bar-track"><div id="ai-lp-bar" class="lp-bar-fill" style="width:100%"></div></div>
+        </div>
+        <div class="zone-counters">
+          <div class="counter-chip"><span>Matriz</span><strong id="ai-deck-count">33</strong></div>
+          <div class="counter-chip"><span>Mão</span><strong id="ai-hand-count">7</strong></div>
+          <div class="counter-chip"><span>Arquivo</span><strong id="ai-gy-count">0</strong></div>
+        </div>
+      </section>
+
+      <div id="ai-hand-strip" class="opp-hand-strip" aria-label="Mão oculta da IA"></div>
+
+      <!-- Vetorium Board -->
+      <section class="vetorium-board" aria-label="Tabuleiro Cartesiano Vetorium">
+        <div class="field-row-label">
+          <span>Retaguarda da IA — Protocolos &amp; Inversões</span>
+          <span id="field-regime-badge">Regime: Eixo Neutro (0,0)</span>
+        </div>
+        <div id="ai-spell-row" class="field-5grid"></div>
+
+        <div class="field-row-label">
+          <span>Vanguarda da IA — Construtos no Vetorium</span>
+          <span>Clique em qualquer carta para inspecionar</span>
+        </div>
+        <div id="ai-monster-row" class="field-5grid"></div>
+
+        <!-- Center Axis: Phases + Chain Stepper + Mini Plot -->
+        <div class="center-axis">
+          <div class="phase-stepper">
+            <div class="phase-pills" id="phase-pills">
+              <span class="phase-pill" data-phase="DRAW">Compra</span>
+              <span class="phase-pill" data-phase="MAIN1">Principal 1</span>
+              <span class="phase-pill" data-phase="BATTLE">Combate</span>
+              <span class="phase-pill" data-phase="MAIN2">Principal 2</span>
+              <span class="phase-pill" data-phase="END">Fim</span>
+            </div>
+            <div style="display:flex; gap: var(--space-xs); flex-wrap: wrap;">
+              <span id="turn-badge" class="phase-pill">Turno 1 · Você</span>
+              <button type="button" id="btn-next-phase" class="btn btn-primary" onclick="advancePhase()">Ir para Combate</button>
+              <button type="button" id="btn-end-turn" class="btn" onclick="endPlayerTurn()">Passar Turno</button>
+            </div>
+          </div>
+
+          <div id="chain-banner" class="chain-banner" aria-live="polite">
+            <div>
+              <div id="chain-step-tag" class="chain-step-tag">Aguardando Comando · Fase Principal 1</div>
+              <div id="chain-desc" class="chain-desc">Selecione uma carta na sua mão ou no Vetorium para inspecionar cálculos, invocar ou iniciar uma Composição f(g(x)).</div>
+              <div id="chain-math" class="chain-math">Vetorium pronto em (x, y) · Ativação Normal disponível</div>
+            </div>
+            <svg id="vetorium-svg" class="vetorium-miniplot" viewBox="0 0 200 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="10" y1="35" x2="190" y2="35" stroke="var(--outline)" stroke-width="1"/>
+              <line x1="100" y1="5" x2="100" y2="65" stroke="var(--outline)" stroke-width="1"/>
+              <path id="vetorium-curve" d="M 20 55 L 180 15" fill="none" stroke="var(--primary)" stroke-width="2"/>
+              <circle id="vetorium-dot" cx="100" cy="35" r="3.5" fill="var(--tertiary)"/>
+            </svg>
+          </div>
+
+          <!-- Interactive Composition Flow Banner -->
+          <div id="compose-banner" class="compose-banner" role="region" aria-label="Fluxo de Composição f(g(x))">
+            <div class="compose-header">
+              <div>
+                <div class="compose-title" id="compose-title">Composição Literal f(g(x))</div>
+                <div id="compose-subtitle" style="font-size:0.85rem; color:var(--on-surface-variant);">Selecione os Construtos no seu campo para promover.</div>
+              </div>
+              <div class="compose-actions">
+                <button type="button" id="compose-pos-btn" class="btn" onclick="toggleComposePosition()">Invocar em: ATAQUE</button>
+                <button type="button" id="compose-confirm-btn" class="btn btn-positive" onclick="confirmComposition()" disabled>Confirmar Composição</button>
+                <button type="button" class="btn btn-counter" onclick="cancelComposition()">Cancelar</button>
+              </div>
+            </div>
+            <div id="compose-preview-box" class="compose-preview-box">
+              Aguardando seleção de Construto(s) promovido(s) no campo…
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row-label">
+          <span>Sua Vanguarda — Construtos no Vetorium</span>
+          <span id="normal-summon-badge">Ativação Normal: Disponível</span>
+        </div>
+        <div id="player-monster-row" class="field-5grid"></div>
+
+        <div class="field-row-label">
+          <span>Sua Retaguarda — Protocolos &amp; Inversões Lógicas</span>
+          <span>Contramedidas reagem automaticamente ao combate inimigo</span>
+        </div>
+        <div id="player-spell-row" class="field-5grid"></div>
+      </section>
+
+      <!-- Player HUD -->
+      <section class="duelist-hud" aria-label="Seu Status">
+        <div class="duelist-id">
+          <span class="duelist-role">Engenheiro (Você) · <span id="player-deck-name">Vanguarda Vetorial</span></span>
+          <span class="duelist-name">Sua Matriz Lógica</span>
+        </div>
+        <div class="lp-meter">
+          <div class="lp-numbers">
+            <span>Integridade da Matriz</span>
+            <span id="player-lp-text" class="lp-val">8000 LP</span>
+          </div>
+          <div class="lp-bar-track"><div id="player-lp-bar" class="lp-bar-fill" style="width:100%"></div></div>
+        </div>
+        <div class="zone-counters">
+          <div class="counter-chip"><span>Matriz</span><strong id="player-deck-count">33</strong></div>
+          <div class="counter-chip"><span>Mão</span><strong id="player-hand-count">7</strong></div>
+          <div class="counter-chip"><span>Arquivo</span><strong id="player-gy-count">0</strong></div>
+        </div>
+      </section>
+
+      <!-- Player Hand -->
+      <section class="hand-panel" aria-label="Sua Mão">
+        <div class="field-row-label">
+          <span>Sua Mão (Clique para Inspecionar, Ativar ou Iniciar Composição)</span>
+          <span id="hand-hint">Mão inicial de 7 cartas</span>
+        </div>
+        <div id="player-hand-row" class="hand-scroll"></div>
+      </section>
+    </main>
+
+    <!-- Right Rail: Enlarged Inspector & Log -->
+    <aside class="sidebar-rail">
+      <section id="inspector-panel" class="inspector-panel type-construct" aria-label="Painel de Inspeção Ampliada">
+        <div class="insp-header">
+          <div>
+            <span id="insp-type-badge" class="insp-type-badge">Inspeção de Carta</span>
+            <h2 id="insp-title" class="insp-title">Selecione uma Carta</h2>
+          </div>
+          <span id="insp-lvl-badge" class="fc-lvl">—</span>
+        </div>
+        <div id="insp-formula" class="insp-formula-box">Clique em qualquer carta no campo ou na mão (sua ou da IA) para ver fórmula, atributos e histórico completo de cálculo.</div>
+        <div class="insp-stats-grid" id="insp-stats-grid">
+          <div class="insp-stat-tile" id="insp-atk-tile"><span>ATK Atual / Base</span><strong id="insp-atk-val">—</strong></div>
+          <div class="insp-stat-tile" id="insp-def-tile"><span>DEF Atual / Base</span><strong id="insp-def-val">—</strong></div>
+        </div>
+        <div id="insp-position-line" style="font-family:var(--font-label); font-size:0.75rem; color:var(--tertiary);">Posição: —</div>
+        <div id="insp-effect" class="insp-effect">Os efeitos matemáticos, restrições de composição e mecânicas especiais aparecerão aqui.</div>
+        <div class="insp-history">
+          <h4>Histórico / Sequência do Cálculo</h4>
+          <ul id="insp-history-list">
+            <li>Aguardando seleção de carta…</li>
+          </ul>
+        </div>
+        <div id="insp-actions" class="insp-actions"></div>
+      </section>
+
+      <section class="log-panel" aria-label="Registro Passo a Passo do Duelo">
+        <h3>Encadeamento &amp; Registro do Vetorium</h3>
+        <div id="duel-log" class="log-list"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<api-shim></api-shim>
+<script>
+// ==================== CARD DATABASE & DECK BUILDER (40 CARDS EACH) ====================
+const CARD_CATALOG = {
+  // --- CONSTRUCTS NV 1-2 (FLIP: NÃO, E, OU) ---
+  c_flip_nao_v: {
+    id: `c_flip_nao_v`, name: `Sentinela da Negação (¬)`, kind: `CONSTRUCT`, level: 1,
+    family: `Lógica Booleana`, formula: `¬P (Inversão)`, baseAtk: 400, baseDef: 1100,
+    flipType: `NAO`,
+    effect: `FLIP (¬): Ao ser revelada de Modo Criptografado, inverte o fluxo inimigo: escolhe o Construto inimigo de maior ATK e reduz seu ATK em 500 até o fim do turno.`
+  },
+  c_flip_e_v: {
+    id: `c_flip_e_v`, name: `Sentinela da Conjunção (∧)`, kind: `CONSTRUCT`, level: 2,
+    family: `Lógica Booleana`, formula: `P ∧ Q`, baseAtk: 600, baseDef: 1200,
+    flipType: `E`,
+    effect: `FLIP (∧): Se você controlar outro Construto E o oponente controlar ao menos 1 carta, seus Construtos ganham +400 ATK e você compra 1 carta.`
+  },
+  c_flip_ou_v: {
+    id: `c_flip_ou_v`, name: `Sentinela da Disjunção (∨)`, kind: `CONSTRUCT`, level: 2,
+    family: `Lógica Booleana`, formula: `P ∨ Q`, baseAtk: 700, baseDef: 1000,
+    flipType: `OU`,
+    effect: `FLIP (∨): Escolhe a melhor saída: recupera 600 LP OU concede +400 ATK a si mesmo permanentemente.`
+  },
+  c_flip_nao_c: {
+    id: `c_flip_nao_c`, name: `Oráculo da Recusa (¬)`, kind: `CONSTRUCT`, level: 1,
+    family: `Lógica Booleana`, formula: `¬(P)`, baseAtk: 300, baseDef: 1300,
+    flipType: `NAO`,
+    effect: `FLIP (¬): Ao ser revelada, anula o bônus atual de ATK de um Construto inimigo e reduz sua DEF/ATK em 500 neste turno.`
+  },
+  c_flip_e_c: {
+    id: `c_flip_e_c`, name: `Elo de Nexum (∧)`, kind: `CONSTRUCT`, level: 2,
+    family: `Lógica Booleana`, formula: `A ∧ B`, baseAtk: 500, baseDef: 1400,
+    flipType: `E`,
+    effect: `FLIP (∧): Se houver ao menos 1 Construto aliado E 1 carta na Retaguarda, compra 1 carta e ganha +500 DEF.`
+  },
+  c_flip_ou_c: {
+    id: `c_flip_ou_c`, name: `Batedor de Alther (∨)`, kind: `CONSTRUCT`, level: 2,
+    family: `Lógica Booleana`, formula: `A ∨ B`, baseAtk: 650, baseDef: 1100,
+    flipType: `OU`,
+    effect: `FLIP (∨): Restaura 600 LP da Matriz OU aumenta sua própria DEF em +500.`
+  },
+
+  // --- CONSTRUCTS NV 3-5 (FIXED ATK/DEF, NO EFFECT) ---
+  c_id_runner: {
+    id: `c_id_runner`, name: `Batedor da Identidade`, kind: `CONSTRUCT`, level: 3,
+    family: `Afim`, formula: `f(x) = x (Fixo)`, baseAtk: 1300, baseDef: 900,
+    effect: `Construto de projeção linear direta (Nv. 3). Sem efeito; excelente base para Composição f(g(x)).`
+  },
+  c_lance_vet: {
+    id: `c_lance_vet`, name: `Lanceiro Vetorial`, kind: `CONSTRUCT`, level: 4,
+    family: `Afim`, formula: `f(x) = 2x (Fixo)`, baseAtk: 1600, baseDef: 1000,
+    effect: `Construto ágil da Vanguarda Vetorial (Nv. 4). Sem efeito; serve como entrada de alto valor para composições.`
+  },
+  c_vang_esc: {
+    id: `c_vang_esc`, name: `Vanguarda Escalar`, kind: `CONSTRUCT`, level: 4,
+    family: `Afim`, formula: `f(x) = 4x (Fixo)`, baseAtk: 1800, baseDef: 1100,
+    effect: `Soldado linear de alta inclinação (Nv. 4). Sem efeito; pode ser promovido ou atacar diretamente.`
+  },
+  c_lobo_afim: {
+    id: `c_lobo_afim`, name: `Lobo Poligonal`, kind: `CONSTRUCT`, level: 5,
+    family: `Afim`, formula: `f(x) = 3x + 5 (Fixo)`, baseAtk: 2000, baseDef: 1200,
+    effect: `Fera geométrica de ataque direto (Nv. 5). Sem efeito.`
+  },
+  c_muralha_k: {
+    id: `c_muralha_k`, name: `Muralha Constante`, kind: `CONSTRUCT`, level: 3,
+    family: `Constante`, formula: `f(x) = k (Fixo)`, baseAtk: 900, baseDef: 1800,
+    effect: `Estrutura horizontal de Lina (Nv. 3). Sem efeito; alta resistência em Modo de Defesa.`
+  },
+  c_espelho_sim: {
+    id: `c_espelho_sim`, name: `Prisma Simétrico`, kind: `CONSTRUCT`, level: 4,
+    family: `Modular`, formula: `f(x) = |x| (Fixo)`, baseAtk: 1400, baseDef: 1600,
+    effect: `Guardião espelhado do Conservatório (Nv. 4). Sem efeito.`
+  },
+  c_torre_parab: {
+    id: `c_torre_parab`, name: `Bastilha Parabólica`, kind: `CONSTRUCT`, level: 5,
+    family: `Quadrática`, formula: `f(x) = x² (Fixo)`, baseAtk: 1500, baseDef: 2000,
+    effect: `Tanque pesado simétrico (Nv. 5). Sem efeito; base sólida para Composição Nv. 6–9.`
+  },
+  c_arco_med: {
+    id: `c_arco_med`, name: `Arqueiro da Mediatriz`, kind: `CONSTRUCT`, level: 4,
+    family: `Geometria`, formula: `d = √(Δx²+Δy²)`, baseAtk: 1550, baseDef: 1350,
+    effect: `Atirador analítico de precisão (Nv. 4). Sem efeito.`
+  },
+
+  // --- CONSTRUCTS NV 6-9 (LITERAL COMPOSITION f(g(x)), NO DICE) ---
+  c_comp_rampa: {
+    id: `c_comp_rampa`, name: `Cavaleiro da Reta Composta`, kind: `CONSTRUCT`, level: 6,
+    family: `Afim Composta`, formula: `f(x) = x + 900`, sacCount: 1, baseAtk: 0, baseDef: 1700,
+    composeFn: (x) => ({ atk: x + 900, def: Math.max(1500, Math.round(x * 0.8 + 700)), note: `f(${x}) = ${x} + 900` }),
+    effect: `COMPOSIÇÃO (1 Construto): Usa o ATK do Construto promovido como x em f(x) = x + 900. Se o ATK promovido for ≥ 1600, ganha +200 ATK bônus de inclinação.`
+  },
+  c_comp_escala: {
+    id: `c_comp_escala`, name: `Arquiteto do Coeficiente`, kind: `CONSTRUCT`, level: 7,
+    family: `Afim Composta`, formula: `f(x) = 1.5x + 300`, sacCount: 1, baseAtk: 0, baseDef: 1800,
+    composeFn: (x) => ({ atk: Math.round(1.5 * x + 300), def: Math.round(1.1 * x + 400), note: `f(${x}) = 1.5·${x} + 300` }),
+    effect: `COMPOSIÇÃO (1 Construto): Usa o ATK promovido como x em f(x) = 1.5x + 300.`
+  },
+  c_comp_parab: {
+    id: `c_comp_parab`, name: `Guardião da Parábola Composta`, kind: `CONSTRUCT`, level: 7,
+    family: `Quadrática`, formula: `f(x) = (x/10)² / 10 + 1200`, sacCount: 1, baseAtk: 0, baseDef: 2200,
+    composeFn: (x) => {
+      const val = Math.round(((x / 10) * (x / 10)) / 10 + 1200);
+      return { atk: val, def: val + 200, note: `f(${x}) = (${x}/10)²/10 + 1200 = ${val}` };
+    },
+    effect: `COMPOSIÇÃO (1 Construto): Usa x = ATK promovido na curva parabólica f(x) = (x/10)²/10 + 1200. Vértice defensivo: DEF = ATK + 200.`
+  },
+  c_comp_mod: {
+    id: `c_comp_mod`, name: `Espelho de Absolutus`, kind: `CONSTRUCT`, level: 6,
+    family: `Modular`, formula: `f(x) = |x - 1000| + 1500`, sacCount: 1, baseAtk: 0, baseDef: 2100,
+    composeFn: (x) => {
+      const val = Math.abs(x - 1000) + 1500;
+      return { atk: val, def: val + 300, note: `f(${x}) = |${x} - 1000| + 1500 = ${val}` };
+    },
+    effect: `COMPOSIÇÃO (1 Construto): f(x) = |x - 1000| + 1500. Nunca assume valor negativo e reflete distância da origem em defesa (ATK + 300).`
+  },
+  c_comp_tita: {
+    id: `c_comp_tita`, name: `Colosso da Soma Vetorial`, kind: `CONSTRUCT`, level: 9,
+    family: `Afim Superior`, formula: `f(x) = 1.15x + 400`, sacCount: 2, baseAtk: 0, baseDef: 2400,
+    composeFn: (x) => {
+      const val = Math.round(1.15 * x + 400);
+      return { atk: val, def: Math.round(x * 0.9 + 500), note: `f(${x}) = 1.15·${x} + 400 = ${val}` };
+    },
+    effect: `COMPOSIÇÃO (2 Construtos): Soma o ATK dos 2 Construtos promovidos (x = ATK₁ + ATK₂) e aplica f(x) = 1.15x + 400.`
+  },
+  c_raiz_estab: {
+    id: `c_raiz_estab`, name: `Raiz da Estabilidade`, kind: `CONSTRUCT`, level: 8,
+    family: `Radical`, formula: `f(x) = √x (Racional vs. Irracional)`, sacCount: 2, baseAtk: 0, baseDef: 2500,
+    composeFn: (x) => {
+      const root = Math.sqrt(Math.max(0, x));
+      const isRational = Number.isInteger(root);
+      if (isRational) {
+        const atk = 2200 + root * 20;
+        return { atk, def: 2600, isRational: true, recoil: 0, note: `√${x} = ${root} ∈ ℤ (Racional! Imune a Translações) → ATK = 2200 + 20·${root} = ${atk}` };
+      } else {
+        const atk = Math.round(root * 65);
+        return { atk, def: 2000, isRational: false, recoil: 300, note: `√${x} ≈ ${root.toFixed(2)} ∉ ℤ (Irracional! Sobrecarga) → ATK = ${atk}, Recuo -300 LP` };
+      }
+    },
+    effect: `COMPOSIÇÃO (2 Construtos, x = ATK₁ + ATK₂): Se √x for exata (Racional), torna-se ESTÁVEL e IMUNE a Protocolos/Inversões de translação, com ATK = 2200 + 20√x. Se for IRRACIONAL, gera sobrecarga extrema (ATK = √x × 65) mas causa 300 de dano de recuo na sua Matriz!`
+  },
+
+  // --- CONSTRUCTS NV 10 (SPECIAL / DICE / COIN / FACTORIAL) ---
+  c_vetor_sob: {
+    id: `c_vetor_sob`, name: `Vetor Soberano`, kind: `CONSTRUCT`, level: 10,
+    family: `Afim Suprema`, formula: `f(x) = 2000 + 100x (D20)`, sacCount: 2, baseAtk: 2000, baseDef: 2400,
+    specialType: `VETOR_SOBERANO`,
+    effect: `NV. 10 (2 Construtos): Ao ser ativado, rola 1 D20 (x) e define ATK = 2000 + 100x. Se destruir um Construto inimigo em combate, pode atacar uma SEGUNDA vez na mesma Fase de Combate!`
+  },
+  c_fatorius: {
+    id: `c_fatorius`, name: `Fatorius, Golem das Variações`, kind: `CONSTRUCT`, level: 10,
+    family: `Fatorial`, formula: `f(n) = n! (7! → 0!)`, sacCount: 2, baseAtk: 5040, baseDef: 2000,
+    specialType: `FATORIUS`,
+    effect: `NV. 10 (2 Construtos): Entra em campo com ATK = 7! = 5040. A cada turno seu, sofre decaimento fatorial: 7! (5040) → 6! (720) → 5! (120) → 4! (24) → 3! (6) → 2! (2) → 1! (1) → 0! (1, e então colapsa).`
+  },
+  c_guard_log: {
+    id: `c_guard_log`, name: `Guardião Logarítmico`, kind: `CONSTRUCT`, level: 10,
+    family: `Logarítmica`, formula: `f(x) = log₂(x) (D20)`, sacCount: 2, baseAtk: 0, baseDef: 2800,
+    specialType: `LOGARITMICO`,
+    effect: `NV. 10 (2 Construtos): Rola 1 D20. No 1: comprime TODOS os ATK inimigos no campo para log₂(ATK) por 3 rodadas e se autodestrói! No 2–20: fica com ATK = dado e, ao combater um Construto inimigo, comprime o ATK dele para log₂(ATK) durante o duelo!`
+  },
+  c_vortice_inv: {
+    id: `c_vortice_inv`, name: `Vórtice Inverso`, kind: `CONSTRUCT`, level: 10,
+    family: `Racional`, formula: `f(x) = 1/x (Moeda)`, sacCount: 2, baseAtk: 10, baseDef: 2500,
+    specialType: `VORTICE`,
+    effect: `NV. 10 (2 Construtos): Lança Moeda. CARA — Intervalo (0,1) Fúria da Assíntota: ATK sobe 10 → 100 → 1000 → 10000 em 4 rodadas (e se destrói após o pico). COROA — Intervalo [1,x]: fica em Defesa, atrai todos os ataques inimigos, zera dano recebido (1/ATK) e só é destruído se receber 4 ataques na mesma rodada!`
+  },
+
+  // --- PROTOCOLOS (8 PER DECK — CYAN) ---
+  p_avanco: {
+    id: `p_avanco`, name: `Avanço Temporal`, kind: `PROTOCOL`,
+    family: `Translação H.`, formula: `f(x + c) · +500 ATK`,
+    effect: `Protocolo de Translação Horizontal: Seleciona seu Construto mais forte (ou alvo) e concede +500 ATK permanentemente (não afeta Construtos em Estado Racional imune).`
+  },
+  p_atraso: {
+    id: `p_atraso`, name: `Atraso Temporal`, kind: `PROTOCOL`,
+    family: `Translação H.`, formula: `f(x - c) · -600 ATK`,
+    effect: `Protocolo de Translação Horizontal: Desloca o domínio inimigo para trás, reduzindo o ATK do Construto inimigo mais forte em 600.`
+  },
+  p_impulso: {
+    id: `p_impulso`, name: `Impulso Escalar`, kind: `PROTOCOL`,
+    family: `Escalar`, formula: `k · f(x) · ×1.5 ATK`,
+    effect: `Protocolo de Locvs: Multiplica o ATK de um Construto aliado por 1.5 neste turno.`
+  },
+  p_ponte: {
+    id: `p_ponte`, name: `Ponte da Causalidade`, kind: `PROTOCOL`,
+    family: `Condicional`, formula: `P → Q (SE... ENTÃO)`,
+    effect: `Protocolo Condicional: SE você controlar ao menos 1 Construto no Vetorium, ENTÃO compra 2 cartas e restaura 400 LP.`
+  },
+  p_quadrante: {
+    id: `p_quadrante`, name: `Quadrante I — Ordem Positiva`, kind: `PROTOCOL`,
+    family: `Plano Cartesiano`, formula: `(x > 0, y > 0)`,
+    effect: `Protocolo de Campo: Ajusta o regime do Vetorium para o Quadrante I. Todos os seus Construtos ganham +300 ATK e +300 DEF.`
+  },
+  p_oscilador: {
+    id: `p_oscilador`, name: `Oscilador Seno / Cosseno`, kind: `PROTOCOL`,
+    family: `Trigonométrica`, formula: `sen(t·π/2) · ±600`,
+    effect: `Protocolo Ondulatório: Em turnos ímpares concede +600 ATK ao seu Construto líder; em turnos pares reduz em 600 o ATK do Construto inimigo líder.`
+  },
+
+  // --- INVERSÕES LÓGICAS / CONTRAMEDIDAS (7 PER DECK — CORAL) ---
+  t_fosso: {
+    id: `t_fosso`, name: `Fosso da Queda`, kind: `COUNTER`,
+    family: `Translação V.`, formula: `f(x) - 700`,
+    effect: `Inversão Lógica (Reativa): Quando um Construto inimigo atacar, reduz o ATK dele em 700 durante o cálculo. Se o ATK resultante ficar negativo, o oponente sofre o recuo!`
+  },
+  t_cubo_negro: {
+    id: `t_cubo_negro`, name: `Cubo Negro do Vazio`, kind: `COUNTER`,
+    family: `Caos Determinístico`, formula: `dim(E) → 0`,
+    effect: `Inversão Lógica (Reativa): Confina o atacante inimigo numa singularidade sem dimensões: anula o ataque atual e corta o ATK do atacante pela metade até o fim do turno.`
+  },
+  t_reflexo_vale: {
+    id: `t_reflexo_vale`, name: `Reflexo do Vale`, kind: `COUNTER`,
+    family: `Modular`, formula: `|f(x)|`,
+    effect: `Inversão Lógica (Reativa): Quando você sofreria dano de combate, rebate o ataque como Espelho Modular: reduz o dano a 0 e causa 500 de dano de reflexão ao atacante.`
+  },
+  t_nao_logico: {
+    id: `t_nao_logico`, name: `Inversão NÃO (¬)`, kind: `COUNTER`,
+    family: `Booleana`, formula: `¬(Buff)`,
+    effect: `Inversão Lógica (Reativa): Quando o inimigo atacar, inverte o ganho de força dele: aplica -600 ATK e concede +300 DEF ao seu defensor.`
+  }
+};
+
+function buildDeck(deckKey) {
+  const list = [];
+  const pushMany = (id, count) => {
+    for (let i = 0; i < count; i++) list.push(id);
+  };
+
+  if (deckKey === `vanguarda`) {
+    // 25 Construtos: 16 Nv 1-5 (6 Flip Nv 1-2, 10 Fixos Nv 3-5), 6 Nv 6-9, 3 Nv 10
+    pushMany(`c_flip_nao_v`, 2);
+    pushMany(`c_flip_e_v`, 2);
+    pushMany(`c_flip_ou_v`, 2);
+    pushMany(`c_id_runner`, 3);
+    pushMany(`c_lance_vet`, 3);
+    pushMany(`c_vang_esc`, 2);
+    pushMany(`c_lobo_afim`, 2);
+    // 6 Nv 6-9
+    pushMany(`c_comp_rampa`, 2);
+    pushMany(`c_comp_escala`, 2);
+    pushMany(`c_comp_tita`, 1);
+    pushMany(`c_raiz_estab`, 1);
+    // 3 Nv 10
+    pushMany(`c_vetor_sob`, 2);
+    pushMany(`c_fatorius`, 1);
+    // 8 Protocolos
+    pushMany(`p_avanco`, 2);
+    pushMany(`p_impulso`, 2);
+    pushMany(`p_ponte`, 2);
+    pushMany(`p_quadrante`, 1);
+    pushMany(`p_oscilador`, 1);
+    // 7 Inversões Lógicas
+    pushMany(`t_fosso`, 2);
+    pushMany(`t_cubo_negro`, 2);
+    pushMany(`t_reflexo_vale`, 1);
+    pushMany(`t_nao_logico`, 2);
+  } else {
+    // Conservatório Analítico (Curvas / Control)
+    // 25 Construtos: 16 Nv 1-5, 6 Nv 6-9, 3 Nv 10
+    pushMany(`c_flip_nao_c`, 2);
+    pushMany(`c_flip_e_c`, 2);
+    pushMany(`c_flip_ou_c`, 2);
+    pushMany(`c_muralha_k`, 3);
+    pushMany(`c_espelho_sim`, 3);
+    pushMany(`c_arco_med`, 2);
+    pushMany(`c_torre_parab`, 2);
+    // 6 Nv 6-9
+    pushMany(`c_comp_parab`, 2);
+    pushMany(`c_comp_mod`, 2);
+    pushMany(`c_raiz_estab`, 2);
+    // 3 Nv 10
+    pushMany(`c_guard_log`, 1);
+    pushMany(`c_vortice_inv`, 1);
+    pushMany(`c_fatorius`, 1);
+    // 8 Protocolos
+    pushMany(`p_atraso`, 2);
+    pushMany(`p_avanco`, 1);
+    pushMany(`p_ponte`, 2);
+    pushMany(`p_quadrante`, 1);
+    pushMany(`p_oscilador`, 2);
+    // 7 Inversões Lógicas
+    pushMany(`t_fosso`, 2);
+    pushMany(`t_cubo_negro`, 2);
+    pushMany(`t_reflexo_vale`, 2);
+    pushMany(`t_nao_logico`, 1);
+  }
+  return list;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ==================== GAME STATE ====================
+const PHASES = [`DRAW`, `MAIN1`, `BATTLE`, `MAIN2`, `END`];
+const PHASE_LABELS = {
+  DRAW: `Compra`,
+  MAIN1: `Principal 1`,
+  BATTLE: `Combate`,
+  MAIN2: `Principal 2`,
+  END: `Fim`
+};
+
+let uidCounter = 1;
+let appStats = { matches: 0, wins: 0 };
+let stepDelayMs = 750;
+let isBusy = false;
+
+let game = null;
+let inspectedRef = null; // { side, zone, index } or { side: 'player', zone: 'hand', uid }
+let composeState = null; // { handUid, cardDef, needed, selectedSlots: [], position: 'ATK' }
+let attackSourceSlot = null; // player monster slot index awaiting target
+let actingCardUid = null; // highlights active card during slow-motion chain steps
+
+function makeCardInstance(cardId) {
+  const def = CARD_CATALOG[cardId];
+  return {
+    uid: `inst_${uidCounter++}`,
+    cardId,
+    def,
+    atk: def.baseAtk,
+    defStat: def.baseDef,
+    position: `ATK`, // 'ATK' | 'DEF'
+    faceDown: false,
+    attackedCount: 0,
+    maxAttacks: 1,
+    posChangedThisTurn: false,
+    summonedThisTurn: true,
+    immuneToTranslations: false,
+    logCompressedTurns: 0,
+    logSavedOriginalAtk: null,
+    factorialStep: def.specialType === `FATORIUS` ? 7 : null,
+    vorticeMode: null, // 'CARA' | 'COROA'
+    vorticeRound: 0,
+    vorticeHitsTaken: 0,
+    calcHistory: [`Base inicial: ATK ${def.baseAtk} / DEF ${def.baseDef}`]
+  };
+}
+
+function createInitialState(playerDeckKey) {
+  const aiDeckKey = playerDeckKey === `vanguarda` ? `conservatorio` : `vanguarda`;
+  const pDeck = shuffle(buildDeck(playerDeckKey)).map(makeCardInstance);
+  const aDeck = shuffle(buildDeck(aiDeckKey)).map(makeCardInstance);
+
+  const pHand = pDeck.splice(0, 7);
+  const aHand = aDeck.splice(0, 7);
+
+  return {
+    turn: 1,
+    activeSide: `player`,
+    phase: `MAIN1`,
+    normalSummonUsed: false,
+    winner: null,
+    regime: `Eixo Neutro (0,0)`,
+    player: {
+      deckKey: playerDeckKey,
+      deckName: playerDeckKey === `vanguarda` ? `Vanguarda Vetorial` : `Conservatório Analítico`,
+      lp: 8000,
+      deck: pDeck,
+      hand: pHand,
+      monsters: [null, null, null, null, null],
+      spells: [null, null, null, null, null],
+      graveyard: []
+    },
+    ai: {
+      deckKey: aiDeckKey,
+      deckName: aiDeckKey === `vanguarda` ? `Vanguarda Vetorial` : `Conservatório Analítico`,
+      lp: 8000,
+      deck: aDeck,
+      hand: aHand,
+      monsters: [null, null, null, null, null],
+      spells: [null, null, null, null, null],
+      graveyard: []
+    },
+    logs: []
+  };
+}
+
+// ==================== ASYNC SLOW-MOTION & CHAIN INDICATOR ====================
+function waitStep(mult = 1) {
+  return new Promise((resolve) => setTimeout(resolve, Math.max(80, Math.round(stepDelayMs * mult))));
+}
+
+function setChainIndicator(stepTag, desc, mathText, isAi = false, curveType = `linear`) {
+  const banner = document.getElementById(`chain-banner`);
+  const tagEl = document.getElementById(`chain-step-tag`);
+  const descEl = document.getElementById(`chain-desc`);
+  const mathEl = document.getElementById(`chain-math`);
+  if (banner) {
+    banner.classList.toggle(`is-ai`, isAi);
+  }
+  if (tagEl) tagEl.textContent = stepTag;
+  if (descEl) descEl.textContent = desc;
+  if (mathEl) mathEl.textContent = mathText;
+  updateMiniPlot(curveType);
+}
+
+function updateMiniPlot(curveType) {
+  const path = document.getElementById(`vetorium-curve`);
+  const dot = document.getElementById(`vetorium-dot`);
+  if (!path || !dot) return;
+  let d = `M 20 55 L 180 15`;
+  let cx = 120, cy = 30, stroke = `var(--primary)`;
+  if (curveType === `parabola`) {
+    d = `M 20 12 Q 100 72 180 12`;
+    cx = 100; cy = 42; stroke = `var(--tertiary)`;
+  } else if (curveType === `modular`) {
+    d = `M 20 15 L 100 58 L 180 15`;
+    cx = 100; cy = 58; stroke = `var(--positive)`;
+  } else if (curveType === `radical`) {
+    d = `M 30 60 Q 65 25 180 12`;
+    cx = 90; cy = 27; stroke = `var(--positive)`;
+  } else if (curveType === `log`) {
+    d = `M 35 64 Q 55 24 185 18`;
+    cx = 130; cy = 22; stroke = `var(--tertiary)`;
+  } else if (curveType === `inverse`) {
+    d = `M 15 32 Q 88 30 96 6 M 104 64 Q 112 40 185 38`;
+    cx = 112; cy = 44; stroke = `var(--data-4)`;
+  } else if (curveType === `factorial`) {
+    d = `M 20 60 L 60 58 L 100 50 L 135 32 L 165 8`;
+    cx = 150; cy = 18; stroke = `var(--primary)`;
+  } else if (curveType === `counter`) {
+    d = `M 20 20 L 180 55`;
+    cx = 100; cy = 37; stroke = `var(--error)`;
+  }
+  path.setAttribute(`d`, d);
+  path.setAttribute(`stroke`, stroke);
+  dot.setAttribute(`cx`, String(cx));
+  dot.setAttribute(`cy`, String(cy));
+}
+
+function addLog(text, kind = `math`) {
+  if (!game) return;
+  game.logs.unshift({ text, kind, turn: game.turn });
+  if (game.logs.length > 60) game.logs.pop();
+  renderLogs();
+}
+
+function getCurveTypeFromCard(def) {
+  const fam = (def.family || ``).toLowerCase();
+  if (fam.includes(`quadr`)) return `parabola`;
+  if (fam.includes(`mod`)) return `modular`;
+  if (fam.includes(`rad`)) return `radical`;
+  if (fam.includes(`log`)) return `log`;
+  if (fam.includes(`rac`)) return `inverse`;
+  if (fam.includes(`fat`)) return `factorial`;
+  if (def.kind === `COUNTER`) return `counter`;
+  return `linear`;
+}
+
+// ==================== FACTORIAL / ROUND START UPDATES ====================
+function factorial(n) {
+  if (n <= 1) return 1;
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+async function processStartOfTurnEffects(side) {
+  const duelist = game[side];
+  const oppSide = side === `player` ? `ai` : `player`;
+  const opp = game[oppSide];
+  const isAi = side === `ai`;
+
+  // 1. Tick Log compression on enemy/own cards
+  for (let i = 0; i < 5; i++) {
+    const m = duelist.monsters[i];
+    if (m && m.logCompressedTurns > 0) {
+      m.logCompressedTurns--;
+      if (m.logCompressedTurns === 0 && m.logSavedOriginalAtk !== null) {
+        m.atk = m.logSavedOriginalAtk;
+        m.logSavedOriginalAtk = null;
+        m.calcHistory.push(`Fim da compressão log₂ (3 rodadas): ATK restaurado para ${m.atk}`);
+        addLog(`${m.def.name} recuperou seu ATK original (${m.atk}).`, `math`);
+      }
+    }
+  }
+
+  // 2. Process Fatorius decay & Vórtice Inverso progression
+  for (let i = 0; i < 5; i++) {
+    const m = duelist.monsters[i];
+    if (!m) continue;
+    m.attackedCount = 0;
+    m.posChangedThisTurn = false;
+    m.summonedThisTurn = false;
+    m.vorticeHitsTaken = 0;
+
+    if (m.def.specialType === `FATORIUS`) {
+      if (m.factorialStep > 0) {
+        m.factorialStep--;
+        const newAtk = factorial(m.factorialStep);
+        m.atk = newAtk;
+        m.calcHistory.push(`Decaimento Fatorial (Turno ${game.turn}): ${m.factorialStep}! = ${newAtk}`);
+        setChainIndicator(`Efeito Contínuo · Fatorius`, `${m.def.name} decaiu para ${m.factorialStep}! = ${newAtk} ATK.`, `n! = ${m.factorialStep}! → ${newAtk}`, isAi, `factorial`);
+        addLog(`Fatorius (${side === `player` ? `Você` : `IA`}) decai para ${m.factorialStep}! = ${newAtk} ATK.`, side);
+        renderAll();
+        await waitStep(0.8);
+      } else {
+        addLog(`Fatorius atingiu o fim do ciclo 0! e retornou ao Arquivo Morto.`, side);
+        duelist.graveyard.push(m);
+        duelist.monsters[i] = null;
+        renderAll();
+        await waitStep(0.6);
+      }
+    }
+
+    if (m.def.specialType === `VORTICE` && m.vorticeMode === `CARA`) {
+      m.vorticeRound++;
+      const tiers = [10, 100, 1000, 10000];
+      if (m.vorticeRound < 4) {
+        m.atk = tiers[m.vorticeRound];
+        m.calcHistory.push(`Fúria da Assíntota (Rodada ${m.vorticeRound + 1}/4): ATK = ${m.atk}`);
+        setChainIndicator(`Fúria da Assíntota · 1/x`, `${m.def.name} aproxima-se do zero: ATK salta para ${m.atk}!`, `lim(x→0⁺) 1/x → ${m.atk}`, isAi, `inverse`);
+        addLog(`Vórtice Inverso (Cara) atinge ATK ${m.atk} (Rodada ${m.vorticeRound + 1}/4).`, side);
+        renderAll();
+        await waitStep(0.8);
+      } else {
+        addLog(`Vórtice Inverso completou o ciclo da origem (10.000) e colapsou no Arquivo Morto!`, side);
+        duelist.graveyard.push(m);
+        duelist.monsters[i] = null;
+        renderAll();
+        await waitStep(0.6);
+      }
+    }
+  }
+
+  // Also reset opponent's per-round hit counters on Vórtice Coroa
+  for (let i = 0; i < 5; i++) {
+    const om = opp.monsters[i];
+    if (om) om.vorticeHitsTaken = 0;
+  }
+}
+
+// ==================== FLIP EFFECTS (NV. 1-2: NÃO, E, OU) ====================
+async function triggerFlipEffect(side, slotIdx) {
+  const duelist = game[side];
+  const oppSide = side === `player` ? `ai` : `player`;
+  const opp = game[oppSide];
+  const card = duelist.monsters[slotIdx];
+  if (!card || !card.faceDown) return;
+
+  card.faceDown = false;
+  card.calcHistory.push(`Revelada (Flip ${card.def.flipType || ``}) no Turno ${game.turn}`);
+  const isAi = side === `ai`;
+  setChainIndicator(`Efeito Flip (${card.def.flipType})`, `${card.def.name} saiu do Modo Criptografado!`, card.def.formula, isAi, `linear`);
+  addLog(`${side === `player` ? `Você` : `IA`} revelou ${card.def.name} (Flip ${card.def.flipType})!`, side);
+  renderAll();
+  await waitStep(0.9);
+
+  if (card.def.flipType === `NAO`) {
+    let bestIdx = -1;
+    let bestAtk = -1;
+    opp.monsters.forEach((m, idx) => {
+      if (m && !m.faceDown && m.atk > bestAtk) { bestAtk = m.atk; bestIdx = idx; }
+    });
+    if (bestIdx >= 0) {
+      const target = opp.monsters[bestIdx];
+      if (target.immuneToTranslations) {
+        addLog(`${target.def.name} (Estado Racional) resistiu à negação parcial.`, `math`);
+      } else {
+        target.atk = Math.max(0, target.atk - 500);
+        target.calcHistory.push(`Flip NÃO (¬) de ${card.def.name}: -500 ATK → ${target.atk}`);
+        addLog(`Flip NÃO (¬) reduziu ${target.def.name} em -500 ATK (agora ${target.atk}).`, side);
+      }
+    } else {
+      addLog(`Flip NÃO (¬): nenhum Construto inimigo visível para negar.`, `math`);
+    }
+  } else if (card.def.flipType === `E`) {
+    const allyCount = duelist.monsters.filter(Boolean).length;
+    const oppCount = opp.monsters.filter(Boolean).length + opp.spells.filter(Boolean).length;
+    if (allyCount >= 2 && oppCount >= 1) {
+      duelist.monsters.forEach(m => {
+        if (m) {
+          m.atk += 400;
+          m.calcHistory.push(`Flip E (∧) satisfeito: +400 ATK → ${m.atk}`);
+        }
+      });
+      if (duelist.deck.length > 0) {
+        duelist.hand.push(duelist.deck.shift());
+      }
+      addLog(`Flip E (∧) verdadeiro! Seus Construtos ganharam +400 ATK e +1 carta comprada.`, side);
+    } else {
+      addLog(`Flip E (∧) falso: faltou outro Construto aliado E carta inimiga em campo.`, `math`);
+    }
+  } else if (card.def.flipType === `OU`) {
+    if (duelist.lp < 6500) {
+      duelist.lp += 600;
+      addLog(`Flip OU (∨): Integridade da Matriz restaurada em +600 LP (${duelist.lp} LP).`, side);
+    } else {
+      card.atk += 400;
+      card.defStat += 400;
+      card.calcHistory.push(`Flip OU (∨): +400 ATK/DEF → ${card.atk}/${card.defStat}`);
+      addLog(`Flip OU (∨): ${card.def.name} ganhou +400 ATK/DEF (${card.atk}/${card.defStat}).`, side);
+    }
+  }
+  renderAll();
+  await waitStep(0.7);
+}
+
+// ==================== SPECIAL NV. 10 ACTIVATION EFFECTS ====================
+async function resolveSpecialOnSummon(side, slotIdx) {
+  const duelist = game[side];
+  const oppSide = side === `player` ? `ai` : `player`;
+  const opp = game[oppSide];
+  const card = duelist.monsters[slotIdx];
+  if (!card) return;
+  const isAi = side === `ai`;
+
+  if (card.def.specialType === `VETOR_SOBERANO`) {
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    const newAtk = 2000 + 100 * d20;
+    card.atk = newAtk;
+    card.calcHistory.push(`D20 rolado = ${d20} → f(${d20}) = 2000 + 100·${d20} = ${newAtk} ATK`);
+    setChainIndicator(`Rolagem D20 · Vetor Soberano`, `O Vetorium sorteou x = ${d20}! ATK definido em ${newAtk}.`, `f(${d20}) = 2000 + 100×${d20} = ${newAtk}`, isAi, `linear`);
+    addLog(`Vetor Soberano rolou D20 = ${d20} → ATK ${newAtk}!`, side);
+    renderAll();
+    await waitStep(1.1);
+  } else if (card.def.specialType === `FATORIUS`) {
+    card.factorialStep = 7;
+    card.atk = 5040;
+    card.calcHistory.push(`Ativação Nv. 10: 7! = 5040 ATK`);
+    setChainIndicator(`Fatorius Ativado`, `7! permutações ativadas! ATK inicial de 5040 (decai por turno).`, `7! = 7×6×5×4×3×2×1 = 5040`, isAi, `factorial`);
+    addLog(`Fatorius entrou com 7! = 5040 ATK!`, side);
+    renderAll();
+    await waitStep(1.0);
+  } else if (card.def.specialType === `LOGARITMICO`) {
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    if (d20 === 1) {
+      setChainIndicator(`D20 = 1 · Zona de Silêncio Logarítmico!`, `Comprimindo TODOS os ATK inimigos para log₂(ATK) por 3 rodadas e autodestruindo o Guardião!`, `log₂(ATK) aplicado a toda vanguarda rival`, isAi, `log`);
+      addLog(`Guardião Logarítmico rolou 1 no D20! Compressão total log₂(ATK) por 3 rodadas!`, side);
+      opp.monsters.forEach((m) => {
+        if (m) {
+          if (m.logSavedOriginalAtk === null) m.logSavedOriginalAtk = m.atk;
+          const compressed = Math.max(1, Math.round(Math.log2(Math.max(2, m.atk))));
+          m.atk = compressed;
+          m.logCompressedTurns = 3;
+          m.calcHistory.push(`Zona de Silêncio (D20=1): log₂(${m.logSavedOriginalAtk}) ≈ ${compressed} por 3 rodadas`);
+        }
+      });
+      renderAll();
+      await waitStep(1.2);
+      duelist.graveyard.push(card);
+      duelist.monsters[slotIdx] = null;
+      addLog(`Guardião Logarítmico foi enviado ao Arquivo Morto após comprimir o campo.`, `math`);
+    } else {
+      card.atk = d20;
+      card.calcHistory.push(`D20 = ${d20} → ATK = ${d20} (comprime ATK inimigo para log₂(ATK) em combate)`);
+      setChainIndicator(`D20 = ${d20} · Escala Logarítmica`, `Guardião Logarítmico assume ATK = ${d20} e comprimirá adversários durante o combate!`, `ATK = ${d20} · Em duelo: oponente → log₂(ATK)`, isAi, `log`);
+      addLog(`Guardião Logarítmico rolou D20 = ${d20} (ATK ${d20}).`, side);
+    }
+    renderAll();
+    await waitStep(1.0);
+  } else if (card.def.specialType === `VORTICE`) {
+    const coin = Math.random() < 0.5 ? `CARA` : `COROA`;
+    card.vorticeMode = coin;
+    card.vorticeRound = 0;
+    if (coin === `CARA`) {
+      card.position = `ATK`;
+      card.atk = 10;
+      card.calcHistory.push(`Moeda = CARA · Intervalo (0,1) Fúria da Assíntota: Rodada 1/4 = 10 ATK`);
+      setChainIndicator(`Moeda: CARA · Fúria da Assíntota`, `Intervalo (0,1): ATK cresce 10 → 100 → 1000 → 10000 em 4 rodadas!`, `Rodada 1/4: ATK = 10`, isAi, `inverse`);
+      addLog(`Vórtice Inverso tirou CARA! Fúria da Assíntota iniciada (10 ATK).`, side);
+    } else {
+      card.position = `DEF`;
+      card.atk = 10;
+      card.defStat = 2500;
+      card.vorticeHitsTaken = 0;
+      card.calcHistory.push(`Moeda = COROA · Intervalo [1,x]: Atrai ataques, ignora dano (1/ATK), exige 4 ataques/rodada`);
+      setChainIndicator(`Moeda: COROA · Singularidade Defensiva`, `Intervalo [1,x]: Atrai todos os ataques, ignora dano e exige 4 ataques na mesma rodada!`, `Dano → 1/ATK ≈ 0 · Escudo de 4 hits`, isAi, `inverse`);
+      addLog(`Vórtice Inverso tirou COROA! Modo Defensivo Absoluto (4 hits na rodada).`, side);
+    }
+    renderAll();
+    await waitStep(1.1);
+  }
+}
+
+// ==================== APPLYING PROTOCOLS & COUNTERS ====================
+async function activateProtocolCard(side, cardInst, fromHand = true, handIdx = -1, spellSlotIdx = -1) {
+  const duelist = game[side];
+  const oppSide = side === `player` ? `ai` : `player`;
+  const opp = game[oppSide];
+  const isAi = side === `ai`;
+
+  setChainIndicator(`Protocolo Ativado`, `${side === `player` ? `Você` : `IA`} ativou ${cardInst.def.name}!`, cardInst.def.formula, isAi, getCurveTypeFromCard(cardInst.def));
+  addLog(`${side === `player` ? `Você` : `IA`} ativou o Protocolo ${cardInst.def.name}.`, side);
+  if (fromHand && handIdx >= 0) duelist.hand.splice(handIdx, 1);
+  if (!fromHand && spellSlotIdx >= 0) duelist.spells[spellSlotIdx] = null;
+  renderAll();
+  await waitStep(0.8);
+
+  const id = cardInst.cardId;
+  if (id === `p_avanco`) {
+    const target = duelist.monsters.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
+    if (target) {
+      if (target.immuneToTranslations) {
+        addLog(`${target.def.name} (Racional) é imune a translações horizontais.`, `math`);
+      } else {
+        target.atk += 500;
+        target.calcHistory.push(`Protocolo Avanço Temporal f(x+c): +500 ATK → ${target.atk}`);
+        addLog(`${target.def.name} recebeu +500 ATK (agora ${target.atk}).`, side);
+      }
+    }
+  } else if (id === `p_atraso`) {
+    const target = opp.monsters.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
+    if (target) {
+      if (target.immuneToTranslations) {
+        addLog(`${target.def.name} (Racional) é imune a Atraso Temporal!`, `math`);
+      } else {
+        target.atk = Math.max(0, target.atk - 600);
+        target.calcHistory.push(`Protocolo Atraso Temporal f(x-c): -600 ATK → ${target.atk}`);
+        addLog(`${target.def.name} inimigo sofreu -600 ATK (agora ${target.atk}).`, side);
+      }
+    }
+  } else if (id === `p_impulso`) {
+    const target = duelist.monsters.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
+    if (target) {
+      const old = target.atk;
+      target.atk = Math.round(target.atk * 1.5);
+      target.calcHistory.push(`Impulso Escalar (×1.5): ${old} → ${target.atk}`);
+      addLog(`${target.def.name} teve seu ATK escalado ×1.5 (${old} → ${target.atk}).`, side);
+    }
+  } else if (id === `p_ponte`) {
+    const hasMonster = duelist.monsters.some(Boolean);
+    if (hasMonster) {
+      for (let k = 0; k < 2; k++) {
+        if (duelist.deck.length > 0) duelist.hand.push(duelist.deck.shift());
+      }
+      duelist.lp += 400;
+      addLog(`Ponte da Causalidade (V → V): +2 cartas compradas e +400 LP!`, side);
+    } else {
+      addLog(`Ponte da Causalidade falhou: nenhum Construto no Vetorium.`, `math`);
+    }
+  } else if (id === `p_quadrante`) {
+    game.regime = `Quadrante I (+300/+300 para ${side === `player` ? `Você` : `IA`})`;
+    duelist.monsters.forEach((m) => {
+      if (m) {
+        m.atk += 300;
+        m.defStat += 300;
+        m.calcHistory.push(`Quadrante I: +300 ATK / +300 DEF → ${m.atk}/${m.defStat}`);
+      }
+    });
+    addLog(`Regime alterado para Quadrante I! Seus Construtos ganharam +300 ATK/DEF.`, side);
+  } else if (id === `p_oscilador`) {
+    if (game.turn % 2 === 1) {
+      const target = duelist.monsters.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
+      if (target) {
+        target.atk += 600;
+        target.calcHistory.push(`Oscilador Seno (Turno ímpar ${game.turn}): +600 ATK → ${target.atk}`);
+        addLog(`Oscilador em fase positiva: ${target.def.name} ganhou +600 ATK.`, side);
+      }
+    } else {
+      const target = opp.monsters.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
+      if (target && !target.immuneToTranslations) {
+        target.atk = Math.max(0, target.atk - 600);
+        target.calcHistory.push(`Oscilador Cosseno (Turno par ${game.turn}): -600 ATK → ${target.atk}`);
+        addLog(`Oscilador em fase negativa: ${target.def.name} perdeu 600 ATK.`, side);
+      }
+    }
+  }
+
+  duelist.graveyard.push(cardInst);
+  renderAll();
+  await waitStep(0.7);
+}
+
+// ==================== COMBAT RESOLUTION & REACTIVE COUNTERS ====================
+async function resolveCombat(attackerSide, atkSlot, defSlot) {
+  if (game.winner) return;
+  const attackerOwner = game[attackerSide];
+  const defenderSide = attackerSide === `player` ? `ai` : `player`;
+  const defenderOwner = game[defenderSide];
+  const isAi = attackerSide === `ai`;
+
+  const atkCard = attackerOwner.monsters[atkSlot];
+  if (!atkCard) return;
+
+  // Check if opponent has Vórtice Inverso in COROA mode forcing redirect
+  const forcedVorticeIdx = defenderOwner.monsters.findIndex(
+    (m) => m && m.def.specialType === `VORTICE` && m.vorticeMode === `COROA`
+  );
+  if (forcedVorticeIdx >= 0 && defSlot !== forcedVorticeIdx) {
+    defSlot = forcedVorticeIdx;
+    addLog(`Vórtice Inverso [1,x] atraiu o ataque de ${atkCard.def.name}!`, `math`);
+  }
+
+  atkCard.attackedCount++;
+  let effectiveAtk = atkCard.atk;
+  actingCardUid = atkCard.uid;
+
+  setChainIndicator(
+    `Passo 1/4 · Declaração de Ataque`,
+    `${atkCard.def.name} (${effectiveAtk} ATK) avança sobre ${defSlot === -1 ? `a Matriz Direta!` : (defenderOwner.monsters[defSlot]?.faceDown ? `Construto Criptografado` : defenderOwner.monsters[defSlot]?.def.name)}`,
+    `Entrada de combate: ATK = ${effectiveAtk}`,
+    isAi,
+    getCurveTypeFromCard(atkCard.def)
+  );
+  renderAll();
+  await waitStep(0.9);
+
+  // Check Defender's Reactive Counter (Inversão Lógica)
+  const counterIdx = defenderOwner.spells.findIndex((s) => s && s.def.kind === `COUNTER`);
+  let attackNegated = false;
+  let reflectDamage = 0;
+  let zeroAllCombatDamage = false;
+
+  if (counterIdx >= 0) {
+    const trap = defenderOwner.spells[counterIdx];
+    trap.faceDown = false;
+    setChainIndicator(
+      `Passo 2/4 · Inversão Lógica Ativada!`,
+      `${defenderSide === `player` ? `Sua Contramedida` : `Contramedida da IA`}: ${trap.def.name} intercepta o ataque!`,
+      trap.def.formula,
+      !isAi,
+      `counter`
+    );
+    addLog(`Inversão Lógica ativada: ${trap.def.name}!`, defenderSide);
+    renderAll();
+    await waitStep(1.1);
+
+    if (trap.cardId === `t_fosso`) {
+      if (atkCard.immuneToTranslations) {
+        addLog(`${atkCard.def.name} (Racional) é imune ao Fosso da Queda!`, `math`);
+      } else {
+        const diff = effectiveAtk - 700;
+        effectiveAtk = Math.max(0, diff);
+        atkCard.calcHistory.push(`Fosso da Queda f(x)-700: ${atkCard.atk} - 700 = ${diff}`);
+        if (diff < 0) {
+          const recoil = Math.abs(diff);
+          attackerOwner.lp = Math.max(0, attackerOwner.lp - recoil);
+          addLog(`Fosso da Queda resultou negativo (${diff})! Recuo de ${recoil} LP em ${attackerSide === `player` ? `Você` : `IA`}.`, defenderSide);
+          attackNegated = true;
+        } else {
+          addLog(`Fosso da Queda reduziu o ATK do atacante para ${effectiveAtk} neste combate.`, defenderSide);
+        }
+      }
+    } else if (trap.cardId === `t_cubo_negro`) {
+      attackNegated = true;
+      atkCard.atk = Math.floor(atkCard.atk / 2);
+      atkCard.calcHistory.push(`Cubo Negro do Vazio: ataque anulado e ATK reduzido à metade (${atkCard.atk})`);
+      addLog(`Cubo Negro do Vazio anulou o ataque e reduziu ${atkCard.def.name} para ${atkCard.atk} ATK!`, defenderSide);
+    } else if (trap.cardId === `t_reflexo_vale`) {
+      zeroAllCombatDamage = true;
+      reflectDamage = 500;
+      attackerOwner.lp = Math.max(0, attackerOwner.lp - 500);
+      addLog(`Reflexo do Vale (|x|): dano zerado e 500 de reflexão em ${attackerSide === `player` ? `Você` : `IA`}!`, defenderSide);
+    } else if (trap.cardId === `t_nao_logico`) {
+      if (!atkCard.immuneToTranslations) {
+        effectiveAtk = Math.max(0, effectiveAtk - 600);
+        atkCard.calcHistory.push(`Inversão NÃO (¬): -600 ATK neste combate → ${effectiveAtk}`);
+      }
+      if (defSlot >= 0 && defenderOwner.monsters[defSlot]) {
+        defenderOwner.monsters[defSlot].defStat += 300;
+        defenderOwner.monsters[defSlot].calcHistory.push(`Inversão NÃO (¬): +300 DEF`);
+      }
+      addLog(`Inversão NÃO (¬) reduziu ataque para ${effectiveAtk}.`, defenderSide);
+    }
+
+    defenderOwner.graveyard.push(trap);
+    defenderOwner.spells[counterIdx] = null;
+    renderAll();
+    await waitStep(0.9);
+  }
+
+  if (attackNegated || checkVictory()) {
+    renderAll();
+    return;
+  }
+
+  // Direct Attack
+  if (defSlot === -1) {
+    const dmg = zeroAllCombatDamage ? 0 : effectiveAtk;
+    defenderOwner.lp = Math.max(0, defenderOwner.lp - dmg);
+    setChainIndicator(
+      `Passo 3/4 · Impacto Direto na Matriz`,
+      `${atkCard.def.name} atinge diretamente a Integridade da Matriz!`,
+      `-${dmg} LP → ${defenderOwner.lp} LP restantes`,
+      isAi,
+      `linear`
+    );
+    addLog(`${atkCard.def.name} causou ${dmg} de dano direto!`, attackerSide);
+    renderAll();
+    await waitStep(0.9);
+    checkVictory();
+    return;
+  }
+
+  const defCard = defenderOwner.monsters[defSlot];
+  if (!defCard) return;
+
+  // Flip face-down defender if attacked
+  if (defCard.faceDown) {
+    await triggerFlipEffect(defenderSide, defSlot);
+  }
+
+  // Guardião Logarítmico combat compression!
+  let oppVal = defCard.position === `ATK` ? defCard.atk : defCard.defStat;
+  if (atkCard.def.specialType === `LOGARITMICO` && atkCard.atk >= 2) {
+    const comp = Math.max(1, Math.round(Math.log2(Math.max(2, oppVal))));
+    addLog(`Guardião Logarítmico comprimiu ${defCard.def.name} de ${oppVal} para log₂(${oppVal}) ≈ ${comp}!`, attackerSide);
+    defCard.calcHistory.push(`Compressão em combate por Guardião Logarítmico: ${oppVal} → log₂ = ${comp}`);
+    oppVal = comp;
+  }
+  if (defCard.def.specialType === `LOGARITMICO` && defCard.atk >= 2) {
+    const compAtk = Math.max(1, Math.round(Math.log2(Math.max(2, effectiveAtk))));
+    addLog(`Guardião Logarítmico defensor comprimiu ${atkCard.def.name} de ${effectiveAtk} para log₂(${effectiveAtk}) ≈ ${compAtk}!`, defenderSide);
+    atkCard.calcHistory.push(`Compressão em combate contra Guardião Logarítmico: ${effectiveAtk} → log₂ = ${compAtk}`);
+    effectiveAtk = compAtk;
+  }
+
+  // Vórtice Inverso COROA special 4-hit rule
+  if (defCard.def.specialType === `VORTICE` && defCard.vorticeMode === `COROA`) {
+    defCard.vorticeHitsTaken++;
+    setChainIndicator(
+      `Passo 3/4 · Escudo [1,x] do Vórtice`,
+      `Ataque absorvido (1/ATK ≈ 0 dano). Impactos nesta rodada: ${defCard.vorticeHitsTaken}/4.`,
+      `Dano = 0 LP · Faltam ${Math.max(0, 4 - defCard.vorticeHitsTaken)} ataques nesta rodada`,
+      isAi,
+      `inverse`
+    );
+    if (defCard.vorticeHitsTaken >= 4) {
+      defenderOwner.graveyard.push(defCard);
+      defenderOwner.monsters[defSlot] = null;
+      addLog(`Vórtice Inverso sofreu 4 ataques na mesma rodada e foi destruído!`, attackerSide);
+    } else {
+      addLog(`Vórtice Inverso [1,x] ignorou o dano (${defCard.vorticeHitsTaken}/4 ataques na rodada).`, defenderSide);
+    }
+    renderAll();
+    await waitStep(1.0);
+    return;
+  }
+
+  // Standard 1v1 Duel Math
+  setChainIndicator(
+    `Passo 3/4 · Duelo 1×1 no Vetorium`,
+    `${atkCard.def.name} (${effectiveAtk} ATK) vs ${defCard.def.name} (${oppVal} ${defCard.position})`,
+    `Diferença Δ = ${effectiveAtk} - ${oppVal} = ${effectiveAtk - oppVal}`,
+    isAi,
+    getCurveTypeFromCard(atkCard.def)
+  );
+  renderAll();
+  await waitStep(0.95);
+
+  const delta = effectiveAtk - oppVal;
+  let destroyedEnemy = false;
+
+  if (defCard.position === `ATK`) {
+    if (delta > 0) {
+      destroyedEnemy = true;
+      const lpDmg = zeroAllCombatDamage ? 0 : delta;
+      defenderOwner.lp = Math.max(0, defenderOwner.lp - lpDmg);
+      defenderOwner.graveyard.push(defCard);
+      defenderOwner.monsters[defSlot] = null;
+      addLog(`${atkCard.def.name} destruiu ${defCard.def.name} e causou ${lpDmg} de dano!`, attackerSide);
+    } else if (delta < 0) {
+      const lpDmg = zeroAllCombatDamage ? 0 : Math.abs(delta);
+      attackerOwner.lp = Math.max(0, attackerOwner.lp - lpDmg);
+      attackerOwner.graveyard.push(atkCard);
+      attackerOwner.monsters[atkSlot] = null;
+      addLog(`${defCard.def.name} venceu! ${atkCard.def.name} foi destruído (-${lpDmg} LP).`, defenderSide);
+    } else {
+      defenderOwner.graveyard.push(defCard);
+      attackerOwner.graveyard.push(atkCard);
+      defenderOwner.monsters[defSlot] = null;
+      attackerOwner.monsters[atkSlot] = null;
+      addLog(`Empate exato (${effectiveAtk} = ${oppVal})! Ambos os Construtos foram ao Arquivo Morto.`, `math`);
+    }
+  } else {
+    // Target in Defense
+    if (delta > 0) {
+      destroyedEnemy = true;
+      defenderOwner.graveyard.push(defCard);
+      defenderOwner.monsters[defSlot] = null;
+      addLog(`${atkCard.def.name} destruiu ${defCard.def.name} em Defesa (0 dano à Matriz).`, attackerSide);
+    } else if (delta < 0) {
+      const lpDmg = zeroAllCombatDamage ? 0 : Math.abs(delta);
+      attackerOwner.lp = Math.max(0, attackerOwner.lp - lpDmg);
+      addLog(`Defesa de ${defCard.def.name} (${oppVal} DEF) superou o ataque! Recuo de ${lpDmg} LP.`, defenderSide);
+    } else {
+      addLog(`Impacto igualou a DEF (${oppVal}). Nenhum Construto destruído.`, `math`);
+    }
+  }
+
+  // Vetor Soberano double attack if it destroyed a monster!
+  if (destroyedEnemy && atkCard.def.specialType === `VETOR_SOBERANO` && attackerOwner.monsters[atkSlot] && atkCard.maxAttacks < 2) {
+    atkCard.maxAttacks = 2;
+    addLog(`Vetor Soberano destruiu um rival e desbloqueou seu 2º ATAQUE neste combate!`, attackerSide);
+  }
+
+  renderAll();
+  await waitStep(0.8);
+  checkVictory();
+}
+
+function checkVictory() {
+  if (!game || game.winner) return false;
+  if (game.ai.lp <= 0) {
+    game.winner = `player`;
+    appStats.matches++;
+    appStats.wins++;
+    savePersistedState();
+    showVictory(`Vitória da Sua Matriz!`, `A Integridade da Matriz da IA colapsou a 0 LP.`);
+    return true;
+  }
+  if (game.player.lp <= 0) {
+    game.winner = `ai`;
+    appStats.matches++;
+    savePersistedState();
+    showVictory(`Colapso da Matriz`, `Sua Integridade da Matriz chegou a 0 LP. Analise o registro e tente nova estratégia!`);
+    return true;
+  }
+  return false;
+}
+
+function showVictory(title, subtitle) {
+  const b = document.getElementById(`victory-banner`);
+  const t = document.getElementById(`victory-title`);
+  const s = document.getElementById(`victory-subtitle`);
+  if (t) t.textContent = title;
+  if (s) s.textContent = subtitle;
+  if (b) b.classList.add(`is-open`);
+  setChainIndicator(`Duelo Encerrado`, title, subtitle, game.winner === `ai`, `linear`);
+}
+
+// ==================== PLAYER ACTIONS ====================
+function inspectHandCard(uid) {
+  if (isBusy) return;
+  attackSourceSlot = null;
+  const idx = game.player.hand.findIndex((c) => c.uid === uid);
+  if (idx < 0) return;
+  inspectedRef = { side: `player`, zone: `hand`, uid };
+  renderAll();
+}
+
+function inspectFieldCard(side, zone, slotIdx) {
+  if (isBusy) return;
+
+  // Handle Composition selection click directly on player monsters!
+  if (composeState && side === `player` && zone === `monsters`) {
+    const m = game.player.monsters[slotIdx];
+    if (!m) return;
+    const pos = composeState.selectedSlots.indexOf(slotIdx);
+    if (pos >= 0) {
+      composeState.selectedSlots.splice(pos, 1);
+    } else if (composeState.selectedSlots.length < composeState.needed) {
+      composeState.selectedSlots.push(slotIdx);
+    }
+    updateCompositionPreview();
+    renderAll();
+    return;
+  }
+
+  // Handle Attack Target click directly on AI monsters!
+  if (attackSourceSlot !== null && side === `ai` && zone === `monsters` && game.activeSide === `player` && game.phase === `BATTLE`) {
+    if (game.ai.monsters[slotIdx]) {
+      const src = attackSourceSlot;
+      attackSourceSlot = null;
+      runLocked(async () => {
+        await resolveCombat(`player`, src, slotIdx);
+      });
+      return;
+    }
+  }
+
+  attackSourceSlot = null;
+  inspectedRef = { side, zone, index: slotIdx };
+  renderAll();
+}
+
+function directAttackClick() {
+  if (isBusy || attackSourceSlot === null) return;
+  if (game.activeSide !== `player` || game.phase !== `BATTLE`) return;
+  if (game.ai.monsters.some(Boolean)) return;
+  const src = attackSourceSlot;
+  attackSourceSlot = null;
+  runLocked(async () => {
+    await resolveCombat(`player`, src, -1);
+  });
+}
+
+function summonFromHand(uid, mode) {
+  // mode: 'ATK' | 'DEF' | 'CRYPT'
+  if (isBusy || game.winner || game.activeSide !== `player`) return;
+  if (game.phase !== `MAIN1` && game.phase !== `MAIN2`) return;
+
+  const hIdx = game.player.hand.findIndex((c) => c.uid === uid);
+  if (hIdx < 0) return;
+  const card = game.player.hand[hIdx];
+
+  if (card.def.kind === `CONSTRUCT`) {
+    if (card.def.level >= 6) {
+      startComposition(uid);
+      return;
+    }
+    if (game.normalSummonUsed) return;
+    const emptySlot = game.player.monsters.findIndex((s) => s === null);
+    if (emptySlot < 0) return;
+
+    game.player.hand.splice(hIdx, 1);
+    card.position = mode === `ATK` ? `ATK` : `DEF`;
+    card.faceDown = mode === `CRYPT`;
+    card.summonedThisTurn = true;
+    card.calcHistory.push(`Ativada em ${card.faceDown ? `Modo Criptografado (DEF)` : `Modo de ${card.position}`} no Turno ${game.turn}`);
+    game.player.monsters[emptySlot] = card;
+    game.normalSummonUsed = true;
+    inspectedRef = { side: `player`, zone: `monsters`, index: emptySlot };
+    setChainIndicator(
+      `Ativação no Vetorium`,
+      `${card.faceDown ? `Construto Criptografado baixado na zona ${emptySlot + 1}.` : `${card.def.name} projetado em Modo de ${card.position}!`}`,
+      `${card.def.formula} · ATK ${card.atk} / DEF ${card.defStat}`,
+      false,
+      getCurveTypeFromCard(card.def)
+    );
+    addLog(`Você ativou ${card.faceDown ? `um Construto em Modo Criptografado` : `${card.def.name} (${card.position})`}.`, `player`);
+    renderAll();
+  } else if (card.def.kind === `PROTOCOL`) {
+    runLocked(async () => {
+      await activateProtocolCard(`player`, card, true, hIdx, -1);
+      inspectedRef = null;
+      renderAll();
+    });
+  } else if (card.def.kind === `COUNTER`) {
+    const emptySpell = game.player.spells.findIndex((s) => s === null);
+    if (emptySpell < 0) return;
+    game.player.hand.splice(hIdx, 1);
+    card.faceDown = true;
+    card.calcHistory.push(`Baixada em Modo Criptografado na Retaguarda (Turno ${game.turn})`);
+    game.player.spells[emptySpell] = card;
+    inspectedRef = { side: `player`, zone: `spells`, index: emptySpell };
+    setChainIndicator(`Contramedida Armada`, `Inversão Lógica baixada em Modo Criptografado na Retaguarda.`, `Reagirá automaticamente a ataques inimigos`, false, `counter`);
+    addLog(`Você armou ${card.def.name} em Modo Criptografado.`, `player`);
+    renderAll();
+  }
+}
+
+// ==================== COMPOSITION FLOW f(g(x)) ====================
+function startComposition(uid) {
+  if (isBusy || game.winner || game.activeSide !== `player`) return;
+  if (game.phase !== `MAIN1` && game.phase !== `MAIN2`) return;
+  const card = game.player.hand.find((c) => c.uid === uid);
+  if (!card || card.def.level < 6) return;
+  const needed = card.def.sacCount || (card.def.level >= 8 ? 2 : 1);
+  const avail = game.player.monsters.filter(Boolean).length;
+  if (avail < needed) {
+    setChainIndicator(`Composição Indisponível`, `${card.def.name} (Nv. ${card.def.level}) exige ${needed} Construto(s) em campo para promover.`, `Você possui ${avail}/${needed} Construtos no Vetorium`, false, `linear`);
+    return;
+  }
+  composeState = {
+    handUid: uid,
+    cardInst: card,
+    needed,
+    selectedSlots: [],
+    position: `ATK`
+  };
+  const banner = document.getElementById(`compose-banner`);
+  if (banner) banner.classList.add(`is-open`);
+  updateCompositionPreview();
+  renderAll();
+}
+
+function toggleComposePosition() {
+  if (!composeState) return;
+  composeState.position = composeState.position === `ATK` ? `DEF` : `ATK`;
+  const btn = document.getElementById(`compose-pos-btn`);
+  if (btn) btn.textContent = `Invocar em: ${composeState.position === `ATK` ? `ATAQUE` : `DEFESA`}`;
+}
+
+function updateCompositionPreview() {
+  if (!composeState) return;
+  const titleEl = document.getElementById(`compose-title`);
+  const subEl = document.getElementById(`compose-subtitle`);
+  const prevEl = document.getElementById(`compose-preview-box`);
+  const confBtn = document.getElementById(`compose-confirm-btn`);
+  const posBtn = document.getElementById(`compose-pos-btn`);
+
+  const def = composeState.cardInst.def;
+  if (titleEl) titleEl.textContent = `Composição f(g(x)): ${def.name} (Nv. ${def.level})`;
+  if (subEl) subEl.textContent = `Clique em ${composeState.needed} Construto(s) no seu campo para promover (${composeState.selectedSlots.length}/${composeState.needed} selecionados).`;
+  if (posBtn) posBtn.textContent = `Invocar em: ${composeState.position === `ATK` ? `ATAQUE` : `DEFESA`}`;
+
+  if (composeState.selectedSlots.length < composeState.needed) {
+    if (confBtn) confBtn.disabled = true;
+    const names = composeState.selectedSlots.map((idx) => {
+      const m = game.player.monsters[idx];
+      return `${m.def.name} (${m.atk} ATK)`;
+    });
+    if (prevEl) prevEl.textContent = names.length ? `Selecionados: ${names.join(` + `)} · Selecione mais ${composeState.needed - names.length} Construto(s).` : `Clique diretamente nos Construtos do seu campo abaixo.`;
+  } else {
+    if (confBtn) confBtn.disabled = false;
+    const sumAtk = composeState.selectedSlots.reduce((acc, idx) => acc + game.player.monsters[idx].atk, 0);
+    const parts = composeState.selectedSlots.map((idx) => `${game.player.monsters[idx].def.name} (${game.player.monsters[idx].atk})`).join(` + `);
+    if (def.composeFn) {
+      const res = def.composeFn(sumAtk);
+      if (prevEl) prevEl.textContent = `Entrada x = ${parts} = ${sumAtk} → ${res.note} → Resultado: ${res.atk} ATK / ${res.def} DEF`;
+    } else {
+      if (prevEl) prevEl.textContent = `Promovendo ${parts} (Soma ${sumAtk}) para ativar ${def.name} (${def.formula})!`;
+    }
+  }
+}
+
+function cancelComposition() {
+  composeState = null;
+  const banner = document.getElementById(`compose-banner`);
+  if (banner) banner.classList.remove(`is-open`);
+  renderAll();
+}
+
+function confirmComposition() {
+  if (!composeState || composeState.selectedSlots.length < composeState.needed) return;
+  const { handUid, cardInst, selectedSlots, position } = composeState;
+  composeState = null;
+  const banner = document.getElementById(`compose-banner`);
+  if (banner) banner.classList.remove(`is-open`);
+
+  runLocked(async () => {
+    await executeComposition(`player`, handUid, selectedSlots, position);
+  });
+}
+
+async function executeComposition(side, handUid, sacSlots, position) {
+  const duelist = game[side];
+  const isAi = side === `ai`;
+  const hIdx = duelist.hand.findIndex((c) => c.uid === handUid);
+  if (hIdx < 0) return;
+  const card = duelist.hand[hIdx];
+
+  const sumAtk = sacSlots.reduce((acc, idx) => acc + (duelist.monsters[idx]?.atk || 0), 0);
+  const sacNames = sacSlots.map((idx) => `${duelist.monsters[idx].def.name} (${duelist.monsters[idx].atk})`).join(` + `);
+
+  setChainIndicator(
+    `Passo 1/2 · Promovendo Entrada g(x)`,
+    `${side === `player` ? `Você` : `IA`} promove ${sacNames} como entrada x = ${sumAtk}.`,
+    `x = ${sumAtk} injetado em ${card.def.name}`,
+    isAi,
+    getCurveTypeFromCard(card.def)
+  );
+  renderAll();
+  await waitStep(0.95);
+
+  // Move sacrificed constructs to graveyard
+  sacSlots.forEach((idx) => {
+    const sac = duelist.monsters[idx];
+    if (sac) {
+      sac.calcHistory.push(`Promovido como entrada de Composição para ${card.def.name}`);
+      duelist.graveyard.push(sac);
+      duelist.monsters[idx] = null;
+    }
+  });
+
+  const targetSlot = duelist.monsters.findIndex((s) => s === null);
+  duelist.hand.splice(hIdx, 1);
+  card.position = position;
+  card.faceDown = false;
+  card.summonedThisTurn = true;
+
+  if (card.def.composeFn) {
+    const res = card.def.composeFn(sumAtk);
+    card.atk = res.atk;
+    card.defStat = res.def;
+    card.calcHistory.push(`Composição f(g(x)) com entrada x = ${sumAtk}: ${res.note}`);
+    if (res.isRational) {
+      card.immuneToTranslations = true;
+    }
+    if (res.recoil && res.recoil > 0) {
+      duelist.lp = Math.max(0, duelist.lp - res.recoil);
+      addLog(`${card.def.name} entrou em Estado Irracional! Sobrecarga causou -${res.recoil} LP de recuo.`, `math`);
+    }
+    setChainIndicator(
+      `Passo 2/2 · Composição Concluída!`,
+      `${card.def.name} projetado em Modo de ${position}!`,
+      res.note,
+      isAi,
+      getCurveTypeFromCard(card.def)
+    );
+  } else {
+    card.calcHistory.push(`Composição Nv. 10 promovendo ${sacNames}`);
+  }
+
+  duelist.monsters[targetSlot] = card;
+  addLog(`${side === `player` ? `Você` : `IA`} compôs ${card.def.name} (x=${sumAtk} → ATK ${card.atk}).`, side);
+  renderAll();
+  await waitStep(0.9);
+
+  if (card.def.level === 10) {
+    await resolveSpecialOnSummon(side, targetSlot);
+  }
+  checkVictory();
+  renderAll();
+}
+
+function toggleMonsterPosition(slotIdx) {
+  if (isBusy || game.winner || game.activeSide !== `player`) return;
+  if (game.phase !== `MAIN1` && game.phase !== `MAIN2`) return;
+  const m = game.player.monsters[slotIdx];
+  if (!m || m.posChangedThisTurn || m.summonedThisTurn) return;
+  if (m.def.specialType === `VORTICE` && m.vorticeMode === `COROA`) return;
+
+  if (m.faceDown) {
+    runLocked(async () => {
+      m.position = `ATK`;
+      m.posChangedThisTurn = true;
+      await triggerFlipEffect(`player`, slotIdx);
+      renderAll();
+    });
+  } else {
+    m.position = m.position === `ATK` ? `DEF` : `ATK`;
+    m.posChangedThisTurn = true;
+    m.calcHistory.push(`Alternou posição para Modo de ${m.position} (Turno ${game.turn})`);
+    setChainIndicator(`Mudança de Posição`, `${m.def.name} alternou para Modo de ${m.position}.`, `Atributo ativo: ${m.position === `ATK` ? `${m.atk} ATK` : `${m.defStat} DEF`}`, false, getCurveTypeFromCard(m.def));
+    addLog(`${m.def.name} mudou para Modo de ${m.position}.`, `player`);
+    renderAll();
+  }
+}
+
+function initiateAttackFromSlot(slotIdx) {
+  if (isBusy || game.winner || game.activeSide !== `player` || game.phase !== `BATTLE`) return;
+  const m = game.player.monsters[slotIdx];
+  if (!m || m.faceDown || m.position !== `ATK` || m.attackedCount >= m.maxAttacks) return;
+
+  if (!game.ai.monsters.some(Boolean)) {
+    runLocked(async () => {
+      await resolveCombat(`player`, slotIdx, -1);
+    });
+    return;
+  }
+
+  attackSourceSlot = slotIdx;
+  setChainIndicator(`Selecione o Alvo do Ataque`, `Clique em um Construto da IA destacado em vermelho para atacar com ${m.def.name} (${m.atk} ATK).`, `Combate pendente`, false, getCurveTypeFromCard(m.def));
+  renderAll();
+}
+
+// ==================== TURN & PHASE FLOW ====================
+function advancePhase() {
+  if (isBusy || game.winner || game.activeSide !== `player`) return;
+  attackSourceSlot = null;
+  cancelComposition();
+
+  if (game.phase === `MAIN1`) {
+    if (game.turn === 1) {
+      // Turn 1 skips Battle Phase per standard tactical rules
+      game.phase = `END`;
+      addLog(`Turno 1: Fase de Combate ignorada. Passando para o turno da IA.`, `math`);
+      renderAll();
+      endPlayerTurn();
+      return;
+    }
+    game.phase = `BATTLE`;
+    setChainIndicator(`Fase de Combate`, `Selecione seus Construtos em Modo de Ataque para duelar ou atacar diretamente.`, `Ataque com ATK vs ATK/DEF inimigo`, false, `linear`);
+  } else if (game.phase === `BATTLE`) {
+    game.phase = `MAIN2`;
+    setChainIndicator(`Fase Principal 2`, `Você pode ajustar posições, ativar Protocolos ou armar Inversões antes de encerrar.`, `Ajustes finais do turno`, false, `linear`);
+  } else if (game.phase === `MAIN2`) {
+    endPlayerTurn();
+    return;
+  }
+  renderAll();
+}
+
+function endPlayerTurn() {
+  if (isBusy || game.winner || game.activeSide !== `player`) return;
+  attackSourceSlot = null;
+  cancelComposition();
+  runLocked(async () => {
+    await runAiTurn();
+  });
+}
+
+// ==================== AI TURN ENGINE (STEP-BY-STEP) ====================
+async function runAiTurn() {
+  game.activeSide = `ai`;
+  game.turn++;
+  game.phase = `DRAW`;
+  game.normalSummonUsed = false;
+  setChainIndicator(`Turno ${game.turn} · Compra da IA`, `Autômato de Eldran compra 1 carta da Matriz.`, `Fase de Compra`, true, `linear`);
+  renderAll();
+  await waitStep(0.8);
+
+  if (game.ai.deck.length > 0) {
+    game.ai.hand.push(game.ai.deck.shift());
+  }
+  await processStartOfTurnEffects(`ai`);
+  if (checkVictory()) return;
+
+  // MAIN 1
+  game.phase = `MAIN1`;
+  setChainIndicator(`Turno ${game.turn} · Principal 1 (IA)`, `A IA analisa composições, protocolos e invocações disponíveis.`, `Avaliando Vetorium…`, true, `linear`);
+  renderAll();
+  await waitStep(0.9);
+
+  // 0. Flip face-down AI Flip constructs ready to trigger
+  for (let i = 0; i < 5; i++) {
+    const fm = game.ai.monsters[i];
+    if (fm && fm.faceDown && !fm.summonedThisTurn && fm.def.flipType) {
+      actingCardUid = fm.uid;
+      fm.faceDown = false;
+      fm.position = fm.atk >= fm.defStat ? `ATK` : `DEF`;
+      fm.posChangedThisTurn = true;
+      await triggerFlipEffect(`ai`, fm);
+      break;
+    }
+  }
+
+  // 1. Try Nv 6-10 Composition if AI has enough monsters
+  const aiFieldIdxs = game.ai.monsters.map((m, i) => (m ? i : -1)).filter((i) => i >= 0);
+  const compCandidates = game.ai.hand
+    .filter((c) => c.def.kind === `CONSTRUCT` && c.def.level >= 6)
+    .sort((a, b) => b.def.level - a.def.level);
+
+  for (const cand of compCandidates) {
+    const needed = cand.def.sacCount || (cand.def.level >= 8 ? 2 : 1);
+    if (aiFieldIdxs.length >= needed) {
+      // Pick weakest monsters to promote (up to needed)
+      const sortedSacs = [...aiFieldIdxs].sort((a, b) => game.ai.monsters[a].atk - game.ai.monsters[b].atk);
+      const chosenSacs = sortedSacs.slice(0, needed);
+      await executeComposition(`ai`, cand.uid, chosenSacs, `ATK`);
+      break;
+    }
+  }
+  if (checkVictory()) return;
+
+  // 2. Normal Summon Nv 1-5 if not used
+  if (!game.normalSummonUsed) {
+    const emptySlot = game.ai.monsters.findIndex((s) => s === null);
+    if (emptySlot >= 0) {
+      const n35 = game.ai.hand
+        .filter((c) => c.def.kind === `CONSTRUCT` && c.def.level >= 3 && c.def.level <= 5)
+        .sort((a, b) => b.def.baseAtk - a.def.baseAtk);
+      const n12 = game.ai.hand.filter((c) => c.def.kind === `CONSTRUCT` && c.def.level <= 2);
+
+      let chosen = null;
+      let mode = `ATK`;
+      if (n35.length > 0 && (n35[0].def.baseAtk >= 1400 || n12.length === 0)) {
+        chosen = n35[0];
+        mode = chosen.def.baseAtk >= chosen.def.baseDef ? `ATK` : `DEF`;
+      } else if (n12.length > 0) {
+        chosen = n12[0];
+        mode = `CRYPT`;
+      } else if (n35.length > 0) {
+        chosen = n35[0];
+        mode = `DEF`;
+      }
+
+      if (chosen) {
+        const hIdx = game.ai.hand.findIndex((c) => c.uid === chosen.uid);
+        game.ai.hand.splice(hIdx, 1);
+        chosen.position = mode === `ATK` ? `ATK` : `DEF`;
+        chosen.faceDown = mode === `CRYPT`;
+        chosen.summonedThisTurn = true;
+        chosen.calcHistory.push(`IA ativou em ${chosen.faceDown ? `Modo Criptografado` : `Modo de ${chosen.position}`}`);
+        game.ai.monsters[emptySlot] = chosen;
+        game.normalSummonUsed = true;
+        setChainIndicator(`Ativação da IA`, `IA projetou ${chosen.faceDown ? `Construto em Modo Criptografado` : `${chosen.def.name} (${chosen.position})`}.`, `${chosen.faceDown ? `Dados ocultos` : `${chosen.def.formula} · ${chosen.atk}/${chosen.defStat}`}`, true, getCurveTypeFromCard(chosen.def));
+        addLog(`IA ativou ${chosen.faceDown ? `um Construto Criptografado` : `${chosen.def.name} em ${chosen.position}`}.`, `ai`);
+        renderAll();
+        await waitStep(0.95);
+      }
+    }
+  }
+
+  // 3. Activate up to 1 Protocol & set up to 1 Counter
+  const protIdx = game.ai.hand.findIndex((c) => c.def.kind === `PROTOCOL`);
+  if (protIdx >= 0 && game.ai.monsters.some(Boolean)) {
+    const pCard = game.ai.hand[protIdx];
+    await activateProtocolCard(`ai`, pCard, true, protIdx, -1);
+  }
+  const trapIdx = game.ai.hand.findIndex((c) => c.def.kind === `COUNTER`);
+  const freeSpell = game.ai.spells.findIndex((s) => s === null);
+  if (trapIdx >= 0 && freeSpell >= 0) {
+    const tCard = game.ai.hand.splice(trapIdx, 1)[0];
+    tCard.faceDown = true;
+    tCard.calcHistory.push(`IA armou Inversão Lógica em Modo Criptografado`);
+    game.ai.spells[freeSpell] = tCard;
+    setChainIndicator(`Retaguarda da IA`, `IA baixou uma Inversão Lógica em Modo Criptografado.`, `Armadilha pronta`, true, `counter`);
+    addLog(`IA armou uma Inversão Lógica na Retaguarda.`, `ai`);
+    renderAll();
+    await waitStep(0.8);
+  }
+
+  // BATTLE PHASE
+  game.phase = `BATTLE`;
+  setChainIndicator(`Fase de Combate (IA)`, `A IA avalia alvos favoráveis no seu campo.`, `Calculando vantagens no Vetorium…`, true, `linear`);
+  renderAll();
+  await waitStep(0.8);
+
+  for (let i = 0; i < 5; i++) {
+    if (game.winner) break;
+    const m = game.ai.monsters[i];
+    if (!m || m.faceDown || m.position !== `ATK`) continue;
+
+    while (m.attackedCount < m.maxAttacks && game.ai.monsters[i] && !game.winner) {
+      const pMonsters = game.player.monsters;
+      const hasAnyPlayerMonster = pMonsters.some(Boolean);
+      if (!hasAnyPlayerMonster) {
+        await resolveCombat(`ai`, i, -1);
+        continue;
+      }
+
+      // Pick best target (Vórtice Coroa priority, or weakest beat-able)
+      let targetIdx = -1;
+      let bestScore = -99999;
+      pMonsters.forEach((pm, pIdx) => {
+        if (!pm) return;
+        const val = pm.faceDown ? 1100 : (pm.position === `ATK` ? pm.atk : pm.defStat);
+        if (m.atk > val || (pm.def.specialType === `VORTICE` && pm.vorticeMode === `COROA`)) {
+          const score = pm.position === `ATK` ? (m.atk - val) + 500 : 200;
+          if (score > bestScore) { bestScore = score; targetIdx = pIdx; }
+        }
+      });
+
+      if (targetIdx >= 0) {
+        await resolveCombat(`ai`, i, targetIdx);
+      } else {
+        break;
+      }
+    }
+  }
+
+  if (checkVictory()) return;
+
+  // PASS BACK TO PLAYER
+  game.activeSide = `player`;
+  game.turn++;
+  game.phase = `DRAW`;
+  game.normalSummonUsed = false;
+  setChainIndicator(`Turno ${game.turn} · Sua Compra`, `Você compra 1 carta da sua Matriz.`, `Iniciando seu turno`, false, `linear`);
+  renderAll();
+  await waitStep(0.75);
+
+  if (game.player.deck.length > 0) {
+    const drawn = game.player.deck.shift();
+    game.player.hand.push(drawn);
+    addLog(`Turno ${game.turn}: Você comprou ${drawn.def.name}.`, `player`);
+  }
+  await processStartOfTurnEffects(`player`);
+  if (checkVictory()) return;
+
+  game.phase = `MAIN1`;
+  setChainIndicator(`Turno ${game.turn} · Sua Fase Principal 1`, `Ative Construtos, realize Composição f(g(x)) ou prepare Protocolos.`, `Ativação Normal disponível`, false, `linear`);
+  renderAll();
+}
+
+async function runLocked(fn) {
+  if (isBusy) return;
+  isBusy = true;
+  renderAll();
+  try {
+    await fn();
+  } finally {
+    actingCardUid = null;
+    isBusy = false;
+    renderAll();
+  }
+}
+
+// ==================== RENDERING ====================
+function renderAll() {
+  if (!game) return;
+  renderHuds();
+  renderField();
+  renderHand();
+  renderInspector();
+  renderPhaseControls();
+  renderLogs();
+}
+
+function renderHuds() {
+  const setLp = (prefix, lp) => {
+    const txt = document.getElementById(`${prefix}-lp-text`);
+    const bar = document.getElementById(`${prefix}-lp-bar`);
+    if (txt) txt.textContent = `${lp} LP`;
+    if (bar) {
+      const pct = Math.max(0, Math.min(100, (lp / 8000) * 100));
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle(`is-low`, pct <= 50 && pct > 25);
+      bar.classList.toggle(`is-critical`, pct <= 25);
+    }
+  };
+  setLp(`player`, game.player.lp);
+  setLp(`ai`, game.ai.lp);
+
+  const mapIds = [
+    [`player-deck-name`, game.player.deckName],
+    [`ai-deck-name`, game.ai.deckName],
+    [`player-deck-count`, game.player.deck.length],
+    [`player-hand-count`, game.player.hand.length],
+    [`player-gy-count`, game.player.graveyard.length],
+    [`ai-deck-count`, game.ai.deck.length],
+    [`ai-hand-count`, game.ai.hand.length],
+    [`ai-gy-count`, game.ai.graveyard.length],
+    [`field-regime-badge`, `Regime: ${game.regime}`],
+    [`normal-summon-badge`, `Ativação Normal: ${game.normalSummonUsed ? `Utilizada` : `Disponível`}`]
+  ];
+  mapIds.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  });
+
+  const aiHandStrip = document.getElementById(`ai-hand-strip`);
+  if (aiHandStrip) {
+    aiHandStrip.innerHTML = game.ai.hand.map((_, idx) => `<div class="opp-hand-back" title="Carta oculta da IA #${idx + 1}">?</div>`).join(``);
+  }
+}
+
+function cardKindClass(kind) {
+  if (kind === `CONSTRUCT`) return `is-construct`;
+  if (kind === `PROTOCOL`) return `is-protocol`;
+  return `is-counter`;
+}
+
+function renderField() {
+  renderRow(`ai-spell-row`, game.ai.spells, `ai`, `spells`, true);
+  renderRow(`ai-monster-row`, game.ai.monsters, `ai`, `monsters`, false);
+  renderRow(`player-monster-row`, game.player.monsters, `player`, `monsters`, false);
+  renderRow(`player-spell-row`, game.player.spells, `player`, `spells`, true);
+}
+
+function renderRow(containerId, arr, side, zone, isSpellSlot) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = arr.map((card, idx) => {
+    const isSelectTarget = composeState && side === `player` && zone === `monsters` && card !== null;
+    const isAttackTarget = attackSourceSlot !== null && side === `ai` && zone === `monsters` && card !== null;
+    const slotCls = [
+      `field-slot`,
+      isSpellSlot ? `is-spell-slot` : ``,
+      isSelectTarget ? `is-selectable` : ``,
+      isAttackTarget ? `is-attack-target` : ``
+    ].filter(Boolean).join(` `);
+
+    if (!card) {
+      return `<div class="${slotCls}"><span class="slot-empty-label">${isSpellSlot ? `Retaguarda ${idx + 1}` : `Vetor ${idx + 1}`}</span></div>`;
+    }
+
+    const isSecretForViewer = card.faceDown && side === `ai`;
+    const isInspected = inspectedRef && inspectedRef.side === side && inspectedRef.zone === zone && inspectedRef.index === idx;
+    const isSacSelected = composeState && side === `player` && zone === `monsters` && composeState.selectedSlots.includes(idx);
+    const isDefPosture = zone === `monsters` && card.position === `DEF`;
+    const isActing = actingCardUid && card.uid === actingCardUid;
+
+    const cardCls = [
+      `field-card`,
+      card.faceDown ? `is-facedown` : cardKindClass(card.def.kind),
+      isDefPosture ? `is-defense` : ``,
+      isInspected ? `is-inspected` : ``,
+      isSacSelected ? `is-selected-sac` : ``,
+      isActing ? `is-acting` : ``
+    ].filter(Boolean).join(` `);
+
+    if (isSecretForViewer) {
+      return `
+        <div class="${slotCls}">
+          <button type="button" class="${cardCls}" onclick="inspectFieldCard('${side}','${zone}',${idx})">
+            <div class="fc-top">
+              <span class="fc-lvl">?</span>
+              <span class="fc-posture pos-sec">Criptografado</span>
+            </div>
+            <div class="fc-name">Modo Criptografado</div>
+            <div class="fc-formula">${zone === `monsters` ? `Posição: DEF` : `Contramedida Oculta`}</div>
+          </button>
+        </div>
+      `;
+    }
+
+    const postureTag = zone === `monsters`
+      ? (card.faceDown
+          ? `<span class="fc-posture pos-sec">Cripto·DEF</span>`
+          : (card.position === `ATK`
+              ? `<span class="fc-posture pos-atk">ATK</span>`
+              : `<span class="fc-posture pos-def">DEF (Horiz.)</span>`))
+      : `<span class="fc-posture pos-sec">${card.def.kind === `PROTOCOL` ? `Protocolo` : `Inversão`}</span>`;
+
+    const statsHtml = zone === `monsters` ? `
+      <div class="fc-stats">
+        <div class="stat-box ${card.position === `ATK` && !card.faceDown ? `is-active-stat` : ``}">ATK ${card.atk}</div>
+        <div class="stat-box ${card.position === `DEF` || card.faceDown ? `is-active-def` : ``}">DEF ${card.defStat}</div>
+      </div>
+    ` : ``;
+
+    return `
+      <div class="${slotCls}">
+        <button type="button" class="${cardCls}" onclick="inspectFieldCard('${side}','${zone}',${idx})">
+          <div class="fc-top">
+            <span class="fc-lvl">${card.def.level ? `Nv.${card.def.level}` : card.def.family}</span>
+            ${postureTag}
+          </div>
+          <div class="fc-name">${card.def.name}</div>
+          <div class="fc-formula">${card.def.formula}</div>
+          ${statsHtml}
+        </button>
+      </div>
+    `;
+  }).join(``);
+}
+
+function renderHand() {
+  const row = document.getElementById(`player-hand-row`);
+  if (!row) return;
+  row.innerHTML = game.player.hand.map((card) => {
+    const isInsp = inspectedRef && inspectedRef.zone === `hand` && inspectedRef.uid === card.uid;
+    const cls = [`hand-card`, cardKindClass(card.def.kind), isInsp ? `is-inspected` : ``].filter(Boolean).join(` `);
+    const typeLabel = card.def.kind === `CONSTRUCT` ? `Construto` : (card.def.kind === `PROTOCOL` ? `Protocolo` : `Inversão Lógica`);
+    const stats = card.def.kind === `CONSTRUCT`
+      ? `<div class="fc-stats"><div class="stat-box is-active-stat">ATK ${card.atk}</div><div class="stat-box">DEF ${card.defStat}</div></div>`
+      : `<div class="fc-formula">${card.def.family}</div>`;
+
+    return `
+      <button type="button" class="${cls}" onclick="inspectHandCard('${card.uid}')">
+        <div>
+          <div class="fc-top">
+            <span class="hc-type-tag">${typeLabel}</span>
+            <span class="fc-lvl">${card.def.level ? `Nv.${card.def.level}` : `—`}</span>
+          </div>
+          <div class="fc-name" style="margin-top:0.25rem;">${card.def.name}</div>
+        </div>
+        <div>
+          <div class="fc-formula" style="margin-bottom:0.25rem;">${card.def.formula}</div>
+          ${stats}
+        </div>
+      </button>
+    `;
+  }).join(``);
+}
+
+function renderInspector() {
+  const panel = document.getElementById(`inspector-panel`);
+  const badge = document.getElementById(`insp-type-badge`);
+  const title = document.getElementById(`insp-title`);
+  const lvl = document.getElementById(`insp-lvl-badge`);
+  const formula = document.getElementById(`insp-formula`);
+  const atkVal = document.getElementById(`insp-atk-val`);
+  const defVal = document.getElementById(`insp-def-val`);
+  const atkTile = document.getElementById(`insp-atk-tile`);
+  const defTile = document.getElementById(`insp-def-tile`);
+  const posLine = document.getElementById(`insp-position-line`);
+  const effEl = document.getElementById(`insp-effect`);
+  const histEl = document.getElementById(`insp-history-list`);
+  const actEl = document.getElementById(`insp-actions`);
+  if (!panel || !inspectedRef) {
+    if (actEl) actEl.innerHTML = ``;
+    return;
+  }
+
+  let card = null;
+  if (inspectedRef.zone === `hand`) {
+    card = game.player.hand.find((c) => c.uid === inspectedRef.uid);
+  } else {
+    card = game[inspectedRef.side]?.[inspectedRef.zone]?.[inspectedRef.index];
+  }
+  if (!card) {
+    if (actEl) actEl.innerHTML = ``;
+    return;
+  }
+
+  const isSecret = card.faceDown && inspectedRef.side === `ai`;
+  panel.className = `inspector-panel ${card.def.kind === `CONSTRUCT` ? `type-construct` : card.def.kind === `PROTOCOL` ? `type-protocol` : `type-counter`}`;
+
+  if (isSecret) {
+    badge.textContent = `Modo Criptografado (IA)`;
+    title.textContent = `Projeção Oculta da IA`;
+    lvl.textContent = `?`;
+    formula.textContent = `Dados criptografados até serem revelados em combate ou por efeito.`;
+    atkVal.textContent = `?`;
+    defVal.textContent = `?`;
+    posLine.textContent = `Posição: Modo Criptografado (${inspectedRef.zone === `monsters` ? `Defesa Horizontal` : `Retaguarda Reativa`})`;
+    effEl.textContent = `Carta oculta do oponente. Ataque-a ou aguarde sua ativação para revelar sua fórmula.`;
+    histEl.innerHTML = `<li>Em espera no Modo Criptografado.</li>`;
+    actEl.innerHTML = ``;
+    return;
+  }
+
+  const typeName = card.def.kind === `CONSTRUCT` ? `Construto · ${card.def.family}` : (card.def.kind === `PROTOCOL` ? `Protocolo · ${card.def.family}` : `Inversão Lógica · ${card.def.family}`);
+  badge.textContent = typeName;
+  title.textContent = card.def.name;
+  lvl.textContent = card.def.level ? `Nv. ${card.def.level}` : card.def.kind;
+  formula.textContent = `Fórmula: ${card.def.formula}`;
+  if (card.def.kind === `CONSTRUCT`) {
+    atkVal.textContent = `${card.atk} (Base ${card.def.baseAtk})`;
+    defVal.textContent = `${card.defStat} (Base ${card.def.baseDef})`;
+    atkTile.classList.toggle(`is-active`, card.position === `ATK` && !card.faceDown);
+    defTile.classList.toggle(`is-active`, card.position === `DEF` || card.faceDown);
+  } else {
+    atkVal.textContent = `—`;
+    defVal.textContent = `—`;
+    atkTile.classList.remove(`is-active`);
+    defTile.classList.remove(`is-active`);
+  }
+
+  const ownerTxt = inspectedRef.side === `player` ? `Sua Carta` : `Carta da IA`;
+  const posTxt = inspectedRef.zone === `hand` ? `Na Mão` : (card.faceDown ? `Modo Criptografado (DEF)` : `Modo de ${card.position === `ATK` ? `ATAQUE (Vertical)` : `DEFESA (Horizontal)`}`);
+  posLine.textContent = `${ownerTxt} · Posição: ${posTxt}${card.immuneToTranslations ? ` · Imune a Translações` : ``}`;
+  effEl.textContent = card.def.effect;
+  histEl.innerHTML = card.calcHistory.map((h) => `<li>${h}</li>`).join(``);
+
+  // Contextual Actions
+  const btns = [];
+  const canActMain = !isBusy && !game.winner && game.activeSide === `player` && (game.phase === `MAIN1` || game.phase === `MAIN2`);
+  const canActBattle = !isBusy && !game.winner && game.activeSide === `player` && game.phase === `BATTLE`;
+
+  if (inspectedRef.zone === `hand` && canActMain) {
+    if (card.def.kind === `CONSTRUCT`) {
+      if (card.def.level >= 6) {
+        const needed = card.def.sacCount || (card.def.level >= 8 ? 2 : 1);
+        const avail = game.player.monsters.filter(Boolean).length;
+        btns.push(`<button type="button" class="btn btn-primary" onclick="startComposition('${card.uid}')" ${avail < needed ? `disabled` : ``}>Iniciar Composição f(g(x)) (${avail}/${needed} Construtos)</button>`);
+      } else {
+        const noSlots = game.player.monsters.every(Boolean);
+        const dis = game.normalSummonUsed || noSlots;
+        btns.push(`<button type="button" class="btn btn-primary" onclick="summonFromHand('${card.uid}','ATK')" ${dis ? `disabled` : ``}>Ativar em Modo de ATAQUE</button>`);
+        btns.push(`<button type="button" class="btn" onclick="summonFromHand('${card.uid}','DEF')" ${dis ? `disabled` : ``}>Ativar em Modo de DEFESA</button>`);
+        if (card.def.level <= 2) {
+          btns.push(`<button type="button" class="btn" onclick="summonFromHand('${card.uid}','CRYPT')" ${dis ? `disabled` : ``}>Baixar em Modo Criptografado (Flip)</button>`);
+        }
+      }
+    } else if (card.def.kind === `PROTOCOL`) {
+      btns.push(`<button type="button" class="btn btn-protocol" onclick="summonFromHand('${card.uid}','ATK')">Ativar Protocolo</button>`);
+    } else if (card.def.kind === `COUNTER`) {
+      const noSpell = game.player.spells.every(Boolean);
+      btns.push(`<button type="button" class="btn btn-counter" onclick="summonFromHand('${card.uid}','CRYPT')" ${noSpell ? `disabled` : ``}>Armar Inversão Criptografada</button>`);
+    }
+  } else if (inspectedRef.side === `player` && inspectedRef.zone === `monsters`) {
+    if (canActMain) {
+      const locked = card.posChangedThisTurn || card.summonedThisTurn || (card.def.specialType === `VORTICE` && card.vorticeMode === `COROA`);
+      btns.push(`<button type="button" class="btn" onclick="toggleMonsterPosition(${inspectedRef.index})" ${locked ? `disabled` : ``}>${card.faceDown ? `Revelar (Ativar Efeito Flip)` : `Alternar Posição (ATK ↔ DEF)`}</button>`);
+    }
+    if (canActBattle && !card.faceDown && card.position === `ATK` && card.attackedCount < card.maxAttacks) {
+      const hasOpp = game.ai.monsters.some(Boolean);
+      btns.push(`<button type="button" class="btn btn-primary" onclick="initiateAttackFromSlot(${inspectedRef.index})">${hasOpp ? `Atacar Construto Inimigo` : `Atacar Matriz Diretamente (${card.atk} LP)`}</button>`);
+    }
+  }
+
+  actEl.innerHTML = btns.join(``);
+}
+
+function renderPhaseControls() {
+  const pills = document.querySelectorAll(`#phase-pills .phase-pill`);
+  pills.forEach((p) => {
+    p.classList.toggle(`is-active`, p.dataset.phase === game.phase);
+  });
+  const turnBadge = document.getElementById(`turn-badge`);
+  if (turnBadge) turnBadge.textContent = `Turno ${game.turn} · ${game.activeSide === `player` ? `Sua Vez` : `Vez da IA`}`;
+
+  const nextBtn = document.getElementById(`btn-next-phase`);
+  const endBtn = document.getElementById(`btn-end-turn`);
+  const playerTurn = !isBusy && !game.winner && game.activeSide === `player`;
+  if (nextBtn) {
+    nextBtn.disabled = !playerTurn;
+    if (game.phase === `MAIN1`) nextBtn.textContent = game.turn === 1 ? `Encerrar Turno 1` : `Ir para Combate`;
+    else if (game.phase === `BATTLE`) nextBtn.textContent = `Ir para Principal 2`;
+    else if (game.phase === `MAIN2`) nextBtn.textContent = `Passar Turno`;
+    else nextBtn.textContent = PHASE_LABELS[game.phase] || `Avançar`;
+  }
+  if (endBtn) endBtn.disabled = !playerTurn;
+}
+
+function renderLogs() {
+  const box = document.getElementById(`duel-log`);
+  if (!box || !game) return;
+  box.innerHTML = game.logs.map((l) => {
+    const cls = l.kind === `player` ? `is-player` : l.kind === `ai` ? `is-ai` : `is-math`;
+    return `<div class="log-entry ${cls}">[T${l.turn}] ${l.text}</div>`;
+  }).join(``);
+}
+
+// ==================== CONTROLS & PERSISTENCE ====================
+function changePlayerDeck(deckKey) {
+  startNewDuel(deckKey);
+}
+
+function changeSpeed(ms) {
+  stepDelayMs = Number(ms) || 750;
+  savePersistedState();
+}
+
+function toggleRules() {
+  const d = document.getElementById(`rules-drawer`);
+  if (d) d.classList.toggle(`is-open`);
+}
+
+function startNewDuel(forceDeckKey) {
+  if (isBusy) return;
+  const sel = document.getElementById(`deck-select`);
+  const deckKey = forceDeckKey || (sel ? sel.value : `vanguarda`);
+  if (sel) sel.value = deckKey;
+  uidCounter = 1;
+  inspectedRef = null;
+  composeState = null;
+  attackSourceSlot = null;
+  const vb = document.getElementById(`victory-banner`);
+  if (vb) vb.classList.remove(`is-open`);
+  const cb = document.getElementById(`compose-banner`);
+  if (cb) cb.classList.remove(`is-open`);
+
+  game = createInitialState(deckKey);
+  addLog(`Novo duelo no Vetorium: Você (${game.player.deckName}) vs IA (${game.ai.deckName}). 8.000 LP.`, `math`);
+  setChainIndicator(`Duelo Iniciado · Turno 1`, `Mão inicial de 7 cartas comprada. Selecione uma carta para inspecionar, ativar ou compor f(g(x)).`, `8.000 LP · Ativação Normal disponível`, false, `linear`);
+  savePersistedState();
+  renderAll();
+}
+
+async function savePersistedState() {
+  const lbl = document.getElementById(`match-stats-label`);
+  if (lbl) lbl.textContent = `Partidas: ${appStats.matches} · Vitórias: ${appStats.wins}`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+    try {
+      const sel = document.getElementById(`deck-select`);
+      await window.notebookAppApi.setAppState({
+        matches: appStats.matches,
+        wins: appStats.wins,
+        deckKey: sel ? sel.value : `vanguarda`,
+        speed: stepDelayMs
+      });
+    } catch (e) {}
+  }
+}
+
+async function initApp() {
+  let initialDeck = `vanguarda`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved) {
+        appStats.matches = Number(saved.matches) || 0;
+        appStats.wins = Number(saved.wins) || 0;
+        if (saved.deckKey === `vanguarda` || saved.deckKey === `conservatorio`) initialDeck = saved.deckKey;
+        if (saved.speed) {
+          stepDelayMs = Number(saved.speed);
+          const sp = document.getElementById(`speed-select`);
+          if (sp) sp.value = String(stepDelayMs);
+        }
+      }
+    } catch (e) {}
+  }
+  startNewDuel(initialDeck);
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

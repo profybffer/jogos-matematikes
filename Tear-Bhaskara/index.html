@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Tear Vetorial Algébrico: Equação do 2º Grau & Bhaskara — Edição Cósmica | Aleffia • Matematikês</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-panel: #0b1124;
+      --bg-card: #111936;
+      --border-cosmic: #243466;
+      --cyan-matter: #38bdf8;
+      --gold-matter: #fbbf24;
+      --crimson-anti: #f43f5e;
+      --emerald-vec: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #0f172a 0%, #050814 75%);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= 1. BARRA SUPERIOR COMPACTA (44PX) ================= */
+    header {
+      height: 44px;
+      max-height: 44px;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(11, 17, 36, 0.96);
+      border-bottom: 1px solid var(--border-cosmic);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav.modes {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.modes::-webkit-scrollbar { display: none; }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-cosmic);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    button:hover {
+      border-color: var(--cyan-matter);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.42), rgba(124, 58, 237, 0.42));
+      border-color: var(--cyan-matter);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+    }
+
+    button.action-btn {
+      background: linear-gradient(135deg, #059669, #0284c7);
+      border-color: #34d399;
+      color: #ffffff;
+      padding: 4px 9px;
+      font-size: 0.73rem;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.28);
+    }
+
+    button.gold-btn {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      color: #ffffff;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      animation: pulseGold 1.35s infinite alternate;
+    }
+
+    @keyframes pulseGold {
+      from { box-shadow: 0 0 6px rgba(251, 191, 36, 0.25); }
+      to { box-shadow: 0 0 16px rgba(251, 191, 36, 0.65); }
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* ================= 2. FAIXA DE MISSÃO (HUD COMPACTO) ================= */
+    .hud-bar {
+      height: 38px;
+      max-height: 38px;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(36, 52, 102, 0.75);
+      border-left: 4px solid var(--cyan-matter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mission-text {
+      font-size: 0.79rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mission-text strong {
+      color: var(--gold-matter);
+    }
+
+    .sub-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ================= 3. CORPO PRINCIPAL (2 COLUNAS NO 100VH) ================= */
+    main.workspace {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 6px 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Coluna Esquerda (~67%): Arena SVG Interativa */
+    .arena-col {
+      flex: 2.05;
+      min-width: 0;
+      min-height: 0;
+      background: #060a18;
+      border: 1px solid var(--border-cosmic);
+      border-radius: 11px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 45px rgba(14, 165, 233, 0.08);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    svg#cosmos {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .solution-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      padding: 5px 14px;
+      border-radius: 8px;
+      background: rgba(6, 14, 34, 0.96);
+      border: 1.5px solid #34d399;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.45);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fde68a;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .solution-badge.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Coluna Direita (~33%): Painel Tradutor de Matematikês */
+    aside.translator-col {
+      flex: 1;
+      min-width: 265px;
+      max-width: 410px;
+      min-height: 0;
+      background: rgba(11, 17, 36, 0.96);
+      border: 1px solid var(--border-cosmic);
+      border-radius: 11px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .translator-header {
+      padding: 7px 10px;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.22), rgba(124, 58, 237, 0.22));
+      border-bottom: 1px solid var(--border-cosmic);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .translator-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .translator-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--gold-matter);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .translator-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      scrollbar-width: thin;
+      scrollbar-color: #243466 #0b1124;
+    }
+
+    .translator-body::-webkit-scrollbar { width: 5px; }
+    .translator-body::-webkit-scrollbar-track { background: #0b1124; }
+    .translator-body::-webkit-scrollbar-thumb { background: #243466; border-radius: 4px; }
+
+    .step-card {
+      background: rgba(17, 25, 54, 0.85);
+      border: 1px solid rgba(36, 52, 102, 0.85);
+      border-left: 3px solid #475569;
+      border-radius: 7px;
+      padding: 6px 9px;
+      transition: all 0.25s ease;
+    }
+
+    .step-card.latest {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.12));
+      border-color: rgba(56, 189, 248, 0.55);
+      border-left: 3.5px solid #34d399;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.15);
+      animation: stepPop 0.28s ease-out;
+    }
+
+    .step-card.alert {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(136, 19, 55, 0.15));
+      border-color: rgba(244, 63, 94, 0.55);
+      border-left: 3.5px solid #f43f5e;
+    }
+
+    @keyframes stepPop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .step-card.latest .step-label {
+      color: #34d399;
+    }
+
+    .step-card.alert .step-label {
+      color: #fda4af;
+    }
+
+    .step-math {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .step-card.latest .step-math {
+      color: #fde68a;
+    }
+
+    .step-note {
+      font-size: 0.72rem;
+      line-height: 1.32;
+      color: #cbd5e1;
+    }
+
+    /* ================= 4. RODAPÉ FINO (26PX) ================= */
+    footer.legend-bar {
+      height: 26px;
+      max-height: 26px;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 10px;
+      background: rgba(8, 12, 26, 0.96);
+      border-top: 1px solid rgba(36, 52, 102, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .draggable {
+      cursor: grab;
+    }
+    .draggable:active {
+      cursor: grabbing;
+    }
+
+    .clickable-factor {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .clickable-factor:hover {
+      filter: brightness(1.25) drop-shadow(0 0 6px #fbbf24);
+    }
+
+    @keyframes vacuumPulse {
+      0%, 100% { opacity: 0.88; }
+      50% { opacity: 0.35; }
+    }
+    .vacuum-blink {
+      animation: vacuumPulse 1s infinite ease-in-out;
+    }
+
+    @media (max-width: 960px) {
+      .brand-title { display: none; }
+      aside.translator-col { min-width: 220px; }
+      .mission-text { font-size: 0.73rem; }
+      footer.legend-bar { font-size: 0.64rem; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. BARRA SUPERIOR COMPACTA (44PX) -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">Aleffia • Matematikês</span>
+      <span class="brand-title">Tear Vetorial: Equação do 2º Grau</span>
+    </div>
+
+    <nav class="modes" aria-label="Fases da Equação do 2º Grau">
+      <button class="mode-btn active" data-mode="bcZero">1. b=c=0</button>
+      <button class="mode-btn" data-mode="cZero">2. c=0</button>
+      <button class="mode-btn" data-mode="bZero">3. b=0</button>
+      <button class="mode-btn" data-mode="sumProd">4. Soma e Produto</button>
+      <button class="mode-btn" data-mode="bhaskara">5. Bhaskara</button>
+    </nav>
+
+    <div class="header-controls">
+      <button id="btnAudio" title="Alternar efeitos sonoros">🔊 Som: ON</button>
+      <button id="btnReset" title="Reiniciar fase atual">↺ Reiniciar</button>
+    </div>
+  </header>
+
+  <!-- 2. FAIXA DE MISSÃO (HUD COMPACTO) -->
+  <section class="hud-bar">
+    <div class="mission-text" id="missionText">Carregando laboratório vetorial...</div>
+    <div class="sub-controls" id="subControls"></div>
+  </section>
+
+  <!-- 3. CORPO PRINCIPAL (2 COLUNAS NO 100VH) -->
+  <main class="workspace">
+    <!-- Coluna Esquerda (~67%): Arena SVG Interativa -->
+    <div class="arena-col">
+      <svg id="cosmos" viewBox="0 0 760 440" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Gradientes de Matéria (+) -->
+          <linearGradient id="gradMatterA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0284c7" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.95" />
+          </linearGradient>
+          <linearGradient id="gradMatterAB" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0d9488" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#0369a1" stop-opacity="0.94" />
+          </linearGradient>
+          <linearGradient id="gradMatterB" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#b45309" stop-opacity="0.97" />
+          </linearGradient>
+
+          <!-- Gradiente de Antimatéria (−) -->
+          <linearGradient id="gradAnti" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#881337" stop-opacity="0.9" />
+          </linearGradient>
+
+          <!-- Cartão de Ação -->
+          <linearGradient id="gradSplitCard" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.96" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.99" />
+          </linearGradient>
+
+          <!-- Grade vetorial sutil -->
+          <pattern id="cosmicGrid" width="26" height="26" patternUnits="userSpaceOnUse">
+            <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#1e293b" stroke-width="0.7" />
+          </pattern>
+
+          <!-- Hachura de vácuo aniquilado -->
+          <pattern id="annihilatedHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#334155" stroke-width="2" />
+          </pattern>
+
+          <!-- Brilho Neon -->
+          <filter id="glowNeon" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g id="layerBg"></g>
+        <g id="layerTargets"></g>
+        <g id="layerBase"></g>
+        <g id="layerPieces"></g>
+        <g id="layerDimensions"></g>
+      </svg>
+
+      <div class="solution-badge" id="solutionBadge"></div>
+    </div>
+
+    <!-- Coluna Direita (~33%): Painel Tradutor de Matematikês -->
+    <aside class="translator-col">
+      <div class="translator-header">
+        <span class="translator-title">📜 Painel Tradutor de Matematikês</span>
+        <span class="translator-tag" id="translatorTag">1D ↔ 2D</span>
+      </div>
+      <div class="translator-body" id="translatorBody"></div>
+    </aside>
+  </main>
+
+  <!-- 4. RODAPÉ FINO (26PX) -->
+  <footer class="legend-bar">
+    <div class="legend-item"><span class="dot" style="background:#0284c7;border:1px solid #38bdf8;"></span> Matéria (+) — Área Positiva</div>
+    <div class="legend-item"><span class="dot" style="background:#f43f5e;border:1px solid #fda4af;"></span> Antimatéria (−) — Área Negativa</div>
+    <div class="legend-item"><span class="dot" style="background:transparent;border:2px solid #34d399;"></span> Haste 1D (Raízes e Fatores)</div>
+    <div class="legend-item">👆 <strong>Toque/Clique</strong>: girar 90° • <strong>Duplo Clique / ⇄</strong>: espelhar • ✋ <strong>Arraste</strong>: encaixar</div>
+  </footer>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('cosmos');
+      const layerBg = document.getElementById('layerBg');
+      const layerTargets = document.getElementById('layerTargets');
+      const layerBase = document.getElementById('layerBase');
+      const layerPieces = document.getElementById('layerPieces');
+      const layerDimensions = document.getElementById('layerDimensions');
+      const missionText = document.getElementById('missionText');
+      const subControls = document.getElementById('subControls');
+      const solutionBadge = document.getElementById('solutionBadge');
+      const translatorBody = document.getElementById('translatorBody');
+      const translatorTag = document.getElementById('translatorTag');
+      const btnReset = document.getElementById('btnReset');
+      const btnAudio = document.getElementById('btnAudio');
+
+      let currentMode = 'bcZero';
+      let subLevel = {
+        bcZero: 0,   // 0: x² = 0, 1: 3x² = 0
+        cZero: 0,    // 0: x² + 3x = 0, 1: x² - 4x = 0
+        bZero: 0,    // 0: x² - 16 = 0 (Balança), 1: x² - 9 = 0 (Corte Laser), 2: x² + 9 = 0 (Antimatéria)
+        sumProd: 0,  // 0: x² + 5x + 6 = 0, 1: x² - 5x + 6 = 0
+        bhaskara: 0  // 0: x² + 4x - 5 = 0, 1: 2x² + 8x - 10 = 0, 2: x² + 6x + 9 = 0, 3: x² + 4x + 7 = 0
+      };
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      /* ================= WEB AUDIO API SINTETIZADO ================= */
+      function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'rotate') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'snap') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.13);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } else if (type === 'annihilate') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(72, now + 0.26);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === 'laser') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1150, now);
+            osc.frequency.exponentialRampToValueAtTime(210, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          } else if (type === 'win') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'triangle';
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.frequency.setValueAtTime(freq, now + i * 0.075);
+              g.gain.setValueAtTime(0.1, now + i * 0.075);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.34);
+              o.start(now + i * 0.075);
+              o.stop(now + i * 0.075 + 0.35);
+            });
+          }
+        } catch (e) {}
+      }
+
+      btnAudio.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnAudio.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
+      });
+
+      /* ================= PAINEL TRADUTOR DE MATEMATIKÊS ================= */
+      function clearTranslator(tagText = '1D ↔ 2D') {
+        translatorBody.innerHTML = '';
+        translatorTag.textContent = tagText;
+      }
+
+      function addTranslationStep(label, mathText, noteText, alertStyle = false) {
+        translatorBody.querySelectorAll('.step-card').forEach(c => c.classList.remove('latest'));
+        const card = document.createElement('div');
+        card.className = alertStyle ? 'step-card alert' : 'step-card latest';
+
+        const lbl = document.createElement('div');
+        lbl.className = 'step-label';
+        lbl.textContent = label;
+
+        const math = document.createElement('div');
+        math.className = 'step-math';
+        math.textContent = mathText;
+
+        const note = document.createElement('div');
+        note.className = 'step-note';
+        note.textContent = noteText;
+
+        card.appendChild(lbl);
+        card.appendChild(math);
+        card.appendChild(note);
+        translatorBody.appendChild(card);
+        translatorBody.scrollTop = translatorBody.scrollHeight;
+      }
+
+      /* ================= UTILITÁRIOS SVG ================= */
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, v);
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function clearArena() {
+        [layerTargets, layerBase, layerPieces, layerDimensions].forEach(l => (l.innerHTML = ''));
+        solutionBadge.classList.remove('visible');
+        solutionBadge.textContent = '';
+        subControls.innerHTML = '';
+      }
+
+      function showSolution(text) {
+        solutionBadge.textContent = text;
+        solutionBadge.classList.add('visible');
+      }
+
+      function drawCosmicArena(options = { hasDock: true, hasBalance: true, eqX: 330 }) {
+        layerBg.innerHTML = '';
+        el('rect', { x: 0, y: 0, width: 760, height: 440, fill: '#060a18' }, layerBg);
+
+        const arenaW = options.hasDock ? 534 : 736;
+        el('rect', {
+          x: 12, y: 10, width: arenaW, height: 420, rx: 10,
+          fill: 'url(#cosmicGrid)', stroke: '#1e293b', 'stroke-width': 1.2
+        }, layerBg);
+
+        // Estrelas fixas determinísticas
+        for (let i = 0; i < 52; i++) {
+          const sx = (i * 143.7) % 746 + 7;
+          const sy = (i * 257.3) % 426 + 7;
+          const r = (i % 3 === 0) ? 1.45 : 0.85;
+          const op = 0.25 + (i % 5) * 0.14;
+          el('circle', { cx: sx, cy: sy, r, fill: i % 4 === 0 ? '#7dd3fc' : '#ffffff', opacity: op }, layerBg);
+        }
+
+        if (options.hasBalance) {
+          const ex = options.eqX || 330;
+          el('line', {
+            x1: ex, y1: 36, x2: ex, y2: 406,
+            stroke: '#334155', 'stroke-width': 1.8, 'stroke-dasharray': '6 5'
+          }, layerBg);
+
+          el('circle', {
+            cx: ex, cy: 220, r: 17,
+            fill: '#0b1124', stroke: '#fbbf24', 'stroke-width': 2
+          }, layerBg);
+          const eqTxt = el('text', {
+            x: ex, y: 226, fill: '#fbbf24', 'font-size': 20, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerBg);
+          eqTxt.textContent = '=';
+
+          const tL = el('text', {
+            x: 24, y: 28, fill: '#64748b', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.08em'
+          }, layerBg);
+          tL.textContent = '1º MEMBRO (ÁREA / FATORES)';
+
+          const tR = el('text', {
+            x: ex + 14, y: 28, fill: '#64748b', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.08em'
+          }, layerBg);
+          tR.textContent = '2º MEMBRO (SALDO)';
+        } else {
+          const tArena = el('text', {
+            x: 24, y: 28, fill: '#64748b', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.08em'
+          }, layerBg);
+          tArena.textContent = 'CAMPO VETORIAL DA EQUAÇÃO (= 0)';
+        }
+
+        if (options.hasDock) {
+          el('rect', {
+            x: 556, y: 10, width: 192, height: 420, rx: 10,
+            fill: '#0b1124', stroke: '#243466', 'stroke-width': 1.5
+          }, layerBg);
+          const tDock = el('text', {
+            x: 652, y: 28, fill: '#94a3b8', 'font-size': 10.5, 'font-weight': 700,
+            'text-anchor': 'middle', 'letter-spacing': '0.08em'
+          }, layerBg);
+          tDock.textContent = 'DOCA DE PEÇAS';
+        }
+      }
+
+      function svgPoint(clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svg.getScreenCTM();
+        return ctm ? pt.matrixTransform(ctm.inverse()) : { x: clientX, y: clientY };
+      }
+
+      function drawDimension(x1, y1, x2, y2, label, color = '#fbbf24', offset = -15, vertical = false) {
+        const g = el('g', { filter: 'url(#glowNeon)' }, layerDimensions);
+        if (!vertical) {
+          const y = y1 + offset;
+          el('line', { x1, y1: y, x2, y2: y, stroke: color, 'stroke-width': 2 }, g);
+          el('line', { x1, y1: y - 4, x2: x1, y2: y + 4, stroke: color, 'stroke-width': 2 }, g);
+          el('line', { x1: x2, y1: y - 4, x2: x2, y2: y + 4, stroke: color, 'stroke-width': 2 }, g);
+          const bgW = Math.max(42, label.length * 8.4 + 12);
+          el('rect', {
+            x: (x1 + x2) / 2 - bgW / 2, y: y - 10, width: bgW, height: 20, rx: 5,
+            fill: '#050814', stroke: color, 'stroke-width': 1.2
+          }, g);
+          const txt = el('text', {
+            x: (x1 + x2) / 2, y: y + 4, fill: color, 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle'
+          }, g);
+          txt.textContent = label;
+        } else {
+          const x = x1 + offset;
+          el('line', { x1: x, y1, x2: x, y2, stroke: color, 'stroke-width': 2 }, g);
+          el('line', { x1: x - 4, y1, x2: x + 4, y2: y1, stroke: color, 'stroke-width': 2 }, g);
+          el('line', { x1: x - 4, y1: y2, x2: x + 4, y2: y2, stroke: color, 'stroke-width': 2 }, g);
+          const bgW = Math.max(42, label.length * 8.4 + 12);
+          el('rect', {
+            x: x - bgW / 2, y: (y1 + y2) / 2 - 10, width: bgW, height: 20, rx: 5,
+            fill: '#050814', stroke: color, 'stroke-width': 1.2
+          }, g);
+          const txt = el('text', {
+            x, y: (y1 + y2) / 2 + 4, fill: color, 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle'
+          }, g);
+          txt.textContent = label;
+        }
+      }
+
+      /* ================= MOTOR DE PEÇA RETANGULAR INTERATIVA ================= */
+      function makeInteractiveRectPiece(cfg) {
+        const state = {
+          id: cfg.id,
+          x: cfg.x,
+          y: cfg.y,
+          w: cfg.w,
+          h: cfg.h,
+          rot: 0,
+          locked: false
+        };
+
+        const g = el('g', { class: 'draggable' }, layerPieces);
+        const rect = el('rect', {
+          x: 0, y: 0, width: state.w, height: state.h, rx: 6,
+          fill: cfg.fill, stroke: cfg.stroke, 'stroke-width': 2
+        }, g);
+
+        const label = el('text', {
+          x: state.w / 2, y: state.h / 2 + 5,
+          fill: cfg.textColor || '#ffffff',
+          'font-size': Math.min(18, Math.max(12.5, Math.min(state.w, state.h) * 0.28)),
+          'font-weight': 800,
+          'text-anchor': 'middle'
+        }, g);
+        label.textContent = cfg.label;
+
+        function render() {
+          rect.setAttribute('width', state.w);
+          rect.setAttribute('height', state.h);
+          label.setAttribute('x', state.w / 2);
+          label.setAttribute('y', state.h / 2 + 5);
+          g.setAttribute('transform', `translate(${state.x}, ${state.y})`);
+        }
+        render();
+
+        let dragging = false;
+        let startPt = null;
+        let origX = 0, origY = 0;
+        let movedDist = 0;
+
+        g.addEventListener('pointerdown', (e) => {
+          if (state.locked) return;
+          e.preventDefault();
+          g.setPointerCapture(e.pointerId);
+          layerPieces.appendChild(g);
+          dragging = true;
+          startPt = svgPoint(e.clientX, e.clientY);
+          origX = state.x;
+          origY = state.y;
+          movedDist = 0;
+        });
+
+        g.addEventListener('pointermove', (e) => {
+          if (!dragging || state.locked) return;
+          const pt = svgPoint(e.clientX, e.clientY);
+          const dx = pt.x - startPt.x;
+          const dy = pt.y - startPt.y;
+          movedDist = Math.hypot(dx, dy);
+          state.x = origX + dx;
+          state.y = origY + dy;
+          render();
+        });
+
+        g.addEventListener('pointerup', () => {
+          if (!dragging) return;
+          dragging = false;
+          if (state.locked) return;
+
+          if (movedDist < 7 && cfg.rotatable !== false) {
+            const cx = state.x + state.w / 2;
+            const cy = state.y + state.h / 2;
+            const tmp = state.w;
+            state.w = state.h;
+            state.h = tmp;
+            state.rot = (state.rot + 90) % 360;
+            state.x = cx - state.w / 2;
+            state.y = cy - state.h / 2;
+            playTone('rotate');
+            render();
+          }
+
+          if (cfg.onDrop) cfg.onDrop(state, g, render);
+        });
+
+        return { state, g, render };
+      }
+
+      /* ================= MOTOR DE PRÉ-ÁREA EM "L" (1D → 2D) ================= */
+      function buildLPieceEngine(options) {
+        const pieceObjects = [];
+        const sc = options.scaleFactor || 1;
+
+        function getArmVectors(st) {
+          const rad = (st.rot * Math.PI) / 180;
+          const cos = Math.round(Math.cos(rad));
+          const sin = Math.round(Math.sin(rad));
+          return [
+            { dx: st.mirror * cos, dy: st.mirror * sin, label: st.labelX, len: st.lenX, neg: !!st.negX },
+            { dx: -sin, dy: cos, label: st.labelY, len: st.lenY, neg: !!st.negY }
+          ];
+        }
+
+        function createLPiece(spec) {
+          const st = {
+            id: spec.id,
+            vx: spec.vx,
+            vy: spec.vy,
+            lenX: spec.lenX,
+            lenY: spec.lenY,
+            labelX: spec.labelX,
+            labelY: spec.labelY,
+            negX: spec.labelX.startsWith('−') || spec.labelX.startsWith('-'),
+            negY: spec.labelY.startsWith('−') || spec.labelY.startsWith('-'),
+            preLabel: spec.preLabel,
+            areaIcon: spec.areaIcon,
+            isAntiArea: !!spec.isAntiArea,
+            rot: spec.initialRot || 0,
+            mirror: spec.initialMirror || 1,
+            snappedVertexId: null,
+            snappedSide: null
+          };
+
+          const g = el('g', { class: 'draggable' }, layerPieces);
+          const colorX = st.negX ? '#f43f5e' : '#34d399';
+          const colorY = st.negY ? '#f43f5e' : '#34d399';
+          const fillGhost = st.isAntiArea ? 'rgba(244, 63, 94, 0.07)' : 'rgba(52, 211, 153, 0.06)';
+          const strokeGhost = st.isAntiArea ? '#fb7185' : '#34d399';
+
+          el('rect', {
+            x: 0, y: 0, width: st.lenX, height: st.lenY,
+            fill: fillGhost, stroke: strokeGhost, 'stroke-width': 1, 'stroke-dasharray': '4 4'
+          }, g);
+
+          const preTxt = el('text', {
+            x: 0, y: 0,
+            fill: st.isAntiArea ? '#fda4af' : '#6ee7b7',
+            'font-size': sc < 0.85 ? 9.5 : 10.5,
+            'font-weight': 600,
+            'text-anchor': 'middle',
+            opacity: 0.85
+          }, g);
+          preTxt.textContent = st.preLabel;
+
+          el('line', {
+            x1: 0, y1: 0, x2: st.lenX, y2: 0,
+            stroke: colorX, 'stroke-width': sc < 0.85 ? 5 : 6, 'stroke-linecap': 'round'
+          }, g);
+
+          el('line', {
+            x1: 0, y1: 0, x2: 0, y2: st.lenY,
+            stroke: colorY, 'stroke-width': sc < 0.85 ? 5 : 6, 'stroke-linecap': 'round'
+          }, g);
+
+          el('circle', {
+            cx: 0, cy: 0, r: sc < 0.85 ? 4.5 : 5.2,
+            fill: '#fbbf24', stroke: '#050814', 'stroke-width': 2
+          }, g);
+
+          const badgeW = sc < 0.85 ? 24 : 27;
+          const badgeH = sc < 0.85 ? 17 : 19;
+
+          const badgeX = el('g', {}, g);
+          el('rect', {
+            x: -badgeW / 2, y: -badgeH / 2, width: badgeW, height: badgeH, rx: 4,
+            fill: '#050814', stroke: colorX, 'stroke-width': 1.5
+          }, badgeX);
+          const txtX = el('text', {
+            x: 0, y: 4, fill: st.negX ? '#fecdd3' : '#a7f3d0',
+            'font-size': sc < 0.85 ? 10.5 : 12, 'font-weight': 800, 'text-anchor': 'middle'
+          }, badgeX);
+          txtX.textContent = st.labelX;
+
+          const badgeY = el('g', {}, g);
+          el('rect', {
+            x: -badgeW / 2, y: -badgeH / 2, width: badgeW, height: badgeH, rx: 4,
+            fill: '#050814', stroke: colorY, 'stroke-width': 1.5
+          }, badgeY);
+          const txtY = el('text', {
+            x: 0, y: 4, fill: st.negY ? '#fecdd3' : '#a7f3d0',
+            'font-size': sc < 0.85 ? 10.5 : 12, 'font-weight': 800, 'text-anchor': 'middle'
+          }, badgeY);
+          txtY.textContent = st.labelY;
+
+          function render() {
+            g.setAttribute('transform', `translate(${st.vx}, ${st.vy}) rotate(${st.rot}) scale(${st.mirror}, 1)`);
+            const off = sc < 0.85 ? -14 : -17;
+            badgeX.setAttribute('transform', `translate(${st.lenX / 2}, ${off}) scale(${st.mirror}, 1) rotate(${-st.rot})`);
+            badgeY.setAttribute('transform', `translate(${off - 2}, ${st.lenY / 2}) scale(${st.mirror}, 1) rotate(${-st.rot})`);
+            preTxt.setAttribute('transform', `translate(${st.lenX / 2}, ${st.lenY / 2 + 4}) scale(${st.mirror}, 1) rotate(${-st.rot})`);
+          }
+          render();
+
+          const pieceObj = { st, g, render };
+          pieceObjects.push(pieceObj);
+
+          let dragging = false;
+          let startPt = null;
+          let origVx = 0, origVy = 0;
+          let moved = 0;
+
+          g.addEventListener('pointerdown', (e) => {
+            if (st.snappedSide) return;
+            e.preventDefault();
+            if (options.onSelectPiece) options.onSelectPiece(pieceObj);
+            g.setPointerCapture(e.pointerId);
+            layerPieces.appendChild(g);
+            dragging = true;
+            startPt = svgPoint(e.clientX, e.clientY);
+            origVx = st.vx;
+            origVy = st.vy;
+            moved = 0;
+          });
+
+          g.addEventListener('pointermove', (e) => {
+            if (!dragging || st.snappedSide) return;
+            const pt = svgPoint(e.clientX, e.clientY);
+            const dx = pt.x - startPt.x;
+            const dy = pt.y - startPt.y;
+            moved = Math.hypot(dx, dy);
+            st.vx = origVx + dx;
+            st.vy = origVy + dy;
+            render();
+            if (options.onDragMove) options.onDragMove(pieceObj);
+          });
+
+          g.addEventListener('pointerup', () => {
+            if (!dragging) return;
+            dragging = false;
+            if (st.snappedSide) return;
+            if (moved < 7) {
+              st.rot = (st.rot + 90) % 360;
+              playTone('rotate');
+              render();
+            }
+            if (options.onDropPiece) options.onDropPiece(pieceObj);
+          });
+
+          g.addEventListener('dblclick', (e) => {
+            if (st.snappedSide) return;
+            e.preventDefault();
+            st.mirror *= -1;
+            playTone('rotate');
+            render();
+            if (options.onDropPiece) options.onDropPiece(pieceObj);
+          });
+
+          return pieceObj;
+        }
+
+        return { createLPiece, getArmVectors, pieceObjects };
+      }
+
+      /* ============================================================================
+         FASE 1: CASO b = c = 0 (ax² = 0 | LEI DO ANULAMENTO DO PRODUTO)
+         ============================================================================ */
+      function initBcZero() {
+        clearArena();
+        drawCosmicArena({ hasDock: false, hasBalance: true, eqX: 390 });
+
+        const challenges = [
+          { title: '1. x² = 0', eq: 'x² = 0', coeff: 1 },
+          { title: '2. 3x² = 0', eq: '3x² = 0', coeff: 3 }
+        ];
+        const cfg = challenges[subLevel.bcZero];
+
+        challenges.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.textContent = c.title;
+          if (idx === subLevel.bcZero) b.classList.add('active');
+          b.onclick = () => {
+            subLevel.bcZero = idx;
+            initBcZero();
+          };
+          subControls.appendChild(b);
+        });
+
+        let currentX = 3;
+        let normalized = (cfg.coeff === 1);
+
+        clearTranslator('b = c = 0');
+        addTranslationStep(
+          'Equação Inicial',
+          cfg.eq,
+          cfg.coeff > 1
+            ? `Temos ${cfg.coeff} quadrados de lado x cuja soma das áreas precisa zerar no prato direito.`
+            : 'Um quadrado de pré-área x · x precisa encerrar área igual a zero.'
+        );
+
+        function renderBcScene() {
+          layerTargets.innerHTML = '';
+          layerBase.innerHTML = '';
+          layerDimensions.innerHTML = '';
+
+          // Lado direito do "=": Alvo Área = 0
+          el('rect', {
+            x: 475, y: 155, width: 170, height: 130, rx: 12,
+            fill: 'rgba(15, 23, 42, 0.85)', stroke: '#475569', 'stroke-width': 2, 'stroke-dasharray': '6 5'
+          }, layerTargets);
+
+          const rTitle = el('text', {
+            x: 560, y: 196, fill: '#94a3b8', 'font-size': 12, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerTargets);
+          rTitle.textContent = 'ALVO DE EQUILÍBRIO';
+
+          const rVal = el('text', {
+            x: 560, y: 238, fill: '#34d399', 'font-size': 28, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerTargets);
+          rVal.textContent = 'Área = 0';
+
+          // Lado esquerdo do "=": Pré-área em L (x · x)
+          const ox = 115, oy = 110;
+          const unitPx = 46;
+          const sidePx = currentX * unitPx;
+
+          if (!normalized) {
+            // Mostra 3 blocos empilhados visualmente até dividir por 3
+            for (let k = 2; k >= 0; k--) {
+              el('rect', {
+                x: ox + k * 14, y: oy + k * 14, width: sidePx, height: sidePx, rx: 6,
+                fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2, opacity: k === 0 ? 0.95 : 0.45
+              }, layerBase);
+            }
+            const lbl3 = el('text', {
+              x: ox + sidePx / 2, y: oy + sidePx / 2 + 6,
+              fill: '#fff', 'font-size': 20, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerBase);
+            lbl3.textContent = `3x² = ${3 * currentX * currentX}`;
+            missionText.innerHTML = '<strong>Passo 1 (Normalizar a = 3):</strong> Clique em <strong>Dividir por 3</strong> para isolar um único quadrado unitário <strong>x²</strong>.';
+            return;
+          }
+
+          if (currentX > 0) {
+            // Desenha quadrado ativo de lado currentX e pré-área em L
+            el('rect', {
+              x: ox, y: oy, width: sidePx, height: sidePx, rx: 6,
+              fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2
+            }, layerBase);
+
+            // Hastes do L em destaque
+            el('line', {
+              x1: ox, y1: oy, x2: ox + sidePx, y2: oy,
+              stroke: '#34d399', 'stroke-width': 7, 'stroke-linecap': 'round'
+            }, layerBase);
+            el('line', {
+              x1: ox, y1: oy, x2: ox, y2: oy + sidePx,
+              stroke: '#34d399', 'stroke-width': 7, 'stroke-linecap': 'round'
+            }, layerBase);
+            el('circle', { cx: ox, cy: oy, r: 6, fill: '#fbbf24', stroke: '#050814', 'stroke-width': 2 }, layerBase);
+
+            const areaTxt = el('text', {
+              x: ox + sidePx / 2, y: oy + sidePx / 2 + 6,
+              fill: '#ffffff', 'font-size': currentX === 1 ? 14 : 18, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerBase);
+            areaTxt.textContent = `Área = ${currentX * currentX}`;
+
+            drawDimension(ox, oy, ox + sidePx, oy, `x = ${currentX}`, '#34d399', -16, false);
+            drawDimension(ox, oy, ox, oy + sidePx, `x = ${currentX}`, '#34d399', -34, true);
+
+            // Barra de desequilíbrio
+            const warn = el('text', {
+              x: 205, y: 345, fill: '#fbbf24', 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerDimensions);
+            warn.textContent = `⚠️ Desequilíbrio: ${currentX * currentX} ≠ 0 (Reduza a haste x até 0)`;
+
+            missionText.innerHTML = `<strong>Teste de Haste (x = ${currentX}):</strong> A área vale <strong>${currentX * currentX} ≠ 0</strong>. Reduza <strong>x</strong> nos botões até colapsar o quadrado!`;
+          } else {
+            // Colapso total: x = 0!
+            el('circle', {
+              cx: ox + 75, cy: oy + 75, r: 16,
+              fill: 'rgba(52, 211, 153, 0.25)', stroke: '#34d399', 'stroke-width': 3, filter: 'url(#glowNeon)'
+            }, layerBase);
+            el('circle', { cx: ox + 75, cy: oy + 75, r: 5, fill: '#fbbf24' }, layerBase);
+
+            const zeroLbl = el('text', {
+              x: ox + 75, y: oy + 112, fill: '#34d399', 'font-size': 15, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerBase);
+            zeroLbl.textContent = 'Ponto Colapsado: 0 · 0 = 0';
+
+            const eqOk = el('text', {
+              x: 390, y: 345, fill: '#34d399', 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerDimensions);
+            eqOk.textContent = '✅ Equilíbrio Atingido: 0 = 0';
+
+            missionText.innerHTML = '<strong>Colapso Concluído!</strong> Para <strong>x · x = 0</strong>, a haste geradora tem de ser <strong>x = 0</strong> (raiz dupla).';
+            showSolution('x₁ = x₂ = 0  •  S = {0}');
+          }
+        }
+
+        function updateTestButtons() {
+          // Remove botões antigos de ação mantendo os botões de sub-desafio
+          while (subControls.children.length > challenges.length) {
+            subControls.removeChild(subControls.lastChild);
+          }
+
+          if (!normalized) {
+            const btnDiv = document.createElement('button');
+            btnDiv.className = 'gold-btn';
+            btnDiv.textContent = '➗ Dividir por a = 3';
+            btnDiv.onclick = () => {
+              normalized = true;
+              playTone('laser');
+              addTranslationStep(
+                'Passo 1 • Normalização',
+                '3x² = 0  ⇒  x² = 0',
+                'Dividindo os dois membros por 3, isolamos a pré-área unitária x².'
+              );
+              updateTestButtons();
+              renderBcScene();
+            };
+            subControls.appendChild(btnDiv);
+            return;
+          }
+
+          [3, 2, 1, 0].forEach(val => {
+            const btn = document.createElement('button');
+            btn.className = val === 0 ? 'gold-btn' : (val === currentX ? 'active' : '');
+            btn.textContent = val === 0 ? '⚡ Colapsar para x = 0' : `Testar x = ${val}`;
+            btn.onclick = () => {
+              currentX = val;
+              if (val > 0) {
+                playTone('rotate');
+                addTranslationStep(
+                  `Teste Haste x = ${val}`,
+                  `${val} · ${val} = ${val * val} ≠ 0`,
+                  `Com haste positiva (${val}), o quadrado gera área ${val * val} e não zera o prato direito.`,
+                  true
+                );
+              } else {
+                playTone('win');
+                addTranslationStep(
+                  'Passo 2 • Pré-Área em L (1D)',
+                  'x · x = 0',
+                  'Abrimos a área x² no produto de duas hastes geradoras iguais: x e x.'
+                );
+                addTranslationStep(
+                  'Passo 3 • Lei do Anulamento',
+                  'A · B = 0  ⇔  A = 0 ou B = 0',
+                  'Um retângulo só tem área zero se pelo menos um de seus lados medir zero.'
+                );
+                addTranslationStep(
+                  'Solução Final (Raiz Dupla)',
+                  'x = 0  ⇒  S = {0}',
+                  'As duas hastes colapsam juntas em x₁ = 0 e x₂ = 0.'
+                );
+              }
+              updateTestButtons();
+              renderBcScene();
+            };
+            subControls.appendChild(btn);
+          });
+        }
+
+        updateTestButtons();
+        renderBcScene();
+      }
+
+      /* ============================================================================
+         FASE 2: CASO c = 0 (ax² + bx = 0 | EVIDÊNCIA L → T)
+         ============================================================================ */
+      function initCZero() {
+        clearArena();
+        drawCosmicArena({ hasDock: true, hasBalance: true, eqX: 438 });
+
+        const challenges = [
+          {
+            title: '1. x² + 3x = 0',
+            eq: 'x² + 3x = 0',
+            factored: 'x(x + 3) = 0',
+            commonLabel: 'x',
+            commonLen: 124,
+            arm1Label: 'x',
+            arm1Len: 124,
+            pre1: 'Pré: x · x',
+            icon1: 'x²',
+            arm2Label: '3',
+            arm2Len: 76,
+            pre2: 'Pré: x · 3',
+            icon2: '3x',
+            isNeg2: false,
+            topFactorText: 'x + 3',
+            root2Eq: 'x + 3 = 0  ⇒  x₂ = −3',
+            solSet: 'S = {−3, 0}'
+          },
+          {
+            title: '2. x² − 4x = 0',
+            eq: 'x² − 4x = 0',
+            factored: 'x(x − 4) = 0',
+            commonLabel: 'x',
+            commonLen: 124,
+            arm1Label: 'x',
+            arm1Len: 124,
+            pre1: 'Pré: x · x',
+            icon1: 'x²',
+            arm2Label: '−4',
+            arm2Len: 84,
+            pre2: 'Pré: x · (−4)',
+            icon2: '−4x',
+            isNeg2: true,
+            topFactorText: 'x − 4',
+            root2Eq: 'x − 4 = 0  ⇒  x₂ = 4',
+            solSet: 'S = {0, 4}'
+          }
+        ];
+
+        const cfg = challenges[subLevel.cZero];
+        let activePieceObj = null;
+
+        challenges.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.textContent = c.title;
+          if (idx === subLevel.cZero) b.classList.add('active');
+          b.onclick = () => {
+            subLevel.cZero = idx;
+            initCZero();
+          };
+          subControls.appendChild(b);
+        });
+
+        const btnMirror = document.createElement('button');
+        btnMirror.className = 'action-btn';
+        btnMirror.textContent = '⇄ Espelhar L';
+        btnMirror.onclick = () => {
+          if (!activePieceObj || activePieceObj.st.snappedSide) {
+            const free = engine.pieceObjects.find(p => !p.st.snappedSide);
+            if (free) activePieceObj = free;
+          }
+          if (activePieceObj && !activePieceObj.st.snappedSide) {
+            activePieceObj.st.mirror *= -1;
+            playTone('rotate');
+            activePieceObj.render();
+            evaluateTSnap(activePieceObj);
+          }
+        };
+        subControls.appendChild(btnMirror);
+
+        clearTranslator('c = 0 • Evidência');
+        addTranslationStep(
+          'Equação Incompleta (c = 0)',
+          cfg.eq,
+          `Ambos os termos contêm o fator comum "${cfg.commonLabel}". Vamos unir as pré-áreas em "L" formando um "T".`
+        );
+
+        missionText.innerHTML = `<strong>Etapa 1 (${cfg.eq}):</strong> Gire/espelhe e arraste as duas pré-áreas em <strong>"L"</strong> até o vértice formando o <strong>"T"</strong>!`;
+
+        // Prato direito: = 0
+        el('rect', {
+          x: 462, y: 165, width: 76, height: 110, rx: 10,
+          fill: 'rgba(15, 23, 42, 0.85)', stroke: '#34d399', 'stroke-width': 1.8
+        }, layerTargets);
+        const rZero = el('text', {
+          x: 500, y: 230, fill: '#34d399', 'font-size': 30, 'font-weight': 800, 'text-anchor': 'middle'
+        }, layerTargets);
+        rZero.textContent = '0';
+
+        // Vértice do T no 1º membro
+        const tx = 225, ty = 152;
+        const vertexRing = el('circle', {
+          cx: tx, cy: ty, r: 10,
+          fill: 'rgba(52, 211, 153, 0.16)', stroke: '#34d399', 'stroke-width': 1.8, 'stroke-dasharray': '3 3'
+        }, layerTargets);
+        const gTxt = el('text', {
+          x: tx, y: ty - 16, fill: '#64748b', 'font-size': 10, 'font-weight': 700, 'text-anchor': 'middle'
+        }, layerTargets);
+        gTxt.textContent = 'VÉRTICE DO "T"';
+
+        function checkAlignment(st) {
+          const dist = Math.hypot(st.vx - tx, st.vy - ty);
+          if (dist > 68) return null;
+          const arms = engine.getArmVectors(st);
+          const downCommon = arms.find(a => a.label === cfg.commonLabel && a.dx === 0 && a.dy === 1);
+          if (!downCommon) return { error: 'noDownCommon' };
+          const otherArm = arms.find(a => a !== downCommon);
+          const side = otherArm.dx === -1 ? 'left' : (otherArm.dx === 1 ? 'right' : null);
+          if (!side) return null;
+          const occupied = engine.pieceObjects.some(p => p.st !== st && p.st.snappedSide === side);
+          if (occupied) return { error: 'occupied' };
+          return { side, otherArm };
+        }
+
+        function evaluateTSnap(pieceObj) {
+          const { st, g, render } = pieceObj;
+          vertexRing.setAttribute('r', '10');
+          vertexRing.setAttribute('fill', 'rgba(52, 211, 153, 0.16)');
+
+          const res = checkAlignment(st);
+          if (!res) return;
+
+          if (res.error === 'noDownCommon') {
+            missionText.innerHTML = `<strong>Dica:</strong> Gire o <strong>"L"</strong> para que o segmento comum <strong>${cfg.commonLabel}</strong> aponte para baixo no tronco do <strong>"T"</strong>!`;
+            return;
+          }
+          if (res.error === 'occupied') {
+            missionText.innerHTML = `<strong>Lado ocupado!</strong> Clique em <strong>⇄ Espelhar L</strong> (ou duplo clique) para abrir o lado oposto do <strong>"T"</strong>.`;
+            return;
+          }
+
+          st.vx = tx;
+          st.vy = ty;
+          st.snappedSide = res.side;
+          g.classList.remove('draggable');
+          render();
+          playTone('snap');
+
+          const leftP = engine.pieceObjects.find(p => p.st.snappedSide === 'left');
+          const rightP = engine.pieceObjects.find(p => p.st.snappedSide === 'right');
+
+          if (leftP && rightP) {
+            playTone('win');
+
+            const leftArm = engine.getArmVectors(leftP.st).find(a => a.dx === -1);
+            const rightArm = engine.getArmVectors(rightP.st).find(a => a.dx === 1);
+            const wL = leftArm ? leftArm.len : cfg.arm1Len;
+            const wR = rightArm ? rightArm.len : cfg.arm2Len;
+            const hS = cfg.commonLen;
+
+            // Materializa áreas internas sob o T
+            el('rect', {
+              x: tx - wL, y: ty, width: wL, height: hS, rx: 4,
+              fill: leftP.st.isAntiArea ? 'url(#gradAnti)' : 'url(#gradMatterA)',
+              stroke: leftP.st.isAntiArea ? '#fb7185' : '#38bdf8', 'stroke-width': 2
+            }, layerBase);
+            const ic1 = el('text', {
+              x: tx - wL / 2, y: ty + hS / 2 + 6,
+              fill: '#fff', 'font-size': 18, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerBase);
+            ic1.textContent = leftP.st.areaIcon;
+
+            el('rect', {
+              x: tx, y: ty, width: wR, height: hS, rx: 4,
+              fill: rightP.st.isAntiArea ? 'url(#gradAnti)' : 'url(#gradMatterAB)',
+              stroke: rightP.st.isAntiArea ? '#fb7185' : '#2dd4bf', 'stroke-width': 2
+            }, layerBase);
+            const ic2 = el('text', {
+              x: tx + wR / 2, y: ty + hS / 2 + 6,
+              fill: '#fff', 'font-size': 18, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerBase);
+            ic2.textContent = rightP.st.areaIcon;
+
+            addTranslationStep(
+              'Passo 1 • Fatoração em T',
+              cfg.factored,
+              `O tronco do "T" coloca "${cfg.commonLabel}" em evidência e o topo soma (${cfg.topFactorText}).`
+            );
+
+            missionText.innerHTML = `<strong>Etapa 2 (Anular Fatores):</strong> Clique nas <strong>2 etiquetas douradas do "T"</strong> (tronco e topo) para igualar cada fator a zero!`;
+
+            let trunkSolved = false;
+            let topSolved = false;
+
+            // Fator 1 clicável: Tronco x
+            const gTrunk = el('g', { class: 'clickable-factor' }, layerDimensions);
+            el('line', {
+              x1: tx, y1: ty, x2: tx, y2: ty + hS,
+              stroke: '#fbbf24', 'stroke-width': 8, 'stroke-linecap': 'round'
+            }, gTrunk);
+            el('rect', {
+              x: tx - 44, y: ty + hS + 8, width: 88, height: 24, rx: 6,
+              fill: '#050814', stroke: '#fbbf24', 'stroke-width': 1.8
+            }, gTrunk);
+            const tTrunk = el('text', {
+              x: tx, y: ty + hS + 24, fill: '#fbbf24', 'font-size': 12, 'font-weight': 800, 'text-anchor': 'middle'
+            }, gTrunk);
+            tTrunk.textContent = '1º Fator: x = 0?';
+
+            gTrunk.addEventListener('click', () => {
+              if (trunkSolved) return;
+              trunkSolved = true;
+              playTone('snap');
+              tTrunk.textContent = '✅ x₁ = 0';
+              tTrunk.setAttribute('fill', '#34d399');
+              addTranslationStep(
+                'Raiz 1 (Tronco do T)',
+                'x₁ = 0',
+                'Igualando o fator comum em evidência a zero, encontramos sempre a primeira raiz x₁ = 0.'
+              );
+              checkBothRoots();
+            });
+
+            // Fator 2 clicável: Topo (x + 3) ou (x - 4)
+            const gTop = el('g', { class: 'clickable-factor' }, layerDimensions);
+            el('line', {
+              x1: tx - wL, y1: ty, x2: tx + wR, y2: ty,
+              stroke: '#34d399', 'stroke-width': 7, 'stroke-linecap': 'round'
+            }, gTop);
+            el('rect', {
+              x: tx - wL / 2 + wR / 2 - 58, y: ty - 42, width: 116, height: 24, rx: 6,
+              fill: '#050814', stroke: '#34d399', 'stroke-width': 1.8
+            }, gTop);
+            const tTop = el('text', {
+              x: tx - wL / 2 + wR / 2, y: ty - 26, fill: '#34d399', 'font-size': 12, 'font-weight': 800, 'text-anchor': 'middle'
+            }, gTop);
+            tTop.textContent = `2º Fator: ${cfg.topFactorText} = 0?`;
+
+            gTop.addEventListener('click', () => {
+              if (topSolved) return;
+              topSolved = true;
+              playTone('snap');
+              tTop.textContent = `✅ ${cfg.root2Eq.split('⇒')[1].trim()}`;
+              tTop.setAttribute('fill', '#fde68a');
+              addTranslationStep(
+                'Raiz 2 (Travessão do T)',
+                cfg.root2Eq,
+                `Igualando o travessão (${cfg.topFactorText}) a zero e isolando x, obtemos a segunda raiz.`
+              );
+              checkBothRoots();
+            });
+
+            function checkBothRoots() {
+              if (trunkSolved && topSolved) {
+                setTimeout(() => playTone('win'), 150);
+                addTranslationStep(
+                  'Conjunto Solução',
+                  cfg.solSet,
+                  'Equação do 2º grau incompleta (c = 0) resolvida pela fusão L → T.'
+                );
+                missionText.innerHTML = `<strong>Concluído!</strong> Ambas as raízes extraídas do "T": <strong>${cfg.solSet}</strong>.`;
+                showSolution(`${cfg.factored}  ⇒  ${cfg.solSet}`);
+              }
+            }
+          }
+        }
+
+        const engine = buildLPieceEngine({
+          scaleFactor: 0.9,
+          onSelectPiece: (p) => { activePieceObj = p; },
+          onDragMove: (p) => {
+            const res = checkAlignment(p.st);
+            if (res && !res.error) {
+              vertexRing.setAttribute('r', '14');
+              vertexRing.setAttribute('fill', 'rgba(52, 211, 153, 0.45)');
+            } else {
+              vertexRing.setAttribute('r', '10');
+              vertexRing.setAttribute('fill', 'rgba(52, 211, 153, 0.16)');
+            }
+          },
+          onDropPiece: evaluateTSnap
+        });
+
+        activePieceObj = engine.createLPiece({
+          id: 'C_L1',
+          vx: 690, vy: 155,
+          lenX: cfg.commonLen, labelX: cfg.commonLabel,
+          lenY: cfg.arm1Len, labelY: cfg.arm1Label,
+          preLabel: cfg.pre1,
+          areaIcon: cfg.icon1,
+          isAntiArea: false,
+          initialRot: 180
+        });
+
+        engine.createLPiece({
+          id: 'C_L2',
+          vx: 690, vy: 345,
+          lenX: cfg.arm2Len, labelX: cfg.arm2Label,
+          lenY: cfg.commonLen, labelY: cfg.commonLabel,
+          preLabel: cfg.pre2,
+          areaIcon: cfg.icon2,
+          isAntiArea: cfg.isNeg2,
+          initialRot: 270
+        });
+      }
+
+      /* ============================================================================
+         FASE 3: CASO b = 0 (ax² + c = 0 | BALANÇA, CORTE A LASER E ANTIMATÉRIA)
+         ============================================================================ */
+      function initBZero() {
+        clearArena();
+
+        const challenges = [
+          { title: '1. x² − 16 = 0 (Balança + e −)', mode: 'balancePos' },
+          { title: '2. x² − 9 = 0 (Corte a Laser)', mode: 'laserCut' },
+          { title: '3. x² + 9 = 0 (Antimatéria)', mode: 'antiBlock' }
+        ];
+
+        const cfg = challenges[subLevel.bZero];
+
+        challenges.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.textContent = c.title;
+          if (idx === subLevel.bZero) b.classList.add('active');
+          b.onclick = () => {
+            subLevel.bZero = idx;
+            initBZero();
+          };
+          subControls.appendChild(b);
+        });
+
+        /* ---------------- SUB-DESAFIO 3A: x² - 16 = 0 (BALANÇA DE QUADRADOS + e -) ---------------- */
+        if (cfg.mode === 'balancePos') {
+          drawCosmicArena({ hasDock: true, hasBalance: true, eqX: 280 });
+          clearTranslator('b = 0 • Balança');
+
+          addTranslationStep(
+            'Equação Incompleta (b = 0)',
+            'x² − 16 = 0  ⇒  x² = 16',
+            'Isolamos o quadrado desconhecido x² à esquerda e o bloco de Matéria 16 à direita.'
+          );
+
+          missionText.innerHTML = '<strong>Balança x² = 16:</strong> Encaixe primeiro as hastes de <strong>Matéria (+4, +4)</strong> no molde x · x e depois teste <strong>Antimatéria (−4, −4)</strong>!';
+
+          // Molde esquerdo: x · x
+          const lx = 70, ly = 135, side = 132;
+          el('rect', {
+            x: lx, y: ly, width: side, height: side, rx: 6,
+            fill: 'rgba(14, 165, 233, 0.06)', stroke: '#38bdf8', 'stroke-width': 2, 'stroke-dasharray': '6 5'
+          }, layerTargets);
+          const lHint = el('text', {
+            x: lx + side / 2, y: ly + side / 2 + 5,
+            fill: '#7dd3fc', 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerTargets);
+          lHint.textContent = 'Molde x · x';
+
+          // Bloco direito: Matéria 16 (4 x 4)
+          const rx = 345, ry = 135;
+          el('rect', {
+            x: rx, y: ry, width: side, height: side, rx: 6,
+            fill: 'url(#gradMatterB)', stroke: '#fbbf24', 'stroke-width': 2
+          }, layerBase);
+          const rLbl = el('text', {
+            x: rx + side / 2, y: ry + side / 2 + 6,
+            fill: '#fff', 'font-size': 20, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerBase);
+          rLbl.textContent = '+16 (4 × 4)';
+
+          let posDone = false;
+          let negDone = false;
+
+          function spawnRodPair(sign) {
+            layerPieces.innerHTML = '';
+            layerDimensions.innerHTML = '';
+            const isPos = sign === '+';
+            const lblStr = isPos ? '+4' : '−4';
+            const fillGrad = isPos ? 'url(#gradMatterA)' : 'url(#gradAnti)';
+            const strokeCol = isPos ? '#38bdf8' : '#fb7185';
+
+            let topFitted = false;
+            let leftFitted = false;
+
+            function checkPair() {
+              if (topFitted && leftFitted) {
+                playTone('snap');
+                layerBase.querySelectorAll('.left-fill').forEach(n => n.remove());
+                const sq = el('rect', {
+                  x: lx, y: ly, width: side, height: side, rx: 6, class: 'left-fill',
+                  fill: 'url(#gradMatterA)', stroke: '#34d399', 'stroke-width': 2.5
+                }, layerBase);
+                const sqTxt = el('text', {
+                  x: lx + side / 2, y: ly + side / 2 + 6, class: 'left-fill',
+                  fill: '#fff', 'font-size': 16, 'font-weight': 800, 'text-anchor': 'middle'
+                }, layerBase);
+                sqTxt.textContent = `(${lblStr})·(${lblStr}) = +16`;
+
+                if (isPos && !posDone) {
+                  posDone = true;
+                  addTranslationStep(
+                    '1ª Raiz • Hastes Positivas',
+                    '(+4) · (+4) = +16  ⇒  x₁ = 4',
+                    'Duas hastes de Matéria (+4) geram área +16, equilibrando a balança!'
+                  );
+                  missionText.innerHTML = '<strong>Raiz x₁ = 4 encontrada!</strong> Agora teste encaixar duas hastes de <strong>Antimatéria (−4 e −4)</strong> no mesmo molde!';
+                  setTimeout(() => spawnRodPair('-'), 650);
+                } else if (!isPos && !negDone) {
+                  negDone = true;
+                  setTimeout(() => playTone('win'), 150);
+                  addTranslationStep(
+                    '2ª Raiz • Hastes Negativas',
+                    '(−4) · (−4) = +16  ⇒  x₂ = −4',
+                    'O produto de duas cargas negativas também gera Matéria positiva (+16)!'
+                  );
+                  addTranslationStep(
+                    'Fórmula Geral (b = 0)',
+                    'x = ±√16 = ±4  ⇒  S = {−4, 4}',
+                    'Por isso toda raiz quadrada de número positivo admite dois sinais (±).'
+                  );
+                  missionText.innerHTML = '<strong>Ambas as Raízes Provadas!</strong> Tanto <strong>+4</strong> quanto <strong>−4</strong> geram área <strong>+16</strong>: <strong>S = {−4, 4}</strong>.';
+                  showSolution('x² = 16  ⇒  x = ±√16  ⇒  S = {−4, 4}');
+                }
+              }
+            }
+
+            // Haste 1 na doca (horizontal)
+            makeInteractiveRectPiece({
+              id: 'rod1', x: 586, y: 110, w: side, h: 24,
+              fill: fillGrad, stroke: strokeCol, label: lblStr,
+              onDrop: (st, g, r) => {
+                if (!topFitted && st.w === side && st.h === 24 && Math.hypot(st.x - lx, st.y - (ly - 26)) < 52) {
+                  st.x = lx; st.y = ly - 26; st.locked = true; g.classList.remove('draggable'); r();
+                  topFitted = true; playTone('snap'); checkPair();
+                } else if (!leftFitted && st.w === 24 && st.h === side && Math.hypot(st.x - (lx - 26), st.y - ly) < 52) {
+                  st.x = lx - 26; st.y = ly; st.locked = true; g.classList.remove('draggable'); r();
+                  leftFitted = true; playTone('snap'); checkPair();
+                }
+              }
+            });
+
+            // Haste 2 na doca (vertical)
+            makeInteractiveRectPiece({
+              id: 'rod2', x: 640, y: 185, w: 24, h: side,
+              fill: fillGrad, stroke: strokeCol, label: lblStr,
+              onDrop: (st, g, r) => {
+                if (!topFitted && st.w === side && st.h === 24 && Math.hypot(st.x - lx, st.y - (ly - 26)) < 52) {
+                  st.x = lx; st.y = ly - 26; st.locked = true; g.classList.remove('draggable'); r();
+                  topFitted = true; playTone('snap'); checkPair();
+                } else if (!leftFitted && st.w === 24 && st.h === side && Math.hypot(st.x - (lx - 26), st.y - ly) < 52) {
+                  st.x = lx - 26; st.y = ly; st.locked = true; g.classList.remove('draggable'); r();
+                  leftFitted = true; playTone('snap'); checkPair();
+                }
+              }
+            });
+          }
+
+          spawnRodPair('+');
+        }
+
+        /* ---------------- SUB-DESAFIO 3B: x² - 9 = 0 (DIFERENÇA DE QUADRADOS + LASER) ---------------- */
+        else if (cfg.mode === 'laserCut') {
+          drawCosmicArena({ hasDock: true, hasBalance: true, eqX: 435 });
+          clearTranslator('b = 0 • Laser');
+
+          addTranslationStep(
+            'Equação Diferença de Quadrados',
+            'x² − 9 = 0  ⇒  x² − 3² = 0',
+            'Arraste a antimatéria −9 (−3²) sobre o canto de x² e corte o polígono em L.'
+          );
+
+          el('rect', {
+            x: 460, y: 165, width: 74, height: 110, rx: 10,
+            fill: 'rgba(15, 23, 42, 0.85)', stroke: '#34d399', 'stroke-width': 1.8
+          }, layerTargets);
+          const rZ = el('text', {
+            x: 497, y: 230, fill: '#34d399', 'font-size': 30, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerTargets);
+          rZ.textContent = '0';
+
+          const a = 156, b = 52, rem = a - b;
+          const ox = 125, oy = 135;
+
+          const baseFull = el('rect', {
+            x: ox, y: oy, width: a, height: a, rx: 6,
+            fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2
+          }, layerBase);
+          const baseLbl = el('text', {
+            x: ox + a / 2, y: oy + a / 2 + 6,
+            fill: '#fff', 'font-size': 20, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerBase);
+          baseLbl.textContent = 'x²';
+
+          const cornerGuide = el('rect', {
+            x: ox + rem, y: oy + rem, width: b, height: b, rx: 4,
+            fill: 'none', stroke: '#f43f5e', 'stroke-width': 2, 'stroke-dasharray': '5 4'
+          }, layerTargets);
+
+          missionText.innerHTML = '<strong>Etapa 1 (x² − 9 = 0):</strong> Arraste <strong>−9 (−3²)</strong> para o canto inferior direito de <strong>x²</strong>.';
+
+          makeInteractiveRectPiece({
+            id: 'anti9', x: 626, y: 165, w: b, h: b,
+            fill: 'url(#gradAnti)', stroke: '#fb7185', label: '−3²',
+            onDrop: (st, g) => {
+              if (Math.hypot(st.x - (ox + rem), st.y - (oy + rem)) < 52) {
+                playTone('annihilate');
+                g.remove(); cornerGuide.remove(); baseFull.remove(); baseLbl.remove();
+
+                const pathD = `M ${ox} ${oy} H ${ox + a} V ${oy + rem} H ${ox + rem} V ${oy + a} H ${ox} Z`;
+                el('path', { d: pathD, fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2 }, layerBase);
+
+                const btnCut = document.createElement('button');
+                btnCut.className = 'gold-btn';
+                btnCut.textContent = '✂️ Corte a Laser Vertical';
+                btnCut.onclick = () => {
+                  playTone('laser');
+                  btnCut.remove();
+                  layerBase.innerHTML = '';
+                  layerTargets.innerHTML = '';
+
+                  el('rect', {
+                    x: 460, y: 165, width: 74, height: 110, rx: 10,
+                    fill: 'rgba(15, 23, 42, 0.85)', stroke: '#34d399', 'stroke-width': 1.8
+                  }, layerTargets);
+                  const rZ2 = el('text', {
+                    x: 497, y: 230, fill: '#34d399', 'font-size': 30, 'font-weight': 800, 'text-anchor': 'middle'
+                  }, layerTargets);
+                  rZ2.textContent = '0';
+
+                  el('rect', {
+                    x: ox, y: oy, width: rem, height: a, rx: 6,
+                    fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2
+                  }, layerBase);
+                  const t1 = el('text', {
+                    x: ox + rem / 2, y: oy + a / 2 + 5,
+                    fill: '#fff', 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle'
+                  }, layerBase);
+                  t1.textContent = 'x(x − 3)';
+
+                  const targetTop = el('rect', {
+                    x: ox, y: oy - b, width: rem, height: b, rx: 6,
+                    fill: 'rgba(52, 211, 153, 0.08)', stroke: '#34d399', 'stroke-width': 2, 'stroke-dasharray': '6 4'
+                  }, layerTargets);
+
+                  missionText.innerHTML = '<strong>Etapa 2:</strong> Toque na tira <strong>3(x−3)</strong> para <strong>girar 90°</strong> e encaixe-a <strong>ACIMA</strong> do retângulo azul!';
+
+                  makeInteractiveRectPiece({
+                    id: 'strip3', x: ox + rem + 24, y: oy + 12, w: b, h: rem,
+                    fill: 'url(#gradMatterAB)', stroke: '#34d399', label: '3(x−3)',
+                    onDrop: (s2, g2, r2) => {
+                      if (s2.w === rem && s2.h === b && Math.hypot(s2.x - ox, s2.y - (oy - b)) < 55) {
+                        s2.x = ox; s2.y = oy - b; s2.locked = true; g2.classList.remove('draggable');
+                        targetTop.remove(); r2(); playTone('snap');
+
+                        addTranslationStep(
+                          'Fatoração Concluída',
+                          '(x + 3)(x − 3) = 0',
+                          'O polígono virou um retângulo de base (x − 3) e altura (x + 3). Clique nos fatores!'
+                        );
+
+                        missionText.innerHTML = '<strong>Etapa 3:</strong> Clique nos dois fatores externos <strong>(x − 3)</strong> e <strong>(x + 3)</strong> para extrair as raízes!';
+
+                        let f1Done = false, f2Done = false;
+
+                        const gF1 = el('g', { class: 'clickable-factor' }, layerDimensions);
+                        el('rect', { x: ox, y: oy + a + 10, width: rem, height: 24, rx: 6, fill: '#050814', stroke: '#fbbf24', 'stroke-width': 1.8 }, gF1);
+                        const tF1 = el('text', { x: ox + rem / 2, y: oy + a + 26, fill: '#fbbf24', 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle' }, gF1);
+                        tF1.textContent = 'x − 3 = 0?';
+                        gF1.addEventListener('click', () => {
+                          if (f1Done) return;
+                          f1Done = true; playTone('snap');
+                          tF1.textContent = '✅ x₁ = 3'; tF1.setAttribute('fill', '#34d399');
+                          addTranslationStep('Raiz 1', 'x − 3 = 0  ⇒  x₁ = 3', 'Zerando a base (x − 3).');
+                          if (f1Done && f2Done) finishLaser();
+                        });
+
+                        const gF2 = el('g', { class: 'clickable-factor' }, layerDimensions);
+                        el('rect', { x: ox - 92, y: oy + 40, width: 84, height: 24, rx: 6, fill: '#050814', stroke: '#34d399', 'stroke-width': 1.8 }, gF2);
+                        const tF2 = el('text', { x: ox - 50, y: oy + 56, fill: '#34d399', 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle' }, gF2);
+                        tF2.textContent = 'x + 3 = 0?';
+                        gF2.addEventListener('click', () => {
+                          if (f2Done) return;
+                          f2Done = true; playTone('snap');
+                          tF2.textContent = '✅ x₂ = −3'; tF2.setAttribute('fill', '#fde68a');
+                          addTranslationStep('Raiz 2', 'x + 3 = 0  ⇒  x₂ = −3', 'Zerando a altura (x + 3).');
+                          if (f1Done && f2Done) finishLaser();
+                        });
+
+                        function finishLaser() {
+                          setTimeout(() => playTone('win'), 150);
+                          addTranslationStep('Conjunto Solução', 'S = {−3, 3}', 'Duas raízes reais simétricas.');
+                          missionText.innerHTML = '<strong>Concluído!</strong> Raízes extraídas pela diferença de quadrados: <strong>S = {−3, 3}</strong>.';
+                          showSolution('x² − 9 = 0  ⇒  (x + 3)(x − 3) = 0  ⇒  S = {−3, 3}');
+                        }
+                      }
+                    }
+                  });
+                };
+                subControls.appendChild(btnCut);
+                missionText.innerHTML = '<strong>Canto −3² aniquilado!</strong> Acione o <strong>✂️ Corte a Laser Vertical</strong>.';
+              }
+            }
+          });
+        }
+
+        /* ---------------- SUB-DESAFIO 3C: x² + 9 = 0 (BLOQUEIO POR ANTIMATÉRIA) ---------------- */
+        else {
+          drawCosmicArena({ hasDock: false, hasBalance: true, eqX: 380 });
+          clearTranslator('b = 0 • Bloqueio ℝ');
+
+          addTranslationStep(
+            'Equação com c > 0',
+            'x² + 9 = 0  ⇒  x² = −9',
+            'Ao passar +9 para o 2º membro, ele vira uma placa vermelha de Antimatéria (−9).'
+          );
+
+          const lx = 115, ly = 140, side = 135;
+          el('rect', {
+            x: lx, y: ly, width: side, height: side, rx: 6,
+            fill: 'rgba(14, 165, 233, 0.06)', stroke: '#38bdf8', 'stroke-width': 2, 'stroke-dasharray': '6 5'
+          }, layerTargets);
+          const lTxt = el('text', {
+            x: lx + side / 2, y: ly + side / 2 + 5,
+            fill: '#7dd3fc', 'font-size': 15, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerTargets);
+          lTxt.textContent = 'Molde x · x';
+
+          // Prato direito: Antimatéria -9
+          const rx = 465, ry = 140;
+          el('rect', {
+            x: rx, y: ry, width: side, height: side, rx: 6, class: 'vacuum-blink',
+            fill: 'url(#gradAnti)', stroke: '#fda4af', 'stroke-width': 2.5
+          }, layerBase);
+          const rTxt = el('text', {
+            x: rx + side / 2, y: ry + side / 2 + 6,
+            fill: '#ffe4e6', 'font-size': 18, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerBase);
+          rTxt.textContent = 'Antimatéria −9';
+
+          missionText.innerHTML = '<strong>Bloqueio em ℝ (x² = −9):</strong> Teste os botões de hastes <strong>(+3, +3)</strong> e <strong>(−3, −3)</strong> para tentar gerar área negativa!';
+
+          let testedPos = false, testedNeg = false;
+
+          function testRod(sign) {
+            layerDimensions.innerHTML = '';
+            const isPos = sign === '+';
+            const lbl = isPos ? '+3' : '−3';
+            const col = isPos ? '#38bdf8' : '#f43f5e';
+
+            el('rect', {
+              x: lx, y: ly, width: side, height: side, rx: 6,
+              fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2
+            }, layerDimensions);
+            const resTxt = el('text', {
+              x: lx + side / 2, y: ly + side / 2 + 6,
+              fill: '#fff', 'font-size': 15, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerDimensions);
+            resTxt.textContent = `(${lbl})·(${lbl}) = +9 ≠ −9`;
+
+            drawDimension(lx, ly, lx + side, ly, lbl, col, -15, false);
+            drawDimension(lx, ly, lx, ly + side, lbl, col, -30, true);
+
+            playTone('annihilate');
+
+            if (isPos && !testedPos) {
+              testedPos = true;
+              addTranslationStep(
+                'Teste com Hastes Positivas',
+                '(+3) · (+3) = +9  (Matéria)',
+                'Matéria × Matéria = Matéria (+9). Nunca gera Antimatéria (−9)!',
+                true
+              );
+            } else if (!isPos && !testedNeg) {
+              testedNeg = true;
+              addTranslationStep(
+                'Teste com Hastes Negativas',
+                '(−3) · (−3) = +9  (Matéria)',
+                'Antimatéria × Antimatéria = Matéria (+9)! Nenhuma haste real ao quadrado dá negativo.',
+                true
+              );
+            }
+
+            if (testedPos && testedNeg) {
+              addTranslationStep(
+                'Conclusão nos Números Reais',
+                '∄ x ∈ ℝ  ⇒  S = ∅',
+                'Como x² ≥ 0 para todo x real, x² = −9 não possui solução real.'
+              );
+              missionText.innerHTML = '<strong>Impossível em ℝ!</strong> Nenhum par de hastes reais idênticas gera Antimatéria (−9): <strong>S = ∅</strong>.';
+              showSolution('x² = −9  ⇒  ∄ x ∈ ℝ  ⇒  S = ∅');
+            }
+          }
+
+          const btnP = document.createElement('button');
+          btnP.className = 'action-btn';
+          btnP.textContent = 'Testar Hastes (+3, +3)';
+          btnP.onclick = () => testRod('+');
+
+          const btnN = document.createElement('button');
+          btnN.className = 'gold-btn';
+          btnN.textContent = 'Testar Hastes (−3, −3)';
+          btnN.onclick = () => testRod('-');
+
+          subControls.appendChild(btnP);
+          subControls.appendChild(btnN);
+        }
+      }
+
+      /* ============================================================================
+         FASE 4: SOMA E PRODUTO VIA AGRUPAMENTO NA CRUZETA (x² + Sx + P = 0)
+         ============================================================================ */
+      function initSumProd() {
+        clearArena();
+        drawCosmicArena({ hasDock: true, hasBalance: true, eqX: 465 });
+
+        const challenges = [
+          {
+            title: '1. x² + 5x + 6 = 0',
+            eq: 'x² + 5x + 6 = 0',
+            splitBtn: '⚡ Cindir 5x → 3x + 2x  (e 6 = 2·3)',
+            splitEq: 'x² + 3x + 2x + 2·3 = 0',
+            factored: '(x + 2)(x + 3) = 0',
+            t1Trunk: { label: 'x', len: 102 },
+            t1Left:  { label: 'x', len: 102, pre: 'Pré: x·x', icon: 'x²', anti: false },
+            t1Right: { label: '3', len: 74,  pre: 'Pré: x·3', icon: '3x', anti: false },
+            t2Trunk: { label: '2', len: 64 },
+            t2Left:  { label: 'x', len: 102, pre: 'Pré: 2·x', icon: '2x', anti: false },
+            t2Right: { label: '3', len: 74,  pre: 'Pré: 2·3', icon: '+6', anti: false },
+            topFactor: 'x + 3',
+            sideFactor: 'x + 2',
+            root1Eq: 'x + 2 = 0  ⇒  x₁ = −2',
+            root2Eq: 'x + 3 = 0  ⇒  x₂ = −3',
+            spSummary: 'S = x₁ + x₂ = −5 (−b/a)  |  P = x₁ · x₂ = +6 (c/a)',
+            solSet: 'S = {−3, −2}'
+          },
+          {
+            title: '2. x² − 5x + 6 = 0',
+            eq: 'x² − 5x + 6 = 0',
+            splitBtn: '⚡ Cindir −5x → −3x − 2x  (e 6 = (−2)(−3))',
+            splitEq: 'x² − 3x − 2x + (−2)(−3) = 0',
+            factored: '(x − 2)(x − 3) = 0',
+            t1Trunk: { label: 'x',  len: 102 },
+            t1Left:  { label: 'x',  len: 102, pre: 'Pré: x·x',      icon: 'x²',  anti: false },
+            t1Right: { label: '−3', len: 74,  pre: 'Pré: x·(−3)',   icon: '−3x', anti: true },
+            t2Trunk: { label: '−2', len: 64 },
+            t2Left:  { label: 'x',  len: 102, pre: 'Pré: (−2)·x',   icon: '−2x', anti: true },
+            t2Right: { label: '−3', len: 74,  pre: 'Pré: (−2)(−3)', icon: '+6',  anti: false },
+            topFactor: 'x − 3',
+            sideFactor: 'x − 2',
+            root1Eq: 'x − 2 = 0  ⇒  x₁ = 2',
+            root2Eq: 'x − 3 = 0  ⇒  x₂ = 3',
+            spSummary: 'S = x₁ + x₂ = +5 (−b/a)  |  P = x₁ · x₂ = +6 (c/a)',
+            solSet: 'S = {2, 3}'
+          }
+        ];
+
+        const cfg = challenges[subLevel.sumProd];
+
+        challenges.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.textContent = c.title;
+          if (idx === subLevel.sumProd) b.classList.add('active');
+          b.onclick = () => {
+            subLevel.sumProd = idx;
+            initSumProd();
+          };
+          subControls.appendChild(b);
+        });
+
+        clearTranslator('Soma e Produto');
+        addTranslationStep(
+          'Equação Completa (a = 1)',
+          cfg.eq,
+          'Buscamos dois números cujo produto fecha o canto (+6) e cuja soma compõe o termo central.'
+        );
+
+        // Prato direito: = 0
+        el('rect', {
+          x: 486, y: 165, width: 52, height: 110, rx: 8,
+          fill: 'rgba(15, 23, 42, 0.85)', stroke: '#34d399', 'stroke-width': 1.8
+        }, layerTargets);
+        const rZero = el('text', {
+          x: 512, y: 230, fill: '#34d399', 'font-size': 28, 'font-weight': 800, 'text-anchor': 'middle'
+        }, layerTargets);
+        rZero.textContent = '0';
+
+        // Cartão de Cisão do termo central
+        const cardGroup = el('g', { style: 'cursor:pointer;' }, layerTargets);
+        el('rect', {
+          x: 46, y: 132, width: 375, height: 152, rx: 12,
+          fill: 'url(#gradSplitCard)', stroke: '#38bdf8', 'stroke-width': 2, filter: 'url(#glowNeon)'
+        }, cardGroup);
+
+        const cTag = el('text', {
+          x: 233, y: 158, fill: '#38bdf8', 'font-size': 10.5, 'font-weight': 800, 'text-anchor': 'middle'
+        }, cardGroup);
+        cTag.textContent = 'ETAPA 1 • DECOMPOSIÇÃO SOMA E PRODUTO';
+
+        const cExpr = el('text', {
+          x: 233, y: 194, fill: '#ffffff', 'font-size': 22, 'font-weight': 800, 'text-anchor': 'middle'
+        }, cardGroup);
+        cExpr.textContent = cfg.eq;
+
+        el('rect', {
+          x: 72, y: 214, width: 322, height: 42, rx: 8,
+          fill: 'rgba(16, 185, 129, 0.2)', stroke: '#34d399', 'stroke-width': 1.8
+        }, cardGroup);
+        const cBtn = el('text', {
+          x: 233, y: 240, fill: '#a7f3d0', 'font-size': 12.5, 'font-weight': 800, 'text-anchor': 'middle'
+        }, cardGroup);
+        cBtn.textContent = cfg.splitBtn;
+
+        missionText.innerHTML = `<strong>Etapa 1 (${cfg.eq}):</strong> Toque no cartão central para cindir o termo do meio em <strong>4 pré-áreas em "L"</strong>.`;
+
+        cardGroup.addEventListener('click', () => {
+          playTone('laser');
+          cardGroup.remove();
+          addTranslationStep(
+            'Passo 1 • Cisão em 4 Parcelas',
+            cfg.splitEq,
+            'Decompomos o termo linear em duas parcelas para aplicar agrupamento por evidência.'
+          );
+          startStageB();
+        });
+
+        function startStageB() {
+          let activePieceObj = null;
+
+          const btnMirror = document.createElement('button');
+          btnMirror.className = 'action-btn';
+          btnMirror.textContent = '⇄ Espelhar L';
+          btnMirror.onclick = () => {
+            if (!activePieceObj || activePieceObj.st.snappedSide) {
+              const free = engine.pieceObjects.find(p => !p.st.snappedSide);
+              if (free) activePieceObj = free;
+            }
+            if (activePieceObj && !activePieceObj.st.snappedSide) {
+              activePieceObj.st.mirror *= -1;
+              playTone('rotate');
+              activePieceObj.render();
+              evaluateGroupingSnap(activePieceObj);
+            }
+          };
+          subControls.appendChild(btnMirror);
+
+          missionText.innerHTML = `<strong>Etapa 2 (Agrupamento):</strong> Monte <strong>T₁</strong> (tronco <strong>${cfg.t1Trunk.label}</strong>) e <strong>T₂</strong> (tronco <strong>${cfg.t2Trunk.label}</strong>) com o mesmo topo <strong>(${cfg.topFactor})</strong>!`;
+
+          const vertices = [
+            { id: 'T1', vx: 132, vy: 152, trunkLabel: cfg.t1Trunk.label, leftSpec: cfg.t1Left, rightSpec: cfg.t1Right, ringEl: null },
+            { id: 'T2', vx: 348, vy: 152, trunkLabel: cfg.t2Trunk.label, leftSpec: cfg.t2Left, rightSpec: cfg.t2Right, ringEl: null }
+          ];
+
+          vertices.forEach(v => {
+            v.ringEl = el('circle', {
+              cx: v.vx, cy: v.vy, r: 9.5,
+              fill: 'rgba(52, 211, 153, 0.16)', stroke: '#34d399', 'stroke-width': 1.8, 'stroke-dasharray': '3 3'
+            }, layerTargets);
+            const lbl = el('text', {
+              x: v.vx, y: v.vy - 15, fill: '#94a3b8', 'font-size': 10, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerTargets);
+            lbl.textContent = `${v.id} (${v.trunkLabel})`;
+          });
+
+          function findMatchingVertex(st) {
+            let closest = null, minDist = 68;
+            for (const v of vertices) {
+              const d = Math.hypot(st.vx - v.vx, st.vy - v.vy);
+              if (d < minDist) { minDist = d; closest = v; }
+            }
+            if (!closest) return null;
+
+            const arms = engine.getArmVectors(st);
+            const downTrunk = arms.find(a => a.label === closest.trunkLabel && a.dx === 0 && a.dy === 1);
+            if (!downTrunk) return { vertex: closest, error: 'wrongTrunk' };
+
+            const otherArm = arms.find(a => a !== downTrunk);
+            const side = otherArm.dx === -1 ? 'left' : (otherArm.dx === 1 ? 'right' : null);
+            if (!side) return null;
+
+            const expectedArm = side === 'left' ? closest.leftSpec : closest.rightSpec;
+            if (otherArm.label !== expectedArm.label) return { vertex: closest, error: 'wrongArm' };
+
+            const filled = engine.pieceObjects.some(p => p.st !== st && p.st.snappedVertexId === closest.id && p.st.snappedSide === side);
+            if (filled) return { vertex: closest, error: 'occupied' };
+
+            return { vertex: closest, side };
+          }
+
+          function evaluateGroupingSnap(pieceObj) {
+            const { st, g, render } = pieceObj;
+            vertices.forEach(v => { v.ringEl.setAttribute('r', '9.5'); v.ringEl.setAttribute('fill', 'rgba(52, 211, 153, 0.16)'); });
+            const match = findMatchingVertex(st);
+            if (!match) return;
+
+            if (match.error) {
+              missionText.innerHTML = `<strong>Ajuste o "L":</strong> Gire ou toque em <strong>⇄ Espelhar L</strong> para alinhar o tronco e a ponta de <strong>${match.vertex.id}</strong>.`;
+              return;
+            }
+
+            st.vx = match.vertex.vx;
+            st.vy = match.vertex.vy;
+            st.snappedVertexId = match.vertex.id;
+            st.snappedSide = match.side;
+            g.classList.remove('draggable');
+            render();
+            playTone('snap');
+
+            if (engine.pieceObjects.every(p => p.st.snappedSide !== null)) {
+              playTone('win');
+              addTranslationStep(
+                'Passo 2 • Dois "T"s em Evidência',
+                `${cfg.t1Trunk.label}(${cfg.topFactor}) + ${cfg.t2Trunk.label}(${cfg.topFactor}) = 0`,
+                `Os dois "T"s compartilham o travessão (${cfg.topFactor}). Pronto para fundir na Cruzeta (+)!`
+              );
+
+              const btnFuse = document.createElement('button');
+              btnFuse.className = 'gold-btn';
+              btnFuse.textContent = '⚡ Fundir Ts na Cruzeta (+)';
+              btnFuse.onclick = () => fuseIntoCruzeta();
+              subControls.appendChild(btnFuse);
+              missionText.innerHTML = '<strong>Dois "T"s montados!</strong> Clique em <strong>⚡ Fundir Ts na Cruzeta (+)</strong> para fechar o retângulo!';
+            }
+          }
+
+          function fuseIntoCruzeta() {
+            playTone('win');
+            subControls.innerHTML = '';
+            layerTargets.innerHTML = '';
+            layerBase.innerHTML = '';
+            layerPieces.innerHTML = '';
+            layerDimensions.innerHTML = '';
+
+            challenges.forEach((c, idx) => {
+              const b = document.createElement('button');
+              b.textContent = c.title;
+              if (idx === subLevel.sumProd) b.classList.add('active');
+              b.onclick = () => { subLevel.sumProd = idx; initSumProd(); };
+              subControls.appendChild(b);
+            });
+
+            el('rect', {
+              x: 486, y: 165, width: 52, height: 110, rx: 8,
+              fill: 'rgba(15, 23, 42, 0.85)', stroke: '#34d399', 'stroke-width': 1.8
+            }, layerTargets);
+            const rZ = el('text', {
+              x: 512, y: 230, fill: '#34d399', 'font-size': 28, 'font-weight': 800, 'text-anchor': 'middle'
+            }, layerTargets);
+            rZ.textContent = '0';
+
+            const wL = cfg.t1Left.len, wR = cfg.t1Right.len;
+            const hT = cfg.t1Trunk.len, hB = cfg.t2Trunk.len;
+            const cx = 165 + wL, cy = 115 + hT;
+
+            const cells = [
+              { x: cx - wL, y: cy - hT, w: wL, h: hT, spec: cfg.t1Left,  grad: 'url(#gradMatterA)', stroke: '#38bdf8' },
+              { x: cx,      y: cy - hT, w: wR, h: hT, spec: cfg.t1Right, grad: cfg.t1Right.anti ? 'url(#gradAnti)' : 'url(#gradMatterAB)', stroke: cfg.t1Right.anti ? '#fb7185' : '#2dd4bf' },
+              { x: cx - wL, y: cy,      w: wL, h: hB, spec: cfg.t2Left,  grad: cfg.t2Left.anti  ? 'url(#gradAnti)' : 'url(#gradMatterAB)', stroke: cfg.t2Left.anti  ? '#fb7185' : '#2dd4bf' },
+              { x: cx,      y: cy,      w: wR, h: hB, spec: cfg.t2Right, grad: 'url(#gradMatterB)', stroke: '#fbbf24' }
+            ];
+
+            cells.forEach(cell => {
+              el('rect', { x: cell.x, y: cell.y, width: cell.w, height: cell.h, rx: 4, fill: cell.grad, stroke: cell.stroke, 'stroke-width': 2 }, layerBase);
+              const t = el('text', { x: cell.x + cell.w / 2, y: cell.y + cell.h / 2 + 5, fill: '#fff', 'font-size': 16, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+              t.textContent = cell.spec.icon;
+            });
+
+            el('line', { x1: cx - wL - 6, y1: cy, x2: cx + wR + 6, y2: cy, stroke: '#fbbf24', 'stroke-width': 4 }, layerDimensions);
+            el('line', { x1: cx, y1: cy - hT - 6, x2: cx, y2: cy + hB + 6, stroke: '#fbbf24', 'stroke-width': 4 }, layerDimensions);
+
+            addTranslationStep(
+              'Passo 3 • Forma Fatorada',
+              cfg.factored,
+              'Os fatores externos da Cruzeta multiplicam-se dando zero. Clique em cada fator para inverter o sinal e achar as raízes!'
+            );
+
+            missionText.innerHTML = `<strong>Etapa 3 (Inversão de Sinal):</strong> Clique nos fatores externos <strong>(${cfg.sideFactor})</strong> e <strong>(${cfg.topFactor})</strong> para achar as raízes!`;
+
+            let r1Done = false, r2Done = false;
+
+            const gSide = el('g', { class: 'clickable-factor' }, layerDimensions);
+            el('rect', { x: cx - wL - 102, y: cy - 12, width: 94, height: 24, rx: 6, fill: '#050814', stroke: '#38bdf8', 'stroke-width': 1.8 }, gSide);
+            const tSide = el('text', { x: cx - wL - 55, y: cy + 4, fill: '#38bdf8', 'font-size': 11, 'font-weight': 800, 'text-anchor': 'middle' }, gSide);
+            tSide.textContent = `${cfg.sideFactor} = 0?`;
+            gSide.addEventListener('click', () => {
+              if (r1Done) return;
+              r1Done = true; playTone('snap');
+              tSide.textContent = `✅ ${cfg.root1Eq.split('⇒')[1].trim()}`;
+              tSide.setAttribute('fill', '#34d399');
+              addTranslationStep('Raiz 1 (Eixo Vertical)', cfg.root1Eq, 'Ao passar o número para o outro lado do "=", o sinal inverte!');
+              if (r1Done && r2Done) finishSP();
+            });
+
+            const gTop = el('g', { class: 'clickable-factor' }, layerDimensions);
+            el('rect', { x: cx - 50, y: cy - hT - 34, width: 100, height: 24, rx: 6, fill: '#050814', stroke: '#34d399', 'stroke-width': 1.8 }, gTop);
+            const tTop = el('text', { x: cx, y: cy - hT - 18, fill: '#34d399', 'font-size': 11, 'font-weight': 800, 'text-anchor': 'middle' }, gTop);
+            tTop.textContent = `${cfg.topFactor} = 0?`;
+            gTop.addEventListener('click', () => {
+              if (r2Done) return;
+              r2Done = true; playTone('snap');
+              tTop.textContent = `✅ ${cfg.root2Eq.split('⇒')[1].trim()}`;
+              tTop.setAttribute('fill', '#fde68a');
+              addTranslationStep('Raiz 2 (Eixo Horizontal)', cfg.root2Eq, 'O segundo fator também inverte o sinal ao igualar a zero.');
+              if (r1Done && r2Done) finishSP();
+            });
+
+            function finishSP() {
+              setTimeout(() => playTone('win'), 150);
+              addTranslationStep(
+                'Por que S = −b/a e P = c/a?',
+                `${cfg.spSummary}  ⇒  ${cfg.solSet}`,
+                'As abas somam b e multiplicam c na área, mas as raízes têm sinais opostos às abas!'
+              );
+              missionText.innerHTML = `<strong>Concluído!</strong> Soma e Produto demonstrados na Cruzeta: <strong>${cfg.solSet}</strong>.`;
+              showSolution(`${cfg.factored}  ⇒  ${cfg.solSet}`);
+            }
+          }
+
+          const engine = buildLPieceEngine({
+            scaleFactor: 0.74,
+            onSelectPiece: (p) => { activePieceObj = p; },
+            onDragMove: (p) => {
+              vertices.forEach(v => { v.ringEl.setAttribute('r', '9.5'); v.ringEl.setAttribute('fill', 'rgba(52, 211, 153, 0.16)'); });
+              const match = findMatchingVertex(p.st);
+              if (match && !match.error) {
+                match.vertex.ringEl.setAttribute('r', '13.5');
+                match.vertex.ringEl.setAttribute('fill', 'rgba(52, 211, 153, 0.45)');
+              }
+            },
+            onDropPiece: evaluateGroupingSnap
+          });
+
+          activePieceObj = engine.createLPiece({
+            id: 'SP_L1', vx: 650, vy: 120,
+            lenX: cfg.t1Trunk.len, labelX: cfg.t1Trunk.label,
+            lenY: cfg.t1Left.len, labelY: cfg.t1Left.label,
+            preLabel: cfg.t1Left.pre, areaIcon: cfg.t1Left.icon, isAntiArea: cfg.t1Left.anti, initialRot: 180
+          });
+          engine.createLPiece({
+            id: 'SP_L2', vx: 705, vy: 52,
+            lenX: cfg.t1Right.len, labelX: cfg.t1Right.label,
+            lenY: cfg.t1Trunk.len, labelY: cfg.t1Trunk.label,
+            preLabel: cfg.t1Right.pre, areaIcon: cfg.t1Right.icon, isAntiArea: cfg.t1Right.anti, initialRot: 270
+          });
+          engine.createLPiece({
+            id: 'SP_L3', vx: 650, vy: 325,
+            lenX: cfg.t2Trunk.len, labelX: cfg.t2Trunk.label,
+            lenY: cfg.t2Left.len, labelY: cfg.t2Left.label,
+            preLabel: cfg.t2Left.pre, areaIcon: cfg.t2Left.icon, isAntiArea: cfg.t2Left.anti, initialRot: 180
+          });
+          engine.createLPiece({
+            id: 'SP_L4', vx: 705, vy: 265,
+            lenX: cfg.t2Right.len, labelX: cfg.t2Right.label,
+            lenY: cfg.t2Trunk.len, labelY: cfg.t2Trunk.label,
+            preLabel: cfg.t2Right.pre, areaIcon: cfg.t2Right.icon, isAntiArea: cfg.t2Right.anti, initialRot: 270
+          });
+        }
+      }
+
+      /* ============================================================================
+         FASE 5: BHASKARA — COMPLETAMENTO DE QUADRADOS NA CRUZETA (ax² + bx + c = 0)
+         ============================================================================ */
+      function initBhaskara() {
+        clearArena();
+        drawCosmicArena({ hasDock: true, hasBalance: true, eqX: 350 });
+
+        const challenges = [
+          {
+            title: '1. x² + 4x − 5 = 0 (Δ > 0)',
+            rawEq: 'x² + 4x − 5 = 0',
+            a: 1, b: 4, c: -5,
+            normEq: 'x² + 4x − 5 = 0',
+            isoEq: 'x² + 4x = 5',
+            halfB: 2,
+            halfLabel: '2',
+            wingIcon: '2x',
+            cornerVal: 4,
+            cornerLabel: '+4',
+            rhsInitVal: 5,
+            rhsInitLabel: '+5',
+            delta: 36,
+            rhsFinalVal: 9,
+            rhsFinalLabel: '+9 = 3²',
+            completeSqEq: '(x + 2)² = 9',
+            rootExtractEq: 'x + 2 = ±√9 = ±3',
+            bhaskaraFormula: 'x = (−4 ± √36) / 2 = (−4 ± 6) / 2',
+            rootsText: 'x₁ = 1  e  x₂ = −5  ⇒  S = {−5, 1}'
+          },
+          {
+            title: '2. 2x² + 8x − 10 = 0 (a = 2)',
+            rawEq: '2x² + 8x − 10 = 0',
+            a: 2, b: 8, c: -10,
+            normEq: 'x² + 4x − 5 = 0',
+            isoEq: 'x² + 4x = 5',
+            halfB: 2,
+            halfLabel: '2',
+            wingIcon: '2x',
+            cornerVal: 4,
+            cornerLabel: '+4',
+            rhsInitVal: 5,
+            rhsInitLabel: '+5',
+            delta: 144,
+            rhsFinalVal: 9,
+            rhsFinalLabel: '+9 = 3²',
+            completeSqEq: '(x + 2)² = 9',
+            rootExtractEq: 'x + 2 = ±√9 = ±3',
+            bhaskaraFormula: 'x = (−8 ± √144) / 4 = (−8 ± 12) / 4',
+            rootsText: 'x₁ = 1  e  x₂ = −5  ⇒  S = {−5, 1}'
+          },
+          {
+            title: '3. x² + 6x + 9 = 0 (Δ = 0)',
+            rawEq: 'x² + 6x + 9 = 0',
+            a: 1, b: 6, c: 9,
+            normEq: 'x² + 6x + 9 = 0',
+            isoEq: 'x² + 6x = −9',
+            halfB: 3,
+            halfLabel: '3',
+            wingIcon: '3x',
+            cornerVal: 9,
+            cornerLabel: '+9',
+            rhsInitVal: -9,
+            rhsInitLabel: '−9',
+            delta: 0,
+            rhsFinalVal: 0,
+            rhsFinalLabel: '0 (Aniquilado)',
+            completeSqEq: '(x + 3)² = 0',
+            rootExtractEq: 'x + 3 = 0',
+            bhaskaraFormula: 'x = (−6 ± √0) / 2 = −6 / 2',
+            rootsText: 'x₁ = x₂ = −3  ⇒  S = {−3}'
+          },
+          {
+            title: '4. x² + 4x + 7 = 0 (Δ < 0)',
+            rawEq: 'x² + 4x + 7 = 0',
+            a: 1, b: 4, c: 7,
+            normEq: 'x² + 4x + 7 = 0',
+            isoEq: 'x² + 4x = −7',
+            halfB: 2,
+            halfLabel: '2',
+            wingIcon: '2x',
+            cornerVal: 4,
+            cornerLabel: '+4',
+            rhsInitVal: -7,
+            rhsInitLabel: '−7',
+            delta: -12,
+            rhsFinalVal: -3,
+            rhsFinalLabel: '−3 (Antimatéria)',
+            completeSqEq: '(x + 2)² = −3',
+            rootExtractEq: 'x + 2 = ±√(−3)  ∉ ℝ',
+            bhaskaraFormula: 'Δ = 4² − 4(1)(7) = −12 < 0',
+            rootsText: '∄ x ∈ ℝ  ⇒  S = ∅'
+          }
+        ];
+
+        const cfg = challenges[subLevel.bhaskara];
+
+        challenges.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.textContent = c.title;
+          if (idx === subLevel.bhaskara) b.classList.add('active');
+          b.onclick = () => {
+            subLevel.bhaskara = idx;
+            initBhaskara();
+          };
+          subControls.appendChild(b);
+        });
+
+        clearTranslator('Bhaskara • Cruz');
+        addTranslationStep(
+          'Equação Completa',
+          cfg.rawEq,
+          cfg.a > 1
+            ? `Coeficiente a = ${cfg.a} ≠ 1. Primeiro dividimos toda a equação por ${cfg.a} para isolar um quadrado unitário x².`
+            : 'Coeficiente a = 1 já normalizado. Vamos isolar −c no 2º membro e bipartir b na Cruzeta!'
+        );
+
+        if (cfg.a > 1) {
+          // PASSO 0: Normalização por a = 2
+          const ox = 85, oy = 125, s = 128;
+          el('rect', { x: ox + 16, y: oy + 16, width: s, height: s, rx: 6, fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2, opacity: 0.45 }, layerBase);
+          el('rect', { x: ox, y: oy, width: s, height: s, rx: 6, fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2 }, layerBase);
+          const lbl2 = el('text', { x: ox + s / 2, y: oy + s / 2 + 6, fill: '#fff', 'font-size': 17, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+          lbl2.textContent = '2x² + 8x − 10';
+
+          const r0 = el('text', { x: 450, y: 226, fill: '#34d399', 'font-size': 26, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+          r0.textContent = '0';
+
+          missionText.innerHTML = `<strong>Passo 0 (Normalizar a = ${cfg.a}):</strong> Clique em <strong>➗ Dividir por a = ${cfg.a}</strong> para obter um único quadrado unitário <strong>x²</strong>.`;
+
+          const btnNorm = document.createElement('button');
+          btnNorm.className = 'gold-btn';
+          btnNorm.textContent = `➗ Dividir por a = ${cfg.a}`;
+          btnNorm.onclick = () => {
+            playTone('laser');
+            btnNorm.remove();
+            addTranslationStep(
+              'Passo 0 • Normalização (÷ a)',
+              `${cfg.normEq}  ⇒  ${cfg.isoEq}`,
+              `Dividimos por ${cfg.a} e passamos −c/a (${cfg.rhsInitLabel}) para o 2º membro.`
+            );
+            startStep1Bipartition();
+          };
+          subControls.appendChild(btnNorm);
+        } else {
+          addTranslationStep(
+            'Passo 1 • Isolar −c/a',
+            cfg.isoEq,
+            `Passamos o termo independente para o prato direito (${cfg.rhsInitLabel}) e preparamos a bipartição de bx.`
+          );
+          startStep1Bipartition();
+        }
+
+        /* ---------------- PASSO 1: BIPARTIÇÃO DE bx NA CRUZETA ---------------- */
+        function startStep1Bipartition() {
+          layerBase.innerHTML = '';
+          layerTargets.innerHTML = '';
+          layerPieces.innerHTML = '';
+          layerDimensions.innerHTML = '';
+
+          const xLen = 122, wLen = 54;
+          const ox = 72, oy = 115;
+
+          // Bloco central x² à esquerda
+          el('rect', {
+            x: ox, y: oy, width: xLen, height: xLen, rx: 6,
+            fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2
+          }, layerBase);
+          const x2Txt = el('text', {
+            x: ox + xLen / 2, y: oy + xLen / 2 + 6,
+            fill: '#fff', 'font-size': 20, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerBase);
+          x2Txt.textContent = 'x²';
+
+          // Guias das duas metades (b/2a)x
+          const guideRight = el('rect', {
+            x: ox + xLen, y: oy, width: wLen, height: xLen, rx: 4,
+            fill: 'rgba(45, 212, 191, 0.08)', stroke: '#2dd4bf', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'
+          }, layerTargets);
+
+          const guideBottom = el('rect', {
+            x: ox, y: oy + xLen, width: xLen, height: wLen, rx: 4,
+            fill: 'rgba(45, 212, 191, 0.08)', stroke: '#2dd4bf', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'
+          }, layerTargets);
+
+          // Prato direito da balança: -c/a
+          const rhsX = 395, rhsY = 148, rhsW = 118, rhsH = 118;
+          const isRhsPos = cfg.rhsInitVal > 0;
+          el('rect', {
+            x: rhsX, y: rhsY, width: rhsW, height: rhsH, rx: 8,
+            fill: isRhsPos ? 'url(#gradMatterB)' : 'url(#gradAnti)',
+            stroke: isRhsPos ? '#fbbf24' : '#fb7185', 'stroke-width': 2
+          }, layerBase);
+          const rhsTxt = el('text', {
+            x: rhsX + rhsW / 2, y: rhsY + rhsH / 2 + 6,
+            fill: '#fff', 'font-size': 18, 'font-weight': 800, 'text-anchor': 'middle'
+          }, layerBase);
+          rhsTxt.textContent = cfg.rhsInitLabel;
+
+          let rightWingOk = false, bottomWingOk = false;
+
+          missionText.innerHTML = `<strong>Passo 1 (Bipartição de bx):</strong> Arraste as duas abas <strong>${cfg.wingIcon}</strong> para a direita e para baixo de <strong>x²</strong> na Cruzeta!`;
+
+          function handleWingDrop(st, g, r) {
+            if (!rightWingOk && st.w === wLen && st.h === xLen && Math.hypot(st.x - (ox + xLen), st.y - oy) < 55) {
+              st.x = ox + xLen; st.y = oy; st.locked = true; g.classList.remove('draggable');
+              guideRight.remove(); r(); playTone('snap'); rightWingOk = true;
+            } else if (!bottomWingOk && st.w === xLen && st.h === wLen && Math.hypot(st.x - ox, st.y - (oy + xLen)) < 55) {
+              st.x = ox; st.y = oy + xLen; st.locked = true; g.classList.remove('draggable');
+              guideBottom.remove(); r(); playTone('snap'); bottomWingOk = true;
+            }
+
+            if (rightWingOk && bottomWingOk) {
+              addTranslationStep(
+                'Passo 2 • Bipartição na Cruzeta',
+                `x² + ${cfg.wingIcon} + ${cfg.wingIcon} + [ ? ] = ${cfg.rhsInitLabel} + [ ? ]`,
+                `Partimos bx ao meio em duas abas de largura b/(2a) = ${cfg.halfLabel}, abrindo um canto vazio de área (${cfg.halfLabel})² = ${cfg.cornerVal}.`
+              );
+              startStep2CompleteCorner(ox, oy, xLen, wLen, rhsX, rhsY, rhsW, rhsH);
+            }
+          }
+
+          makeInteractiveRectPiece({
+            id: 'wing1', x: 625, y: 78, w: wLen, h: xLen,
+            fill: 'url(#gradMatterAB)', stroke: '#2dd4bf', label: cfg.wingIcon,
+            onDrop: handleWingDrop
+          });
+
+          makeInteractiveRectPiece({
+            id: 'wing2', x: 590, y: 230, w: xLen, h: wLen,
+            fill: 'url(#gradMatterAB)', stroke: '#2dd4bf', label: cfg.wingIcon,
+            onDrop: handleWingDrop
+          });
+        }
+
+        /* ---------------- PASSO 2: COMPLETAR O QUADRADO NOS DOIS PRATOS ---------------- */
+        function startStep2CompleteCorner(ox, oy, xLen, wLen, rhsX, rhsY, rhsW, rhsH) {
+          // Canto vazio pulsante na Cruzeta esquerda
+          const cornerLeft = el('rect', {
+            x: ox + xLen, y: oy + xLen, width: wLen, height: wLen, rx: 4, class: 'vacuum-blink',
+            fill: 'rgba(251, 191, 36, 0.14)', stroke: '#fbbf24', 'stroke-width': 2, 'stroke-dasharray': '4 3'
+          }, layerTargets);
+
+          // Alvo equivalente no prato direito da balança
+          const cornerRight = el('rect', {
+            x: rhsX + rhsW / 2 - wLen / 2, y: rhsY - wLen - 10, width: wLen, height: wLen, rx: 4, class: 'vacuum-blink',
+            fill: 'rgba(251, 191, 36, 0.14)', stroke: '#fbbf24', 'stroke-width': 2, 'stroke-dasharray': '4 3'
+          }, layerTargets);
+
+          let leftCornerDone = false, rightCornerDone = false;
+
+          missionText.innerHTML = `<strong>Passo 2 (Completar o Quadrado):</strong> Encaixe <strong>${cfg.cornerLabel}</strong> no canto vazio da Cruzeta E também no <strong>2º membro</strong> para manter o equilíbrio!`;
+
+          function checkBothCorners() {
+            if (leftCornerDone && rightCornerDone) {
+              playTone('annihilate');
+
+              // Cotas do quadrado perfeito esquerdo: (x + b/2a)
+              drawDimension(ox, oy, ox + xLen + wLen, oy, `x + ${cfg.halfLabel}`, '#34d399', -15, false);
+              drawDimension(ox, oy, ox, oy + xLen + wLen, `x + ${cfg.halfLabel}`, '#34d399', -36, true);
+
+              // Atualiza saldo do prato direito após confronto Matéria vs Antimatéria
+              layerBase.innerHTML = '';
+              layerPieces.innerHTML = '';
+
+              // Reconstrói visual limpo da Cruzeta completa à esquerda
+              el('rect', { x: ox, y: oy, width: xLen, height: xLen, rx: 5, fill: 'url(#gradMatterA)', stroke: '#38bdf8', 'stroke-width': 2 }, layerBase);
+              const t1 = el('text', { x: ox + xLen / 2, y: oy + xLen / 2 + 6, fill: '#fff', 'font-size': 18, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+              t1.textContent = 'x²';
+
+              el('rect', { x: ox + xLen, y: oy, width: wLen, height: xLen, rx: 5, fill: 'url(#gradMatterAB)', stroke: '#2dd4bf', 'stroke-width': 2 }, layerBase);
+              const t2 = el('text', { x: ox + xLen + wLen / 2, y: oy + xLen / 2 + 5, fill: '#fff', 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+              t2.textContent = cfg.wingIcon;
+
+              el('rect', { x: ox, y: oy + xLen, width: xLen, height: wLen, rx: 5, fill: 'url(#gradMatterAB)', stroke: '#2dd4bf', 'stroke-width': 2 }, layerBase);
+              const t3 = el('text', { x: ox + xLen / 2, y: oy + xLen + wLen / 2 + 5, fill: '#fff', 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+              t3.textContent = cfg.wingIcon;
+
+              el('rect', { x: ox + xLen, y: oy + xLen, width: wLen, height: wLen, rx: 5, fill: 'url(#gradMatterB)', stroke: '#fbbf24', 'stroke-width': 2 }, layerBase);
+              const t4 = el('text', { x: ox + xLen + wLen / 2, y: oy + xLen + wLen / 2 + 5, fill: '#fff', 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle' }, layerBase);
+              t4.textContent = cfg.cornerLabel;
+
+              // Prato direito resultante (Δ / 4a²)
+              const rhsGrad = cfg.delta > 0 ? 'url(#gradMatterB)' : (cfg.delta === 0 ? 'url(#annihilatedHatch)' : 'url(#gradAnti)');
+              const rhsStroke = cfg.delta > 0 ? '#34d399' : (cfg.delta === 0 ? '#94a3b8' : '#f43f5e');
+
+              el('rect', {
+                x: rhsX, y: rhsY, width: rhsW, height: rhsH, rx: 8,
+                fill: rhsGrad, stroke: rhsStroke, 'stroke-width': 2.5
+              }, layerBase);
+              const rSaldo = el('text', {
+                x: rhsX + rhsW / 2, y: rhsY + rhsH / 2 + 5,
+                fill: '#fff', 'font-size': 15, 'font-weight': 800, 'text-anchor': 'middle'
+              }, layerBase);
+              rSaldo.textContent = cfg.rhsFinalLabel;
+
+              const deltaBadge = el('text', {
+                x: rhsX + rhsW / 2, y: rhsY - 12,
+                fill: cfg.delta > 0 ? '#34d399' : (cfg.delta === 0 ? '#fbbf24' : '#fda4af'),
+                'font-size': 12.5, 'font-weight': 800, 'text-anchor': 'middle'
+              }, layerDimensions);
+              deltaBadge.textContent = `Discriminante Δ = ${cfg.delta}`;
+
+              addTranslationStep(
+                'Passo 3 • Quadrado Completo & Δ',
+                `${cfg.completeSqEq}   (Δ = ${cfg.delta})`,
+                cfg.delta > 0
+                  ? `Sobrou Matéria positiva (${cfg.rhsFinalLabel}) no 2º membro! Podemos extrair a raiz quadrada (±√Δ).`
+                  : cfg.delta === 0
+                  ? 'Princípio do Zero! +9 e −9 se aniquilaram exatamente (Δ = 0), gerando raiz dupla.'
+                  : 'Sobrou Antimatéria (−3) no 2º membro! Nenhum quadrado real iguala área negativa (Δ < 0).',
+                cfg.delta < 0
+              );
+
+              if (cfg.delta > 0) {
+                const btnRoot = document.createElement('button');
+                btnRoot.className = 'gold-btn';
+                btnRoot.textContent = '📐 Extrair Raiz (±√Δ) → Bhaskara';
+                btnRoot.onclick = () => {
+                  playTone('win');
+                  btnRoot.remove();
+                  addTranslationStep(
+                    'Passo 4 • Voltar de 2D para 1D',
+                    cfg.rootExtractEq,
+                    'Tirar a raiz quadrada converte a área 2D de volta na medida da haste 1D com dois sinais (±).'
+                  );
+                  addTranslationStep(
+                    'Fórmula de Bhaskara & Solução',
+                    `${cfg.bhaskaraFormula}  ⇒  ${cfg.rootsText}`,
+                    'Isolando x, reencontramos exatamente x = (−b ± √Δ) / 2a!'
+                  );
+                  missionText.innerHTML = `<strong>Dedução Concluída!</strong> Da Cruzeta à Fórmula de Bhaskara: <strong>${cfg.rootsText}</strong>.`;
+                  showSolution(cfg.rootsText);
+                };
+                subControls.appendChild(btnRoot);
+                missionText.innerHTML = '<strong>Quadrado Completo!</strong> Clique em <strong>📐 Extrair Raiz (±√Δ)</strong> para deduzir as duas raízes.';
+              } else if (cfg.delta === 0) {
+                playTone('win');
+                addTranslationStep(
+                  'Raiz Dupla (Δ = 0)',
+                  `${cfg.bhaskaraFormula}  ⇒  ${cfg.rootsText}`,
+                  'Quando Δ = 0, o ±√0 desaparece e resta apenas o eixo de simetria x = −b / 2a.'
+                );
+                missionText.innerHTML = `<strong>Aniquilação Exata (Δ = 0)!</strong> Raiz única dupla: <strong>${cfg.rootsText}</strong>.`;
+                showSolution(cfg.rootsText);
+              } else {
+                playTone('annihilate');
+                addTranslationStep(
+                  'Bloqueio em ℝ (Δ < 0)',
+                  `${cfg.bhaskaraFormula}  ⇒  ${cfg.rootsText}`,
+                  'Como Δ < 0, o saldo direito é Antimatéria pura e não há raízes reais.'
+                );
+                missionText.innerHTML = `<strong>Sobra de Antimatéria (Δ = ${cfg.delta} < 0)!</strong> Não existem raízes reais: <strong>S = ∅</strong>.`;
+                showSolution('Δ = −12 < 0  ⇒  ∄ x ∈ ℝ  ⇒  S = ∅');
+              }
+            }
+          }
+
+          // Peça 1: + (b/2a)² para o canto esquerdo da Cruzeta
+          makeInteractiveRectPiece({
+            id: 'corner_p1', x: 625, y: 110, w: wLen, h: wLen,
+            fill: 'url(#gradMatterB)', stroke: '#fbbf24', label: cfg.cornerLabel,
+            onDrop: (st, g, r) => {
+              if (!leftCornerDone && Math.hypot(st.x - (ox + xLen), st.y - (oy + xLen)) < 52) {
+                st.x = ox + xLen; st.y = oy + xLen; st.locked = true; g.classList.remove('draggable');
+                cornerLeft.remove(); r(); playTone('snap'); leftCornerDone = true; checkBothCorners();
+              } else if (!rightCornerDone && Math.hypot(st.x - (rhsX + rhsW / 2 - wLen / 2), st.y - (rhsY - wLen - 10)) < 55) {
+                st.x = rhsX + rhsW / 2 - wLen / 2; st.y = rhsY - wLen - 10; st.locked = true; g.classList.remove('draggable');
+                cornerRight.remove(); r(); playTone('snap'); rightCornerDone = true; checkBothCorners();
+              }
+            }
+          });
+
+          // Peça 2: + (b/2a)² para o prato direito da balança
+          makeInteractiveRectPiece({
+            id: 'corner_p2', x: 625, y: 225, w: wLen, h: wLen,
+            fill: 'url(#gradMatterB)', stroke: '#fbbf24', label: cfg.cornerLabel,
+            onDrop: (st, g, r) => {
+              if (!rightCornerDone && Math.hypot(st.x - (rhsX + rhsW / 2 - wLen / 2), st.y - (rhsY - wLen - 10)) < 55) {
+                st.x = rhsX + rhsW / 2 - wLen / 2; st.y = rhsY - wLen - 10; st.locked = true; g.classList.remove('draggable');
+                cornerRight.remove(); r(); playTone('snap'); rightCornerDone = true; checkBothCorners();
+              } else if (!leftCornerDone && Math.hypot(st.x - (ox + xLen), st.y - (oy + xLen)) < 52) {
+                st.x = ox + xLen; st.y = oy + xLen; st.locked = true; g.classList.remove('draggable');
+                cornerLeft.remove(); r(); playTone('snap'); leftCornerDone = true; checkBothCorners();
+              }
+            }
+          });
+        }
+      }
+
+      /* ================= NAVEGAÇÃO ENTRE AS 5 FASES ================= */
+      function loadMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        if (mode === 'bcZero') initBcZero();
+        else if (mode === 'cZero') initCZero();
+        else if (mode === 'bZero') initBZero();
+        else if (mode === 'sumProd') initSumProd();
+        else if (mode === 'bhaskara') initBhaskara();
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadMode(btn.dataset.mode));
+      });
+
+      btnReset.addEventListener('click', () => loadMode(currentMode));
+
+      // Inicia na Fase 1
+      loadMode('bcZero');
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

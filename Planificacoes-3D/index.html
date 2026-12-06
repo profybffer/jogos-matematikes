@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Planificações 3D: Poliedros de Platão e Outros Sólidos</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO
+       ========================================================================= */
+    :root {
+      --bg-desk: #efe4d2;
+      --bg-desk-2: #e3d2b8;
+      --mdf-frame: #cfbda0;
+      --panel-bg: rgba(253, 250, 245, 0.98);
+      --card-bg: #f8f2e8;
+      --card-border: #dfd1bc;
+
+      --text-main: #2a2118;
+      --text-muted: #5a4b3c;
+      --text-soft: #7c6b58;
+
+      --wine: #8c2d3b;
+      --wine-dark: #6b1f2b;
+      --wine-soft: #fcf0f2;
+      --wine-border: #e8b8c0;
+
+      --teal: #1c6b78;
+      --teal-dark: #134d58;
+      --teal-soft: #edf7f9;
+      --teal-border: #acd7e0;
+
+      --amber: #c97a16;
+      --amber-dark: #945812;
+      --amber-soft: #fff7eb;
+      --amber-border: #f0cd8b;
+
+      --emerald: #1e8754;
+      --emerald-dark: #17573d;
+      --emerald-soft: #ebf8f2;
+      --emerald-border: #8dd4b6;
+
+      --coral: #c0392b;
+      --coral-dark: #8f261b;
+      --coral-soft: #fdf0ee;
+      --coral-border: #f0aba4;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 12px 30px rgba(42, 33, 24, 0.14), 0 3px 8px rgba(42, 33, 24, 0.08);
+      --shadow-panel: 0 8px 24px rgba(42, 33, 24, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 22% 16%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL EM 100dvh (PC, PROJETOR E CELULAR)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 12px rgba(42, 33, 24, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--wine) 0%, var(--teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(140, 45, 60, 0.26);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.87rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* 3 Abas Principais */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #eee5d6;
+      border: 1px solid var(--mdf-frame);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 0.42rem 0.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2):not(.active-p3) {
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #a63748 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(140, 45, 60, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #258394 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(29, 107, 122, 0.28);
+    }
+
+    .phase-tab.active-p3 {
+      background: linear-gradient(135deg, #2b946a 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(35, 122, 87, 0.28);
+    }
+
+    /* Área Principal: Canvas 3D + Painel Lateral/Inferior */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 54%;
+      min-height: 220px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-desk);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #canvas3D {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas3D:active {
+      cursor: grabbing;
+    }
+
+    /* Selo de Status no Topo do Canvas */
+    .status-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      background: rgba(42, 33, 24, 0.90);
+      box-shadow: 0 6px 18px rgba(42, 33, 24, 0.22);
+      pointer-events: none;
+      z-index: 12;
+      max-width: 92%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .status-banner.ok { background: rgba(35, 122, 87, 0.96); }
+    .status-banner.fail { background: rgba(192, 57, 43, 0.96); }
+    .status-banner.teal { background: rgba(29, 107, 122, 0.94); }
+    .status-banner.amber { background: rgba(168, 100, 22, 0.95); }
+    .status-banner.hidden { opacity: 0; }
+
+    /* Controles Flutuantes de Câmera no Canto Inferior do Canvas */
+    .cam-toolbar {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(253, 250, 245, 0.92);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: 11px;
+      padding: 0.24rem;
+      box-shadow: 0 6px 16px rgba(42, 33, 24, 0.16);
+      z-index: 14;
+      backdrop-filter: blur(6px);
+    }
+
+    .cam-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.34rem 0.54rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-btn:hover {
+      background: #efe6d7;
+      border-color: var(--mdf-frame);
+    }
+
+    .cam-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(28, 107, 120, 0.28);
+    }
+
+    .cam-btn-transp {
+      gap: 0.3rem;
+    }
+
+    .cam-btn:active { transform: scale(0.94); }
+
+    .cam-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--mdf-frame);
+    }
+
+    /* Dica Discreta de Órbita no Canto Inferior Esquerdo */
+    .orbit-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(253, 250, 245, 0.86);
+      border: 1px solid var(--mdf-frame);
+      border-radius: 999px;
+      padding: 0.24rem 0.62rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Painel de Controles */
+    .control-panel {
+      flex: 1 1 46%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(168, 147, 118, 0.44); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.65rem 0.85rem;
+        gap: 0.6rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.48rem 0.9rem;
+      }
+
+      .brand-title { font-size: 1.02rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.81rem;
+        padding: 0.45rem 0.84rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.8rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 365px;
+        width: 365px;
+        max-height: 100%;
+        padding: 0.88rem;
+        gap: 0.6rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 390px;
+        width: 390px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.54rem;
+    }
+
+    .section-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.22rem;
+    }
+
+    /* Seletor de Sólidos */
+    .solid-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.3rem;
+    }
+
+    .solid-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .solid-btn {
+      border: 1.5px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 0.4rem 0.24rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      text-align: center;
+      line-height: 1.18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .solid-btn:hover { background: #f6efe4; border-color: #b7a180; }
+    .solid-btn.active-wine {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(140, 45, 60, 0.26);
+    }
+    .solid-btn.active-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 107, 122, 0.26);
+    }
+    .solid-btn.trap {
+      border-color: var(--coral-border);
+      background: var(--coral-soft);
+      color: var(--coral-dark);
+    }
+    .solid-btn.trap.active-coral {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(192, 57, 43, 0.28);
+    }
+
+    .solid-sub {
+      font-size: 0.61rem;
+      font-weight: 700;
+      opacity: 0.84;
+    }
+
+    /* Slider Card */
+    .slider-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.52rem 0.66rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--wine);
+    }
+
+    input[type="range"].accent-teal { accent-color: var(--teal); }
+
+    /* Botões Principais */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.56rem 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #a63748 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(140, 45, 60, 0.25);
+    }
+    .btn-wine:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #258394 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(29, 107, 122, 0.25);
+    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #2b946a 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(35, 122, 87, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #df8d30 0%, var(--amber) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(201, 123, 34, 0.25);
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--mdf-frame);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f5efe5; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.43rem 0.62rem;
+      border-radius: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #efe7d8; }
+    .toggle-row.is-on-teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-dark); }
+    .toggle-row.is-on-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-dark); }
+    .toggle-row.is-on-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald-dark); }
+
+    .switch-track {
+      width: 36px;
+      height: 19px;
+      border-radius: 999px;
+      background: #cbbba3;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-teal .switch-track { background: var(--teal); }
+    .toggle-row.is-on-amber .switch-track { background: var(--amber); }
+    .toggle-row.is-on-emerald .switch-track { background: var(--emerald); }
+
+    .switch-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-teal .switch-thumb,
+    .toggle-row.is-on-amber .switch-thumb,
+    .toggle-row.is-on-emerald .switch-thumb {
+      transform: translateX(17px);
+    }
+
+    /* Cartão Relação de Euler */
+    .euler-card {
+      background: var(--emerald-soft);
+      border: 1.6px solid var(--emerald-border);
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.36rem;
+    }
+
+    .euler-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.34rem;
+    }
+
+    .euler-cell {
+      background: #ffffff;
+      border: 1px solid var(--emerald-border);
+      border-radius: 9px;
+      padding: 0.3rem 0.2rem;
+      text-align: center;
+    }
+
+    .euler-lbl {
+      font-size: 0.63rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .euler-val {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--emerald-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .euler-eq {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 0.28rem 0.4rem;
+      border: 1px solid var(--emerald-border);
+    }
+
+    .euler-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    /* Cartões Informativos */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.7rem;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+    }
+
+    .info-card.tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+    .info-card.tone-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .info-card.tone-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+
+    .info-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge-wine { background: var(--wine-soft); color: var(--wine-dark); border: 1px solid var(--wine-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+
+    /* Botões de Resposta (Aba 3 Detetive) */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.36rem;
+    }
+
+    .quiz-btn {
+      border: 1.8px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 0.56rem 0.4rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .quiz-btn:hover:not(:disabled) {
+      background: #f6efe4;
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .quiz-btn.correct {
+      background: var(--emerald) !important;
+      border-color: var(--emerald) !important;
+      color: #ffffff !important;
+    }
+
+    .quiz-btn.wrong {
+      background: var(--coral) !important;
+      border-color: var(--coral) !important;
+      color: #ffffff !important;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .orbit-hint { display: none; }
+      .btn { padding: 0.48rem 0.58rem; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="rgba(255,255,255,0.18)" />
+            <polyline points="3,7 12,12 21,7" />
+            <line x1="12" y1="12" x2="12" y2="22" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Planificações 3D: Poliedros de Platão e Outros Sólidos</h1>
+          <p class="brand-sub">Oficina 3D · Árvore Cinemática de Dobradiças, Teste do Cubo e Detetive</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Abas da oficina 3D">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          1. Oficina 3D
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          2. Teste do Cubo (Fecha?)
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          3. Detetive
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="workspace">
+      <!-- PALCO 3D (CANVAS 2D PURO) -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="canvas3D" aria-label="Visualizador 3D Interativo de Planificações"></canvas>
+
+        <div id="statusBanner" class="status-banner teal" role="status" aria-live="polite">
+          Cubo · Arraste para girar em 3D
+        </div>
+
+        <div class="orbit-hint">Arraste para orbitar · Scroll para zoom</div>
+
+        <div class="cam-toolbar" role="toolbar" aria-label="Controles de câmera 3D">
+          <button id="btnCamTransp" type="button" class="cam-btn cam-btn-transp" aria-pressed="false" title="Alternar transparência dos sólidos">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" />
+              <polyline points="3,7 12,12 21,7" />
+              <line x1="12" y1="12" x2="12" y2="22" />
+              <line x1="12" y1="2" x2="12" y2="12" stroke-dasharray="2.2 2.2" />
+              <polyline points="3,17 12,12 21,17" stroke-dasharray="2.2 2.2" />
+            </svg>
+            <span>Transparência</span>
+          </button>
+          <span class="cam-sep"></span>
+          <button id="btnCam3D" type="button" class="cam-btn" title="Vista 3D">Vista 3D</button>
+          <button id="btnCamTop" type="button" class="cam-btn" title="Vista de Topo 2D">Topo 2D</button>
+          <span class="cam-sep"></span>
+          <button id="btnZoomOut" type="button" class="cam-btn" aria-label="Diminuir zoom">&minus;</button>
+          <button id="btnZoomIn" type="button" class="cam-btn" aria-label="Aumentar zoom">+</button>
+        </div>
+      </main>
+
+      <!-- PAINEL LATERAL / INFERIOR -->
+      <aside class="control-panel">
+        <!-- ===================== ABA 1: OFICINA 3D ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <div>
+            <div class="section-label">Poliedros de Platão (5 Regulares)</div>
+            <div class="solid-grid" id="p1PlatonicGrid">
+              <button type="button" class="solid-btn" data-solid="tetrahedron">Tetraedro<span class="solid-sub">4 faces</span></button>
+              <button type="button" class="solid-btn active-wine" data-solid="cube">Cubo<span class="solid-sub">6 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="octahedron">Octaedro<span class="solid-sub">8 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="dodecahedron">Dodecaedro<span class="solid-sub">12 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="icosahedron">Icosaedro<span class="solid-sub">20 faces</span></button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Prismas e Pirâmides</div>
+            <div class="solid-grid" id="p1OtherGrid">
+              <button type="button" class="solid-btn" data-solid="prismTri">Prisma Tri.<span class="solid-sub">5 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="cuboid">Paralelep.<span class="solid-sub">6 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="prismHex">Prisma Hex.<span class="solid-sub">8 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="pyrQuad">Pirâm. Quad.<span class="solid-sub">5 faces</span></button>
+              <button type="button" class="solid-btn" data-solid="pyrPent">Pirâm. Pent.<span class="solid-sub">6 faces</span></button>
+            </div>
+          </div>
+
+          <!-- Controle de Dobradura -->
+          <div class="slider-card">
+            <div class="slider-head">
+              <span>Dobradura</span>
+              <span id="valP1Fold" class="badge-pill badge-wine">45%</span>
+            </div>
+            <input id="sliderP1Fold" type="range" min="0" max="100" step="1" value="45" aria-label="Progresso da dobradura 3D" />
+            <div class="slider-ends">
+              <span>0% Planificado (2D)</span>
+              <span>100% Sólido (3D)</span>
+            </div>
+          </div>
+
+          <button id="btnP1Anim" type="button" class="btn btn-wine">
+            &#9654; Animar (Montar / Planificar)
+          </button>
+
+          <!-- Interruptores Rápidos -->
+          <div class="toggle-list">
+            <div id="togXray" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Transparência (Sólido Translúcido)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togHinges" class="toggle-row is-on-amber" role="switch" aria-checked="true" tabindex="0">
+              <span>Destacar Vincos (Dobradiças)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togEuler" class="toggle-row is-on-emerald" role="switch" aria-checked="true" tabindex="0">
+              <span>Relação de Euler (V &minus; A + F = 2)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <!-- Cartão Relação de Euler -->
+          <div id="eulerCard" class="euler-card">
+            <div class="euler-metrics">
+              <div class="euler-cell">
+                <div class="euler-lbl">Vértices (V)</div>
+                <div id="eValV" class="euler-val">8</div>
+              </div>
+              <div class="euler-cell">
+                <div class="euler-lbl">Arestas (A)</div>
+                <div id="eValA" class="euler-val">12</div>
+              </div>
+              <div class="euler-cell">
+                <div class="euler-lbl">Faces (F)</div>
+                <div id="eValF" class="euler-val">6</div>
+              </div>
+            </div>
+            <div id="eulerEq" class="euler-eq">8 &minus; 12 + 6 = 2 &#10003;</div>
+            <div id="eulerMeta" class="euler-meta"></div>
+          </div>
+        </div>
+
+        <!-- ===================== ABA 2: TESTE DO CUBO (FECHA?) ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <div>
+            <div class="section-label">Escolha um Arranjo de 6 Quadrados</div>
+            <div class="solid-grid cols-2" id="p2NetGrid">
+              <button type="button" class="solid-btn active-teal" data-net="cross">Cruz Clássica<span class="solid-sub">Arranjo 1</span></button>
+              <button type="button" class="solid-btn" data-net="shapeT">Formato T<span class="solid-sub">Arranjo 2</span></button>
+              <button type="button" class="solid-btn" data-net="stairs">Escada<span class="solid-sub">Arranjo 3</span></button>
+              <button type="button" class="solid-btn" data-net="shapeZ">Formato Z<span class="solid-sub">Arranjo 4</span></button>
+              <button type="button" class="solid-btn trap" data-net="block2x3">Bloco 2&times;3<span class="solid-sub">Será que fecha?</span></button>
+              <button type="button" class="solid-btn trap" data-net="sameSide">Dois do Mesmo Lado<span class="solid-sub">Será que fecha?</span></button>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <span>Teste de Dobradura</span>
+              <span id="valP2Fold" class="badge-pill badge-teal">0%</span>
+            </div>
+            <input id="sliderP2Fold" type="range" class="accent-teal" min="0" max="100" step="1" value="0" aria-label="Dobradura do teste do cubo" />
+            <div class="slider-ends">
+              <span>0% Aberto</span>
+              <span>100% Dobrado</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP2Test" type="button" class="btn btn-teal" style="flex:1.45;">
+              &#9654; Dobrar para Testar
+            </button>
+            <button id="btnP2Open" type="button" class="btn btn-secondary" style="flex:0.85;">
+              Abrir (0%)
+            </button>
+          </div>
+
+          <div id="p2ResultCard" class="info-card tone-teal">
+            <div id="p2ResultTitle" class="info-title">Faça sua previsão!</div>
+            <p id="p2ResultText" class="info-text">
+              Observe os 6 quadrados abertos e tente imaginar se eles fecham um cubo sem sobreposição. Depois clique em <strong>Dobrar para Testar</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- ===================== ABA 3: DETETIVE ===================== -->
+        <div id="paneP3" class="phase-pane hidden">
+          <div class="info-card tone-emerald">
+            <div class="info-title">
+              <span id="p3Title">Desafio 1 de 6</span>
+              <div style="display:flex; gap:0.28rem;">
+                <span id="p3ScoreBadge" class="badge-pill badge-emerald">Acertos: 0</span>
+                <span id="p3StreakBadge" class="badge-pill badge-amber">Seq: 0</span>
+              </div>
+            </div>
+            <p id="p3Prompt" class="info-text"></p>
+          </div>
+
+          <div>
+            <div class="section-label">Escolha sua resposta (ao responder, o sólido dobra!)</div>
+            <div id="p3QuizGrid" class="quiz-grid"></div>
+          </div>
+
+          <div id="p3FeedbackCard" class="info-card hidden">
+            <div id="p3FeedbackTitle" class="info-title"></div>
+            <p id="p3FeedbackText" class="info-text"></p>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP3Hint" type="button" class="btn btn-amber" style="flex:0.9;">
+              &#128161; Dica
+            </button>
+            <button id="btnP3Next" type="button" class="btn btn-emerald" style="flex:1.25;">
+              Próximo Desafio &rarr;
+            </button>
+          </div>
+
+          <button id="btnP3Reset" type="button" class="btn btn-secondary">
+            &#8634; Reiniciar Detetive
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PLANIFICAÇÕES 3D: POLIEDROS DE PLATÃO E OUTROS SÓLIDOS
+     * =========================================================================
+     * Motor 3D próprio em Canvas 2D puro (sem dependências externas):
+     * - Árvore cinemática de dobradiças: cada face filha gira em torno da aresta
+     *   compartilhada com o pai pelo ângulo exato t * (PI - angulo_diedro),
+     *   garantindo ZERO frestas de t=0 (planificação 2D) até t=1 (sólido 3D).
+     * - Projeção perspectiva com algoritmo do pintor, iluminação difusa real,
+     *   botão de transparência global, destaque de vincos/dobradiças e detecção
+     *   de colisões 3D.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      var stageWrap = document.getElementById('stageWrap');
+      var canvas = document.getElementById('canvas3D');
+      var ctx = canvas.getContext('2d');
+      var statusBanner = document.getElementById('statusBanner');
+
+      var tabP1 = document.getElementById('tabP1');
+      var tabP2 = document.getElementById('tabP2');
+      var tabP3 = document.getElementById('tabP3');
+      var paneP1 = document.getElementById('paneP1');
+      var paneP2 = document.getElementById('paneP2');
+      var paneP3 = document.getElementById('paneP3');
+
+      var btnCam3D = document.getElementById('btnCam3D');
+      var btnCamTop = document.getElementById('btnCamTop');
+      var btnCamTransp = document.getElementById('btnCamTransp');
+      var btnZoomIn = document.getElementById('btnZoomIn');
+      var btnZoomOut = document.getElementById('btnZoomOut');
+
+      // Aba 1
+      var p1PlatonicGrid = document.getElementById('p1PlatonicGrid');
+      var p1OtherGrid = document.getElementById('p1OtherGrid');
+      var sliderP1Fold = document.getElementById('sliderP1Fold');
+      var valP1Fold = document.getElementById('valP1Fold');
+      var btnP1Anim = document.getElementById('btnP1Anim');
+      var togXray = document.getElementById('togXray');
+      var togHinges = document.getElementById('togHinges');
+      var togEuler = document.getElementById('togEuler');
+      var eulerCard = document.getElementById('eulerCard');
+      var eValV = document.getElementById('eValV');
+      var eValA = document.getElementById('eValA');
+      var eValF = document.getElementById('eValF');
+      var eulerEq = document.getElementById('eulerEq');
+      var eulerMeta = document.getElementById('eulerMeta');
+
+      // Aba 2
+      var p2NetGrid = document.getElementById('p2NetGrid');
+      var sliderP2Fold = document.getElementById('sliderP2Fold');
+      var valP2Fold = document.getElementById('valP2Fold');
+      var btnP2Test = document.getElementById('btnP2Test');
+      var btnP2Open = document.getElementById('btnP2Open');
+      var p2ResultCard = document.getElementById('p2ResultCard');
+      var p2ResultTitle = document.getElementById('p2ResultTitle');
+      var p2ResultText = document.getElementById('p2ResultText');
+
+      // Aba 3
+      var p3Title = document.getElementById('p3Title');
+      var p3ScoreBadge = document.getElementById('p3ScoreBadge');
+      var p3StreakBadge = document.getElementById('p3StreakBadge');
+      var p3Prompt = document.getElementById('p3Prompt');
+      var p3QuizGrid = document.getElementById('p3QuizGrid');
+      var p3FeedbackCard = document.getElementById('p3FeedbackCard');
+      var p3FeedbackTitle = document.getElementById('p3FeedbackTitle');
+      var p3FeedbackText = document.getElementById('p3FeedbackText');
+      var btnP3Hint = document.getElementById('btnP3Hint');
+      var btnP3Next = document.getElementById('btnP3Next');
+      var btnP3Reset = document.getElementById('btnP3Reset');
+
+      // =======================================================================
+      // CORES E TEXTURA DE BANCADA MDF
+      // =======================================================================
+      var COL_WINE = [140, 45, 60];
+      var COL_TEAL = [29, 107, 122];
+      var COL_WOOD = [196, 146, 90];
+      var COL_CORAL = [192, 57, 43];
+
+      var mdfPattern = null;
+      function buildMdfPattern() {
+        var off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        var octx = off.getContext('2d');
+        octx.fillStyle = '#f3eadc';
+        octx.fillRect(0, 0, 140, 140);
+        octx.strokeStyle = 'rgba(176, 152, 118, 0.14)';
+        octx.lineWidth = 1;
+        for (var y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2, 95, y - 2, 140, y + 1);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(155, 130, 96, 0.11)';
+        for (var i = 0; i < 40; i++) {
+          octx.fillRect((i * 43 + 11) % 140, (i * 67 + 19) % 140, 1.3, 1.3);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+      }
+
+      // =======================================================================
+      // ÁLGEBRA LINEAR 3D (MATRIZES AFINS 4x4 PARA DOBRADIÇAS EXATAS)
+      // =======================================================================
+      function matIdentity() {
+        return [
+          1, 0, 0, 0,
+          0, 1, 0, 0,
+          0, 0, 1, 0,
+          0, 0, 0, 1
+        ];
+      }
+
+      function matMul(A, B) {
+        var C = new Array(16);
+        for (var r = 0; r < 4; r++) {
+          var r4 = r * 4;
+          for (var c = 0; c < 4; c++) {
+            C[r4 + c] =
+              A[r4] * B[c] +
+              A[r4 + 1] * B[4 + c] +
+              A[r4 + 2] * B[8 + c] +
+              A[r4 + 3] * B[12 + c];
+          }
+        }
+        return C;
+      }
+
+      function matRotateAboutLine(p0, p1, rad) {
+        if (Math.abs(rad) < 1e-8) return matIdentity();
+        var ux = p1.x - p0.x;
+        var uy = p1.y - p0.y;
+        var uz = (p1.z || 0) - (p0.z || 0);
+        var len = Math.hypot(ux, uy, uz) || 1;
+        ux /= len;
+        uy /= len;
+        uz /= len;
+
+        var c = Math.cos(rad);
+        var s = Math.sin(rad);
+        var ic = 1 - c;
+
+        var r00 = c + ux * ux * ic;
+        var r01 = ux * uy * ic - uz * s;
+        var r02 = ux * uz * ic + uy * s;
+        var r10 = uy * ux * ic + uz * s;
+        var r11 = c + uy * uy * ic;
+        var r12 = uy * uz * ic - ux * s;
+        var r20 = uz * ux * ic - uy * s;
+        var r21 = uz * uy * ic + ux * s;
+        var r22 = c + uz * uz * ic;
+
+        var px = p0.x;
+        var py = p0.y;
+        var pz = p0.z || 0;
+        var tx = px - (r00 * px + r01 * py + r02 * pz);
+        var ty = py - (r10 * px + r11 * py + r12 * pz);
+        var tz = pz - (r20 * px + r21 * py + r22 * pz);
+
+        return [
+          r00, r01, r02, tx,
+          r10, r11, r12, ty,
+          r20, r21, r22, tz,
+          0,   0,   0,   1
+        ];
+      }
+
+      function applyMat(M, p) {
+        var z = p.z || 0;
+        return {
+          x: M[0] * p.x + M[1] * p.y + M[2] * z + M[3],
+          y: M[4] * p.x + M[5] * p.y + M[6] * z + M[7],
+          z: M[8] * p.x + M[9] * p.y + M[10] * z + M[11]
+        };
+      }
+
+      // =======================================================================
+      // CONSTRUTORES DE ÁRVORE CINEMÁTICA DE FACES EM 2D (PLANO XY, Z = 0, CCW)
+      // =======================================================================
+      function makeNode(verts, foldAngle, color, hingePa, hingePb) {
+        return {
+          verts: verts.map(function (v) { return { x: v.x, y: v.y, z: 0 }; }),
+          foldAngle: foldAngle,
+          color: color,
+          hingePa: hingePa || null,
+          hingePb: hingePb || null,
+          children: []
+        };
+      }
+
+      function regularPoly2D(n, sideLen) {
+        var R = sideLen / (2 * Math.sin(Math.PI / n));
+        var startAng = -Math.PI / 2 - Math.PI / n;
+        var pts = [];
+        for (var i = 0; i < n; i++) {
+          var a = startAng + (i * 2 * Math.PI) / n;
+          pts.push({ x: R * Math.cos(a), y: R * Math.sin(a) });
+        }
+        return pts;
+      }
+
+      function attachRegular(parent, edgeIdx, n, foldAngle, color) {
+        var pv = parent.verts;
+        var pa = pv[edgeIdx];
+        var pb = pv[(edgeIdx + 1) % pv.length];
+        var verts = [{ x: pb.x, y: pb.y }, { x: pa.x, y: pa.y }];
+
+        var dx = pa.x - pb.x;
+        var dy = pa.y - pb.y;
+        var extAng = (2 * Math.PI) / n;
+        var c = Math.cos(extAng);
+        var s = Math.sin(extAng);
+
+        for (var i = 2; i < n; i++) {
+          var ndx = dx * c - dy * s;
+          var ndy = dx * s + dy * c;
+          dx = ndx;
+          dy = ndy;
+          var prev = verts[verts.length - 1];
+          verts.push({ x: prev.x + dx, y: prev.y + dy });
+        }
+
+        var child = makeNode(verts, foldAngle, color, pa, pb);
+        parent.children.push(child);
+        return child;
+      }
+
+      function attachRect(parent, edgeIdx, depth, foldAngle, color) {
+        var pv = parent.verts;
+        var pa = pv[edgeIdx];
+        var pb = pv[(edgeIdx + 1) % pv.length];
+        var dx = pa.x - pb.x;
+        var dy = pa.y - pb.y;
+        var len = Math.hypot(dx, dy) || 1;
+        var nx = (-dy / len) * depth;
+        var ny = (dx / len) * depth;
+
+        var verts = [
+          { x: pb.x, y: pb.y },
+          { x: pa.x, y: pa.y },
+          { x: pa.x + nx, y: pa.y + ny },
+          { x: pb.x + nx, y: pb.y + ny }
+        ];
+        var child = makeNode(verts, foldAngle, color, pa, pb);
+        parent.children.push(child);
+        return child;
+      }
+
+      function attachIsosceles(parent, edgeIdx, triH, foldAngle, color) {
+        var pv = parent.verts;
+        var pa = pv[edgeIdx];
+        var pb = pv[(edgeIdx + 1) % pv.length];
+        var dx = pa.x - pb.x;
+        var dy = pa.y - pb.y;
+        var len = Math.hypot(dx, dy) || 1;
+        var nx = (-dy / len) * triH;
+        var ny = (dx / len) * triH;
+        var mx = (pa.x + pb.x) / 2;
+        var my = (pa.y + pb.y) / 2;
+
+        var verts = [
+          { x: pb.x, y: pb.y },
+          { x: pa.x, y: pa.y },
+          { x: mx + nx, y: my + ny }
+        ];
+        var child = makeNode(verts, foldAngle, color, pa, pb);
+        parent.children.push(child);
+        return child;
+      }
+
+      // =======================================================================
+      // BIBLIOTECA DOS 10 SÓLIDOS (5 PLATÃO + 5 PRISMAS/PIRÂMIDES)
+      // =======================================================================
+      function buildSolidTree(key) {
+        var fold, root, i, j;
+
+        if (key === 'tetrahedron') {
+          fold = Math.PI - Math.acos(1 / 3);
+          root = makeNode(regularPoly2D(3, 1.5), 0, COL_WINE);
+          attachRegular(root, 0, 3, fold, COL_TEAL);
+          attachRegular(root, 1, 3, fold, COL_WOOD);
+          attachRegular(root, 2, 3, fold, COL_TEAL);
+          return root;
+        }
+
+        if (key === 'cube') {
+          fold = Math.PI / 2;
+          root = makeNode(regularPoly2D(4, 1.25), 0, COL_WINE);
+          attachRegular(root, 0, 4, fold, COL_TEAL);
+          attachRegular(root, 1, 4, fold, COL_WOOD);
+          var topBranch = attachRegular(root, 2, 4, fold, COL_TEAL);
+          attachRegular(root, 3, 4, fold, COL_WOOD);
+          attachRegular(topBranch, 2, 4, fold, COL_WINE);
+          return root;
+        }
+
+        if (key === 'octahedron') {
+          fold = Math.PI - Math.acos(-1 / 3);
+          var t0 = makeNode(regularPoly2D(3, 1.25), 0, COL_WINE);
+          var t1 = attachRegular(t0, 1, 3, fold, COL_TEAL);
+          var t2 = attachRegular(t1, 1, 3, fold, COL_WINE);
+          var t3 = attachRegular(t2, 2, 3, fold, COL_TEAL);
+          var t4 = attachRegular(t3, 1, 3, fold, COL_WINE);
+          attachRegular(t4, 2, 3, fold, COL_TEAL);
+          attachRegular(t0, 0, 3, fold, COL_WOOD);
+          attachRegular(t1, 2, 3, fold, COL_WOOD);
+          return t0;
+        }
+
+        if (key === 'dodecahedron') {
+          // Ângulo de dobra exato = PI - arccos(-1/sqrt(5)) = arccos(1/sqrt(5)) = atan(2)
+          fold = Math.atan(2);
+          // Árvore verificada em 2 flores de 6 pentágonos (ZERO sobreposição em 2D)
+          var p0 = makeNode(regularPoly2D(5, 0.80), 0, COL_WINE);
+          var petals1 = [];
+          for (i = 0; i < 5; i++) {
+            petals1.push(attachRegular(p0, i, 5, fold, i % 2 === 0 ? COL_TEAL : COL_WOOD));
+          }
+          var bridge = attachRegular(petals1[0], 2, 5, fold, COL_WOOD);
+          var center2 = attachRegular(bridge, 3, 5, fold, COL_WINE);
+          for (j = 1; j <= 4; j++) {
+            attachRegular(center2, j, 5, fold, j % 2 === 0 ? COL_TEAL : COL_WOOD);
+          }
+          return p0;
+        }
+
+        if (key === 'icosahedron') {
+          fold = Math.PI - Math.acos(-Math.sqrt(5) / 3);
+          var ic0 = makeNode(regularPoly2D(3, 0.92), 0, COL_WINE);
+          var strip = [ic0];
+          for (i = 1; i < 10; i++) {
+            var prev = strip[i - 1];
+            var edgeIdx = i === 1 ? 1 : (i % 2 === 1 ? 2 : 1);
+            strip.push(attachRegular(prev, edgeIdx, 3, fold, i % 2 === 0 ? COL_WINE : COL_TEAL));
+          }
+          for (i = 0; i < 10; i += 2) {
+            attachRegular(strip[i], i === 0 ? 0 : 1, 3, fold, COL_WOOD);
+          }
+          for (i = 1; i < 10; i += 2) {
+            attachRegular(strip[i], 2, 3, fold, COL_WOOD);
+          }
+          return ic0;
+        }
+
+        if (key === 'prismTri') {
+          var pw = 1.25;
+          var ph = 1.65;
+          root = makeNode([
+            { x: -pw / 2, y: -ph / 2 },
+            { x:  pw / 2, y: -ph / 2 },
+            { x:  pw / 2, y:  ph / 2 },
+            { x: -pw / 2, y:  ph / 2 }
+          ], 0, COL_TEAL);
+          attachRect(root, 1, pw, (2 * Math.PI) / 3, COL_WOOD);
+          attachRect(root, 3, pw, (2 * Math.PI) / 3, COL_WOOD);
+          attachRegular(root, 0, 3, Math.PI / 2, COL_WINE);
+          attachRegular(root, 2, 3, Math.PI / 2, COL_WINE);
+          return root;
+        }
+
+        if (key === 'cuboid') {
+          var W = 1.5;
+          var D = 1.0;
+          var H = 0.7;
+          fold = Math.PI / 2;
+          root = makeNode([
+            { x: -W / 2, y: -D / 2 },
+            { x:  W / 2, y: -D / 2 },
+            { x:  W / 2, y:  D / 2 },
+            { x: -W / 2, y:  D / 2 }
+          ], 0, COL_WINE);
+          attachRect(root, 0, H, fold, COL_TEAL);
+          attachRect(root, 1, H, fold, COL_WOOD);
+          var back = attachRect(root, 2, H, fold, COL_TEAL);
+          attachRect(root, 3, H, fold, COL_WOOD);
+          attachRect(back, 2, D, fold, COL_WINE);
+          return root;
+        }
+
+        if (key === 'prismHex') {
+          var hL = 0.72;
+          var hH = 1.45;
+          var foldLat = Math.PI / 3;
+          var foldBase = Math.PI / 2;
+          var r0 = makeNode([
+            { x: -hL / 2, y: -hH / 2 },
+            { x:  hL / 2, y: -hH / 2 },
+            { x:  hL / 2, y:  hH / 2 },
+            { x: -hL / 2, y:  hH / 2 }
+          ], 0, COL_TEAL);
+          attachRegular(r0, 0, 6, foldBase, COL_WINE);
+          attachRegular(r0, 2, 6, foldBase, COL_WINE);
+          var r1 = attachRect(r0, 1, hL, foldLat, COL_WOOD);
+          var r2 = attachRect(r1, 2, hL, foldLat, COL_TEAL);
+          attachRect(r2, 2, hL, foldLat, COL_WOOD);
+          var l1 = attachRect(r0, 3, hL, foldLat, COL_WOOD);
+          attachRect(l1, 2, hL, foldLat, COL_TEAL);
+          return r0;
+        }
+
+        if (key === 'pyrQuad') {
+          var qL = 1.5;
+          var qH = 1.65;
+          var qApothem = qL / 2;
+          var qSlant = Math.hypot(qH, qApothem);
+          fold = Math.PI - Math.atan2(qH, qApothem);
+          root = makeNode(regularPoly2D(4, qL), 0, COL_WINE);
+          for (i = 0; i < 4; i++) {
+            attachIsosceles(root, i, qSlant, fold, i % 2 === 0 ? COL_TEAL : COL_WOOD);
+          }
+          return root;
+        }
+
+        // Pirâmide Pentagonal
+        var pL = 1.15;
+        var pH = 1.75;
+        var pApothem = pL / (2 * Math.tan(Math.PI / 5));
+        var pSlant = Math.hypot(pH, pApothem);
+        fold = Math.PI - Math.atan2(pH, pApothem);
+        root = makeNode(regularPoly2D(5, pL), 0, COL_WINE);
+        for (i = 0; i < 5; i++) {
+          attachIsosceles(root, i, pSlant, fold, i % 2 === 0 ? COL_TEAL : COL_WOOD);
+        }
+        return root;
+      }
+
+      var SOLIDS_INFO = {
+        tetrahedron:  { name: 'Tetraedro Regular',     V: 4,  A: 6,  F: 4,  platonic: true,  faceDesc: '4 triângulos equiláteros (3 em cada vértice)' },
+        cube:         { name: 'Cubo (Hexaedro)',       V: 8,  A: 12, F: 6,  platonic: true,  faceDesc: '6 quadrados congruentes (3 em cada vértice)' },
+        octahedron:   { name: 'Octaedro Regular',      V: 6,  A: 12, F: 8,  platonic: true,  faceDesc: '8 triângulos equiláteros (4 em cada vértice)' },
+        dodecahedron: { name: 'Dodecaedro Regular',    V: 20, A: 30, F: 12, platonic: true,  faceDesc: '12 pentágonos regulares (3 em cada vértice)' },
+        icosahedron:  { name: 'Icosaedro Regular',     V: 12, A: 30, F: 20, platonic: true,  faceDesc: '20 triângulos equiláteros (5 em cada vértice)' },
+        prismTri:     { name: 'Prisma Triangular',     V: 6,  A: 9,  F: 5,  platonic: false, faceDesc: '2 bases triangulares + 3 faces retangulares' },
+        cuboid:       { name: 'Paralelepípedo',        V: 8,  A: 12, F: 6,  platonic: false, faceDesc: '6 retângulos (3 pares de faces opostas congruentes)' },
+        prismHex:     { name: 'Prisma Hexagonal',      V: 12, A: 18, F: 8,  platonic: false, faceDesc: '2 bases hexagonais + 6 faces retangulares' },
+        pyrQuad:      { name: 'Pirâmide Quadrangular', V: 5,  A: 8,  F: 5,  platonic: false, faceDesc: '1 base quadrada + 4 triângulos isósceles' },
+        pyrPent:      { name: 'Pirâmide Pentagonal',   V: 6,  A: 10, F: 6,  platonic: false, faceDesc: '1 base pentagonal + 5 triângulos isósceles' }
+      };
+
+      var SOLID_TREES = {};
+      Object.keys(SOLIDS_INFO).forEach(function (k) {
+        SOLID_TREES[k] = buildSolidTree(k);
+      });
+
+      // =======================================================================
+      // ABA 2 · CONSTRUTOR DAS 6 PLANIFICAÇÕES DE CUBO (4 VÁLIDAS + 2 INVÁLIDAS)
+      // =======================================================================
+      var CUBE_NETS = {
+        cross:    { name: 'Cruz Clássica',      valid: true,  cells: [[0,0], [-1,0], [1,0], [0,1], [0,-1], [0,-2]] },
+        shapeT:   { name: 'Formato T',          valid: true,  cells: [[0,0], [-1,0], [1,0], [0,-1], [0,-2], [0,-3]] },
+        stairs:   { name: 'Escada',             valid: true,  cells: [[0,0], [1,0], [1,1], [2,1], [2,2], [3,2]] },
+        shapeZ:   { name: 'Formato Z',          valid: true,  cells: [[0,0], [0,1], [-1,1], [-2,1], [0,-1], [1,-1]] },
+        block2x3: { name: 'Bloco 2×3',          valid: false, cells: [[0,0], [1,0], [2,0], [0,1], [1,1], [2,1]] },
+        sameSide: { name: 'Dois do Mesmo Lado', valid: false, cells: [[0,0], [0,-1], [0,-2], [0,-3], [1,0], [1,-1]] }
+      };
+
+      function buildCubeNetTree(cells) {
+        var S = 1.15;
+        var map = {};
+        for (var idx = 0; idx < cells.length; idx++) {
+          var cell = cells[idx];
+          map[cell[0] + ',' + cell[1]] = { gx: cell[0], gy: cell[1], idx: idx };
+        }
+
+        function squareAt(gx, gy) {
+          var x0 = gx * S - S / 2;
+          var y0 = gy * S - S / 2;
+          return [
+            { x: x0,     y: y0 },
+            { x: x0 + S, y: y0 },
+            { x: x0 + S, y: y0 + S },
+            { x: x0,     y: y0 + S }
+          ];
+        }
+
+        var start = cells[0];
+        var root = makeNode(squareAt(start[0], start[1]), 0, COL_WINE);
+        var visited = {};
+        visited[start[0] + ',' + start[1]] = true;
+        var queue = [{ gx: start[0], gy: start[1], node: root }];
+
+        var dirs = [
+          { dx: 0, dy: -1, eIdx: 0 },
+          { dx: 1, dy: 0,  eIdx: 1 },
+          { dx: 0, dy: 1,  eIdx: 2 },
+          { dx: -1, dy: 0, eIdx: 3 }
+        ];
+
+        var palette = [COL_TEAL, COL_WOOD, COL_TEAL, COL_WINE, COL_WOOD];
+        var colorIdx = 0;
+
+        while (queue.length > 0) {
+          var cur = queue.shift();
+          for (var di = 0; di < dirs.length; di++) {
+            var d = dirs[di];
+            var nx = cur.gx + d.dx;
+            var ny = cur.gy + d.dy;
+            var key = nx + ',' + ny;
+            if (map[key] && !visited[key]) {
+              visited[key] = true;
+              var pv = cur.node.verts;
+              var pa = pv[d.eIdx];
+              var pb = pv[(d.eIdx + 1) % 4];
+              var child = makeNode(squareAt(nx, ny), Math.PI / 2, palette[colorIdx++ % palette.length], pa, pb);
+              cur.node.children.push(child);
+              queue.push({ gx: nx, gy: ny, node: child });
+            }
+          }
+        }
+        return root;
+      }
+
+      var CUBE_NET_TREES = {};
+      Object.keys(CUBE_NETS).forEach(function (k) {
+        CUBE_NET_TREES[k] = buildCubeNetTree(CUBE_NETS[k].cells);
+      });
+
+      // =======================================================================
+      // ABA 3 · DESAFIOS DO DETETIVE (6 PROGRESSIVOS + INFINITO)
+      // =======================================================================
+      var FIXED_DET_CHALLENGES = [
+        {
+          solid: 'tetrahedron',
+          qType: 'name',
+          prompt: 'Observe esta planificação com 4 triângulos equiláteros. Qual Poliedro de Platão ela forma?',
+          choices: ['Tetraedro Regular', 'Octaedro Regular', 'Pirâmide Quadrangular', 'Prisma Triangular'],
+          answer: 'Tetraedro Regular',
+          hint: 'Conte o total de faces: são 4 triângulos idênticos (tetra = 4).'
+        },
+        {
+          solid: 'prismTri',
+          qType: 'name',
+          prompt: 'Esta planificação tem 3 retângulos e 2 triângulos. Qual sólido ela monta ao dobrar?',
+          choices: ['Pirâmide Quadrangular', 'Prisma Triangular', 'Octaedro Regular', 'Paralelepípedo'],
+          answer: 'Prisma Triangular',
+          hint: 'Duas bases paralelas triangulares ligadas por 3 faces laterais retangulares.'
+        },
+        {
+          solid: 'octahedron',
+          qType: 'eulerV',
+          prompt: 'Ao dobrar esta planificação de 8 triângulos (Octaedro), quantos VÉRTICES (V) o sólido fechado terá?',
+          choices: ['4 vértices', '6 vértices', '8 vértices', '12 vértices'],
+          answer: '6 vértices',
+          hint: 'Use a Relação de Euler (V − A + F = 2): F = 8 e A = (8×3)/2 = 12 → V = 2 + 12 − 8.'
+        },
+        {
+          solid: 'dodecahedron',
+          qType: 'name',
+          prompt: 'Duas flores formadas por pentágonos regulares! Qual Poliedro de Platão nasce desta planificação?',
+          choices: ['Icosaedro Regular', 'Pirâmide Pentagonal', 'Dodecaedro Regular', 'Prisma Hexagonal'],
+          answer: 'Dodecaedro Regular',
+          hint: 'São 12 faces pentagonais (dodeca = 12).'
+        },
+        {
+          solid: 'pyrPent',
+          qType: 'name',
+          prompt: 'Uma base pentagonal cercada por 5 triângulos isósceles. Qual sólido ela forma?',
+          choices: ['Prisma Hexagonal', 'Dodecaedro Regular', 'Pirâmide Quadrangular', 'Pirâmide Pentagonal'],
+          answer: 'Pirâmide Pentagonal',
+          hint: 'Todas as 5 pontas triangulares se encontram em um único vértice no topo!'
+        },
+        {
+          solid: 'icosahedron',
+          qType: 'eulerF',
+          prompt: 'Esta faixa de triângulos forma um Icosaedro Regular. Quantas FACES (F) ele possui ao todo?',
+          choices: ['8 faces', '12 faces', '16 faces', '20 faces'],
+          answer: '20 faces',
+          hint: 'Conte a faixa central (10 triângulos) + 5 pontas em cima + 5 pontas embaixo!'
+        }
+      ];
+
+      function generateRandomDetChallenge(idx) {
+        var keys = Object.keys(SOLIDS_INFO);
+        var solid = keys[idx % keys.length];
+        var info = SOLIDS_INFO[solid];
+        var askName = idx % 3 !== 2;
+
+        if (askName) {
+          var pool = [info.name];
+          var others = keys.filter(function (k) { return k !== solid; }).map(function (k) { return SOLIDS_INFO[k].name; });
+          while (pool.length < 4 && others.length > 0) {
+            var pick = others.splice(Math.floor(Math.random() * others.length), 1)[0];
+            pool.push(pick);
+          }
+          pool.sort();
+          return {
+            solid: solid,
+            qType: 'name',
+            prompt: 'Analise a forma e a quantidade de faces desta planificação. Qual sólido ela forma ao fechar?',
+            choices: pool,
+            answer: info.name,
+            hint: 'Pista das faces: ' + info.faceDesc + '.'
+          };
+        }
+
+        var ans = info.V + ' vértices';
+        var rawNums = [info.V, info.F, info.A, Math.max(4, info.V + 2), Math.max(4, info.V - 2)];
+        var uniqueNums = [];
+        for (var ni = 0; ni < rawNums.length; ni++) {
+          if (uniqueNums.indexOf(rawNums[ni]) === -1) uniqueNums.push(rawNums[ni]);
+        }
+        var opts = uniqueNums.slice(0, 4).sort(function (a, b) { return a - b; }).map(function (v) { return v + ' vértices'; });
+        return {
+          solid: solid,
+          qType: 'eulerV',
+          prompt: 'Este sólido (' + info.name + ') tem F = ' + info.F + ' faces e A = ' + info.A + ' arestas. Quantos VÉRTICES (V) ele terá?',
+          choices: opts,
+          answer: ans,
+          hint: 'Pela Relação de Euler: V − ' + info.A + ' + ' + info.F + ' = 2.'
+        };
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL
+      // =======================================================================
+      var state = {
+        phase: 1,
+        w: 640,
+        h: 500,
+        dpr: 1,
+        transparent: false,
+
+        cam: {
+          yaw: 0.58,
+          pitch: 0.68,
+          zoom: 1.0,
+          vYaw: 0,
+          vPitch: 0,
+          anim: null
+        },
+
+        p1: {
+          solid: 'cube',
+          fold: 0.45,
+          anim: null,
+          showHinges: true,
+          showEuler: true
+        },
+
+        p2: {
+          net: 'cross',
+          fold: 0,
+          anim: null,
+          tested: false
+        },
+
+        p3: {
+          idx: 0,
+          score: 0,
+          streak: 0,
+          chal: null,
+          answered: false,
+          userAns: null,
+          correct: false,
+          showHint: false,
+          fold: 0,
+          anim: null
+        },
+
+        drag: null
+      };
+
+      // =======================================================================
+      // MOTOR 3D: AVALIAÇÃO DA ÁRVORE, COLISÕES E RENDERIZAÇÃO
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function evaluateTree(root, t) {
+        var faces = [];
+        var hinges = [];
+
+        function walk(node, parentMat) {
+          var mat = parentMat;
+          if (node.hingePa && node.hingePb) {
+            var localRot = matRotateAboutLine(node.hingePb, node.hingePa, t * node.foldAngle);
+            mat = matMul(parentMat, localRot);
+            hinges.push([applyMat(parentMat, node.hingePa), applyMat(parentMat, node.hingePb)]);
+          }
+
+          var verts3D = node.verts.map(function (v) { return applyMat(mat, v); });
+          var cx = 0;
+          var cy = 0;
+          var cz = 0;
+          for (var vi = 0; vi < verts3D.length; vi++) {
+            cx += verts3D[vi].x;
+            cy += verts3D[vi].y;
+            cz += verts3D[vi].z;
+          }
+          cx /= verts3D.length;
+          cy /= verts3D.length;
+          cz /= verts3D.length;
+
+          var v0 = verts3D[0];
+          var v1 = verts3D[1];
+          var v2 = verts3D[2];
+          var ux = v1.x - v0.x;
+          var uy = v1.y - v0.y;
+          var uz = v1.z - v0.z;
+          var wx = v2.x - v0.x;
+          var wy = v2.y - v0.y;
+          var wz = v2.z - v0.z;
+          var nx = uy * wz - uz * wy;
+          var ny = uz * wx - ux * wz;
+          var nz = ux * wy - uy * wx;
+          var nLen = Math.hypot(nx, ny, nz) || 1;
+          nx /= nLen;
+          ny /= nLen;
+          nz /= nLen;
+
+          faces.push({
+            verts: verts3D,
+            center: { x: cx, y: cy, z: cz },
+            normal: { x: nx, y: ny, z: nz },
+            color: node.color,
+            colliding: false
+          });
+
+          for (var ci = 0; ci < node.children.length; ci++) {
+            walk(node.children[ci], mat);
+          }
+        }
+
+        walk(root, matIdentity());
+
+        var minX = Infinity, maxX = -Infinity;
+        var minY = Infinity, maxY = -Infinity;
+        var minZ = Infinity, maxZ = -Infinity;
+        var fi, vi, v, d;
+
+        for (fi = 0; fi < faces.length; fi++) {
+          for (vi = 0; vi < faces[fi].verts.length; vi++) {
+            v = faces[fi].verts[vi];
+            if (v.x < minX) minX = v.x;
+            if (v.x > maxX) maxX = v.x;
+            if (v.y < minY) minY = v.y;
+            if (v.y > maxY) maxY = v.y;
+            if (v.z < minZ) minZ = v.z;
+            if (v.z > maxZ) maxZ = v.z;
+          }
+        }
+        var com = { x: (minX + maxX) / 2, y: (minY + maxY) / 2, z: (minZ + maxZ) / 2 };
+
+        var maxR = 0.5;
+        for (fi = 0; fi < faces.length; fi++) {
+          for (vi = 0; vi < faces[fi].verts.length; vi++) {
+            v = faces[fi].verts[vi];
+            d = Math.hypot(v.x - com.x, v.y - com.y, v.z - com.z);
+            if (d > maxR) maxR = d;
+          }
+        }
+
+        var hasCollision = false;
+        if (t > 0.92) {
+          for (var i = 0; i < faces.length; i++) {
+            for (var j = i + 1; j < faces.length; j++) {
+              d = Math.hypot(
+                faces[i].center.x - faces[j].center.x,
+                faces[i].center.y - faces[j].center.y,
+                faces[i].center.z - faces[j].center.z
+              );
+              if (d < 0.22) {
+                faces[i].colliding = true;
+                faces[j].colliding = true;
+                hasCollision = true;
+              }
+            }
+          }
+        }
+
+        return { faces: faces, hinges: hinges, com: com, maxR: maxR, hasCollision: hasCollision };
+      }
+
+      function renderScene3D(tree, foldT, opts, now) {
+        var w = state.w;
+        var h = state.h;
+        var ev = evaluateTree(tree, foldT);
+        var faces = ev.faces;
+        var hinges = ev.hinges;
+        var com = ev.com;
+        var maxR = ev.maxR;
+
+        // Fundo de bancada em MDF claro
+        ctx.fillStyle = mdfPattern || '#f3eadc';
+        ctx.fillRect(0, 0, w, h);
+        var bgGrad = ctx.createRadialGradient(w * 0.44, h * 0.32, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+        bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
+        bgGrad.addColorStop(1, 'rgba(176, 152, 118, 0.16)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+
+        var cosY = Math.cos(state.cam.yaw);
+        var sinY = Math.sin(state.cam.yaw);
+        var cosP = Math.cos(state.cam.pitch);
+        var sinP = Math.sin(state.cam.pitch);
+
+        var camDist = 11.0;
+        var baseScale = (Math.min(w, h) * 0.37) / Math.max(1.1, maxR * 0.96);
+        var scale = baseScale * state.cam.zoom;
+        var cx = w / 2;
+        var cy = h * 0.52;
+
+        function worldToCam(p) {
+          var x0 = p.x - com.x;
+          var y0 = p.y - com.y;
+          var z0 = p.z - com.z;
+          var x1 = x0 * cosY - y0 * sinY;
+          var y1 = x0 * sinY + y0 * cosY;
+          var z1 = z0;
+          var y2 = y1 * cosP + z1 * sinP;
+          var z2 = -y1 * sinP + z1 * cosP;
+          return { x: x1, y: y2, z: z2 };
+        }
+
+        function project(camP) {
+          var denom = Math.max(2.0, camDist - camP.z);
+          var k = (camDist / denom) * scale;
+          return {
+            sx: cx + camP.x * k,
+            sy: cy - camP.y * k,
+            z: camP.z
+          };
+        }
+
+        var lx = -0.38;
+        var ly = 0.52;
+        var lz = 0.76;
+
+        var projFaces = faces.map(function (f) {
+          var cVerts = f.verts.map(worldToCam);
+          var sVerts = cVerts.map(project);
+          var avgZ = 0;
+          for (var ci = 0; ci < cVerts.length; ci++) avgZ += cVerts[ci].z;
+          avgZ /= cVerts.length;
+
+          var n1x = f.normal.x * cosY - f.normal.y * sinY;
+          var n1y = f.normal.x * sinY + f.normal.y * cosY;
+          var n1z = f.normal.z;
+          var n2y = n1y * cosP + n1z * sinP;
+          var n2z = -n1y * sinP + n1z * cosP;
+
+          var facingFront = n2z >= 0;
+          var fnx = facingFront ? n1x : -n1x;
+          var fny = facingFront ? n2y : -n2y;
+          var fnz = facingFront ? n2z : -n2z;
+
+          var diff = Math.max(0, fnx * lx + fny * ly + fnz * lz);
+          var shade = (facingFront ? 0.56 : 0.44) + diff * 0.48;
+
+          return { f: f, sVerts: sVerts, avgZ: avgZ, shade: shade };
+        });
+
+        projFaces.sort(function (a, b) { return a.avgZ - b.avgZ; });
+
+        var isTransp = Boolean(opts.transparent);
+        var pulseCoral = 0.5 + 0.5 * Math.sin(now * 0.012);
+
+        for (var pi = 0; pi < projFaces.length; pi++) {
+          var pf = projFaces[pi];
+          var f = pf.f;
+          var sVerts = pf.sVerts;
+          var shade = pf.shade;
+
+          ctx.save();
+          ctx.beginPath();
+          for (var i = 0; i < sVerts.length; i++) {
+            if (i === 0) ctx.moveTo(sVerts[i].sx, sVerts[i].sy);
+            else ctx.lineTo(sVerts[i].sx, sVerts[i].sy);
+          }
+          ctx.closePath();
+
+          var baseCol = f.colliding ? COL_CORAL : f.color;
+          var r = clamp(Math.round(baseCol[0] * shade), 0, 255);
+          var g = clamp(Math.round(baseCol[1] * shade), 0, 255);
+          var b = clamp(Math.round(baseCol[2] * shade), 0, 255);
+
+          if (f.colliding) {
+            ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.55 + 0.35 * pulseCoral).toFixed(3) + ')';
+          } else {
+            ctx.fillStyle = isTransp
+              ? 'rgba(' + r + ',' + g + ',' + b + ',0.34)'
+              : 'rgba(' + r + ',' + g + ',' + b + ',0.94)';
+          }
+          ctx.fill();
+
+          ctx.strokeStyle = f.colliding
+            ? 'rgba(192, 57, 43,' + (0.8 + 0.2 * pulseCoral).toFixed(2) + ')'
+            : (isTransp ? 'rgba(42, 33, 24, 0.76)' : 'rgba(42, 33, 24, 0.52)');
+          ctx.lineWidth = f.colliding ? 3 : (isTransp ? 1.8 : 1.7);
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // No modo transparente, destaca todos os vértices (incluindo os internos/traseiros)
+        if (isTransp) {
+          var uniqueVerts = [];
+          for (var fi = 0; fi < faces.length; fi++) {
+            for (var vi = 0; vi < faces[fi].verts.length; vi++) {
+              var v = faces[fi].verts[vi];
+              var dup = false;
+              for (var ui = 0; ui < uniqueVerts.length; ui++) {
+                var u = uniqueVerts[ui];
+                if (Math.hypot(v.x - u.x, v.y - u.y, v.z - u.z) < 0.06) {
+                  dup = true;
+                  break;
+                }
+              }
+              if (!dup) uniqueVerts.push(v);
+            }
+          }
+          ctx.save();
+          for (var k = 0; k < uniqueVerts.length; k++) {
+            var sv = project(worldToCam(uniqueVerts[k]));
+            ctx.beginPath();
+            ctx.arc(sv.sx, sv.sy, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#fffdf8';
+            ctx.fill();
+            ctx.strokeStyle = '#2a2118';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Destaque dos Vincos (Dobradiças) em âmbar/latão
+        if (opts.showHinges) {
+          ctx.save();
+          ctx.strokeStyle = '#c97b22';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.setLineDash([6, 4]);
+          for (var hi = 0; hi < hinges.length; hi++) {
+            var sA = project(worldToCam(hinges[hi][0]));
+            var sB = project(worldToCam(hinges[hi][1]));
+            ctx.beginPath();
+            ctx.moveTo(sA.sx, sA.sy);
+            ctx.lineTo(sB.sx, sB.sy);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        return { hasCollision: ev.hasCollision };
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        var rect = stageWrap.getBoundingClientRect();
+        var w = Math.max(240, Math.floor(rect.width));
+        var h = Math.max(200, Math.floor(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // CONTROLE DE CÂMERA (VISTAS RÁPIDAS + INÉRCIA)
+      // =======================================================================
+      function animateCameraTo(toYaw, toPitch, duration) {
+        state.cam.vYaw = 0;
+        state.cam.vPitch = 0;
+        state.cam.anim = {
+          fromYaw: state.cam.yaw,
+          fromPitch: state.cam.pitch,
+          toYaw: toYaw,
+          toPitch: toPitch,
+          start: performance.now(),
+          duration: duration || 450
+        };
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI E STATUS BANNER
+      // =======================================================================
+      function setToggleEl(el, isOn, cls) {
+        el.classList.remove('is-on-teal', 'is-on-amber', 'is-on-emerald');
+        if (isOn) el.classList.add(cls);
+        el.setAttribute('aria-checked', String(isOn));
+      }
+
+      function loadDetChallenge(idx) {
+        var p3 = state.p3;
+        p3.idx = idx;
+        p3.answered = false;
+        p3.userAns = null;
+        p3.correct = false;
+        p3.showHint = false;
+        p3.fold = 0;
+        p3.anim = null;
+        p3.chal = idx < FIXED_DET_CHALLENGES.length ? FIXED_DET_CHALLENGES[idx] : generateRandomDetChallenge(idx);
+        animateCameraTo(0.42, 0.52, 420);
+      }
+
+      function syncUI() {
+        var p = state.phase;
+
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.className = 'phase-tab' + (p === 3 ? ' active-p3' : '');
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+        paneP3.classList.toggle('hidden', p !== 3);
+
+        // Sincroniza botão de Transparência na barra do canvas em todas as abas
+        btnCamTransp.classList.toggle('active', state.transparent);
+        btnCamTransp.setAttribute('aria-pressed', String(state.transparent));
+
+        if (p === 1) {
+          var key = state.p1.solid;
+          var info = SOLIDS_INFO[key];
+
+          p1PlatonicGrid.querySelectorAll('.solid-btn').forEach(function (b) {
+            b.classList.toggle('active-wine', b.dataset.solid === key);
+          });
+          p1OtherGrid.querySelectorAll('.solid-btn').forEach(function (b) {
+            b.classList.toggle('active-teal', b.dataset.solid === key);
+          });
+
+          var pct1 = Math.round(state.p1.fold * 100);
+          sliderP1Fold.value = String(pct1);
+          valP1Fold.textContent = pct1 + '%';
+
+          setToggleEl(togXray, state.transparent, 'is-on-teal');
+          setToggleEl(togHinges, state.p1.showHinges, 'is-on-amber');
+          setToggleEl(togEuler, state.p1.showEuler, 'is-on-emerald');
+
+          eulerCard.classList.toggle('hidden', !state.p1.showEuler);
+          eValV.textContent = String(info.V);
+          eValA.textContent = String(info.A);
+          eValF.textContent = String(info.F);
+          eulerEq.textContent = info.V + ' − ' + info.A + ' + ' + info.F + ' = 2 ✓';
+          eulerMeta.innerHTML = info.platonic
+            ? '<strong>Poliedro de Platão!</strong> ' + info.faceDesc + '.'
+            : info.faceDesc + '.';
+
+          statusBanner.className = 'status-banner teal';
+          statusBanner.textContent = info.name + ' · Dobradura: ' + pct1 + '%';
+        }
+
+        if (p === 2) {
+          var netKey = state.p2.net;
+          var net = CUBE_NETS[netKey];
+
+          p2NetGrid.querySelectorAll('.solid-btn').forEach(function (b) {
+            var k = b.dataset.net;
+            b.classList.remove('active-teal', 'active-coral');
+            if (k === netKey) b.classList.add(CUBE_NETS[k].valid ? 'active-teal' : 'active-coral');
+          });
+
+          var pct2 = Math.round(state.p2.fold * 100);
+          sliderP2Fold.value = String(pct2);
+          valP2Fold.textContent = pct2 + '%';
+
+          if (state.p2.fold >= 0.95) {
+            if (net.valid) {
+              p2ResultCard.className = 'info-card tone-emerald';
+              p2ResultTitle.textContent = '✓ Fecha um cubo perfeito!';
+              p2ResultText.textContent = 'O arranjo "' + net.name + '" é uma das 11 planificações válidas do cubo: todas as 6 faces se encaixam sem sobreposição.';
+              statusBanner.className = 'status-banner ok';
+              statusBanner.textContent = 'Fecha um cubo perfeito!';
+            } else {
+              p2ResultCard.className = 'info-card tone-coral';
+              p2ResultTitle.textContent = '✗ Não fecha! Colisão detectada';
+              p2ResultText.textContent = 'Duas faces se sobrepõem (piscando em coral) e um dos lados do cubo fica aberto sem tampa!';
+              statusBanner.className = 'status-banner fail';
+              statusBanner.textContent = 'Não fecha! Duas faces se sobrepõem e falta uma tampa.';
+            }
+          } else {
+            p2ResultCard.className = 'info-card tone-teal';
+            p2ResultTitle.textContent = net.name + ' — Faça sua previsão!';
+            p2ResultText.textContent = 'Observe os 6 quadrados abertos e clique em "Dobrar para Testar" (ou use o slider) para verificar em 3D.';
+            statusBanner.className = 'status-banner amber';
+            statusBanner.textContent = net.name + ' · Dobradura: ' + pct2 + '%';
+          }
+        }
+
+        if (p === 3) {
+          var p3 = state.p3;
+          if (!p3.chal) loadDetChallenge(0);
+          var ch = p3.chal;
+          var detInfo = SOLIDS_INFO[ch.solid];
+
+          p3Title.textContent = p3.idx < FIXED_DET_CHALLENGES.length
+            ? 'Desafio ' + (p3.idx + 1) + ' de ' + FIXED_DET_CHALLENGES.length
+            : 'Desafio Extra #' + (p3.idx + 1);
+          p3ScoreBadge.textContent = 'Acertos: ' + p3.score;
+          p3StreakBadge.textContent = 'Seq: ' + p3.streak;
+          p3Prompt.textContent = ch.prompt;
+
+          p3QuizGrid.innerHTML = '';
+          ch.choices.forEach(function (opt) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'quiz-btn';
+            b.textContent = opt;
+            b.disabled = p3.answered;
+            if (p3.answered) {
+              if (opt === ch.answer) b.classList.add('correct');
+              else if (opt === p3.userAns) b.classList.add('wrong');
+            }
+            b.addEventListener('click', function () { handleDetAnswer(opt); });
+            p3QuizGrid.appendChild(b);
+          });
+
+          if (p3.answered) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card ' + (p3.correct ? 'tone-emerald' : 'tone-coral');
+            p3FeedbackTitle.textContent = p3.correct ? '✓ Acertou! Veja o sólido fechando em 3D' : '✗ Resposta: ' + ch.answer;
+            p3FeedbackText.textContent = detInfo.name + ': ' + detInfo.faceDesc + ' (Euler: ' + detInfo.V + ' − ' + detInfo.A + ' + ' + detInfo.F + ' = 2).';
+            statusBanner.className = p3.correct ? 'status-banner ok' : 'status-banner fail';
+            statusBanner.textContent = detInfo.name + ' · Fechando em 3D para provar!';
+          } else if (p3.showHint) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card tone-amber';
+            p3FeedbackTitle.textContent = '💡 Dica';
+            p3FeedbackText.textContent = ch.hint;
+            statusBanner.className = 'status-banner teal';
+            statusBanner.textContent = 'Planificação aberta · Analise e escolha a resposta';
+          } else {
+            p3FeedbackCard.classList.add('hidden');
+            statusBanner.className = 'status-banner teal';
+            statusBanner.textContent = 'Planificação aberta · Analise e escolha a resposta';
+          }
+        }
+      }
+
+      function handleDetAnswer(choice) {
+        var p3 = state.p3;
+        if (p3.answered || !p3.chal) return;
+        p3.answered = true;
+        p3.userAns = choice;
+        p3.correct = choice === p3.chal.answer;
+        if (p3.correct) {
+          p3.score++;
+          p3.streak++;
+        } else {
+          p3.streak = 0;
+        }
+        p3.anim = { from: p3.fold, to: 1, start: performance.now(), duration: 1250 };
+        state.cam.vYaw = 0.014;
+        animateCameraTo(state.cam.yaw + 0.65, 0.72, 1100);
+        syncUI();
+      }
+
+      // =======================================================================
+      // LOOP DE RENDERIZAÇÃO 60FPS
+      // =======================================================================
+      function frame(now) {
+        try {
+          if (state.cam.anim) {
+            var ca = state.cam.anim;
+            var craw = clamp((now - ca.start) / ca.duration, 0, 1);
+            var ck = easeInOutCubic(craw);
+            state.cam.yaw = ca.fromYaw + (ca.toYaw - ca.fromYaw) * ck;
+            state.cam.pitch = ca.fromPitch + (ca.toPitch - ca.fromPitch) * ck;
+            if (craw >= 1) state.cam.anim = null;
+          } else if (!state.drag) {
+            state.cam.yaw += state.cam.vYaw;
+            state.cam.pitch = clamp(state.cam.pitch + state.cam.vPitch, 0.02, Math.PI - 0.08);
+            state.cam.vYaw *= 0.92;
+            state.cam.vPitch *= 0.92;
+            if (Math.abs(state.cam.vYaw) < 0.0002) state.cam.vYaw = 0;
+            if (Math.abs(state.cam.vPitch) < 0.0002) state.cam.vPitch = 0;
+          }
+
+          if (state.phase === 1 && state.p1.anim) {
+            var a1 = state.p1.anim;
+            var raw1 = clamp((now - a1.start) / a1.duration, 0, 1);
+            state.p1.fold = a1.from + (a1.to - a1.from) * easeInOutCubic(raw1);
+            var pct1 = Math.round(state.p1.fold * 100);
+            sliderP1Fold.value = String(pct1);
+            valP1Fold.textContent = pct1 + '%';
+            statusBanner.textContent = SOLIDS_INFO[state.p1.solid].name + ' · Dobradura: ' + pct1 + '%';
+            if (raw1 >= 1) {
+              state.p1.fold = a1.to;
+              state.p1.anim = null;
+              syncUI();
+            }
+          }
+
+          if (state.phase === 2 && state.p2.anim) {
+            var a2 = state.p2.anim;
+            var raw2 = clamp((now - a2.start) / a2.duration, 0, 1);
+            state.p2.fold = a2.from + (a2.to - a2.from) * easeInOutCubic(raw2);
+            var pct2 = Math.round(state.p2.fold * 100);
+            sliderP2Fold.value = String(pct2);
+            valP2Fold.textContent = pct2 + '%';
+            if (raw2 >= 1) {
+              state.p2.fold = a2.to;
+              state.p2.anim = null;
+              syncUI();
+            }
+          }
+
+          if (state.phase === 3 && state.p3.anim) {
+            var a3 = state.p3.anim;
+            var raw3 = clamp((now - a3.start) / a3.duration, 0, 1);
+            state.p3.fold = a3.from + (a3.to - a3.from) * easeInOutCubic(raw3);
+            if (raw3 >= 1) {
+              state.p3.fold = a3.to;
+              state.p3.anim = null;
+            }
+          }
+
+          if (state.phase === 1) {
+            renderScene3D(
+              SOLID_TREES[state.p1.solid],
+              state.p1.fold,
+              { transparent: state.transparent, showHinges: state.p1.showHinges },
+              now
+            );
+          } else if (state.phase === 2) {
+            renderScene3D(
+              CUBE_NET_TREES[state.p2.net],
+              state.p2.fold,
+              { transparent: state.transparent, showHinges: true },
+              now
+            );
+          } else {
+            if (!state.p3.chal) loadDetChallenge(0);
+            renderScene3D(
+              SOLID_TREES[state.p3.chal.solid],
+              state.p3.fold,
+              { transparent: state.transparent, showHinges: true },
+              now
+            );
+          }
+        } catch (err) {
+          console.error('Erro no loop 3D:', err);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // POINTER EVENTS ORBITAIS (MOUSE + TOQUE + SCROLL ZOOM)
+      // =======================================================================
+      canvas.addEventListener('pointerdown', function (e) {
+        if (state.drag) return;
+        state.cam.anim = null;
+        state.cam.vYaw = 0;
+        state.cam.vPitch = 0;
+        state.drag = { pointerId: e.pointerId, lastX: e.clientX, lastY: e.clientY };
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        var dx = e.clientX - state.drag.lastX;
+        var dy = e.clientY - state.drag.lastY;
+        state.drag.lastX = e.clientX;
+        state.drag.lastY = e.clientY;
+
+        var dYaw = dx * 0.0085;
+        var dPitch = dy * 0.0085;
+        state.cam.yaw += dYaw;
+        state.cam.pitch = clamp(state.cam.pitch + dPitch, 0.02, Math.PI - 0.08);
+        state.cam.vYaw = dYaw * 0.85;
+        state.cam.vPitch = dPitch * 0.85;
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var factor = e.deltaY > 0 ? 0.92 : 1.08;
+        state.cam.zoom = clamp(state.cam.zoom * factor, 0.55, 2.1);
+      }, { passive: false });
+
+      // =======================================================================
+      // EVENTOS DE BOTÕES, ABAS E SLIDERS
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        state.p1.anim = null;
+        state.p2.anim = null;
+        state.p3.anim = null;
+        if (next === 3 && !state.p3.chal) loadDetChallenge(0);
+        if (next === 2) animateCameraTo(0.55, 0.66, 400);
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', function () { switchPhase(1); });
+      tabP2.addEventListener('click', function () { switchPhase(2); });
+      tabP3.addEventListener('click', function () { switchPhase(3); });
+
+      btnCam3D.addEventListener('click', function () { animateCameraTo(0.58, 0.68, 420); });
+      btnCamTop.addEventListener('click', function () { animateCameraTo(0, 0.02, 420); });
+      btnCamTransp.addEventListener('click', function () {
+        state.transparent = !state.transparent;
+        syncUI();
+      });
+      btnZoomIn.addEventListener('click', function () {
+        state.cam.zoom = clamp(state.cam.zoom * 1.15, 0.55, 2.1);
+      });
+      btnZoomOut.addEventListener('click', function () {
+        state.cam.zoom = clamp(state.cam.zoom * 0.87, 0.55, 2.1);
+      });
+
+      function selectP1Solid(solidKey) {
+        state.p1.solid = solidKey;
+        state.p1.anim = null;
+        syncUI();
+      }
+
+      p1PlatonicGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('.solid-btn');
+        if (b) selectP1Solid(b.dataset.solid);
+      });
+      p1OtherGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('.solid-btn');
+        if (b) selectP1Solid(b.dataset.solid);
+      });
+
+      sliderP1Fold.addEventListener('input', function () {
+        state.p1.anim = null;
+        state.p1.fold = Number(sliderP1Fold.value) / 100;
+        syncUI();
+      });
+
+      btnP1Anim.addEventListener('click', function () {
+        var to = state.p1.fold >= 0.95 ? 0 : 1;
+        state.p1.anim = { from: state.p1.fold, to: to, start: performance.now(), duration: 1150 };
+      });
+
+      function bindToggle(el, fn) {
+        el.addEventListener('click', function () { fn(); syncUI(); });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fn();
+            syncUI();
+          }
+        });
+      }
+
+      bindToggle(togXray, function () { state.transparent = !state.transparent; });
+      bindToggle(togHinges, function () { state.p1.showHinges = !state.p1.showHinges; });
+      bindToggle(togEuler, function () { state.p1.showEuler = !state.p1.showEuler; });
+
+      p2NetGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('.solid-btn');
+        if (!b) return;
+        state.p2.net = b.dataset.net;
+        state.p2.fold = 0;
+        state.p2.anim = null;
+        syncUI();
+      });
+
+      sliderP2Fold.addEventListener('input', function () {
+        state.p2.anim = null;
+        state.p2.fold = Number(sliderP2Fold.value) / 100;
+        syncUI();
+      });
+
+      btnP2Test.addEventListener('click', function () {
+        state.p2.anim = { from: state.p2.fold, to: 1, start: performance.now(), duration: 1100 };
+        animateCameraTo(0.62, 0.72, 700);
+      });
+
+      btnP2Open.addEventListener('click', function () {
+        state.p2.anim = { from: state.p2.fold, to: 0, start: performance.now(), duration: 750 };
+      });
+
+      btnP3Hint.addEventListener('click', function () {
+        state.p3.showHint = !state.p3.showHint;
+        syncUI();
+      });
+
+      btnP3Next.addEventListener('click', function () {
+        if (!state.p3.answered) state.p3.streak = 0;
+        loadDetChallenge(state.p3.idx + 1);
+        syncUI();
+      });
+
+      btnP3Reset.addEventListener('click', function () {
+        state.p3.score = 0;
+        state.p3.streak = 0;
+        loadDetChallenge(0);
+        syncUI();
+      });
+
+      // =======================================================================
+      // INICIALIZAÇÃO SEGURA
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      var initialized = false;
+      function initApp() {
+        if (initialized) return;
+        initialized = true;
+        try {
+          buildMdfPattern();
+          loadDetChallenge(0);
+          resizeCanvas();
+          syncUI();
+          requestAnimationFrame(frame);
+        } catch (err) {
+          console.error('Erro na inicialização:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+      window.addEventListener('load', initApp);
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

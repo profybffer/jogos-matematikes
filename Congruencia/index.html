@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Congruência de Triângulos — 8º Ano</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO (#f4ede1 / #e8decb)
+       ========================================================================= */
+    :root {
+      --bg-desk: #f4ede1;
+      --bg-desk-2: #e8decb;
+      --mdf-frame: #cfbda0;
+      --panel-bg: rgba(253, 250, 245, 0.98);
+      --card-bg: #f8f2e8;
+      --card-border: #dfd1ba;
+
+      --text-main: #2a2118;
+      --text-muted: #5a4b3c;
+      --text-soft: #7b6a58;
+
+      --wine: #9e2a4b;
+      --wine-dark: #781c36;
+      --wine-soft: #fdf1f4;
+      --wine-border: #edb9c7;
+
+      --teal: #1d6f7a;
+      --teal-dark: #135059;
+      --teal-soft: #eef8f9;
+      --teal-border: #add9e0;
+
+      --amber: #c87d1e;
+      --amber-dark: #945a0f;
+      --amber-soft: #fff8eb;
+      --amber-border: #f3d08b;
+
+      --emerald: #1d8348;
+      --emerald-dark: #145e33;
+      --emerald-soft: #ebf9f0;
+      --emerald-border: #8ad8a8;
+
+      --coral: #dc2626;
+      --coral-dark: #991b1b;
+      --coral-soft: #fef2f2;
+      --coral-border: #fca5a5;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 12px 30px rgba(42, 33, 24, 0.14), 0 3px 8px rgba(42, 33, 24, 0.08);
+      --shadow-panel: 0 8px 24px rgba(42, 33, 24, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 22% 16%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL EM 100dvh (RESPONSIVO: MOBILE, PC E PROJETOR)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 12px rgba(42, 33, 24, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--wine) 0%, var(--teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(158, 42, 75, 0.25);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* 3 Abas Principais */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #eee6d8;
+      border: 1px solid var(--mdf-frame);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.42rem 0.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2):not(.active-p3) {
+      background: rgba(255, 255, 255, 0.74);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #b53459 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(158, 42, 75, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #258794 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(29, 111, 122, 0.28);
+    }
+
+    .phase-tab.active-p3 {
+      background: linear-gradient(135deg, #269c57 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(29, 131, 72, 0.28);
+    }
+
+    /* Área de Trabalho: Canvas + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 54%;
+      min-height: 215px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-desk);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo de Status no Topo do Canvas */
+    .status-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.4rem 0.92rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background: rgba(42, 33, 24, 0.92);
+      box-shadow: 0 6px 18px rgba(42, 33, 24, 0.24);
+      pointer-events: none;
+      z-index: 12;
+      max-width: 94%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.2s ease, opacity 0.18s ease;
+    }
+
+    .status-banner.ok { background: rgba(29, 131, 72, 0.96); }
+    .status-banner.fail { background: rgba(220, 38, 38, 0.96); }
+    .status-banner.teal { background: rgba(29, 111, 122, 0.96); }
+    .status-banner.amber { background: rgba(180, 106, 16, 0.96); }
+    .status-banner.hidden { opacity: 0; }
+
+    /* Barra Flutuante da Peça Solta (Aba 1) */
+    .piece-toolbar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.34rem;
+      background: rgba(253, 250, 245, 0.96);
+      border: 1.5px solid rgba(138, 118, 92, 0.46);
+      border-radius: 999px;
+      padding: 0.28rem 0.4rem;
+      box-shadow: 0 8px 24px rgba(30, 22, 14, 0.22);
+      z-index: 18;
+      max-width: 96%;
+      backdrop-filter: blur(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .piece-toolbar.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+    }
+
+    .piece-tool-btn {
+      border: 1px solid #d6cbb8;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.38rem 0.66rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.26rem;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .piece-tool-btn:hover { background: #f5f0e6; border-color: #b4a287; }
+    .piece-tool-btn:active { transform: scale(0.95); }
+    .piece-tool-btn.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .piece-tool-btn.primary:hover { background: var(--teal-dark); }
+    .piece-tool-btn.danger { color: var(--coral); border-color: var(--coral-border); background: var(--coral-soft); }
+
+    /* Painel Lateral / Inferior */
+    .control-panel {
+      flex: 1 1 46%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(168, 147, 118, 0.42); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.65rem 0.85rem;
+        gap: 0.6rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.48rem 0.9rem;
+      }
+
+      .brand-title { font-size: 1.02rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.81rem;
+        padding: 0.45rem 0.84rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.8rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 360px;
+        width: 360px;
+        max-height: 100%;
+        padding: 0.88rem;
+        gap: 0.62rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 382px;
+        width: 382px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.54rem;
+    }
+
+    .section-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.22rem;
+    }
+
+    /* Grade de Casos (4 casos na Aba 1; 6 casos na Aba 2) */
+    .case-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.32rem;
+    }
+
+    .case-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.34rem;
+    }
+
+    .case-btn {
+      border: 1.6px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 0.46rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .case-btn:hover { background: #f6f0e5; border-color: #b7a180; }
+    .case-btn.active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(158, 42, 75, 0.26);
+    }
+
+    .case-btn.active-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(29, 111, 122, 0.26);
+    }
+
+    /* Destaque Coral para Pegadinhas AAA e LLA */
+    .case-btn.trap {
+      border-color: var(--coral-border);
+      background: var(--coral-soft);
+      color: var(--coral-dark);
+    }
+
+    .case-btn.trap:hover {
+      background: #fee2e2;
+      border-color: var(--coral);
+    }
+
+    .case-btn.trap.active-trap {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+    }
+
+    .case-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.88;
+    }
+
+    /* Checklist das 3 peças na Aba 1 */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.34rem;
+    }
+
+    .check-pill {
+      padding: 0.4rem 0.3rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .check-pill.done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+    }
+
+    /* Botões Principais */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.56rem 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #b53459 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(158, 42, 75, 0.24);
+    }
+    .btn-wine:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #258794 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(29, 111, 122, 0.24);
+    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #269c57 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(29, 131, 72, 0.24);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #df912a 0%, var(--amber) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(200, 125, 30, 0.24);
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-coral {
+      background: linear-gradient(135deg, #ef4444 0%, var(--coral) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(220, 38, 38, 0.24);
+    }
+    .btn-coral:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--mdf-frame);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f5efe5; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Cartões Informativos */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.7rem;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+    }
+
+    .info-card.tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+    .info-card.tone-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+    .info-card.tone-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .info-card.tone-wine { background: var(--wine-soft); border-color: var(--wine-border); }
+
+    .info-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .badge-coral { background: var(--coral-soft); color: var(--coral-dark); border: 1px solid var(--coral-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+
+    /* Slider Card (AAA) */
+    .slider-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--coral-border);
+      border-radius: 12px;
+      padding: 0.52rem 0.66rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--coral);
+    }
+
+    /* Interruptor (Toggle) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.44rem 0.64rem;
+      border-radius: 11px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #efe7d8; }
+    .toggle-row.is-on { background: var(--wine-soft); border-color: var(--wine-border); color: var(--wine-dark); }
+
+    .switch-track {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      background: #cbbba3;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on .switch-track { background: var(--wine); }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on .switch-thumb { transform: translateX(18px); }
+
+    /* Botões do Modo Detetive */
+    .det-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.36rem;
+    }
+
+    .det-btn {
+      border: 1.8px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 0.58rem 0.4rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+
+    .det-btn:hover:not(:disabled) {
+      background: #f6f0e5;
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .det-btn.span-2 {
+      grid-column: span 2;
+      border-color: var(--coral-border);
+      color: var(--coral-dark);
+      background: var(--coral-soft);
+    }
+
+    .det-btn.span-2:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: var(--coral);
+    }
+
+    .det-btn.correct {
+      background: var(--emerald) !important;
+      border-color: var(--emerald) !important;
+      color: #ffffff !important;
+    }
+
+    .det-btn.wrong {
+      background: var(--coral) !important;
+      border-color: var(--coral) !important;
+      color: #ffffff !important;
+    }
+
+    .hint-box {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: var(--card-bg);
+      border: 1px dashed #cbb99e;
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+      line-height: 1.36;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.48rem 0.58rem; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO COM 3 ABAS -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3,18 9,5 12,18" fill="rgba(255,255,255,0.22)" />
+            <polygon points="12,18 15,5 21,18" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Congruência de Triângulos — 8º Ano</h1>
+          <p class="brand-sub">Encaixe de Peças, Teste de Rigidez (AAA / LLA) e Modo Detetive</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Abas do aplicativo">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          1. Encaixe das Peças
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          2. Trava ou Deforma?
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          3. Detetive
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="workspace">
+      <!-- PALCO CANVAS -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="boardCanvas" aria-label="Oficina Interativa de Congruência de Triângulos"></canvas>
+
+        <!-- Selo de Status -->
+        <div id="statusBanner" class="status-banner teal" role="status" aria-live="polite">
+          Arraste as 3 peças destacadas de ΔABC até ΔDEF
+        </div>
+
+        <!-- Barra Flutuante da Peça Solta (Aba 1) -->
+        <div id="pieceToolbar" class="piece-toolbar hidden" role="toolbar" aria-label="Controles da peça solta">
+          <button id="btnPieceRot15" type="button" class="piece-tool-btn primary">
+            &#8635; Girar 15°
+          </button>
+          <button id="btnPieceMirror" type="button" class="piece-tool-btn">
+            &#8644; Espelhar
+          </button>
+          <button id="btnPieceDrop" type="button" class="piece-tool-btn danger">
+            &#10005; Soltar
+          </button>
+        </div>
+      </main>
+
+      <!-- PAINEL DE CONTROLES -->
+      <aside class="control-panel">
+        <!-- ===================== ABA 1: ENCAIXE DAS PEÇAS ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <div>
+            <div class="section-label">Caso de Congruência</div>
+            <div class="case-grid-4" id="p1CaseGrid">
+              <button type="button" class="case-btn active" data-case="LLL">LLL</button>
+              <button type="button" class="case-btn" data-case="LAL">LAL</button>
+              <button type="button" class="case-btn" data-case="ALA">ALA</button>
+              <button type="button" class="case-btn" data-case="LAAo">LAAo</button>
+            </div>
+          </div>
+
+          <!-- Progresso das 3 peças -->
+          <div>
+            <div class="section-label">Peças Encaixadas em ΔDEF</div>
+            <div class="checklist" id="p1Checklist"></div>
+          </div>
+
+          <!-- Ações Rápidas -->
+          <div class="btn-row">
+            <button id="btnP1Auto" type="button" class="btn btn-wine" style="flex:1.45;">
+              &#9654; Animar Encaixe (Auto)
+            </button>
+            <button id="btnP1Reset" type="button" class="btn btn-secondary" style="flex:0.85;">
+              &#8634; Reiniciar
+            </button>
+          </div>
+
+          <!-- Interruptor: Triângulo 2 Espelhado -->
+          <div id="togP1Mirror" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+            <span>Triângulo 2 Espelhado (Reflexão)</span>
+            <div class="switch-track"><div class="switch-thumb"></div></div>
+          </div>
+
+          <!-- Explicação do Caso -->
+          <div id="p1InfoCard" class="info-card tone-wine">
+            <div id="p1InfoTitle" class="info-title">Caso LLL (Lado – Lado – Lado)</div>
+            <p id="p1InfoText" class="info-text">
+              Arraste os 3 lados destacados de ΔABC até ΔDEF. Se os três lados encaixam, todo o triângulo é obrigado a ser congruente!
+            </p>
+          </div>
+
+          <div class="hint-box desktop-only">
+            <strong>Dica:</strong> toque em qualquer peça destacada em <strong>ΔABC</strong> para puxar uma cópia. Use a alça circular ou os botões na base do tabuleiro para girar/espelhar.
+          </div>
+        </div>
+
+        <!-- ===================== ABA 2: TRAVA OU DEFORMA? ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <div>
+            <div class="section-label">Escolha o Kit de 3 Elementos</div>
+            <div class="case-grid-6" id="p2CaseGrid">
+              <button type="button" class="case-btn active-teal" data-case="LLL">
+                <span>LLL</span><span class="case-sub">Válido</span>
+              </button>
+              <button type="button" class="case-btn" data-case="LAL">
+                <span>LAL</span><span class="case-sub">Válido</span>
+              </button>
+              <button type="button" class="case-btn" data-case="ALA">
+                <span>ALA</span><span class="case-sub">Válido</span>
+              </button>
+              <button type="button" class="case-btn" data-case="LAAo">
+                <span>LAAo</span><span class="case-sub">Válido</span>
+              </button>
+              <button type="button" class="case-btn trap" data-case="AAA">
+                <span>AAA</span><span class="case-sub">Pegadinha!</span>
+              </button>
+              <button type="button" class="case-btn trap" data-case="LLA">
+                <span>LLA</span><span class="case-sub">Pegadinha!</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cartão de Diagnóstico -->
+          <div id="p2DiagCard" class="info-card tone-emerald">
+            <div class="info-title">
+              <span id="p2DiagTitle">Estrutura Rígida (LLL)</span>
+              <span id="p2DiagBadge" class="badge-pill badge-emerald">Trava!</span>
+            </div>
+            <p id="p2DiagText" class="info-text"></p>
+          </div>
+
+          <!-- Controle Extra: AAA (Slider de Escala) -->
+          <div id="p2AAAControls" class="slider-card hidden">
+            <div class="slider-head">
+              <span>Escala do Triângulo (Ângulos fixos!)</span>
+              <span id="valP2Scale" class="badge-pill badge-coral">1,00×</span>
+            </div>
+            <input id="sliderP2Scale" type="range" min="0.55" max="1.45" step="0.05" value="1.0" />
+            <div style="font-size:0.72rem; color:var(--text-muted); text-align:center; font-weight:700;">
+              Ângulos: <strong style="color:var(--wine);">52°</strong>, <strong style="color:var(--teal);">68°</strong>, <strong style="color:var(--amber-dark);">60°</strong> (nunca mudam!)
+            </div>
+          </div>
+
+          <!-- Controle Extra: LLA (Alternar 2 Soluções) -->
+          <div id="p2LLAControls" class="phase-pane hidden">
+            <button id="btnP2LLASwap" type="button" class="btn btn-coral">
+              &#8644; Alternar 2 Soluções (Agudo / Obtuso)
+            </button>
+            <div style="font-size:0.74rem; color:var(--coral-dark); font-weight:700; text-align:center; background:var(--coral-soft); padding:0.4rem; border-radius:9px; border:1px solid var(--coral-border);">
+              Arraste o pino na ponta do pêndulo ao longo do arco tracejado!
+            </div>
+          </div>
+
+          <button id="btnP2Reset" type="button" class="btn btn-secondary">
+            &#8634; Centralizar Peça
+          </button>
+        </div>
+
+        <!-- ===================== ABA 3: DETETIVE ===================== -->
+        <div id="paneP3" class="phase-pane hidden">
+          <div class="info-card tone-emerald">
+            <div class="info-title">
+              <span id="p3Title">Desafio 1 de 6</span>
+              <div style="display:flex; gap:0.28rem;">
+                <span id="p3ScoreBadge" class="badge-pill badge-emerald">Acertos: 0</span>
+                <span id="p3StreakBadge" class="badge-pill badge-amber">Seq: 0</span>
+              </div>
+            </div>
+            <p id="p3Prompt" class="info-text"></p>
+          </div>
+
+          <!-- 5 Botões Grandes de Resposta Rápida -->
+          <div>
+            <div class="section-label">Qual caso garante a congruência?</div>
+            <div class="det-grid" id="p3BtnGrid">
+              <button type="button" class="det-btn" data-ans="LLL">LLL</button>
+              <button type="button" class="det-btn" data-ans="LAL">LAL</button>
+              <button type="button" class="det-btn" data-ans="ALA">ALA</button>
+              <button type="button" class="det-btn" data-ans="LAAo">LAAo</button>
+              <button type="button" class="det-btn span-2" data-ans="NAO">&#9888; Não garante!</button>
+            </div>
+          </div>
+
+          <!-- Feedback / Dica -->
+          <div id="p3FeedbackCard" class="info-card hidden">
+            <div id="p3FeedbackTitle" class="info-title"></div>
+            <p id="p3FeedbackText" class="info-text"></p>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP3Hint" type="button" class="btn btn-amber" style="flex:0.9;">
+              &#128161; Dica
+            </button>
+            <button id="btnP3Next" type="button" class="btn btn-emerald" style="flex:1.25;">
+              Próximo Desafio &rarr;
+            </button>
+          </div>
+
+          <button id="btnP3Reset" type="button" class="btn btn-secondary">
+            &#8634; Reiniciar Detetive
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CONGRUÊNCIA DE TRIÂNGULOS — 8º ANO
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (60fps, Retina/HiDPI) + Pointer Events unificados.
+     * - Aba 1: Encaixe das Peças (extrair, arrastar, girar, espelhar + auto-animação
+     *   e sobreposição final ΔABC ≅ ΔDEF).
+     * - Aba 2: Trava ou Deforma? (4 casos rígidos + AAA escala + LLA pêndulo ambíguo).
+     * - Aba 3: Modo Detetive (6 desafios progressivos + infinito com lado comum,
+     *   ângulos OPV e pegadinhas AAA/LLA).
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      const stageWrap = document.getElementById('stageWrap');
+      const canvas = document.getElementById('boardCanvas');
+      const ctx = canvas.getContext('2d');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const tabP1 = document.getElementById('tabP1');
+      const tabP2 = document.getElementById('tabP2');
+      const tabP3 = document.getElementById('tabP3');
+      const paneP1 = document.getElementById('paneP1');
+      const paneP2 = document.getElementById('paneP2');
+      const paneP3 = document.getElementById('paneP3');
+
+      const pieceToolbar = document.getElementById('pieceToolbar');
+      const btnPieceRot15 = document.getElementById('btnPieceRot15');
+      const btnPieceMirror = document.getElementById('btnPieceMirror');
+      const btnPieceDrop = document.getElementById('btnPieceDrop');
+
+      // Aba 1
+      const p1CaseGrid = document.getElementById('p1CaseGrid');
+      const p1Checklist = document.getElementById('p1Checklist');
+      const btnP1Auto = document.getElementById('btnP1Auto');
+      const btnP1Reset = document.getElementById('btnP1Reset');
+      const togP1Mirror = document.getElementById('togP1Mirror');
+      const p1InfoTitle = document.getElementById('p1InfoTitle');
+      const p1InfoText = document.getElementById('p1InfoText');
+
+      // Aba 2
+      const p2CaseGrid = document.getElementById('p2CaseGrid');
+      const p2DiagCard = document.getElementById('p2DiagCard');
+      const p2DiagTitle = document.getElementById('p2DiagTitle');
+      const p2DiagBadge = document.getElementById('p2DiagBadge');
+      const p2DiagText = document.getElementById('p2DiagText');
+      const p2AAAControls = document.getElementById('p2AAAControls');
+      const sliderP2Scale = document.getElementById('sliderP2Scale');
+      const valP2Scale = document.getElementById('valP2Scale');
+      const p2LLAControls = document.getElementById('p2LLAControls');
+      const btnP2LLASwap = document.getElementById('btnP2LLASwap');
+      const btnP2Reset = document.getElementById('btnP2Reset');
+
+      // Aba 3
+      const p3Title = document.getElementById('p3Title');
+      const p3ScoreBadge = document.getElementById('p3ScoreBadge');
+      const p3StreakBadge = document.getElementById('p3StreakBadge');
+      const p3Prompt = document.getElementById('p3Prompt');
+      const p3BtnGrid = document.getElementById('p3BtnGrid');
+      const p3FeedbackCard = document.getElementById('p3FeedbackCard');
+      const p3FeedbackTitle = document.getElementById('p3FeedbackTitle');
+      const p3FeedbackText = document.getElementById('p3FeedbackText');
+      const btnP3Hint = document.getElementById('btnP3Hint');
+      const btnP3Next = document.getElementById('btnP3Next');
+      const btnP3Reset = document.getElementById('btnP3Reset');
+
+      // =======================================================================
+      // CORES, SOM SUTIL E TEXTURA DE MDF
+      // =======================================================================
+      const WINE = '#9e2a4b';
+      const TEAL = '#1d6f7a';
+      const AMBER = '#c87d1e';
+      const EMERALD = '#1d8348';
+      const CORAL = '#dc2626';
+      const TWO_PI = Math.PI * 2;
+
+      let audioCtx = null;
+      function playSnapSound(freq = 587.33) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + 0.09);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+        } catch (_) {
+          // Silencioso se o navegador bloquear áudio
+        }
+      }
+
+      let mdfPattern = null;
+      function buildMdfPattern() {
+        const off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#f4ede1';
+        octx.fillRect(0, 0, 140, 140);
+        octx.strokeStyle = 'rgba(176, 152, 118, 0.14)';
+        octx.lineWidth = 1;
+        for (let y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2, 95, y - 2, 140, y + 1);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(155, 130, 96, 0.12)';
+        for (let i = 0; i < 42; i++) {
+          octx.fillRect((i * 43 + 11) % 140, (i * 67 + 19) % 140, 1.3, 1.3);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+      }
+
+      // =======================================================================
+      // DEFINIÇÃO DOS CASOS DA ABA 1 (PEÇAS EXTRAÍVEIS)
+      // =======================================================================
+      // Triângulo modelo escaleno bem legível em coordenadas locais (centrado ~0,0)
+      const MODEL_TRI = [
+        { x: -1.15, y: 0.72 },  // 0: A / D
+        { x: 1.25,  y: 0.72 },  // 1: B / E
+        { x: -0.25, y: -0.92 }  // 2: C / F
+      ];
+
+      const P1_CASE_DEFS = {
+        LLL: {
+          title: 'Caso LLL (Lado – Lado – Lado)',
+          desc: 'Três lados correspondentes congruentes. Arraste cada vareta de ΔABC até ΔDEF.',
+          items: [
+            { id: 's0', kind: 'side', v1: 0, v2: 1, ticks: 1, color: AMBER, label: 'AB' },
+            { id: 's1', kind: 'side', v1: 1, v2: 2, ticks: 2, color: WINE,  label: 'BC' },
+            { id: 's2', kind: 'side', v1: 2, v2: 0, ticks: 3, color: TEAL,  label: 'CA' }
+          ]
+        },
+        LAL: {
+          title: 'Caso LAL (Lado – Ângulo – Lado)',
+          desc: 'Dois lados e o ângulo ENTRE eles. Arraste AB, ∠B e BC até ΔDEF.',
+          items: [
+            { id: 's0', kind: 'side',  v1: 0, v2: 1, ticks: 1, color: AMBER, label: 'AB' },
+            { id: 'a1', kind: 'angle', v: 1, arcs: 1, color: WINE, label: '∠B' },
+            { id: 's1', kind: 'side',  v1: 1, v2: 2, ticks: 2, color: TEAL,  label: 'BC' }
+          ]
+        },
+        ALA: {
+          title: 'Caso ALA (Ângulo – Lado – Ângulo)',
+          desc: 'Dois ângulos e o lado ENTRE eles. Arraste ∠A, AB e ∠B até ΔDEF.',
+          items: [
+            { id: 'a0', kind: 'angle', v: 0, arcs: 1, color: WINE,  label: '∠A' },
+            { id: 's0', kind: 'side',  v1: 0, v2: 1, ticks: 1, color: AMBER, label: 'AB' },
+            { id: 'a1', kind: 'angle', v: 1, arcs: 2, color: TEAL,  label: '∠B' }
+          ]
+        },
+        LAAo: {
+          title: 'Caso LAAo (Lado – Ângulo – Ângulo oposto)',
+          desc: 'Um lado, um ângulo adjacente e o ângulo OPOSTO ao lado. Arraste AB, ∠B e ∠C.',
+          items: [
+            { id: 's0', kind: 'side',  v1: 0, v2: 1, ticks: 1, color: AMBER, label: 'AB' },
+            { id: 'a1', kind: 'angle', v: 1, arcs: 1, color: WINE,  label: '∠B' },
+            { id: 'a2', kind: 'angle', v: 2, arcs: 2, color: TEAL,  label: '∠C' }
+          ]
+        }
+      };
+
+      // =======================================================================
+      // ESTADO GLOBAL
+      // =======================================================================
+      const state = {
+        phase: 1, // 1, 2 ou 3
+        w: 640,
+        h: 500,
+        dpr: 1,
+
+        // Pulsos de brilho verde-esmeralda
+        pulses: [],
+
+        // ---- ABA 1: ENCAIXE DAS PEÇAS ----
+        p1: {
+          caseKey: 'LLL',
+          mirrorT2: false,
+          lockedIds: new Set(),
+          piece: null, // peça flutuante ativa
+          autoQueue: null, // animação automática passo a passo
+          overlayAnim: null // { start, duration } -> sobreposição final ΔABC ≅ ΔDEF
+        },
+
+        // ---- ABA 2: TRAVA OU DEFORMA? ----
+        p2: {
+          caseKey: 'LLL', // LLL | LAL | ALA | LAAo | AAA | LLA
+          rigidX: 0,
+          rigidY: 0,
+          rigidRot: 0,
+          aaaScale: 1.0,
+          // LLA: pêndulo de raio 4.2 preso em B (ângulo 0..PI no canvas)
+          llaAngle: 2.02, // inicia na solução aguda ou obtusa
+          llaTargetIdx: 1, // 0 = obtuso (C1), 1 = agudo (C2)
+          llaAnim: null
+        },
+
+        // ---- ABA 3: DETETIVE ----
+        p3: {
+          idx: 0,
+          score: 0,
+          streak: 0,
+          chal: null,
+          answered: false,
+          userAns: null,
+          correct: false,
+          showHint: false
+        },
+
+        drag: null,
+        hoverId: null,
+        scene: {
+          p1SourceHits: [],
+          p1RotHandle: null,
+          p2RigidVerts: [],
+          p2AAAVertC: null,
+          p2LLAPendTip: null,
+          p2LLAPivotB: null,
+          p2LLAC1: null,
+          p2LLAC2: null
+        }
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS MATEMÁTICOS E GEOMÉTRICOS
+      // =======================================================================
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function mod(n, m) { return ((n % m) + m) % m; }
+      function degToRad(d) { return (d * Math.PI) / 180; }
+      function radToDeg(r) { return (r * 180) / Math.PI; }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function shortestAngleDiff(a1, a2) {
+        let d = mod(a2 - a1 + Math.PI, TWO_PI) - Math.PI;
+        if (d <= -Math.PI) d += TWO_PI;
+        return d;
+      }
+
+      function addPulse(x, y, color = EMERALD, maxR = 46) {
+        state.pulses.push({ x, y, color, maxR, start: performance.now(), duration: 520 });
+      }
+
+      function getSectorAngles(V, P1, P2) {
+        const a1 = Math.atan2(P1.y - V.y, P1.x - V.x);
+        const a2 = Math.atan2(P2.y - V.y, P2.x - V.x);
+        const cw = mod(a2 - a1, TWO_PI);
+        if (cw < Math.PI) return { start: a1, sweep: cw };
+        return { start: a2, sweep: TWO_PI - cw };
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy || 1;
+        const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function angleInSector(ang, start, sweep) {
+        const diff = mod(ang - start, TWO_PI);
+        return diff >= 0 && diff <= sweep;
+      }
+
+      function pointInTri(p, a, b, c) {
+        const area = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+        const d1 = area(p, a, b), d2 = area(p, b, c), d3 = area(p, c, a);
+        const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+        const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+        return !(hasNeg && hasPos);
+      }
+
+      function hexToRgba(hex, a) {
+        const v = parseInt(hex.slice(1), 16);
+        return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`;
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO TÁTIL (MDF, VARETAS, FATIAS HACHURADAS, PINOS)
+      // =======================================================================
+      function drawMdfBoard() {
+        const { w, h } = state;
+        ctx.fillStyle = mdfPattern || '#f4ede1';
+        ctx.fillRect(0, 0, w, h);
+
+        const grad = ctx.createRadialGradient(w * 0.42, h * 0.28, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        grad.addColorStop(1, 'rgba(176, 152, 118, 0.16)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+      }
+
+      function drawBrassPin(x, y, r = 5.5) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + 1.2, y + 1.8, r * 1.1, 0, TWO_PI);
+        ctx.fillStyle = 'rgba(42, 33, 24, 0.24)';
+        ctx.fill();
+
+        const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 1, x, y, r);
+        g.addColorStop(0, '#fef3c7');
+        g.addColorStop(0.55, '#d99b26');
+        g.addColorStop(1, '#7c5310');
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TWO_PI);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = '#6b450c';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Tracinhos de congruência no ponto médio de um segmento
+      function drawTicks(x1, y1, x2, y2, count, color) {
+        if (!count) return;
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const nx = -Math.sin(ang);
+        const ny = Math.cos(ang);
+        const ux = Math.cos(ang);
+        const uy = Math.sin(ang);
+        const spacing = 6;
+        const halfLen = 7.5;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < count; i++) {
+          const off = (i - (count - 1) / 2) * spacing;
+          const cx = mx + ux * off;
+          const cy = my + uy * off;
+          ctx.beginPath();
+          ctx.moveTo(cx - nx * halfLen, cy - ny * halfLen);
+          ctx.lineTo(cx + nx * halfLen, cy + ny * halfLen);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Vareta de madeira/acrílico destacada
+      function drawHighlightedSide(x1, y1, x2, y2, color, ticks, opts = {}) {
+        const thick = opts.thick || 9;
+        const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+        const shadow = opts.shadow || false;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        if (shadow) {
+          ctx.shadowColor = 'rgba(30, 22, 14, 0.30)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 4;
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = thick;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+        ctx.lineWidth = thick * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+
+        if (ticks) drawTicks(x1, y1, x2, y2, ticks, '#ffffff');
+      }
+
+      // Fatia de ângulo hachurada em vinho/petróleo com arcos de congruência
+      function drawHatchedAngle(x, y, radius, start, sweep, color, arcs = 1, opts = {}) {
+        const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+        const shadow = opts.shadow || false;
+        const end = start + sweep;
+        const band = Math.max(6, radius * 0.20);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (shadow) {
+          ctx.shadowColor = 'rgba(30, 22, 14, 0.28)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 4;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, radius, start, end, false);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 253, 249, 0.85)';
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = hexToRgba(color, 0.18);
+        ctx.fill();
+
+        // Hachura radial na borda
+        const rIn = Math.max(3, radius - band);
+        const nTicks = Math.max(4, Math.floor((radius * sweep) / 5));
+        ctx.beginPath();
+        for (let i = 0; i <= nTicks; i++) {
+          const a = start + (i / nTicks) * sweep;
+          ctx.moveTo(x + Math.cos(a) * rIn, y + Math.sin(a) * rIn);
+          ctx.lineTo(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Arcos de congruência (1, 2 ou 3)
+        for (let k = 0; k < arcs; k++) {
+          const rArc = radius - k * 5.2;
+          if (rArc > 6) {
+            ctx.beginPath();
+            ctx.arc(x, y, rArc, start, end, false);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = k === 0 ? 2.1 : 1.5;
+            ctx.stroke();
+          }
+        }
+
+        // Raios laterais do setor
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(start) * radius, y + Math.sin(start) * radius);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(end) * radius, y + Math.sin(end) * radius);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (opts.degText) {
+          const mid = start + sweep / 2;
+          const lx = x + Math.cos(mid) * (radius * 0.56);
+          const ly = y + Math.sin(mid) * (radius * 0.56);
+          ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(opts.degText, lx, ly);
+        }
+
+        ctx.restore();
+      }
+
+      function drawPill(x, y, text, borderColor, bg = 'rgba(255, 253, 249, 0.96)', fg = null) {
+        ctx.save();
+        ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
+        const tw = ctx.measureText(text).width;
+        const pw = tw + 13;
+        const ph = 21;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 10.5);
+        else ctx.rect(x - pw / 2, y - ph / 2, pw, ph);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fg || borderColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawPulses(now) {
+        for (let i = state.pulses.length - 1; i >= 0; i--) {
+          const p = state.pulses[i];
+          const t = (now - p.start) / p.duration;
+          if (t >= 1) { state.pulses.splice(i, 1); continue; }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10 + p.maxR * easeInOutCubic(t), 0, TWO_PI);
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = (1 - t) * 0.85;
+          ctx.lineWidth = 3.5 * (1 - t * 0.4);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // =======================================================================
+      // ABA 1 · ENCAIXE DAS PEÇAS (GEOMETRIA DOS 2 TRIÂNGULOS E PEÇA SOLTA)
+      // =======================================================================
+      function getPhase1Layout() {
+        const scale = clamp(Math.min(state.w * 0.145, state.h * 0.24), 42, 92);
+        const c1 = { x: state.w * 0.27, y: state.h * 0.54 };
+        const c2 = { x: state.w * 0.73, y: state.h * 0.54 };
+        const rot2 = degToRad(34);
+        const mir = state.p1.mirrorT2 ? -1 : 1;
+
+        const t1 = MODEL_TRI.map(v => ({ x: c1.x + v.x * scale, y: c1.y + v.y * scale }));
+        const t2 = MODEL_TRI.map(v => {
+          const mx = v.x * mir;
+          const my = v.y;
+          const rx = mx * Math.cos(rot2) - my * Math.sin(rot2);
+          const ry = mx * Math.sin(rot2) + my * Math.cos(rot2);
+          return { x: c2.x + rx * scale, y: c2.y + ry * scale };
+        });
+
+        const angleR = clamp(scale * 0.52, 28, 46);
+        return { scale, c1, c2, rot2, mir, t1, t2, angleR };
+      }
+
+      function getTargetGeometryForItem(item, tri, angleR) {
+        if (item.kind === 'side') {
+          const p1 = tri[item.v1];
+          const p2 = tri[item.v2];
+          return {
+            cx: (p1.x + p2.x) / 2,
+            cy: (p1.y + p2.y) / 2,
+            len: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+            angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
+          };
+        }
+        const v = tri[item.v];
+        const o1 = tri[(item.v + 1) % 3];
+        const o2 = tri[(item.v + 2) % 3];
+        const sec = getSectorAngles(v, o1, o2);
+        return {
+          cx: v.x,
+          cy: v.y,
+          start: sec.start,
+          sweep: sec.sweep,
+          radius: angleR
+        };
+      }
+
+      function spawnP1Piece(item, lay) {
+        const src = getTargetGeometryForItem(item, lay.t1, lay.angleR);
+        state.p1.piece = {
+          item,
+          x: src.cx,
+          y: src.cy,
+          angle: item.kind === 'side' ? src.angle : src.start,
+          len: src.len || 0,
+          sweep: src.sweep || 0,
+          radius: src.radius || lay.angleR,
+          mirrored: false,
+          anim: null
+        };
+        pieceToolbar.classList.remove('hidden');
+      }
+
+      function clearP1Piece() {
+        state.p1.piece = null;
+        pieceToolbar.classList.add('hidden');
+      }
+
+      function checkP1PieceSnap(lay) {
+        const pc = state.p1.piece;
+        if (!pc || pc.anim) return false;
+        const tgt = getTargetGeometryForItem(pc.item, lay.t2, lay.angleR);
+        const d = Math.hypot(pc.x - tgt.cx, pc.y - tgt.cy);
+        if (d > 34) return false;
+
+        if (pc.item.kind === 'side') {
+          const diff0 = Math.abs(shortestAngleDiff(pc.angle, tgt.angle));
+          const diff180 = Math.abs(shortestAngleDiff(pc.angle, tgt.angle + Math.PI));
+          if (Math.min(diff0, diff180) <= degToRad(18)) {
+            lockP1Item(pc.item.id, tgt.cx, tgt.cy);
+            return true;
+          }
+        } else {
+          const diff = Math.abs(shortestAngleDiff(pc.angle, tgt.start));
+          if (diff <= degToRad(18)) {
+            lockP1Item(pc.item.id, tgt.cx, tgt.cy);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function lockP1Item(id, px, py) {
+        state.p1.lockedIds.add(id);
+        clearP1Piece();
+        addPulse(px, py, EMERALD, 48);
+        playSnapSound(620);
+
+        // Se todas as 3 peças travaram, dispara a sobreposição final ΔABC ≅ ΔDEF
+        const def = P1_CASE_DEFS[state.p1.caseKey];
+        if (state.p1.lockedIds.size === def.items.length) {
+          setTimeout(() => {
+            if (state.phase === 1 && state.p1.lockedIds.size === def.items.length) {
+              state.p1.overlayAnim = { start: performance.now(), duration: 1150 };
+              playSnapSound(784);
+            }
+          }, 260);
+        }
+        syncUI();
+      }
+
+      function startP1AutoAnim() {
+        const def = P1_CASE_DEFS[state.p1.caseKey];
+        const remaining = def.items.filter(it => !state.p1.lockedIds.has(it.id));
+        if (remaining.length === 0) {
+          state.p1.lockedIds.clear();
+          state.p1.overlayAnim = null;
+          state.p1.autoQueue = [...def.items];
+        } else {
+          state.p1.autoQueue = remaining;
+        }
+        clearP1Piece();
+        advanceP1AutoQueue();
+        syncUI();
+      }
+
+      function advanceP1AutoQueue() {
+        const q = state.p1.autoQueue;
+        if (!q || q.length === 0) {
+          state.p1.autoQueue = null;
+          return;
+        }
+        const item = q.shift();
+        const lay = getPhase1Layout();
+        const src = getTargetGeometryForItem(item, lay.t1, lay.angleR);
+        const tgt = getTargetGeometryForItem(item, lay.t2, lay.angleR);
+        spawnP1Piece(item, lay);
+        state.p1.piece.anim = {
+          fromX: src.cx,
+          fromY: src.cy,
+          fromAng: item.kind === 'side' ? src.angle : src.start,
+          toX: tgt.cx,
+          toY: tgt.cy,
+          toAng: item.kind === 'side' ? tgt.angle : tgt.start,
+          start: performance.now(),
+          duration: 620
+        };
+      }
+
+      function renderPhase1(now) {
+        const p1 = state.p1;
+        const lay = getPhase1Layout();
+        const def = P1_CASE_DEFS[p1.caseKey];
+        state.scene.p1SourceHits = [];
+        state.scene.p1RotHandle = null;
+
+        // Desenha ΔABC (esquerda) e ΔDEF (direita)
+        function drawBaseTri(tri, labels, title) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(tri[0].x, tri[0].y);
+          ctx.lineTo(tri[1].x, tri[1].y);
+          ctx.lineTo(tri[2].x, tri[2].y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255, 253, 248, 0.88)';
+          ctx.fill();
+          ctx.strokeStyle = '#6b5a47';
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          const cent = { x: (tri[0].x + tri[1].x + tri[2].x) / 3, y: (tri[0].y + tri[1].y + tri[2].y) / 3 };
+          tri.forEach((pt, idx) => {
+            drawBrassPin(pt.x, pt.y, 4.8);
+            const dx = pt.x - cent.x, dy = pt.y - cent.y;
+            const d = Math.hypot(dx, dy) || 1;
+            ctx.font = '800 13px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = '#4a3d2f';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labels[idx], pt.x + (dx / d) * 18, pt.y + (dy / d) * 18);
+          });
+
+          // Título discreto abaixo do triângulo
+          const maxY = Math.max(tri[0].y, tri[1].y, tri[2].y);
+          ctx.font = '800 12.5px "Segoe UI", system-ui, sans-serif';
+          ctx.fillStyle = '#5a4b3c';
+          ctx.fillText(title, cent.x, Math.min(state.h - 18, maxY + 30));
+          ctx.restore();
+        }
+
+        drawBaseTri(lay.t1, ['A', 'B', 'C'], 'ΔABC (Original)');
+        drawBaseTri(lay.t2, ['D', 'E', 'F'], p1.mirrorT2 ? 'ΔDEF (Espelhado)' : 'ΔDEF (Rotacionado)');
+
+        // Desenha os 3 elementos do caso em ΔABC (fonte arrastável) e em ΔDEF (alvo / travado)
+        for (const item of def.items) {
+          const isLocked = p1.lockedIds.has(item.id);
+          const src = getTargetGeometryForItem(item, lay.t1, lay.angleR);
+          const tgt = getTargetGeometryForItem(item, lay.t2, lay.angleR);
+
+          if (item.kind === 'side') {
+            const a1 = lay.t1[item.v1], a2 = lay.t1[item.v2];
+            drawHighlightedSide(a1.x, a1.y, a2.x, a2.y, item.color, item.ticks, { thick: 8.5, alpha: isLocked ? 0.45 : 1 });
+
+            // Alvo em ΔDEF
+            const b1 = lay.t2[item.v1], b2 = lay.t2[item.v2];
+            if (isLocked) {
+              drawHighlightedSide(b1.x, b1.y, b2.x, b2.y, EMERALD, item.ticks, { thick: 9.5 });
+            } else {
+              drawTicks(b1.x, b1.y, b2.x, b2.y, item.ticks, 'rgba(107, 90, 71, 0.55)');
+            }
+
+            if (!isLocked) {
+              state.scene.p1SourceHits.push({ item, kind: 'side', x1: a1.x, y1: a1.y, x2: a2.x, y2: a2.y });
+            }
+          } else {
+            drawHatchedAngle(src.cx, src.cy, src.radius, src.start, src.sweep, item.color, item.arcs, { alpha: isLocked ? 0.45 : 1 });
+
+            if (isLocked) {
+              drawHatchedAngle(tgt.cx, tgt.cy, tgt.radius, tgt.start, tgt.sweep, EMERALD, item.arcs);
+            } else {
+              // Arco guia sutil no alvo ΔDEF
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(tgt.cx, tgt.cy, tgt.radius * 0.72, tgt.start, tgt.start + tgt.sweep, false);
+              ctx.strokeStyle = 'rgba(107, 90, 71, 0.42)';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
+            }
+
+            if (!isLocked) {
+              state.scene.p1SourceHits.push({ item, kind: 'angle', cx: src.cx, cy: src.cy, r: src.radius, start: src.start, sweep: src.sweep });
+            }
+          }
+        }
+
+        // Sobreposição final translúcida de ΔABC sobre ΔDEF quando as 3 peças travam
+        if (p1.overlayAnim) {
+          const raw = clamp((now - p1.overlayAnim.start) / p1.overlayAnim.duration, 0, 1);
+          const k = easeInOutCubic(raw);
+          const pts = lay.t1.map((pt, i) => ({
+            x: pt.x + (lay.t2[i].x - pt.x) * k,
+            y: pt.y + (lay.t2[i].y - pt.y) * k
+          }));
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.lineTo(pts[1].x, pts[1].y);
+          ctx.lineTo(pts[2].x, pts[2].y);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(29, 131, 72, ${(0.22 + 0.1 * Math.sin(raw * Math.PI)).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = EMERALD;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Peça flutuante arrastável
+        const pc = p1.piece;
+        if (pc) {
+          if (pc.anim) {
+            const raw = clamp((now - pc.anim.start) / pc.anim.duration, 0, 1);
+            const k = easeInOutCubic(raw);
+            pc.x = pc.anim.fromX + (pc.anim.toX - pc.anim.fromX) * k;
+            pc.y = pc.anim.fromY + (pc.anim.toY - pc.anim.fromY) * k;
+            pc.angle = pc.anim.fromAng + shortestAngleDiff(pc.anim.fromAng, pc.anim.toAng) * k;
+            if (raw >= 1) {
+              const id = pc.item.id;
+              const tx = pc.anim.toX, ty = pc.anim.toY;
+              pc.anim = null;
+              lockP1Item(id, tx, ty);
+              if (p1.autoQueue && p1.autoQueue.length > 0) {
+                setTimeout(advanceP1AutoQueue, 180);
+              }
+              return;
+            }
+          }
+
+          if (pc.item.kind === 'side') {
+            const hx = Math.cos(pc.angle) * (pc.len / 2);
+            const hy = Math.sin(pc.angle) * (pc.len / 2);
+            drawHighlightedSide(pc.x - hx, pc.y - hy, pc.x + hx, pc.y + hy, pc.item.color, pc.item.ticks, { thick: 10, shadow: true });
+
+            if (!pc.anim) {
+              const rx = pc.x + Math.cos(pc.angle) * (pc.len / 2 + 22);
+              const ry = pc.y + Math.sin(pc.angle) * (pc.len / 2 + 22);
+              state.scene.p1RotHandle = { x: rx, y: ry, r: 26 };
+              drawRotHandle(pc.x + hx, pc.y + hy, rx, ry, pc.item.color);
+            }
+          } else {
+            drawHatchedAngle(pc.x, pc.y, pc.radius + 2, pc.angle, pc.sweep, pc.item.color, pc.item.arcs, { shadow: true });
+
+            if (!pc.anim) {
+              const mid = pc.angle + pc.sweep / 2;
+              const rx = pc.x + Math.cos(mid) * (pc.radius + 24);
+              const ry = pc.y + Math.sin(mid) * (pc.radius + 24);
+              state.scene.p1RotHandle = { x: rx, y: ry, r: 26 };
+              drawRotHandle(pc.x + Math.cos(mid) * pc.radius, pc.y + Math.sin(mid) * pc.radius, rx, ry, pc.item.color);
+            }
+          }
+        }
+      }
+
+      function drawRotHandle(ax, ay, rx, ry, color) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(rx, ry);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(rx, ry, 12.5, 0, TWO_PI);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(rx, ry, 5.5, 0.35, Math.PI * 1.75);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // ABA 2 · TRAVA OU DEFORMA? (4 VÁLIDOS RÍGIDOS + AAA + LLA PÊNDULO)
+      // =======================================================================
+      function renderPhase2(now) {
+        const p2 = state.p2;
+        const k = p2.caseKey;
+        const cx = state.w / 2;
+        const cy = state.h * 0.54;
+        state.scene.p2RigidVerts = [];
+        state.scene.p2AAAVertC = null;
+        state.scene.p2LLAPendTip = null;
+
+        // ---- CASO AAA: DEFORMA POR ESCALA (ÂNGULOS FIXOS) ----
+        if (k === 'AAA') {
+          const baseScale = clamp(Math.min(state.w, state.h) * 0.24, 52, 115) * p2.aaaScale;
+          // Triângulo com ângulos exatos: A = 52°, B = 68°, C = 60°
+          // Lados proporcionais à Lei dos Senos: c_side (AB) = sin(60°), a_side (BC) = sin(52°), b_side (AC) = sin(68°)
+          const sA = Math.sin(degToRad(52));
+          const sB = Math.sin(degToRad(68));
+          const sC = Math.sin(degToRad(60));
+          const abLen = 2.1 * baseScale;
+          const acLen = abLen * (sB / sC);
+          const A = { x: cx - abLen * 0.48, y: cy + baseScale * 0.62 };
+          const B = { x: A.x + abLen, y: A.y };
+          const C = { x: A.x + acLen * Math.cos(degToRad(52)), y: A.y - acLen * Math.sin(degToRad(52)) };
+
+          // Triângulo de referência (1,0×) tracejado para o aluno ver a mudança de tamanho
+          const refBase = clamp(Math.min(state.w, state.h) * 0.24, 52, 115);
+          const rAB = 2.1 * refBase;
+          const rAC = rAB * (sB / sC);
+          const rA = { x: cx - rAB * 0.48, y: cy + refBase * 0.62 };
+          const rB = { x: rA.x + rAB, y: rA.y };
+          const rC = { x: rA.x + rAC * Math.cos(degToRad(52)), y: rA.y - rAC * Math.sin(degToRad(52)) };
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.lineTo(rC.x, rC.y); ctx.closePath();
+          ctx.strokeStyle = 'rgba(123, 106, 88, 0.35)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Triângulo atual
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath();
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.08)';
+          ctx.fill();
+          ctx.strokeStyle = CORAL;
+          ctx.lineWidth = 2.8;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+
+          // 3 Ângulos fixos hachurados
+          const angR = clamp(32 * Math.sqrt(p2.aaaScale), 22, 44);
+          const secA = getSectorAngles(A, B, C);
+          const secB = getSectorAngles(B, A, C);
+          const secC = getSectorAngles(C, A, B);
+          drawHatchedAngle(A.x, A.y, angR, secA.start, secA.sweep, WINE, 1, { degText: '52°' });
+          drawHatchedAngle(B.x, B.y, angR, secB.start, secB.sweep, TEAL, 2, { degText: '68°' });
+          drawHatchedAngle(C.x, C.y, angR, secC.start, secC.sweep, AMBER, 3, { degText: '60°' });
+
+          // Medidas dos lados mudando ao vivo
+          const lAB = (6.0 * p2.aaaScale).toFixed(1).replace('.', ',');
+          const lBC = (6.0 * (sA / sC) * p2.aaaScale).toFixed(1).replace('.', ',');
+          const lAC = (6.0 * (sB / sC) * p2.aaaScale).toFixed(1).replace('.', ',');
+          drawPill((A.x + B.x) / 2, A.y + 18, `${lAB} u`, CORAL, '#fef2f2', '#991b1b');
+          drawPill((B.x + C.x) / 2 + 24, (B.y + C.y) / 2, `${lBC} u`, CORAL, '#fef2f2', '#991b1b');
+          drawPill((A.x + C.x) / 2 - 24, (A.y + C.y) / 2, `${lAC} u`, CORAL, '#fef2f2', '#991b1b');
+
+          drawBrassPin(A.x, A.y, 5.5);
+          drawBrassPin(B.x, B.y, 5.5);
+
+          // Alça arrastável em C para escalar na mão
+          state.scene.p2AAAVertC = { x: C.x, y: C.y, r: 28, A };
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(C.x, C.y, 15, 0, TWO_PI);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+          ctx.fill();
+          ctx.strokeStyle = CORAL;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+          drawBrassPin(C.x, C.y, 6.2);
+          return;
+        }
+
+        // ---- CASO LLA: PÊNDULO AMBÍGUO (2 SOLUÇÕES) ----
+        if (k === 'LLA') {
+          const unit = clamp(Math.min(state.w / 11.5, state.h / 7.5), 26, 56);
+          const A = { x: state.w * 0.16, y: state.h * 0.72 };
+          const angA = degToRad(36);
+          const sideA = 6.2; // AB fixo
+          const sideB = 4.2; // Pêndulo BC fixo (4.2 > 6.2 * sin(36°) ≈ 3.64 e 4.2 < 6.2 -> 2 interseções!)
+
+          const B = { x: A.x + sideA * unit * Math.cos(angA), y: A.y - sideA * unit * Math.sin(angA) };
+          const hB = sideA * Math.sin(angA); // altura de B acima da base
+          const xProj = sideA * Math.cos(angA);
+          const dxInter = Math.sqrt(Math.max(0, sideB * sideB - hB * hB));
+
+          const C1 = { x: A.x + (xProj - dxInter) * unit, y: A.y }; // Solução obtusa
+          const C2 = { x: A.x + (xProj + dxInter) * unit, y: A.y }; // Solução aguda
+
+          const angC1 = Math.atan2(C1.y - B.y, C1.x - B.x);
+          const angC2 = Math.atan2(C2.y - B.y, C2.x - B.x);
+
+          if (p2.llaAnim) {
+            const raw = clamp((now - p2.llaAnim.start) / p2.llaAnim.duration, 0, 1);
+            const t = easeInOutCubic(raw);
+            p2.llaAngle = p2.llaAnim.from + (p2.llaAnim.to - p2.llaAnim.from) * t;
+            if (raw >= 1) { p2.llaAngle = p2.llaAnim.to; p2.llaAnim = null; }
+          }
+
+          const pendTip = {
+            x: B.x + Math.cos(p2.llaAngle) * sideB * unit,
+            y: B.y + Math.sin(p2.llaAngle) * sideB * unit
+          };
+
+          state.scene.p2LLAPivotB = B;
+          state.scene.p2LLAPendTip = pendTip;
+          state.scene.p2LLAC1 = { pt: C1, ang: angC1 };
+          state.scene.p2LLAC2 = { pt: C2, ang: angC2 };
+
+          // 1. Reta da base (comprimento livre)
+          ctx.save();
+          ctx.strokeStyle = '#6b5a47';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(state.w - 24, A.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 2. Arco de compasso tracejado centrado em B (raio = sideB)
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.arc(B.x, B.y, sideB * unit, 0.15, Math.PI - 0.15);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // 3. Triângulo formado quando o pêndulo está em C1 ou C2
+          const nearC1 = Math.hypot(pendTip.x - C1.x, pendTip.y - C1.y) < 10;
+          const nearC2 = Math.hypot(pendTip.x - C2.x, pendTip.y - C2.y) < 10;
+          if (nearC1 || nearC2) {
+            const Cnow = nearC1 ? C1 : C2;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(Cnow.x, Cnow.y); ctx.closePath();
+            ctx.fillStyle = nearC1 ? 'rgba(220, 38, 38, 0.15)' : 'rgba(29, 111, 122, 0.15)';
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 4. Os 2 pontos de interseção C1 e C2 destacados
+          for (const [pt, lbl, active] of [[C1, 'C₁ (Obtuso)', nearC1], [C2, 'C₂ (Agudo)', nearC2]]) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, active ? 9 : 7, 0, TWO_PI);
+            ctx.fillStyle = active ? CORAL : '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = CORAL;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+            ctx.restore();
+            drawPill(pt.x, pt.y + 22, lbl, CORAL, active ? '#fef2f2' : '#ffffff', '#991b1b');
+          }
+
+          // 5. Ângulo fixo em A (36°), lado fixo AB (6,2 u) e pêndulo BC (4,2 u)
+          drawHatchedAngle(A.x, A.y, 40, -angA, angA, WINE, 1, { degText: '36°' });
+          drawHighlightedSide(A.x, A.y, B.x, B.y, AMBER, 1, { thick: 8.5 });
+          drawPill((A.x + B.x) / 2 - 24, (A.y + B.y) / 2 - 14, '6,2 u', AMBER);
+
+          drawHighlightedSide(B.x, B.y, pendTip.x, pendTip.y, TEAL, 2, { thick: 8.5 });
+          drawPill((B.x + pendTip.x) / 2 + 22, (B.y + pendTip.y) / 2 - 10, '4,2 u', TEAL);
+
+          drawBrassPin(A.x, A.y, 6);
+          drawBrassPin(B.x, B.y, 6);
+
+          // Alça arrastável na ponta do pêndulo
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pendTip.x, pendTip.y, 15, 0, TWO_PI);
+          ctx.fillStyle = 'rgba(29, 111, 122, 0.24)';
+          ctx.fill();
+          ctx.strokeStyle = TEAL;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+          drawBrassPin(pendTip.x, pendTip.y, 5.5);
+          return;
+        }
+
+        // ---- CASOS VÁLIDOS (LLL, LAL, ALA, LAAo): ESTRUTURA RÍGIDA DE MDF ----
+        const scale = clamp(Math.min(state.w, state.h) * 0.24, 55, 112);
+        const rx = cx + p2.rigidX;
+        const ry = cy + p2.rigidY;
+        const cosR = Math.cos(p2.rigidRot);
+        const sinR = Math.sin(p2.rigidRot);
+
+        const verts = MODEL_TRI.map(v => ({
+          x: rx + (v.x * cosR - v.y * sinR) * scale,
+          y: ry + (v.x * sinR + v.y * cosR) * scale
+        }));
+        state.scene.p2RigidVerts = verts;
+
+        // Sombra e placa rígida de madeira
+        ctx.save();
+        ctx.shadowColor = 'rgba(42, 33, 24, 0.22)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 3;
+        ctx.shadowOffsetY = 5;
+        ctx.beginPath();
+        ctx.moveTo(verts[0].x, verts[0].y);
+        ctx.lineTo(verts[1].x, verts[1].y);
+        ctx.lineTo(verts[2].x, verts[2].y);
+        ctx.closePath();
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = 'rgba(29, 131, 72, 0.09)';
+        ctx.fill();
+        ctx.strokeStyle = EMERALD;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // Destaca os 3 elementos travados do caso escolhido
+        const def = P1_CASE_DEFS[k];
+        const angR = clamp(scale * 0.45, 28, 44);
+        for (const item of def.items) {
+          if (item.kind === 'side') {
+            drawHighlightedSide(verts[item.v1].x, verts[item.v1].y, verts[item.v2].x, verts[item.v2].y, item.color, item.ticks, { thick: 8.5 });
+          } else {
+            const sec = getSectorAngles(verts[item.v], verts[(item.v + 1) % 3], verts[(item.v + 2) % 3]);
+            drawHatchedAngle(verts[item.v].x, verts[item.v].y, angR, sec.start, sec.sweep, item.color, item.arcs);
+          }
+        }
+
+        verts.forEach(v => drawBrassPin(v.x, v.y, 6));
+      }
+
+      // =======================================================================
+      // ABA 3 · MODO DETETIVE (6 DESAFIOS PROGRESSIVOS + INFINITO)
+      // =======================================================================
+      const DET_CHALLENGES = [
+        {
+          kind: 'sep-LLL',
+          answer: 'LLL',
+          prompt: 'Observe os tracinhos nos lados dos dois triângulos. Qual caso garante a congruência?',
+          hint: 'Conte quantos pares de lados congruentes estão marcados (1, 2 e 3 tracinhos).',
+          explain: 'Os três pares de lados correspondentes são congruentes → Caso LLL.'
+        },
+        {
+          kind: 'shared-LAL',
+          answer: 'LAL',
+          prompt: 'Os dois triângulos estão colados! Além das marcas desenhadas, existe um elemento escondido. Qual é o caso?',
+          hint: 'Repare no segmento central que pertence aos DOIS triângulos ao mesmo tempo (Lado Comum)!',
+          explain: 'Temos 1 lado marcado, o ângulo entre eles e o LADO COMUM no meio → Caso LAL.'
+        },
+        {
+          kind: 'bowtie-ALA',
+          answer: 'ALA',
+          prompt: 'Figura em ampulheta! Observe o cruzamento central entre os dois triângulos. Qual caso garante a congruência?',
+          hint: 'No cruzamento central nascem ângulos Opostos pelo Vértice (OPV), que são sempre congruentes!',
+          explain: 'Temos um ângulo marcado, o lado adjacente e os ÂNGULOS OPV no centro → Caso ALA.'
+        },
+        {
+          kind: 'sep-AAA',
+          answer: 'NAO',
+          prompt: 'Os três pares de ângulos são congruentes (1, 2 e 3 arcos). Isso garante que os triângulos sejam congruentes?',
+          hint: 'Lembre da Aba 2: com apenas os 3 ângulos (AAA), o triângulo trava ou muda de tamanho?',
+          explain: 'Pegadinha AAA! Mesmos ângulos garantem apenas semelhança (mesma forma), mas o tamanho pode mudar.'
+        },
+        {
+          kind: 'sep-LAAo',
+          answer: 'LAAo',
+          prompt: 'Analise a posição do lado marcado em relação aos dois ângulos marcados. Qual caso é este?',
+          hint: 'Um ângulo encosta no lado marcado e o outro está exatamente na frente (oposto) a esse lado.',
+          explain: 'Temos um lado, um ângulo adjacente e o ângulo oposto a esse lado → Caso LAAo.'
+        },
+        {
+          kind: 'sep-LLA',
+          answer: 'NAO',
+          prompt: 'Dois lados e um ângulo que NÃO está entre eles. Isso garante congruência?',
+          hint: 'Lembre do pêndulo na Aba 2: o caso LLA pode formar dois triângulos diferentes!',
+          explain: 'Pegadinha LLA! Quando o ângulo não está entre os dois lados, pode haver duas soluções (ambíguo).'
+        }
+      ];
+
+      function loadDetChallenge(idx) {
+        const p3 = state.p3;
+        p3.idx = idx;
+        p3.answered = false;
+        p3.userAns = null;
+        p3.correct = false;
+        p3.showHint = false;
+        p3.chal = DET_CHALLENGES[idx % DET_CHALLENGES.length];
+      }
+
+      function renderPhase3() {
+        const p3 = state.p3;
+        if (!p3.chal) loadDetChallenge(0);
+        const ch = p3.chal;
+        const cx = state.w / 2;
+        const cy = state.h * 0.54;
+        const sc = clamp(Math.min(state.w * 0.145, state.h * 0.25), 42, 88);
+        const angR = clamp(sc * 0.44, 24, 38);
+        const revealHidden = p3.answered || p3.showHint;
+
+        function drawPoly(pts, fill = 'rgba(255,253,248,0.9)') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.lineTo(pts[1].x, pts[1].y);
+          ctx.lineTo(pts[2].x, pts[2].y);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = '#4a3d2f';
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (ch.kind === 'shared-LAL') {
+          // Dois triângulos colados pelo lado comum vertical no centro
+          const Mtop = { x: cx, y: cy - sc * 1.1 };
+          const Mbot = { x: cx, y: cy + sc * 1.1 };
+          const L = { x: cx - sc * 1.55, y: cy + sc * 0.35 };
+          const R = { x: cx + sc * 1.55, y: cy + sc * 0.35 };
+
+          drawPoly([Mtop, Mbot, L]);
+          drawPoly([Mtop, Mbot, R]);
+
+          // Lados marcados (Mbot-L e Mbot-R)
+          drawHighlightedSide(Mbot.x, Mbot.y, L.x, L.y, AMBER, 1, { thick: 7 });
+          drawHighlightedSide(Mbot.x, Mbot.y, R.x, R.y, AMBER, 1, { thick: 7 });
+
+          // Ângulos marcados em Mbot
+          const sL = getSectorAngles(Mbot, L, Mtop);
+          const sR = getSectorAngles(Mbot, Mtop, R);
+          drawHatchedAngle(Mbot.x, Mbot.y, angR, sL.start, sL.sweep, WINE, 1);
+          drawHatchedAngle(Mbot.x, Mbot.y, angR, sR.start, sR.sweep, WINE, 1);
+
+          // Destaque visual do LADO COMUM quando Dica ou Respondido
+          if (revealHidden) {
+            drawHighlightedSide(Mtop.x, Mtop.y, Mbot.x, Mbot.y, EMERALD, 2, { thick: 8.5 });
+            drawPill(cx, cy - sc * 1.32, 'Lado Comum!', EMERALD, '#ebf9f0', '#145e33');
+          }
+          [Mtop, Mbot, L, R].forEach(p => drawBrassPin(p.x, p.y, 4.8));
+          return;
+        }
+
+        if (ch.kind === 'bowtie-ALA') {
+          // Figura em ampulheta com vértice comum O no centro (ângulos OPV)
+          const O = { x: cx, y: cy };
+          const A = { x: cx - sc * 1.65, y: cy - sc * 0.85 };
+          const B = { x: cx - sc * 1.45, y: cy + sc * 0.95 };
+          const C = { x: cx + sc * 1.65, y: cy + sc * 0.85 };
+          const D = { x: cx + sc * 1.45, y: cy - sc * 0.95 };
+
+          drawPoly([O, A, B]);
+          drawPoly([O, C, D]);
+
+          // Lados marcados OA e OC
+          drawHighlightedSide(O.x, O.y, A.x, A.y, AMBER, 1, { thick: 7 });
+          drawHighlightedSide(O.x, O.y, C.x, C.y, AMBER, 1, { thick: 7 });
+
+          // Ângulos marcados em A e C
+          const sA = getSectorAngles(A, O, B);
+          const sC = getSectorAngles(C, O, D);
+          drawHatchedAngle(A.x, A.y, angR, sA.start, sA.sweep, WINE, 1);
+          drawHatchedAngle(C.x, C.y, angR, sC.start, sC.sweep, WINE, 1);
+
+          // Destaque visual dos ÂNGULOS OPV em O
+          if (revealHidden) {
+            const sO1 = getSectorAngles(O, A, B);
+            const sO2 = getSectorAngles(O, C, D);
+            drawHatchedAngle(O.x, O.y, angR * 0.95, sO1.start, sO1.sweep, EMERALD, 2);
+            drawHatchedAngle(O.x, O.y, angR * 0.95, sO2.start, sO2.sweep, EMERALD, 2);
+            drawPill(cx, cy - sc * 1.25, 'Ângulos OPV!', EMERALD, '#ebf9f0', '#145e33');
+          }
+          [O, A, B, C, D].forEach(p => drawBrassPin(p.x, p.y, 4.8));
+          return;
+        }
+
+        // Triângulos separados (LLL, AAA, LAAo, LLA)
+        const s1 = sc;
+        const s2 = ch.kind === 'sep-AAA' ? sc * 0.72 : sc; // AAA mostra tamanhos diferentes!
+        const c1 = { x: state.w * 0.28, y: cy };
+        const c2 = { x: state.w * 0.72, y: cy };
+        const rot = degToRad(24);
+
+        const t1 = MODEL_TRI.map(v => ({ x: c1.x + v.x * s1, y: c1.y + v.y * s1 }));
+        const t2 = MODEL_TRI.map(v => ({
+          x: c2.x + (v.x * Math.cos(rot) - v.y * Math.sin(rot)) * s2,
+          y: c2.y + (v.x * Math.sin(rot) + v.y * Math.cos(rot)) * s2
+        }));
+
+        drawPoly(t1);
+        drawPoly(t2);
+
+        if (ch.kind === 'sep-LLL') {
+          for (const tri of [t1, t2]) {
+            drawHighlightedSide(tri[0].x, tri[0].y, tri[1].x, tri[1].y, AMBER, 1, { thick: 7 });
+            drawHighlightedSide(tri[1].x, tri[1].y, tri[2].x, tri[2].y, WINE, 2, { thick: 7 });
+            drawHighlightedSide(tri[2].x, tri[2].y, tri[0].x, tri[0].y, TEAL, 3, { thick: 7 });
+          }
+        } else if (ch.kind === 'sep-AAA') {
+          for (const [idx, tri] of [t1, t2].entries()) {
+            const r = idx === 1 ? angR * 0.78 : angR;
+            const s0 = getSectorAngles(tri[0], tri[1], tri[2]);
+            const s1a = getSectorAngles(tri[1], tri[0], tri[2]);
+            const s2a = getSectorAngles(tri[2], tri[0], tri[1]);
+            drawHatchedAngle(tri[0].x, tri[0].y, r, s0.start, s0.sweep, WINE, 1);
+            drawHatchedAngle(tri[1].x, tri[1].y, r, s1a.start, s1a.sweep, TEAL, 2);
+            drawHatchedAngle(tri[2].x, tri[2].y, r, s2a.start, s2a.sweep, AMBER, 3);
+          }
+        } else if (ch.kind === 'sep-LAAo') {
+          for (const tri of [t1, t2]) {
+            drawHighlightedSide(tri[0].x, tri[0].y, tri[1].x, tri[1].y, AMBER, 1, { thick: 7 });
+            const s1a = getSectorAngles(tri[1], tri[0], tri[2]);
+            const s2a = getSectorAngles(tri[2], tri[0], tri[1]);
+            drawHatchedAngle(tri[1].x, tri[1].y, angR, s1a.start, s1a.sweep, WINE, 1);
+            drawHatchedAngle(tri[2].x, tri[2].y, angR, s2a.start, s2a.sweep, TEAL, 2);
+          }
+        } else if (ch.kind === 'sep-LLA') {
+          for (const tri of [t1, t2]) {
+            drawHighlightedSide(tri[0].x, tri[0].y, tri[1].x, tri[1].y, AMBER, 1, { thick: 7 });
+            drawHighlightedSide(tri[1].x, tri[1].y, tri[2].x, tri[2].y, TEAL, 2, { thick: 7 });
+            // Ângulo em 0 (fora do meio entre 0-1 e 1-2!)
+            const s0 = getSectorAngles(tri[0], tri[1], tri[2]);
+            drawHatchedAngle(tri[0].x, tri[0].y, angR, s0.start, s0.sweep, WINE, 1);
+          }
+        }
+
+        [...t1, ...t2].forEach(p => drawBrassPin(p.x, p.y, 4.6));
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI E STATUS BANNER
+      // =======================================================================
+      function updateStatusBanner() {
+        if (state.phase === 1) {
+          const def = P1_CASE_DEFS[state.p1.caseKey];
+          if (state.p1.lockedIds.size === def.items.length) {
+            statusBanner.className = 'status-banner ok';
+            statusBanner.textContent = 'ΔABC ≅ ΔDEF · Congruência provada por sobreposição!';
+          } else {
+            statusBanner.className = 'status-banner teal';
+            statusBanner.textContent = `Encaixadas: ${state.p1.lockedIds.size}/3 · Arraste as peças de ΔABC até ΔDEF`;
+          }
+          return;
+        }
+
+        if (state.phase === 2) {
+          const k = state.p2.caseKey;
+          if (k === 'AAA') {
+            statusBanner.className = 'status-banner fail';
+            statusBanner.textContent = 'DEFORMA POR ESCALA (Semelhantes, não congruentes!)';
+          } else if (k === 'LLA') {
+            statusBanner.className = 'status-banner fail';
+            statusBanner.textContent = 'AMBÍGUO: 2 TRIÂNGULOS DIFERENTES!';
+          } else {
+            statusBanner.className = 'status-banner ok';
+            statusBanner.textContent = 'ESTRUTURA RÍGIDA (Congruência Garantida)';
+          }
+          return;
+        }
+
+        // Aba 3
+        const p3 = state.p3;
+        if (!p3.answered) {
+          statusBanner.className = 'status-banner teal';
+          statusBanner.textContent = 'Analise as marcações e escolha o caso de congruência';
+        } else if (p3.correct) {
+          statusBanner.className = 'status-banner ok';
+          statusBanner.textContent = 'CORRETO! Caso identificado com sucesso';
+        } else {
+          statusBanner.className = 'status-banner fail';
+          statusBanner.textContent = 'ATENÇÃO! Veja o destaque e a explicação ao lado';
+        }
+      }
+
+      function syncUI() {
+        const p = state.phase;
+
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.className = 'phase-tab' + (p === 3 ? ' active-p3' : '');
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+        paneP3.classList.toggle('hidden', p !== 3);
+
+        if (p !== 1) pieceToolbar.classList.add('hidden');
+
+        // --- ABA 1 ---
+        if (p === 1) {
+          const def = P1_CASE_DEFS[state.p1.caseKey];
+          p1CaseGrid.querySelectorAll('.case-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.case === state.p1.caseKey);
+          });
+          p1InfoTitle.textContent = def.title;
+          p1InfoText.textContent = def.desc;
+
+          p1Checklist.innerHTML = '';
+          for (const item of def.items) {
+            const done = state.p1.lockedIds.has(item.id);
+            const div = document.createElement('div');
+            div.className = 'check-pill' + (done ? ' done' : '');
+            div.textContent = (done ? '✓ ' : '○ ') + item.label;
+            p1Checklist.appendChild(div);
+          }
+
+          togP1Mirror.classList.toggle('is-on', state.p1.mirrorT2);
+          togP1Mirror.setAttribute('aria-checked', String(state.p1.mirrorT2));
+        }
+
+        // --- ABA 2 ---
+        if (p === 2) {
+          const k = state.p2.caseKey;
+          const isTrap = k === 'AAA' || k === 'LLA';
+          p2CaseGrid.querySelectorAll('.case-btn').forEach(b => {
+            const bk = b.dataset.case;
+            b.classList.remove('active-teal', 'active-trap');
+            if (bk === k) b.classList.add(isTrap ? 'active-trap' : 'active-teal');
+          });
+
+          p2AAAControls.classList.toggle('hidden', k !== 'AAA');
+          p2LLAControls.classList.toggle('hidden', k !== 'LLA');
+
+          if (k === 'AAA') {
+            p2DiagCard.className = 'info-card tone-coral';
+            p2DiagTitle.textContent = 'Pegadinha AAA (3 Ângulos)';
+            p2DiagBadge.className = 'badge-pill badge-coral';
+            p2DiagBadge.textContent = 'Deforma!';
+            p2DiagText.textContent = 'Arraste o vértice superior ou o slider: o triângulo aumenta e diminui mantendo os 3 ângulos idênticos (semelhança, não congruência).';
+            valP2Scale.textContent = `${state.p2.aaaScale.toFixed(2).replace('.', ',')}×`;
+            sliderP2Scale.value = String(state.p2.aaaScale);
+          } else if (k === 'LLA') {
+            p2DiagCard.className = 'info-card tone-coral';
+            p2DiagTitle.textContent = 'Pegadinha LLA (Ângulo fora do meio)';
+            p2DiagBadge.className = 'badge-pill badge-coral';
+            p2DiagBadge.textContent = 'Ambíguo!';
+            p2DiagText.textContent = 'O lado de 4,2 u gira como pêndulo e corta a base em C₁ (obtuso) e C₂ (agudo): dois triângulos diferentes com as mesmas 3 medidas!';
+          } else {
+            p2DiagCard.className = 'info-card tone-emerald';
+            p2DiagTitle.textContent = `Estrutura Rígida (${k})`;
+            p2DiagBadge.className = 'badge-pill badge-emerald';
+            p2DiagBadge.textContent = 'Trava!';
+            p2DiagText.textContent = 'Tente arrastar os vértices na placa: o triângulo inteiro só desliza ou gira como uma peça sólida de MDF — impossível deformar!';
+          }
+        }
+
+        // --- ABA 3 ---
+        if (p === 3) {
+          const p3 = state.p3;
+          if (!p3.chal) loadDetChallenge(0);
+          const ch = p3.chal;
+
+          p3Title.textContent = p3.idx < 6 ? `Desafio ${p3.idx + 1} de 6` : `Desafio Extra #${p3.idx + 1}`;
+          p3ScoreBadge.textContent = `Acertos: ${p3.score}`;
+          p3StreakBadge.textContent = `Seq: ${p3.streak}`;
+          p3Prompt.textContent = ch.prompt;
+
+          p3BtnGrid.querySelectorAll('.det-btn').forEach(b => {
+            const ans = b.dataset.ans;
+            b.classList.remove('correct', 'wrong');
+            b.disabled = p3.answered;
+            if (p3.answered) {
+              if (ans === ch.answer) b.classList.add('correct');
+              else if (ans === p3.userAns) b.classList.add('wrong');
+            }
+          });
+
+          if (p3.answered) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card ' + (p3.correct ? 'tone-emerald' : 'tone-coral');
+            p3FeedbackTitle.textContent = p3.correct ? '✓ Acertou!' : '✗ Quase lá!';
+            p3FeedbackText.textContent = ch.explain;
+          } else if (p3.showHint) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card tone-amber';
+            p3FeedbackTitle.textContent = '💡 Dica';
+            p3FeedbackText.textContent = ch.hint;
+          } else {
+            p3FeedbackCard.classList.add('hidden');
+          }
+        }
+
+        updateStatusBanner();
+      }
+
+      // =======================================================================
+      // POINTER EVENTS NO CANVAS (MOUSE + TOQUE UNIFICADOS)
+      // =======================================================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.drag) return;
+        const pt = getPointerPos(e);
+
+        // ---- ABA 1 ----
+        if (state.phase === 1) {
+          const p1 = state.p1;
+          // 1. Alça de rotação da peça solta
+          if (state.scene.p1RotHandle && p1.piece && !p1.piece.anim) {
+            const rh = state.scene.p1RotHandle;
+            if (Math.hypot(pt.x - rh.x, pt.y - rh.y) <= rh.r) {
+              state.drag = { type: 'p1-rot', pointerId: e.pointerId };
+              canvas.setPointerCapture(e.pointerId);
+              return;
+            }
+          }
+          // 2. Corpo da peça solta
+          if (p1.piece && !p1.piece.anim) {
+            const pc = p1.piece;
+            let hit = false;
+            if (pc.item.kind === 'side') {
+              const hx = Math.cos(pc.angle) * (pc.len / 2);
+              const hy = Math.sin(pc.angle) * (pc.len / 2);
+              hit = pointToSegmentDist(pt.x, pt.y, pc.x - hx, pc.y - hy, pc.x + hx, pc.y + hy) <= 22;
+            } else {
+              hit = Math.hypot(pt.x - pc.x, pt.y - pc.y) <= pc.radius + 10;
+            }
+            if (hit) {
+              state.drag = { type: 'p1-move', pointerId: e.pointerId, offX: pt.x - pc.x, offY: pt.y - pc.y };
+              canvas.setPointerCapture(e.pointerId);
+              return;
+            }
+          }
+          // 3. Peças destacadas em ΔABC -> extrai cópia e inicia arraste
+          for (const sh of state.scene.p1SourceHits) {
+            let hit = false;
+            if (sh.kind === 'side') {
+              hit = pointToSegmentDist(pt.x, pt.y, sh.x1, sh.y1, sh.x2, sh.y2) <= 18;
+            } else {
+              const d = Math.hypot(pt.x - sh.cx, pt.y - sh.cy);
+              hit = d <= sh.r + 8 && angleInSector(Math.atan2(pt.y - sh.cy, pt.x - sh.cx), sh.start, sh.sweep);
+            }
+            if (hit) {
+              p1.autoQueue = null;
+              spawnP1Piece(sh.item, getPhase1Layout());
+              state.drag = { type: 'p1-move', pointerId: e.pointerId, offX: pt.x - p1.piece.x, offY: pt.y - p1.piece.y };
+              canvas.setPointerCapture(e.pointerId);
+              return;
+            }
+          }
+        }
+
+        // ---- ABA 2 ----
+        if (state.phase === 2) {
+          const k = state.p2.caseKey;
+          if (k === 'AAA' && state.scene.p2AAAVertC) {
+            const vc = state.scene.p2AAAVertC;
+            if (Math.hypot(pt.x - vc.x, pt.y - vc.y) <= vc.r) {
+              state.drag = { type: 'p2-aaa', pointerId: e.pointerId };
+              canvas.setPointerCapture(e.pointerId);
+              return;
+            }
+          } else if (k === 'LLA' && state.scene.p2LLAPendTip) {
+            if (Math.hypot(pt.x - state.scene.p2LLAPendTip.x, pt.y - state.scene.p2LLAPendTip.y) <= 32) {
+              state.p2.llaAnim = null;
+              state.drag = { type: 'p2-lla', pointerId: e.pointerId };
+              canvas.setPointerCapture(e.pointerId);
+              return;
+            }
+          } else if (state.scene.p2RigidVerts.length === 3) {
+            const v = state.scene.p2RigidVerts;
+            // Arrastar vértice gira a peça rígida; arrastar interior translada
+            for (let i = 0; i < 3; i++) {
+              if (Math.hypot(pt.x - v[i].x, pt.y - v[i].y) <= 24) {
+                const cx = state.w / 2 + state.p2.rigidX;
+                const cy = state.h * 0.54 + state.p2.rigidY;
+                state.drag = {
+                  type: 'p2-rigid-rot',
+                  pointerId: e.pointerId,
+                  startAng: Math.atan2(pt.y - cy, pt.x - cx),
+                  origRot: state.p2.rigidRot
+                };
+                canvas.setPointerCapture(e.pointerId);
+                return;
+              }
+            }
+            if (pointInTri(pt, v[0], v[1], v[2])) {
+              state.drag = {
+                type: 'p2-rigid-move',
+                pointerId: e.pointerId,
+                startX: pt.x, startY: pt.y,
+                origX: state.p2.rigidX, origY: state.p2.rigidY
+              };
+              canvas.setPointerCapture(e.pointerId);
+            }
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPointerPos(e);
+        if (!state.drag) return;
+        if (e.pointerId !== state.drag.pointerId) return;
+
+        if (state.drag.type === 'p1-move' && state.p1.piece) {
+          state.p1.piece.x = clamp(pt.x - state.drag.offX, 24, state.w - 24);
+          state.p1.piece.y = clamp(pt.y - state.drag.offY, 24, state.h - 24);
+          if (checkP1PieceSnap(getPhase1Layout())) {
+            state.drag = null;
+          }
+        } else if (state.drag.type === 'p1-rot' && state.p1.piece) {
+          const pc = state.p1.piece;
+          const ang = Math.atan2(pt.y - pc.y, pt.x - pc.x);
+          pc.angle = pc.item.kind === 'side' ? ang : mod(ang - pc.sweep / 2, TWO_PI);
+          if (checkP1PieceSnap(getPhase1Layout())) {
+            state.drag = null;
+          }
+        } else if (state.drag.type === 'p2-aaa' && state.scene.p2AAAVertC) {
+          const A = state.scene.p2AAAVertC.A;
+          const refBase = clamp(Math.min(state.w, state.h) * 0.24, 52, 115);
+          const refAC = 2.1 * refBase * (Math.sin(degToRad(68)) / Math.sin(degToRad(60)));
+          const d = Math.hypot(pt.x - A.x, pt.y - A.y);
+          state.p2.aaaScale = clamp(Math.round((d / refAC) * 20) / 20, 0.55, 1.45);
+          syncUI();
+        } else if (state.drag.type === 'p2-lla' && state.scene.p2LLAPivotB) {
+          const B = state.scene.p2LLAPivotB;
+          let ang = Math.atan2(pt.y - B.y, pt.x - B.x);
+          ang = clamp(ang, 0.2, Math.PI - 0.2);
+          // Imã suave nos dois pontos de interseção C1 e C2
+          if (Math.abs(ang - state.scene.p2LLAC1.ang) < 0.09) ang = state.scene.p2LLAC1.ang;
+          else if (Math.abs(ang - state.scene.p2LLAC2.ang) < 0.09) ang = state.scene.p2LLAC2.ang;
+          state.p2.llaAngle = ang;
+        } else if (state.drag.type === 'p2-rigid-move') {
+          state.p2.rigidX = clamp(state.drag.origX + (pt.x - state.drag.startX), -state.w * 0.28, state.w * 0.28);
+          state.p2.rigidY = clamp(state.drag.origY + (pt.y - state.drag.startY), -state.h * 0.22, state.h * 0.22);
+        } else if (state.drag.type === 'p2-rigid-rot') {
+          const cx = state.w / 2 + state.p2.rigidX;
+          const cy = state.h * 0.54 + state.p2.rigidY;
+          const curAng = Math.atan2(pt.y - cy, pt.x - cx);
+          state.p2.rigidRot = state.drag.origRot + (curAng - state.drag.startAng);
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // LOOP PRINCIPAL 60FPS
+      // =======================================================================
+      function frame(now) {
+        drawMdfBoard();
+        if (state.phase === 1) renderPhase1(now);
+        else if (state.phase === 2) renderPhase2(now);
+        else renderPhase3();
+        drawPulses(now);
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // EVENTOS DE ABAS, BOTÕES E CONTROLES
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        clearP1Piece();
+        state.p1.autoQueue = null;
+        if (next === 3 && !state.p3.chal) loadDetChallenge(0);
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', () => switchPhase(1));
+      tabP2.addEventListener('click', () => switchPhase(2));
+      tabP3.addEventListener('click', () => switchPhase(3));
+
+      // Barra flutuante da peça solta (Aba 1)
+      btnPieceRot15.addEventListener('click', () => {
+        if (!state.p1.piece || state.p1.piece.anim) return;
+        state.p1.piece.angle = mod(state.p1.piece.angle + degToRad(15), TWO_PI);
+        checkP1PieceSnap(getPhase1Layout());
+      });
+
+      btnPieceMirror.addEventListener('click', () => {
+        if (!state.p1.piece || state.p1.piece.anim) return;
+        const pc = state.p1.piece;
+        pc.mirrored = !pc.mirrored;
+        pc.angle = mod(Math.PI - pc.angle - (pc.item.kind === 'angle' ? pc.sweep : 0), TWO_PI);
+        checkP1PieceSnap(getPhase1Layout());
+      });
+
+      btnPieceDrop.addEventListener('click', () => clearP1Piece());
+
+      // Aba 1
+      p1CaseGrid.addEventListener('click', (e) => {
+        const b = e.target.closest('.case-btn');
+        if (!b) return;
+        state.p1.caseKey = b.dataset.case;
+        state.p1.lockedIds.clear();
+        state.p1.overlayAnim = null;
+        state.p1.autoQueue = null;
+        clearP1Piece();
+        syncUI();
+      });
+
+      btnP1Auto.addEventListener('click', startP1AutoAnim);
+      btnP1Reset.addEventListener('click', () => {
+        state.p1.lockedIds.clear();
+        state.p1.overlayAnim = null;
+        state.p1.autoQueue = null;
+        clearP1Piece();
+        syncUI();
+      });
+
+      function toggleMirrorT2() {
+        state.p1.mirrorT2 = !state.p1.mirrorT2;
+        state.p1.lockedIds.clear();
+        state.p1.overlayAnim = null;
+        state.p1.autoQueue = null;
+        clearP1Piece();
+        syncUI();
+      }
+      togP1Mirror.addEventListener('click', toggleMirrorT2);
+      togP1Mirror.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMirrorT2(); } });
+
+      // Aba 2
+      p2CaseGrid.addEventListener('click', (e) => {
+        const b = e.target.closest('.case-btn');
+        if (!b) return;
+        state.p2.caseKey = b.dataset.case;
+        state.p2.rigidX = 0; state.p2.rigidY = 0; state.p2.rigidRot = 0;
+        state.p2.aaaScale = 1.0;
+        syncUI();
+      });
+
+      sliderP2Scale.addEventListener('input', () => {
+        state.p2.aaaScale = Number(sliderP2Scale.value);
+        syncUI();
+      });
+
+      btnP2LLASwap.addEventListener('click', () => {
+        if (!state.scene.p2LLAC1 || !state.scene.p2LLAC2) return;
+        state.p2.llaTargetIdx = state.p2.llaTargetIdx === 0 ? 1 : 0;
+        const targetAng = state.p2.llaTargetIdx === 0 ? state.scene.p2LLAC1.ang : state.scene.p2LLAC2.ang;
+        state.p2.llaAnim = { from: state.p2.llaAngle, to: targetAng, start: performance.now(), duration: 550 };
+      });
+
+      btnP2Reset.addEventListener('click', () => {
+        state.p2.rigidX = 0; state.p2.rigidY = 0; state.p2.rigidRot = 0;
+        state.p2.aaaScale = 1.0;
+        syncUI();
+      });
+
+      // Aba 3
+      p3BtnGrid.addEventListener('click', (e) => {
+        const b = e.target.closest('.det-btn');
+        if (!b || state.p3.answered) return;
+        const ans = b.dataset.ans;
+        state.p3.answered = true;
+        state.p3.userAns = ans;
+        state.p3.correct = ans === state.p3.chal.answer;
+        if (state.p3.correct) {
+          state.p3.score++;
+          state.p3.streak++;
+          playSnapSound(660);
+        } else {
+          state.p3.streak = 0;
+        }
+        syncUI();
+      });
+
+      btnP3Hint.addEventListener('click', () => {
+        state.p3.showHint = !state.p3.showHint;
+        syncUI();
+      });
+
+      btnP3Next.addEventListener('click', () => {
+        if (!state.p3.answered) state.p3.streak = 0;
+        loadDetChallenge(state.p3.idx + 1);
+        syncUI();
+      });
+
+      btnP3Reset.addEventListener('click', () => {
+        state.p3.score = 0;
+        state.p3.streak = 0;
+        loadDetChallenge(0);
+        syncUI();
+      });
+
+      // =======================================================================
+      // INICIALIZAÇÃO
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        buildMdfPattern();
+        loadDetChallenge(0);
+        resizeCanvas();
+        syncUI();
+        requestAnimationFrame(frame);
+      };
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

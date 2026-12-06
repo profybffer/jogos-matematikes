@@ -1,0 +1,3812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semelhança Cósmica — Laboratório de Proporções</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — TEMA CÓSMICO HUD (ALTO CONTRASTE PARA PROJETOR)
+       ========================================================================== */
+    :root {
+      --bg-deep: #040714;
+      --bg-panel: rgba(10, 16, 38, 0.88);
+      --bg-card: rgba(16, 25, 56, 0.80);
+      --border-hud: rgba(56, 189, 248, 0.30);
+      --border-soft: rgba(148, 163, 184, 0.22);
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.40);
+      --gold: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.40);
+      --emerald: #34d399;
+      --emerald-glow: rgba(52, 211, 153, 0.40);
+      --magenta: #f43f5e;
+      --magenta-glow: rgba(244, 63, 94, 0.45);
+      --purple: #a78bfa;
+      --purple-glow: rgba(167, 139, 250, 0.40);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 12% 10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 15%, rgba(167, 139, 250, 0.16), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 50% 96%, rgba(244, 63, 94, 0.11), transparent 60%),
+        linear-gradient(180deg, #030612 0%, #070e26 55%, #040818 100%);
+      background-attachment: fixed;
+    }
+
+    /* Campo estelar animado com cintilação e paralaxe sutil */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO & NAVEGAÇÃO HUD
+       ========================================================================== */
+    .top-header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hud);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.24));
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.08rem, 1.7vw, 1.4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #e0f2fe 0%, #38bdf8 48%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(12, 20, 46, 0.82);
+      color: #cbd5e1;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(99, 102, 241, 0.28));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 18px var(--cyan-glow);
+    }
+
+    .tab-btn[data-tab="arena"].active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(244, 63, 94, 0.24));
+      border-color: var(--gold);
+      box-shadow: 0 0 18px var(--gold-glow);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ==========================================================================
+       LAYOUT DAS ABAS (PALCO CANVAS + PAINEL HUD LATERAL)
+       ========================================================================== */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+      flex: 1;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(350px, 0.98fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1024px) {
+      .tab-panel.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-card, .side-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hud);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(7, 12, 30, 0.45);
+    }
+
+    .stage-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 465px;
+      background: radial-gradient(circle at 50% 48%, rgba(15, 25, 62, 0.65), rgba(4, 7, 20, 0.96));
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .side-panel {
+      padding: 14px;
+      gap: 11px;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       COMPONENTES INTERNOS DO HUD
+       ========================================================================== */
+    .control-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-value {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .pill-value.magenta {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .pill-value.emerald {
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.50);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .btn-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .btn-grid.cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .btn-grid.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(12, 20, 44, 0.84);
+      color: #e2e8f0;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn.quick-k {
+      padding: 6px 4px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      border-radius: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(26, 39, 78, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 0 16px var(--emerald-glow);
+    }
+
+    .btn-magenta {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--magenta);
+      color: #ffe4e6;
+    }
+    .btn-magenta:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.35);
+      box-shadow: 0 0 16px var(--magenta-glow);
+    }
+
+    .btn-gold {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: var(--gold);
+      color: #fef3c7;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: rgba(251, 191, 36, 0.34);
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+
+    .btn-cyan {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: #ecfeff;
+    }
+    .btn-cyan:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.34);
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+
+    .btn-purple {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: var(--purple);
+      color: #f3e8ff;
+    }
+    .btn-purple:hover:not(:disabled) {
+      background: rgba(167, 139, 250, 0.35);
+      box-shadow: 0 0 16px var(--purple-glow);
+    }
+
+    /* Toggle Modo Impostor */
+    .impostor-toggle {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid rgba(148, 163, 184, 0.32);
+      background: rgba(12, 19, 42, 0.88);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .impostor-toggle .switch-track {
+      width: 44px;
+      height: 23px;
+      border-radius: 999px;
+      background: #334155;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .impostor-toggle .switch-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .impostor-toggle.active {
+      border-color: var(--magenta);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.3), rgba(190, 24, 93, 0.24));
+      color: #fff1f2;
+      box-shadow: 0 0 20px var(--magenta-glow);
+    }
+
+    .impostor-toggle.active .switch-track {
+      background: var(--magenta);
+    }
+
+    .impostor-toggle.active .switch-thumb {
+      transform: translateX(21px);
+    }
+
+    .impostor-banner {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.20);
+      border: 1.5px solid var(--magenta);
+      color: #ffe4e6;
+      font-weight: 700;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      animation: pulseAlert 1.7s infinite ease-in-out;
+    }
+
+    .impostor-banner.visible {
+      display: block;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 8px rgba(244, 63, 94, 0.28); }
+      50% { box-shadow: 0 0 22px rgba(244, 63, 94, 0.62); }
+    }
+
+    /* Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.26);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #0b1128;
+      box-shadow: 0 0 12px var(--gold-glow);
+      cursor: pointer;
+    }
+
+    input[type="range"].magenta-slider::-webkit-slider-thumb {
+      background: var(--magenta);
+      box-shadow: 0 0 12px var(--magenta-glow);
+    }
+
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald-glow);
+    }
+
+    /* Tabelas de dados ao vivo */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      font-family: var(--font-mono);
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 5px 6px;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .data-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .ratio-ok { color: var(--emerald); font-weight: 800; }
+    .ratio-bad { color: #fb7185; font-weight: 800; }
+
+    /* Comparador Perímetro vs Área com Barras Proporcionais */
+    .metric-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .metric-card {
+      background: rgba(7, 11, 28, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-card.area-highlight {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: linear-gradient(155deg, rgba(251, 191, 36, 0.13), rgba(7, 11, 28, 0.90));
+    }
+
+    .metric-title {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .metric-vals {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .metric-factor {
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .metric-factor.gold { color: var(--gold); }
+    .metric-factor.bad { color: #fb7185; }
+
+    .bar-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.orig { background: var(--cyan); }
+    .bar-fill.perim { background: var(--emerald); }
+    .bar-fill.area { background: var(--gold); }
+    .bar-fill.bad { background: var(--magenta); }
+
+    /* Checkbox estilizado */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(11, 18, 40, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+      font-size: 0.87rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    /* Placar Gamificado */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .score-box {
+      background: rgba(7, 11, 28, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .score-box span {
+      display: block;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .score-box strong {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--cyan);
+    }
+
+    .score-box.streak strong { color: var(--gold); }
+
+    .score-box.rank strong {
+      color: var(--emerald);
+      font-size: 0.82rem;
+      font-family: var(--font-sans);
+      line-height: 1.2;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Barra de XP da Arena */
+    .xp-bar-wrap {
+      background: rgba(7, 11, 28, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 5px;
+    }
+
+    .xp-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    /* Painel de Sobreposição (Aba 4) */
+    .superpose-panel {
+      background: linear-gradient(155deg, rgba(16, 26, 60, 0.92), rgba(8, 13, 32, 0.94));
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: opacity 0.25s ease, border-color 0.25s ease;
+    }
+
+    .superpose-panel.locked {
+      opacity: 0.52;
+      border-color: rgba(148, 163, 184, 0.24);
+      filter: grayscale(0.35);
+    }
+
+    .superpose-lock-note {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 8px;
+      padding: 7px 9px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+
+    .superpose-verdict {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .superpose-verdict.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .superpose-verdict.ok {
+      background: rgba(16, 185, 129, 0.20);
+      border: 1px solid var(--emerald);
+      color: #d1fae5;
+    }
+
+    .superpose-verdict.bad {
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid var(--magenta);
+      color: #ffe4e6;
+    }
+
+    /* Feedback e Resolução */
+    .feedback-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.46;
+      border: 1px solid transparent;
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-box.success {
+      background: rgba(16, 185, 129, 0.17);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+    }
+
+    .feedback-box.error {
+      background: rgba(244, 63, 94, 0.17);
+      border-color: var(--magenta);
+      color: #fff1f2;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      margin-bottom: 3px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .math-input {
+      flex: 1;
+      background: rgba(5, 9, 24, 0.94);
+      border: 2px solid rgba(56, 189, 248, 0.48);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+    }
+
+    .math-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px var(--gold-glow);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .dot.gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .dot.magenta { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+    .dot.emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .prompt-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(26, 37, 76, 0.78);
+      border-left: 4px solid var(--cyan);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .prompt-banner strong { color: var(--gold); }
+
+    .steps-box {
+      display: none;
+      background: rgba(6, 10, 26, 0.9);
+      border: 1px solid rgba(167, 139, 250, 0.48);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+
+    .steps-box.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .steps-box h4 {
+      color: var(--purple);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .steps-box .math-line {
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin: 4px 0;
+      color: #fef08a;
+      display: inline-block;
+    }
+
+    .hint-chip {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(5, 9, 24, 0.84);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .explain-card {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      line-height: 1.46;
+    }
+
+    .explain-card strong { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <!-- Campo de estrelas cósmico com cintilação e paralaxe sutil -->
+  <canvas id="starfield"></canvas>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         CABEÇALHO E NAVEGAÇÃO PRINCIPAL (4 ABAS)
+         ====================================================================== -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <polygon points="3,19 10,5 17,19" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.18)"/>
+            <polygon points="10,19 15.5,8 21,19" stroke="#fbbf24" stroke-width="2" fill="rgba(251,191,36,0.18)"/>
+            <circle cx="10" cy="5" r="2" fill="#38bdf8"/>
+            <circle cx="15.5" cy="8" r="2" fill="#fbbf24"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Semelhança Cósmica</h1>
+          <p>Laboratório de Proporções, Homotetia &amp; Triângulos</p>
+        </div>
+      </div>
+
+      <nav class="tabs-nav" role="tablist" aria-label="Fases do Laboratório">
+        <button class="tab-btn active" data-tab="lab" role="tab" aria-selected="true">
+          <span class="tab-badge">1</span> Laboratório de Escala
+        </button>
+        <button class="tab-btn" data-tab="homotetia" role="tab" aria-selected="false">
+          <span class="tab-badge">2</span> Feixe de Homotetia
+        </button>
+        <button class="tab-btn" data-tab="auditoria" role="tab" aria-selected="false">
+          <span class="tab-badge">3</span> Modo Auditoria
+        </button>
+        <button class="tab-btn" data-tab="arena" role="tab" aria-selected="false">
+          <span class="tab-badge">4</span> Arena dos Triângulos
+        </button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         ABA 1: LABORATÓRIO DE ESCALA (MALHA ESTELAR)
+         ====================================================================== -->
+    <section id="tab-lab" class="tab-panel active" role="tabpanel">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div class="stage-title">Malha Estelar — Multiplicação (× k) vs. Soma (+n)</div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot cyan"></span> Original</span>
+            <span class="legend-item" id="lab-legend-img"><span class="dot gold"></span> Semelhante (× k)</span>
+            <span class="legend-item"><span class="dot emerald"></span> Ângulos</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-lab"></canvas>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <!-- Seletor de Figura Base -->
+        <div class="control-group">
+          <div class="control-label">Figura Base</div>
+          <div class="btn-grid" id="lab-shape-btns">
+            <button class="btn active" data-shape="triangle">Triângulo Ret.</button>
+            <button class="btn" data-shape="rectangle">Retângulo</button>
+            <button class="btn" data-shape="lshape">Polígono em "L"</button>
+            <button class="btn" data-shape="trapezoid">Trapézio</button>
+          </div>
+        </div>
+
+        <!-- Controle de Escala + Modo Impostor -->
+        <div class="control-group">
+          <button id="btn-impostor" class="impostor-toggle" type="button" aria-pressed="false">
+            <span>⚡ Modo Impostor (+n)</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </button>
+
+          <div id="impostor-alert" class="impostor-banner">
+            ALERTA DE IMPOSTORA: somar +n não preserva a forma! Semelhança é <strong>multiplicativa</strong> (× k), nunca aditiva.
+          </div>
+
+          <!-- Slider k (passo 0.1) + Botões Rápidos -->
+          <div id="lab-k-control" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="control-label">
+              <span>Fator de Escala (k)</span>
+              <span class="pill-value" id="lab-k-val">k = 2</span>
+            </div>
+            <input type="range" id="lab-k-slider" min="0.5" max="3.0" step="0.1" value="2.0" />
+            <div class="btn-grid cols-6" id="lab-quick-k">
+              <button class="btn quick-k" data-k="0.5">0,5x</button>
+              <button class="btn quick-k" data-k="1">1x</button>
+              <button class="btn quick-k" data-k="1.5">1,5x</button>
+              <button class="btn quick-k active" data-k="2">2x</button>
+              <button class="btn quick-k" data-k="2.5">2,5x</button>
+              <button class="btn quick-k" data-k="3">3x</button>
+            </div>
+          </div>
+
+          <!-- Slider +n (Impostor) -->
+          <div id="lab-n-control" style="display: none; flex-direction: column; gap: 6px;">
+            <div class="control-label">
+              <span>Acréscimo Aditivo (+n)</span>
+              <span class="pill-value magenta" id="lab-n-val">+2 un.</span>
+            </div>
+            <input type="range" id="lab-n-slider" class="magenta-slider" min="1" max="4" step="1" value="2" />
+          </div>
+        </div>
+
+        <!-- Tabela Viva de Razões -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Lados Correspondentes</span>
+            <span id="lab-status-badge" style="color: var(--emerald); font-size: 0.75rem;">RAZÃO CONSTANTE ✓</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lado</th>
+                <th>Orig.</th>
+                <th>Imag.</th>
+                <th>a'/a</th>
+              </tr>
+            </thead>
+            <tbody id="lab-ratio-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Perímetro (× k) vs Área (× k²) com barras proporcionais -->
+        <div class="control-group">
+          <div class="control-label">Perímetro (× k) vs. Área (× k²)</div>
+          <div class="metric-cards">
+            <div class="metric-card">
+              <div class="metric-title">Perímetro</div>
+              <div class="metric-vals" id="lab-perim-vals">12 → 24</div>
+              <div class="metric-factor" id="lab-perim-factor">P' = 2 × P (× k)</div>
+              <div class="bar-compare">
+                <div class="bar-row"><span>Orig</span><div class="bar-track"><div class="bar-fill orig" id="bar-p-orig" style="width: 33%;"></div></div></div>
+                <div class="bar-row"><span>Imag</span><div class="bar-track"><div class="bar-fill perim" id="bar-p-img" style="width: 66%;"></div></div></div>
+              </div>
+            </div>
+            <div class="metric-card area-highlight">
+              <div class="metric-title">Área (ao quadrado!)</div>
+              <div class="metric-vals" id="lab-area-vals">6 → 24</div>
+              <div class="metric-factor gold" id="lab-area-factor">A' = 4 × A (× k²)</div>
+              <div class="bar-compare">
+                <div class="bar-row"><span>Orig</span><div class="bar-track"><div class="bar-fill orig" id="bar-a-orig" style="width: 11%;"></div></div></div>
+                <div class="bar-row"><span>Imag</span><div class="bar-track"><div class="bar-fill area" id="bar-a-img" style="width: 44%;"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ======================================================================
+         ABA 2: FEIXE DE HOMOTETIA (FAROL ESTELAR + EFEITO GARGALO FIXO)
+         ====================================================================== -->
+    <section id="tab-homotetia" class="tab-panel" role="tabpanel">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div class="stage-title">Farol Estelar — Projeção por Homotetia</div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot gold"></span> Farol O (Arraste!)</span>
+            <span class="legend-item"><span class="dot cyan"></span> Original</span>
+            <span class="legend-item" id="homo-legend-img"><span class="dot emerald"></span> Semelhante</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-homotetia"></canvas>
+          <div class="hint-chip">✦ Arraste o Farol O com o mouse ou dedo</div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <!-- Seletor de 6 figuras -->
+        <div class="control-group">
+          <div class="control-label">Figura Projetada (6 Modelos)</div>
+          <div class="btn-grid" id="homo-shape-btns">
+            <button class="btn" data-shape="triangle">Triângulo</button>
+            <button class="btn" data-shape="rectangle">Retângulo</button>
+            <button class="btn" data-shape="trapezoid">Trapézio</button>
+            <button class="btn" data-shape="crystal">Cristal Assimétrico</button>
+            <button class="btn active" data-shape="capsule">🧪 Cápsula Plasma</button>
+            <button class="btn" data-shape="rocket">🚀 Foguete / Nave</button>
+          </div>
+        </div>
+
+        <!-- Controle de Escala + Efeito Gargalo Fixo -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Fator de Homotetia (k)</span>
+            <span class="pill-value" id="homo-k-val">k = 1,7</span>
+          </div>
+          <input type="range" id="homo-k-slider" min="0.5" max="2.5" step="0.1" value="1.7" />
+
+          <button id="btn-homo-impostor" class="impostor-toggle" type="button" aria-pressed="false">
+            <span>🍾 Modo Impostor (Efeito Gargalo Fixo)</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </button>
+
+          <div id="homo-impostor-alert" class="impostor-banner">
+            <strong>Efeito Gargalo (600 ml vs. 1 L):</strong> como a tampa tem tamanho padrão fixo, o gargalo não cresce com o corpo! Os raios do Farol O <em>erram</em> os vértices do gargalo e os ombros perdem o paralelismo — logo, não são geometricamente semelhantes.
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="homo-parallel-chk" checked />
+            <span>Destacar Lados Paralelos (AB ∥ A'B')</span>
+          </label>
+        </div>
+
+        <!-- Tabela Viva de Distâncias ao Farol O -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>Distâncias ao Farol O</span>
+            <span id="homo-status-badge" style="color: var(--emerald); font-size: 0.74rem;">RAIOS ALINHADOS ✓</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vértice</th>
+                <th>OA</th>
+                <th>OA'</th>
+                <th>OA'/OA</th>
+              </tr>
+            </thead>
+            <tbody id="homo-ratio-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="control-group explain-card">
+          <div class="control-label">Dica de Aula — Homotetia &amp; Tales</div>
+          <p id="homo-explain-text">
+            Na homotetia verdadeira, cada raio do <strong>Farol O</strong> liga vértices correspondentes, mantendo os lados <strong>paralelos</strong> e a razão constante
+            <span style="font-family: var(--font-mono); color: var(--gold);">OA'/OA = k</span>.
+            Ative o <strong>Efeito Gargalo Fixo</strong> na Cápsula de Plasma para ver a semelhança quebrar!
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ======================================================================
+         ABA 3: MODO AUDITORIA (DESAFIO)
+         ====================================================================== -->
+    <section id="tab-auditoria" class="tab-panel" role="tabpanel">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div class="stage-title" id="audit-stage-title">Auditoria Cósmica — Inspeção de Formas</div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot cyan"></span> Figura A</span>
+            <span class="legend-item"><span class="dot gold"></span> Figura B (pode girar!)</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-auditoria"></canvas>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="scoreboard">
+          <div class="score-box">
+            <span>Pontuação</span>
+            <strong id="audit-score">0</strong>
+          </div>
+          <div class="score-box streak">
+            <span>Sequência</span>
+            <strong id="audit-streak">0🔥</strong>
+          </div>
+          <div class="score-box">
+            <span>Missões</span>
+            <strong id="audit-total">0</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-cyan" id="btn-audit-next" style="padding: 11px; font-size: 0.94rem;">
+          Próximo Desafio ➜
+        </button>
+
+        <div class="control-group">
+          <div class="control-label">Submodo de Auditoria</div>
+          <div class="btn-grid" id="audit-mode-btns">
+            <button class="btn active" data-mode="impostor">Semelhante ou Impostora?</button>
+            <button class="btn" data-mode="missing">Descubra o Elo Perdido</button>
+          </div>
+        </div>
+
+        <div class="prompt-banner" id="audit-prompt">
+          Analise os lados e ângulos das duas figuras.
+        </div>
+
+        <div class="control-group" id="audit-impostor-controls">
+          <div class="control-label">Seu Veredito</div>
+          <div class="btn-grid">
+            <button class="btn btn-emerald" id="btn-audit-yes">✓ É Semelhante</button>
+            <button class="btn btn-magenta" id="btn-audit-no">✕ É Impostora</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="audit-missing-controls" style="display: none;">
+          <div class="control-label" id="audit-input-label">Digite o valor de x</div>
+          <div class="input-row">
+            <input type="text" inputmode="decimal" id="audit-x-input" class="math-input" placeholder="Ex: 7,5" autocomplete="off" />
+            <button class="btn btn-gold" id="btn-audit-check">Confirmar</button>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="audit-feedback"></div>
+        <div class="steps-box" id="audit-steps-box"></div>
+      </aside>
+    </section>
+
+    <!-- ======================================================================
+         ABA 4: ARENA DOS TRIÂNGULOS (FASE FINAL + SOBREPOSIÇÃO VISUAL)
+         ====================================================================== -->
+    <section id="tab-arena" class="tab-panel" role="tabpanel">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div class="stage-title" id="arena-stage-title">Arena dos Triângulos — Detector de Critérios</div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot cyan"></span> Triângulo 1</span>
+            <span class="legend-item"><span class="dot gold"></span> Triângulo 2</span>
+            <span class="legend-item"><span class="dot emerald"></span> Ângulos / Paralelas</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-arena"></canvas>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <!-- Placar com XP e Patentes Espaciais -->
+        <div class="scoreboard">
+          <div class="score-box">
+            <span>XP Total</span>
+            <strong id="arena-xp">0 XP</strong>
+          </div>
+          <div class="score-box streak">
+            <span>Sequência</span>
+            <strong id="arena-streak">0⚡</strong>
+          </div>
+          <div class="score-box rank">
+            <span>Patente</span>
+            <strong id="arena-rank">Cadete Geométrico</strong>
+          </div>
+        </div>
+
+        <div class="xp-bar-wrap">
+          <div class="xp-meta">
+            <span id="arena-next-rank">Próxima: Navegador Estelar</span>
+            <span id="arena-xp-frac">0 / 100 XP</span>
+          </div>
+          <div class="xp-track">
+            <div class="xp-fill" id="arena-xp-fill"></div>
+          </div>
+        </div>
+
+        <!-- Submodos da Arena -->
+        <div class="control-group">
+          <div class="control-label">Missão da Arena</div>
+          <div class="btn-grid" id="arena-mode-btns">
+            <button class="btn active" data-mode="criteria">Detector de Critérios</button>
+            <button class="btn" data-mode="tales">Tales &amp; Triângulos</button>
+          </div>
+        </div>
+
+        <!-- Enunciado -->
+        <div class="prompt-banner" id="arena-prompt">
+          Os dois triângulos são semelhantes? Identifique o critério.
+        </div>
+
+        <!-- Submodo 1: Detector AA / LAL / LLL / Impostor -->
+        <div class="control-group" id="arena-criteria-controls">
+          <div class="control-label">Selecione a Classificação</div>
+          <div class="btn-grid cols-2">
+            <button class="btn btn-cyan" data-ans="AA">Caso AA</button>
+            <button class="btn btn-emerald" data-ans="LAL">Caso LAL</button>
+            <button class="btn btn-gold" data-ans="LLL">Caso LLL</button>
+            <button class="btn btn-magenta" data-ans="NONE">Impostor (Não garante)</button>
+          </div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback-box" id="arena-feedback"></div>
+
+        <!-- RECURSO PRINCIPAL: Prova Visual por Sobreposição (pós-resposta no Detector) -->
+        <div class="superpose-panel locked" id="superpose-panel">
+          <div class="control-label">
+            <span>🔬 Prova Visual por Sobreposição</span>
+            <span class="pill-value emerald" id="superpose-pct">0%</span>
+          </div>
+
+          <div class="superpose-lock-note" id="superpose-lock-note">
+            🔒 Responda ao desafio acima para desbloquear o encaixe por sobreposição e provar visualmente!
+          </div>
+
+          <div id="superpose-controls" style="display: none; flex-direction: column; gap: 8px;">
+            <input type="range" id="superpose-slider" class="emerald-slider" min="0" max="100" step="1" value="0" />
+
+            <div class="btn-grid">
+              <button class="btn btn-emerald" id="btn-superpose-anim">▶ Animar Encaixe</button>
+              <button class="btn" id="btn-superpose-reset">↺ Separar (0%)</button>
+            </div>
+
+            <div class="control-label" style="margin-top: 2px;">Vértice-Âncora do Encaixe</div>
+            <div class="btn-grid cols-3" id="superpose-anchor-btns">
+              <button class="btn active" data-anchor="0">Vértice A</button>
+              <button class="btn" data-anchor="1">Vértice B</button>
+              <button class="btn" data-anchor="2">Vértice C</button>
+            </div>
+
+            <div class="superpose-verdict" id="superpose-verdict"></div>
+          </div>
+        </div>
+
+        <!-- Submodo 2: Tales & Triângulos -->
+        <div class="control-group" id="arena-tales-controls" style="display: none;">
+          <div class="control-label">Calcule o valor de x</div>
+          <div class="input-row">
+            <input type="text" inputmode="decimal" id="arena-x-input" class="math-input" placeholder="Valor de x" autocomplete="off" />
+            <button class="btn btn-gold" id="btn-arena-check">Confirmar</button>
+          </div>
+          <div class="btn-grid">
+            <button class="btn btn-purple" id="btn-arena-hint">💡 Dica</button>
+            <button class="btn" id="btn-arena-steps">📖 Passo a Passo</button>
+          </div>
+        </div>
+
+        <!-- Dica e Passos -->
+        <div class="steps-box" id="arena-hint-box"></div>
+        <div class="steps-box" id="arena-steps-box"></div>
+
+        <!-- Próximo Desafio -->
+        <button class="btn btn-cyan" id="btn-arena-next" style="padding: 11px; font-size: 0.94rem;">
+          Próximo Desafio ➜
+        </button>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       UTILITÁRIOS MATEMÁTICOS, FORMATAÇÃO BRASILEIRA E DESENHO HIGH-DPI
+       ========================================================================== */
+    const COLORS = {
+      cyan: '#38bdf8',
+      cyanFill: 'rgba(56, 189, 248, 0.16)',
+      gold: '#fbbf24',
+      goldFill: 'rgba(251, 191, 36, 0.18)',
+      emerald: '#34d399',
+      emeraldFill: 'rgba(52, 211, 153, 0.20)',
+      magenta: '#f43f5e',
+      magentaFill: 'rgba(244, 63, 94, 0.22)',
+      purple: '#a78bfa',
+      grid: 'rgba(56, 189, 248, 0.14)',
+      gridBold: 'rgba(56, 189, 248, 0.36)',
+      pillBg: 'rgba(4, 8, 22, 0.92)'
+    };
+
+    const PARALLEL_PALETTE = ['#38bdf8', '#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#fb923c', '#2dd4bf', '#818cf8'];
+    const ANGLE_PALETTE = ['#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#38bdf8', '#fb923c'];
+
+    function fmtNum(n, maxDecimals = 2) {
+      if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+      const fixed = Number(n.toFixed(maxDecimals));
+      return String(fixed).replace('.', ',');
+    }
+
+    function parseUserNumber(str) {
+      if (!str) return NaN;
+      const cleaned = str.trim().replace(',', '.');
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function dist(a, b) {
+      return Math.hypot(b.x - a.x, b.y - a.y);
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function normalizeAngle(rad) {
+      let a = rad;
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function polygonCentroid(pts) {
+      let x = 0, y = 0;
+      for (const p of pts) { x += p.x; y += p.y; }
+      return { x: x / pts.length, y: y / pts.length };
+    }
+
+    function signedArea(pts) {
+      let s = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        s += a.x * b.y - b.x * a.y;
+      }
+      return s / 2;
+    }
+
+    function polygonArea(pts) {
+      return Math.abs(signedArea(pts));
+    }
+
+    function polygonPerimeter(pts) {
+      let p = 0;
+      for (let i = 0; i < pts.length; i++) {
+        p += dist(pts[i], pts[(i + 1) % pts.length]);
+      }
+      return p;
+    }
+
+    function rotatePoints(pts, angleRad) {
+      const c = polygonCentroid(pts);
+      const cos = Math.cos(angleRad);
+      const sin = Math.sin(angleRad);
+      return pts.map(p => {
+        const dx = p.x - c.x;
+        const dy = p.y - c.y;
+        return {
+          x: c.x + dx * cos - dy * sin,
+          y: c.y + dx * sin + dy * cos
+        };
+      });
+    }
+
+    // Ângulo interno (em graus) no vértice i de um polígono em coordenadas de tela
+    function vertexAngleDeg(pts, i) {
+      const n = pts.length;
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      const u1 = { x: prev.x - curr.x, y: prev.y - curr.y };
+      const u2 = { x: next.x - curr.x, y: next.y - curr.y };
+      const dot = u1.x * u2.x + u1.y * u2.y;
+      const mag = (Math.hypot(u1.x, u1.y) * Math.hypot(u2.x, u2.y)) || 1;
+      return Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180 / Math.PI;
+    }
+
+    // Prepara o canvas com devicePixelRatio para nitidez máxima em projetores/Retina
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(120, Math.round(rect.width));
+      const h = Math.max(120, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // Pílula de texto legível sobre qualquer fundo escuro
+    function drawPillLabel(ctx, x, y, text, color = '#f8fafc', borderColor = 'rgba(148,163,184,0.35)', fontSize = 13) {
+      ctx.save();
+      ctx.font = `700 ${fontSize}px 'JetBrains Mono', monospace`;
+      const metrics = ctx.measureText(text);
+      const padX = 7;
+      const padY = 4;
+      const bw = metrics.width + padX * 2;
+      const bh = fontSize + padY * 2;
+      const rx = x - bw / 2;
+      const ry = y - bh / 2;
+
+      ctx.fillStyle = COLORS.pillBg;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(rx, ry, bw, bh, 7);
+      } else {
+        ctx.rect(rx, ry, bw, bh);
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // Posiciona a medida de um lado sempre para o lado externo do polígono
+    function drawEdgeLabelOutside(ctx, p1, p2, text, polyPts, offset = 21, color = '#f8fafc', borderColor = null, fontSize = 13) {
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+
+      const area = signedArea(polyPts);
+      const nx = area >= 0 ? dy / len : -dy / len;
+      const ny = area >= 0 ? -dx / len : dx / len;
+
+      drawPillLabel(ctx, mx + nx * offset, my + ny * offset, text, color, borderColor || color, fontSize);
+    }
+
+    // Desenha arco de ângulo interno no vértice i do polígono (coords de tela y-down)
+    function drawPolygonAngleArc(ctx, pts, i, color, opts = {}) {
+      const { radius = 22, showDeg = true, ticks = 0, customLabel = null } = opts;
+      const n = pts.length;
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+
+      const aPrev = Math.atan2(prev.y - curr.y, prev.x - curr.x);
+      const aNext = Math.atan2(next.y - curr.y, next.x - curr.x);
+      const area = signedArea(pts);
+
+      let start, sweep;
+      if (area >= 0) {
+        start = aNext;
+        sweep = aPrev - aNext;
+      } else {
+        start = aPrev;
+        sweep = aNext - aPrev;
+      }
+      while (sweep <= 0) sweep += Math.PI * 2;
+      while (sweep > Math.PI * 2) sweep -= Math.PI * 2;
+
+      const deg = sweep * 180 / Math.PI;
+      const r = Math.min(radius, dist(curr, prev) * 0.38, dist(curr, next) * 0.38);
+      if (r < 7) return;
+
+      ctx.save();
+      if (Math.abs(deg - 90) < 0.8 && ticks === 0 && !customLabel) {
+        const sq = Math.min(13, r * 0.65);
+        const ux1 = Math.cos(start), uy1 = Math.sin(start);
+        const ux2 = Math.cos(start + sweep), uy2 = Math.sin(start + sweep);
+        ctx.beginPath();
+        ctx.moveTo(curr.x + ux1 * sq, curr.y + uy1 * sq);
+        ctx.lineTo(curr.x + (ux1 + ux2) * sq, curr.y + (uy1 + uy2) * sq);
+        ctx.lineTo(curr.x + ux2 * sq, curr.y + uy2 * sq);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(curr.x, curr.y);
+        ctx.arc(curr.x, curr.y, r, start, start + sweep, false);
+        ctx.closePath();
+        ctx.fillStyle = color + '28';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(curr.x, curr.y, r, start, start + sweep, false);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        if (ticks >= 2) {
+          ctx.beginPath();
+          ctx.arc(curr.x, curr.y, r - 4.5, start, start + sweep, false);
+          ctx.stroke();
+        }
+        if (ticks >= 3) {
+          ctx.beginPath();
+          ctx.arc(curr.x, curr.y, r - 9, start, start + sweep, false);
+          ctx.stroke();
+        }
+      }
+
+      if (showDeg || customLabel) {
+        const mid = start + sweep / 2;
+        const labelR = deg > 180 ? r + 16 : Math.max(r + 14, 27);
+        const tx = curr.x + Math.cos(mid) * labelR;
+        const ty = curr.y + Math.sin(mid) * labelR;
+        const txt = customLabel || `${Math.round(deg)}°`;
+        ctx.font = `700 12px 'JetBrains Mono', monospace`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(4, 7, 20, 0.94)';
+        ctx.strokeText(txt, tx, ty);
+        ctx.fillText(txt, tx, ty);
+      }
+      ctx.restore();
+    }
+
+    // Setas de paralelismo (>>) no ponto médio de um segmento
+    function drawParallelMarks(ctx, p1, p2, color, count = 2) {
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(ang);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const spacing = 6;
+      const startX = -((count - 1) * spacing) / 2;
+      for (let i = 0; i < count; i++) {
+        const ox = startX + i * spacing;
+        ctx.beginPath();
+        ctx.moveTo(ox - 5, -5);
+        ctx.lineTo(ox + 1, 0);
+        ctx.lineTo(ox - 5, 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Encaixa polígono matemático (y-up) em uma caixa de tela
+    function fitPolygonInBox(mathPts, rotRad, boxX, boxY, boxW, boxH, sharedScale = null, mirrorX = false) {
+      const yDown = mathPts.map(p => ({ x: mirrorX ? -p.x : p.x, y: -p.y }));
+      const rotated = rotatePoints(yDown, rotRad);
+
+      const minX = Math.min(...rotated.map(p => p.x));
+      const maxX = Math.max(...rotated.map(p => p.x));
+      const minY = Math.min(...rotated.map(p => p.y));
+      const maxY = Math.max(...rotated.map(p => p.y));
+
+      const spanX = Math.max(0.1, maxX - minX);
+      const spanY = Math.max(0.1, maxY - minY);
+      const scale = sharedScale || Math.min(boxW / spanX, boxH / spanY);
+
+      const cx = boxX + boxW / 2;
+      const cy = boxY + boxH / 2;
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+
+      return rotated.map(p => ({
+        x: cx + (p.x - midX) * scale,
+        y: cy + (p.y - midY) * scale
+      }));
+    }
+
+    /* ==========================================================================
+       CAMPO DE ESTRELAS COM CINTILAÇÃO E PARALAXE SUAVE
+       ========================================================================== */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      let stars = [];
+      let mouseOffset = { x: 0, y: 0 };
+
+      function buildStars(w, h) {
+        const count = Math.min(165, Math.floor((w * h) / 9200));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.45 + 0.35,
+            baseA: Math.random() * 0.55 + 0.2,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.015 + 0.005,
+            depth: Math.random() * 0.8 + 0.2,
+            hue: Math.random() > 0.72 ? '#bae6fd' : (Math.random() > 0.5 ? '#fde68a' : '#ffffff')
+          });
+        }
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        mouseOffset.x = (e.clientX / window.innerWidth - 0.5) * 14;
+        mouseOffset.y = (e.clientY / window.innerHeight - 0.5) * 14;
+      });
+
+      function animateStars(t) {
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+        if (stars.length === 0) buildStars(w, h);
+        ctx.clearRect(0, 0, w, h);
+
+        for (const s of stars) {
+          const twinkle = 0.65 + 0.35 * Math.sin(t * 0.002 * (s.speed * 100) + s.phase);
+          ctx.globalAlpha = Math.min(1, s.baseA * twinkle);
+          ctx.fillStyle = s.hue;
+          const sx = (s.x + mouseOffset.x * s.depth + w) % w;
+          const sy = (s.y + mouseOffset.y * s.depth + h) % h;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animateStars);
+      }
+
+      window.addEventListener('resize', () => { stars = []; });
+      requestAnimationFrame(animateStars);
+    })();
+
+    /* ==========================================================================
+       NAVEGAÇÃO ENTRE AS 4 ABAS
+       ========================================================================== */
+    let activeTab = 'lab';
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = {
+      lab: document.getElementById('tab-lab'),
+      homotetia: document.getElementById('tab-homotetia'),
+      auditoria: document.getElementById('tab-auditoria'),
+      arena: document.getElementById('tab-arena')
+    };
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      tabButtons.forEach(btn => {
+        const isTarget = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', String(isTarget));
+      });
+      Object.entries(tabPanels).forEach(([id, panel]) => {
+        panel.classList.toggle('active', id === tabId);
+      });
+      requestAnimationFrame(() => {
+        if (tabId === 'lab') renderLab();
+        if (tabId === 'homotetia') renderHomotetia();
+        if (tabId === 'auditoria') renderAuditoria();
+        if (tabId === 'arena') renderArena();
+      });
+    }
+
+    tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    window.addEventListener('resize', () => {
+      if (activeTab === 'lab') renderLab();
+      if (activeTab === 'homotetia') renderHomotetia();
+      if (activeTab === 'auditoria') renderAuditoria();
+      if (activeTab === 'arena') renderArena();
+    });
+
+    /* ==========================================================================
+       ABA 1: LABORATÓRIO DE ESCALA (MALHA ESTELAR)
+       ========================================================================== */
+    const LAB_SHAPES = {
+      triangle: {
+        name: 'Triângulo Retângulo',
+        labels: ['Base (a)', 'Hipot. (b)', 'Altura (c)'],
+        pts: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }],
+        impostor: (n) => [{ x: 0, y: 0 }, { x: 4 + n, y: 0 }, { x: 0, y: 3 + n }]
+      },
+      rectangle: {
+        name: 'Retângulo',
+        labels: ['Base (a)', 'Dir. (b)', 'Topo (c)', 'Esq. (d)'],
+        pts: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 2 }, { x: 0, y: 2 }],
+        impostor: (n) => [{ x: 0, y: 0 }, { x: 4 + n, y: 0 }, { x: 4 + n, y: 2 + n }, { x: 0, y: 2 + n }]
+      },
+      lshape: {
+        name: 'Polígono em "L"',
+        labels: ['Base', 'Dir. Inf.', 'Degrau H', 'Degrau V', 'Topo', 'Esq.'],
+        pts: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 0, y: 3 }],
+        impostor: (n) => [
+          { x: 0, y: 0 },
+          { x: 4 + n, y: 0 },
+          { x: 4 + n, y: 1 },
+          { x: 2, y: 1 },
+          { x: 2, y: 3 + n },
+          { x: 0, y: 3 + n }
+        ]
+      },
+      trapezoid: {
+        name: 'Trapézio',
+        labels: ['Base Maior', 'Lado Incl.', 'Base Menor', 'Altura'],
+        pts: [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 2, y: 4 }, { x: 0, y: 4 }],
+        impostor: (n) => [{ x: 0, y: 0 }, { x: 5 + n, y: 0 }, { x: 2 + n, y: 4 + n }, { x: 0, y: 4 + n }]
+      }
+    };
+
+    const labState = {
+      shapeKey: 'triangle',
+      k: 2.0,
+      impostorMode: false,
+      addN: 2,
+      pulseTick: 0
+    };
+
+    const labKSlider = document.getElementById('lab-k-slider');
+    const labKVal = document.getElementById('lab-k-val');
+    const labNSlider = document.getElementById('lab-n-slider');
+    const labNVal = document.getElementById('lab-n-val');
+    const btnImpostor = document.getElementById('btn-impostor');
+    const impostorAlert = document.getElementById('impostor-alert');
+
+    function syncQuickKButtons() {
+      document.querySelectorAll('#lab-quick-k .btn').forEach(b => {
+        const bk = parseFloat(b.dataset.k);
+        b.classList.toggle('active', Math.abs(bk - labState.k) < 1e-4);
+      });
+    }
+
+    document.querySelectorAll('#lab-shape-btns .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lab-shape-btns .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        labState.shapeKey = btn.dataset.shape;
+        renderLab();
+      });
+    });
+
+    labKSlider.addEventListener('input', () => {
+      labState.k = parseFloat(labKSlider.value);
+      labKVal.textContent = `k = ${fmtNum(labState.k, 1)}`;
+      syncQuickKButtons();
+      renderLab();
+    });
+
+    document.querySelectorAll('#lab-quick-k .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        labState.k = parseFloat(btn.dataset.k);
+        labKSlider.value = String(labState.k);
+        labKVal.textContent = `k = ${fmtNum(labState.k, 1)}`;
+        syncQuickKButtons();
+        renderLab();
+      });
+    });
+
+    labNSlider.addEventListener('input', () => {
+      labState.addN = parseInt(labNSlider.value, 10);
+      labNVal.textContent = `+${labState.addN} un.`;
+      renderLab();
+    });
+
+    btnImpostor.addEventListener('click', () => {
+      labState.impostorMode = !labState.impostorMode;
+      btnImpostor.classList.toggle('active', labState.impostorMode);
+      btnImpostor.setAttribute('aria-pressed', String(labState.impostorMode));
+      impostorAlert.classList.toggle('visible', labState.impostorMode);
+      document.getElementById('lab-k-control').style.display = labState.impostorMode ? 'none' : 'flex';
+      document.getElementById('lab-n-control').style.display = labState.impostorMode ? 'flex' : 'none';
+
+      const leg = document.getElementById('lab-legend-img');
+      leg.innerHTML = labState.impostorMode
+        ? `<span class="dot magenta"></span> Impostora (+n)`
+        : `<span class="dot gold"></span> Semelhante (× k)`;
+      renderLab();
+    });
+
+    // Pulso visual suave para o Modo Impostor na Aba 1 ou Aba 2
+    setInterval(() => {
+      if (activeTab === 'lab' && labState.impostorMode) {
+        labState.pulseTick += 0.25;
+        renderLab();
+      } else if (activeTab === 'homotetia' && homoState.impostorMode) {
+        homoState.pulseTick += 0.22;
+        renderHomotetia();
+      }
+    }, 65);
+
+    function renderLab() {
+      const canvas = document.getElementById('canvas-lab');
+      const { ctx, w, h } = setupHiDPICanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const shapeDef = LAB_SHAPES[labState.shapeKey];
+      const origMath = shapeDef.pts;
+      const transMath = labState.impostorMode
+        ? shapeDef.impostor(labState.addN)
+        : origMath.map(p => ({ x: p.x * labState.k, y: p.y * labState.k }));
+
+      const origMaxX = Math.max(...origMath.map(p => p.x));
+      const origMaxY = Math.max(...origMath.map(p => p.y));
+      const transMaxX = Math.max(...transMath.map(p => p.x));
+      const transMaxY = Math.max(...transMath.map(p => p.y));
+
+      const gapUnits = 2.6;
+      const totalUnitsX = origMaxX + gapUnits + transMaxX + 3.6;
+      const totalUnitsY = Math.max(origMaxY, transMaxY) + 3.6;
+
+      const cellSize = Math.max(16, Math.min(42, Math.min((w - 50) / totalUnitsX, (h - 60) / totalUnitsY)));
+      const gridOriginX = Math.round((w - (origMaxX + gapUnits + transMaxX) * cellSize) / 2);
+      const gridOriginY = Math.round(h - (h - Math.max(origMaxY, transMaxY) * cellSize) / 2);
+
+      // Malha quadriculada com coordenadas claras
+      ctx.save();
+      ctx.lineWidth = 1;
+      const startCol = -Math.ceil(gridOriginX / cellSize);
+      const endCol = Math.ceil((w - gridOriginX) / cellSize);
+      const startRow = -Math.ceil((h - gridOriginY) / cellSize);
+      const endRow = Math.ceil(gridOriginY / cellSize);
+
+      for (let c = startCol; c <= endCol; c++) {
+        const x = gridOriginX + c * cellSize;
+        ctx.strokeStyle = c === 0 ? COLORS.gridBold : COLORS.grid;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let r = startRow; r <= endRow; r++) {
+        const y = gridOriginY - r * cellSize;
+        ctx.strokeStyle = r === 0 ? COLORS.gridBold : COLORS.grid;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Números de coordenadas nos eixos principais (0, 2, 4, ...)
+      ctx.font = `600 10px 'JetBrains Mono', monospace`;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let c = 0; c <= endCol; c += 2) {
+        const x = gridOriginX + c * cellSize;
+        if (x > 14 && x < w - 14) ctx.fillText(String(c), x, Math.min(h - 14, gridOriginY + 5));
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let r = 2; r <= endRow; r += 2) {
+        const y = gridOriginY - r * cellSize;
+        if (y > 14 && y < h - 14) ctx.fillText(String(r), Math.max(18, gridOriginX - 6), y);
+      }
+      ctx.restore();
+
+      const toScreen = (p, offsetXUnits = 0) => ({
+        x: gridOriginX + (p.x + offsetXUnits) * cellSize,
+        y: gridOriginY - p.y * cellSize
+      });
+
+      const origScreen = origMath.map(p => toScreen(p, 0));
+      const transScreen = transMath.map(p => toScreen(p, origMaxX + gapUnits));
+
+      function drawLabPolygon(screenPts, mathPts, strokeCol, fillCol, titleText, glowBlur = 12) {
+        ctx.save();
+        ctx.beginPath();
+        screenPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.shadowColor = strokeCol;
+        ctx.shadowBlur = glowBlur;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < screenPts.length; i++) {
+          drawPolygonAngleArc(ctx, screenPts, i, ANGLE_PALETTE[i % ANGLE_PALETTE.length], { radius: 20, showDeg: true });
+        }
+
+        for (const p of screenPts) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < screenPts.length; i++) {
+          const j = (i + 1) % screenPts.length;
+          const len = dist(mathPts[i], mathPts[j]);
+          drawEdgeLabelOutside(ctx, screenPts[i], screenPts[j], fmtNum(len, 2), screenPts, 20, strokeCol, strokeCol + '88', 13);
+        }
+
+        const minY = Math.min(...screenPts.map(p => p.y));
+        const avgX = (Math.min(...screenPts.map(p => p.x)) + Math.max(...screenPts.map(p => p.x))) / 2;
+        drawPillLabel(ctx, avgX, Math.max(22, minY - 34), titleText, strokeCol, strokeCol, 13);
+      }
+
+      drawLabPolygon(origScreen, origMath, COLORS.cyan, COLORS.cyanFill, 'ORIGINAL', 12);
+
+      const pulseGlow = labState.impostorMode ? 14 + 10 * Math.sin(labState.pulseTick) : 12;
+      const transColor = labState.impostorMode ? COLORS.magenta : COLORS.gold;
+      const transFill = labState.impostorMode ? COLORS.magentaFill : COLORS.goldFill;
+      const transTitle = labState.impostorMode
+        ? `IMPOSTORA (+${labState.addN})`
+        : `SEMELHANTE (× ${fmtNum(labState.k, 1)})`;
+
+      drawLabPolygon(transScreen, transMath, transColor, transFill, transTitle, pulseGlow);
+
+      // Atualiza tabela de razões
+      const tbody = document.getElementById('lab-ratio-tbody');
+      tbody.innerHTML = '';
+      const ratios = [];
+      for (let i = 0; i < origMath.length; i++) {
+        const j = (i + 1) % origMath.length;
+        ratios.push(dist(transMath[i], transMath[j]) / dist(origMath[i], origMath[j]));
+      }
+      const allEqual = ratios.every(r => Math.abs(r - ratios[0]) < 1e-3);
+
+      for (let i = 0; i < origMath.length; i++) {
+        const j = (i + 1) % origMath.length;
+        const l1 = dist(origMath[i], origMath[j]);
+        const l2 = dist(transMath[i], transMath[j]);
+        const r = l2 / l1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${shapeDef.labels[i]}</td>
+          <td style="color: var(--cyan);">${fmtNum(l1, 2)}</td>
+          <td style="color: ${labState.impostorMode ? '#fb7185' : 'var(--gold)'};">${fmtNum(l2, 2)}</td>
+          <td class="${allEqual ? 'ratio-ok' : 'ratio-bad'}">${fmtNum(r, 2)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const statusBadge = document.getElementById('lab-status-badge');
+      statusBadge.textContent = allEqual ? 'RAZÃO CONSTANTE ✓' : 'RAZÕES DIFERENTES ✕';
+      statusBadge.style.color = allEqual ? 'var(--emerald)' : '#fb7185';
+
+      // Perímetro vs Área + Barras Proporcionais
+      const p1 = polygonPerimeter(origMath);
+      const p2 = polygonPerimeter(transMath);
+      const a1 = polygonArea(origMath);
+      const a2 = polygonArea(transMath);
+
+      document.getElementById('lab-perim-vals').textContent = `${fmtNum(p1, 2)} → ${fmtNum(p2, 2)}`;
+      document.getElementById('lab-area-vals').textContent = `${fmtNum(a1, 2)} → ${fmtNum(a2, 2)}`;
+
+      const pFactorEl = document.getElementById('lab-perim-factor');
+      const aFactorEl = document.getElementById('lab-area-factor');
+      const barPOrig = document.getElementById('bar-p-orig');
+      const barPImg = document.getElementById('bar-p-img');
+      const barAOrig = document.getElementById('bar-a-orig');
+      const barAImg = document.getElementById('bar-a-img');
+
+      // Normaliza barras relativamente ao máximo possível (3x para P, 9x para A)
+      const pMax = Math.max(p1 * 3, p2, 1);
+      const aMax = Math.max(a1 * 9, a2, 1);
+      barPOrig.style.width = `${Math.max(6, (p1 / pMax) * 100)}%`;
+      barPImg.style.width = `${Math.max(6, Math.min(100, (p2 / pMax) * 100))}%`;
+      barAOrig.style.width = `${Math.max(6, (a1 / aMax) * 100)}%`;
+      barAImg.style.width = `${Math.max(6, Math.min(100, (a2 / aMax) * 100))}%`;
+
+      if (!labState.impostorMode) {
+        pFactorEl.textContent = `P' = ${fmtNum(labState.k, 1)} × P (× k)`;
+        pFactorEl.className = 'metric-factor';
+        aFactorEl.textContent = `A' = ${fmtNum(labState.k * labState.k, 2)} × A (× k²)`;
+        aFactorEl.className = 'metric-factor gold';
+        barPImg.className = 'bar-fill perim';
+        barAImg.className = 'bar-fill area';
+      } else {
+        pFactorEl.textContent = `Razão: × ${fmtNum(p2 / p1, 2)} (irregular)`;
+        pFactorEl.className = 'metric-factor bad';
+        aFactorEl.textContent = `Razão: × ${fmtNum(a2 / a1, 2)} (não é k²)`;
+        aFactorEl.className = 'metric-factor bad';
+        barPImg.className = 'bar-fill bad';
+        barAImg.className = 'bar-fill bad';
+      }
+    }
+
+    /* ==========================================================================
+       ABA 2: FEIXE DE HOMOTETIA (6 FIGURAS + EFEITO GARGALO FIXO)
+       ========================================================================== */
+    const HOMO_SHAPES = {
+      triangle: {
+        name: 'Triângulo',
+        pts: [{ x: 0, y: -56 }, { x: 54, y: 42 }, { x: -50, y: 38 }],
+        names: ['A', 'B', 'C'],
+        tableIndices: [0, 1, 2],
+        fixedIndices: [0],
+        brokenEdges: [0, 2],
+        impostorLabel: 'Topo fixo',
+        impostorFn: (orig, ghost, k, s) => {
+          // Base B-C cresce normalmente; vértice A mantém altura fixa (não acompanha k)
+          const midX = (ghost[1].x + ghost[2].x) / 2;
+          const midY = (ghost[1].y + ghost[2].y) / 2;
+          const origH = ((orig[1].y + orig[2].y) / 2) - orig[0].y;
+          return [{ x: midX, y: midY - origH }, ghost[1], ghost[2]];
+        }
+      },
+      rectangle: {
+        name: 'Retângulo',
+        pts: [{ x: -42, y: -36 }, { x: 42, y: -36 }, { x: 42, y: 36 }, { x: -42, y: 36 }],
+        names: ['A', 'B', 'C', 'D'],
+        tableIndices: [0, 1, 2, 3],
+        fixedIndices: [0, 1],
+        brokenEdges: [1, 3],
+        impostorLabel: 'Topo fixo',
+        impostorFn: (orig, ghost, k, s) => {
+          // Base C-D escala por k; topo A-B mantém largura fixa original
+          const topMidX = (ghost[0].x + ghost[1].x) / 2;
+          const topY = ghost[0].y;
+          const halfW = (orig[1].x - orig[0].x) / 2;
+          return [
+            { x: topMidX - halfW, y: topY },
+            { x: topMidX + halfW, y: topY },
+            ghost[2],
+            ghost[3]
+          ];
+        }
+      },
+      trapezoid: {
+        name: 'Trapézio',
+        pts: [{ x: -24, y: -42 }, { x: 24, y: -42 }, { x: 52, y: 40 }, { x: -52, y: 40 }],
+        names: ['A', 'B', 'C', 'D'],
+        tableIndices: [0, 1, 2, 3],
+        fixedIndices: [0, 1],
+        brokenEdges: [1, 3],
+        impostorLabel: 'Base menor fixa',
+        impostorFn: (orig, ghost, k, s) => {
+          const topMidX = (ghost[0].x + ghost[1].x) / 2;
+          const topY = ghost[0].y;
+          const halfW = (orig[1].x - orig[0].x) / 2;
+          return [
+            { x: topMidX - halfW, y: topY },
+            { x: topMidX + halfW, y: topY },
+            ghost[2],
+            ghost[3]
+          ];
+        }
+      },
+      crystal: {
+        name: 'Cristal Assimétrico',
+        pts: [
+          { x: -12, y: -58 },
+          { x: 24, y: -46 },
+          { x: 52, y: 6 },
+          { x: 26, y: 52 },
+          { x: -46, y: 36 }
+        ],
+        names: ['A', 'B', 'C', 'D', 'E'],
+        tableIndices: [0, 1, 2, 3, 4],
+        fixedIndices: [0, 1],
+        brokenEdges: [1, 4],
+        impostorLabel: 'Coroa fixa',
+        impostorFn: (orig, ghost, k, s) => {
+          const cx = (ghost[2].x + ghost[4].x) / 2;
+          const cy = (ghost[2].y + ghost[4].y) / 2;
+          const ocx = (orig[2].x + orig[4].x) / 2;
+          const ocy = (orig[2].y + orig[4].y) / 2;
+          return [
+            { x: cx + (orig[0].x - ocx), y: cy + (orig[0].y - ocy) },
+            { x: cx + (orig[1].x - ocx), y: cy + (orig[1].y - ocy) },
+            ghost[2],
+            ghost[3],
+            ghost[4]
+          ];
+        }
+      },
+      capsule: {
+        name: 'Cápsula de Plasma',
+        // Silhueta clássica de garrafa/frasco espacial:
+        // 0:A(gargalo esq topo), 1:B(gargalo dir topo), 2:C(gargalo dir base),
+        // 3:D(ombro dir), 4:E(base dir), 5:F(base esq), 6:G(ombro esq), 7:H(gargalo esq base)
+        pts: [
+          { x: -11, y: -68 },
+          { x: 11, y: -68 },
+          { x: 11, y: -45 },
+          { x: 36, y: -20 },
+          { x: 36, y: 54 },
+          { x: -36, y: 54 },
+          { x: -36, y: -20 },
+          { x: -11, y: -45 }
+        ],
+        names: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+        tableIndices: [0, 1, 3, 4, 5],
+        fixedIndices: [0, 1, 2, 7],
+        brokenEdges: [2, 6], // Ombros inclinados C-D e G-H perdem paralelismo!
+        impostorLabel: 'Gargalo fixo',
+        impostorFn: (orig, ghost, k, s) => {
+          // Corpo D, E, F, G acompanha exatamente a homotetia (raios acertam!)
+          // Gargalo A, B, C, H mantém largura e altura da tampa fixas!
+          const mx = (ghost[6].x + ghost[3].x) / 2;
+          const shoulderRise = (orig[3].y - orig[2].y) * k; // altura do ombro cresce
+          const neckHalfW = (orig[1].x - orig[0].x) / 2;    // largura do gargalo FIXA
+          const neckH = orig[2].y - orig[1].y;              // altura do gargalo FIXA
+          const neckBaseY = ghost[3].y - shoulderRise;
+          const neckTopY = neckBaseY - neckH;
+          return [
+            { x: mx - neckHalfW, y: neckTopY },  // A' impostor
+            { x: mx + neckHalfW, y: neckTopY },  // B' impostor
+            { x: mx + neckHalfW, y: neckBaseY }, // C' impostor
+            ghost[3],                             // D' (corpo ok)
+            ghost[4],                             // E' (base ok)
+            ghost[5],                             // F' (base ok)
+            ghost[6],                             // G' (corpo ok)
+            { x: mx - neckHalfW, y: neckBaseY }  // H' impostor
+          ];
+        }
+      },
+      rocket: {
+        name: 'Foguete / Nave',
+        // 0:A(bico), 1:B(cabine dir), 2:C(aleta dir), 3:D(base dir), 4:E(base esq), 5:F(aleta esq), 6:G(cabine esq)
+        pts: [
+          { x: 0, y: -66 },
+          { x: 16, y: -34 },
+          { x: 42, y: 26 },
+          { x: 24, y: 50 },
+          { x: -24, y: 50 },
+          { x: -42, y: 26 },
+          { x: -16, y: -34 }
+        ],
+        names: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+        tableIndices: [0, 1, 2, 3, 4],
+        fixedIndices: [0, 1, 6],
+        brokenEdges: [1, 5], // Laterais B-C e F-G perdem paralelismo
+        impostorLabel: 'Cabine fixa',
+        impostorFn: (orig, ghost, k, s) => {
+          // Fuselagem e aletas C, D, E, F crescem; cabine/bico A, B, G mantém tamanho fixo
+          const mx = (ghost[5].x + ghost[2].x) / 2;
+          const bodyTopY = ghost[2].y - (orig[2].y - orig[1].y) * k;
+          const cabHalfW = (orig[1].x - orig[6].x) / 2;
+          const noseH = orig[1].y - orig[0].y;
+          return [
+            { x: mx, y: bodyTopY - noseH },
+            { x: mx + cabHalfW, y: bodyTopY },
+            ghost[2],
+            ghost[3],
+            ghost[4],
+            ghost[5],
+            { x: mx - cabHalfW, y: bodyTopY }
+          ];
+        }
+      }
+    };
+
+    const homoState = {
+      k: 1.7,
+      shapeKey: 'capsule',
+      showParallel: true,
+      impostorMode: false,
+      originRatio: { x: 0.14, y: 0.56 },
+      dragging: false,
+      pulseTick: 0
+    };
+
+    const homoKSlider = document.getElementById('homo-k-slider');
+    const homoKVal = document.getElementById('homo-k-val');
+    const btnHomoImpostor = document.getElementById('btn-homo-impostor');
+    const homoImpostorAlert = document.getElementById('homo-impostor-alert');
+
+    homoKSlider.addEventListener('input', () => {
+      homoState.k = parseFloat(homoKSlider.value);
+      homoKVal.textContent = `k = ${fmtNum(homoState.k, 1)}`;
+      renderHomotetia();
+    });
+
+    document.querySelectorAll('#homo-shape-btns .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#homo-shape-btns .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        homoState.shapeKey = btn.dataset.shape;
+        renderHomotetia();
+      });
+    });
+
+    document.getElementById('homo-parallel-chk').addEventListener('change', (e) => {
+      homoState.showParallel = e.target.checked;
+      renderHomotetia();
+    });
+
+    btnHomoImpostor.addEventListener('click', () => {
+      homoState.impostorMode = !homoState.impostorMode;
+      btnHomoImpostor.classList.toggle('active', homoState.impostorMode);
+      btnHomoImpostor.setAttribute('aria-pressed', String(homoState.impostorMode));
+      homoImpostorAlert.classList.toggle('visible', homoState.impostorMode);
+
+      const leg = document.getElementById('homo-legend-img');
+      leg.innerHTML = homoState.impostorMode
+        ? `<span class="dot magenta"></span> Impostora (Gargalo Fixo)`
+        : `<span class="dot emerald"></span> Semelhante`;
+      renderHomotetia();
+    });
+
+    const canvasHomo = document.getElementById('canvas-homotetia');
+    function getPointerPos(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height };
+    }
+
+    canvasHomo.addEventListener('pointerdown', (e) => {
+      const pos = getPointerPos(canvasHomo, e);
+      const ox = homoState.originRatio.x * pos.w;
+      const oy = homoState.originRatio.y * pos.h;
+      if (Math.hypot(pos.x - ox, pos.y - oy) < 40) {
+        homoState.dragging = true;
+        canvasHomo.setPointerCapture(e.pointerId);
+        canvasHomo.style.cursor = 'grabbing';
+      }
+    });
+
+    canvasHomo.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(canvasHomo, e);
+      const ox = homoState.originRatio.x * pos.w;
+      const oy = homoState.originRatio.y * pos.h;
+      if (homoState.dragging) {
+        homoState.originRatio.x = Math.min(0.92, Math.max(0.06, pos.x / pos.w));
+        homoState.originRatio.y = Math.min(0.90, Math.max(0.10, pos.y / pos.h));
+        renderHomotetia();
+      } else {
+        canvasHomo.style.cursor = Math.hypot(pos.x - ox, pos.y - oy) < 40 ? 'grab' : 'default';
+      }
+    });
+
+    canvasHomo.addEventListener('pointerup', () => {
+      homoState.dragging = false;
+      canvasHomo.style.cursor = 'default';
+    });
+
+    function renderHomotetia() {
+      const { ctx, w, h } = setupHiDPICanvas(canvasHomo);
+      ctx.clearRect(0, 0, w, h);
+
+      // Grade sutil de fundo
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.restore();
+
+      const def = HOMO_SHAPES[homoState.shapeKey];
+      const O = { x: homoState.originRatio.x * w, y: homoState.originRatio.y * h };
+      const centerOrig = { x: w * 0.42, y: h * 0.54 };
+      const scaleFit = Math.min(1, Math.min(w, h) / 485);
+
+      const origPts = def.pts.map(p => ({
+        x: centerOrig.x + p.x * scaleFit,
+        y: centerOrig.y + p.y * scaleFit
+      }));
+
+      // Projeção homotética verdadeira ("fantasma" quando em Modo Impostor)
+      const ghostPts = origPts.map(p => ({
+        x: O.x + (p.x - O.x) * homoState.k,
+        y: O.y + (p.y - O.y) * homoState.k
+      }));
+
+      const isImpostorActive = homoState.impostorMode && Math.abs(homoState.k - 1) > 0.02;
+      const projPts = isImpostorActive
+        ? def.impostorFn(origPts, ghostPts, homoState.k, scaleFit)
+        : ghostPts;
+
+      // 1) Feixes luminosos saindo do Farol O passando pelos vértices originais -> ghostPts
+      ctx.save();
+      for (let i = 0; i < origPts.length; i++) {
+        const isFixed = isImpostorActive && def.fixedIndices.includes(i);
+        const farPt = homoState.k >= 1 ? ghostPts[i] : origPts[i];
+        const ext = {
+          x: farPt.x + (farPt.x - O.x) * 0.14,
+          y: farPt.y + (farPt.y - O.y) * 0.14
+        };
+        const grad = ctx.createLinearGradient(O.x, O.y, ext.x, ext.y);
+        if (isFixed) {
+          grad.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+          grad.addColorStop(0.55, 'rgba(244, 63, 94, 0.72)');
+          grad.addColorStop(1, 'rgba(244, 63, 94, 0.12)');
+        } else {
+          grad.addColorStop(0, 'rgba(251, 191, 36, 0.88)');
+          grad.addColorStop(0.7, 'rgba(56, 189, 248, 0.48)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0.05)');
+        }
+
+        ctx.beginPath();
+        ctx.setLineDash([7, 6]);
+        ctx.moveTo(O.x, O.y);
+        ctx.lineTo(ext.x, ext.y);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = isFixed ? 2.2 : 1.8;
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 2) Se Modo Impostor ativo, desenha a silhueta "fantasma" (onde deveria estar se fosse semelhante)
+      if (isImpostorActive) {
+        ctx.save();
+        ctx.beginPath();
+        ghostPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.52)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pequenos anéis onde os raios deveriam acertar
+        for (const idx of def.fixedIndices) {
+          ctx.beginPath();
+          ctx.arc(ghostPts[idx].x, ghostPts[idx].y, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 3) Preenchimentos
+      function fillPoly(pts, fillStyle) {
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      fillPoly(projPts, isImpostorActive ? 'rgba(244, 63, 94, 0.12)' : COLORS.emeraldFill);
+      fillPoly(origPts, COLORS.cyanFill);
+
+      // 4) Arestas (destacando paralelas ou ombros quebrados em magenta)
+      const pulseGlow = isImpostorActive ? 12 + 8 * Math.sin(homoState.pulseTick) : 10;
+      for (let i = 0; i < origPts.length; i++) {
+        const j = (i + 1) % origPts.length;
+        const isBrokenEdge = isImpostorActive && def.brokenEdges.includes(i);
+        const isFixedPartEdge = isImpostorActive && (def.fixedIndices.includes(i) && def.fixedIndices.includes(j));
+
+        const colOrig = homoState.showParallel ? PARALLEL_PALETTE[i % PARALLEL_PALETTE.length] : COLORS.cyan;
+        let colProj = homoState.showParallel ? PARALLEL_PALETTE[i % PARALLEL_PALETTE.length] : COLORS.emerald;
+        if (isBrokenEdge || isFixedPartEdge) colProj = COLORS.magenta;
+
+        // Aresta Original
+        ctx.save();
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = colOrig;
+        ctx.beginPath(); ctx.moveTo(origPts[i].x, origPts[i].y); ctx.lineTo(origPts[j].x, origPts[j].y); ctx.stroke();
+
+        // Aresta Projetada
+        ctx.strokeStyle = colProj;
+        ctx.lineWidth = isBrokenEdge ? 3.8 : 3;
+        ctx.shadowColor = colProj;
+        ctx.shadowBlur = isBrokenEdge ? pulseGlow : 8;
+        ctx.beginPath(); ctx.moveTo(projPts[i].x, projPts[i].y); ctx.lineTo(projPts[j].x, projPts[j].y); ctx.stroke();
+        ctx.restore();
+
+        if (homoState.showParallel && !isBrokenEdge && !isFixedPartEdge) {
+          if (dist(origPts[i], origPts[j]) > 22) {
+            drawParallelMarks(ctx, origPts[i], origPts[j], colOrig, (i % 2) + 1);
+          }
+          if (dist(projPts[i], projPts[j]) > 22) {
+            drawParallelMarks(ctx, projPts[i], projPts[j], colProj, (i % 2) + 1);
+          }
+        } else if (isBrokenEdge) {
+          // Marcação de perda de paralelismo nos ombros
+          const mx = (projPts[i].x + projPts[j].x) / 2;
+          const my = (projPts[i].y + projPts[j].y) / 2;
+          drawPillLabel(ctx, mx, my, '∦', '#fda4af', COLORS.magenta, 12);
+        }
+      }
+
+      // 5) Marcadores de desalinhamento de raio nos vértices fixos (Modo Impostor)
+      if (isImpostorActive) {
+        let worstIdx = def.fixedIndices[0];
+        let worstDist = -1;
+        for (const idx of def.fixedIndices) {
+          const dErr = dist(projPts[idx], ghostPts[idx]);
+          if (dErr > worstDist) { worstDist = dErr; worstIdx = idx; }
+
+          // Linha tracejada magenta ligando o vértice real ao ponto onde o raio passou
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = COLORS.magenta;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(projPts[idx].x, projPts[idx].y);
+          ctx.lineTo(ghostPts[idx].x, ghostPts[idx].y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // X magenta no vértice desalinhado
+          const px = projPts[idx].x, py = projPts[idx].y;
+          ctx.strokeStyle = '#fff1f2';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(px - 4, py - 4); ctx.lineTo(px + 4, py + 4);
+          ctx.moveTo(px + 4, py - 4); ctx.lineTo(px - 4, py + 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Etiqueta didática sem sobreposição acima do gargalo/topo desalinhado
+        const topGhostY = Math.min(...ghostPts.map(p => p.y), ...projPts.map(p => p.y));
+        const labelX = Math.min(w - 110, Math.max(110, (projPts[worstIdx].x + ghostPts[worstIdx].x) / 2));
+        drawPillLabel(ctx, labelX, Math.max(26, topGhostY - 22), '✕ Raio não alinha! (Gargalo fixo)', '#ffe4e6', COLORS.magenta, 12);
+      }
+
+      // 6) Vértices e letras principais (evitando poluição visual em figuras com 7-8 vértices)
+      for (const idx of def.tableIndices) {
+        const name = def.names[idx];
+        const isFixed = isImpostorActive && def.fixedIndices.includes(idx);
+
+        ctx.beginPath(); ctx.arc(origPts[idx].x, origPts[idx].y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.cyan; ctx.fill();
+
+        ctx.beginPath(); ctx.arc(projPts[idx].x, projPts[idx].y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = isFixed ? COLORS.magenta : COLORS.emerald; ctx.fill();
+
+        const cOrig = polygonCentroid(origPts);
+        const cProj = polygonCentroid(projPts);
+        const oDir = { x: origPts[idx].x - cOrig.x, y: origPts[idx].y - cOrig.y };
+        const oLen = Math.hypot(oDir.x, oDir.y) || 1;
+        const pDir = { x: projPts[idx].x - cProj.x, y: projPts[idx].y - cProj.y };
+        const pLen = Math.hypot(pDir.x, pDir.y) || 1;
+
+        drawPillLabel(ctx, origPts[idx].x + (oDir.x / oLen) * 18, origPts[idx].y + (oDir.y / oLen) * 18, name, COLORS.cyan, 'rgba(56,189,248,0.55)', 11);
+        drawPillLabel(ctx, projPts[idx].x + (pDir.x / pLen) * 19, projPts[idx].y + (pDir.y / pLen) * 19, name + "'", isFixed ? '#fda4af' : COLORS.emerald, isFixed ? COLORS.magenta : 'rgba(52,211,153,0.55)', 11);
+      }
+
+      // 7) Farol Estelar O
+      ctx.save();
+      const glow = ctx.createRadialGradient(O.x, O.y, 2, O.x, O.y, 34);
+      glow.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
+      glow.addColorStop(0.45, 'rgba(251, 191, 36, 0.35)');
+      glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(O.x, O.y, 34, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(O.x, O.y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a'; ctx.fill();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+
+      drawPillLabel(ctx, O.x, O.y + 26, 'Farol O', COLORS.gold, COLORS.gold, 13);
+
+      // 8) Tabela Viva de Distâncias OA, OA' e OA'/OA
+      const tbody = document.getElementById('homo-ratio-tbody');
+      tbody.innerHTML = '';
+      const scaleUnit = 26;
+      let anyMismatch = false;
+
+      for (const idx of def.tableIndices) {
+        const name = def.names[idx];
+        const dOrig = dist(O, origPts[idx]) / scaleUnit;
+        const dProj = dist(O, projPts[idx]) / scaleUnit;
+        const ratio = dOrig > 0.01 ? dProj / dOrig : homoState.k;
+        const isFixed = isImpostorActive && def.fixedIndices.includes(idx);
+        const ratioOk = !isFixed && Math.abs(ratio - homoState.k) < 0.04;
+        if (!ratioOk) anyMismatch = true;
+
+        const tag = isFixed ? ` <span style="color:#fda4af;font-size:0.72rem;">(${def.impostorLabel})</span>` : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>O${name}${tag}</td>
+          <td style="color: var(--cyan);">${fmtNum(dOrig, 1)}</td>
+          <td style="color: ${ratioOk ? 'var(--emerald)' : '#fb7185'};">${fmtNum(dProj, 1)}</td>
+          <td class="${ratioOk ? 'ratio-ok' : 'ratio-bad'}">${fmtNum(ratio, 2)}${ratioOk ? ' ✓' : ' ✕'}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const statusBadge = document.getElementById('homo-status-badge');
+      if (anyMismatch) {
+        statusBadge.textContent = 'QUEBRA NO GARGALO ✕';
+        statusBadge.style.color = '#fb7185';
+      } else {
+        statusBadge.textContent = 'RAIOS ALINHADOS ✓';
+        statusBadge.style.color = 'var(--emerald)';
+      }
+    }
+
+    /* ==========================================================================
+       ABA 3: MODO AUDITORIA (DESAFIO)
+       ========================================================================== */
+    const auditState = {
+      mode: 'impostor',
+      score: 0,
+      streak: 0,
+      total: 0,
+      answered: false,
+      current: null,
+      flashColor: null
+    };
+
+    function generateAuditMission() {
+      auditState.answered = false;
+      auditState.flashColor = null;
+
+      const stepsBox = document.getElementById('audit-steps-box');
+      stepsBox.className = 'steps-box';
+      stepsBox.innerHTML = '';
+
+      const fb = document.getElementById('audit-feedback');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+
+      const rotOptions = [Math.PI / 2, Math.PI, (3 * Math.PI) / 2, Math.PI / 6, -Math.PI / 5];
+      const rot = pick(rotOptions);
+
+      if (auditState.mode === 'impostor') {
+        const isSimilar = Math.random() < 0.5;
+        const shapeType = pick(['rect', 'tri', 'trap', 'lshape']);
+        const k = pick([1.5, 2, 2.5]);
+        let figA, figB, reason;
+
+        if (shapeType === 'rect') {
+          const w = pick([3, 4, 5]);
+          const h = pick([2, 3]);
+          figA = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+          if (isSimilar) {
+            figB = [{ x: 0, y: 0 }, { x: w * k, y: 0 }, { x: w * k, y: h * k }, { x: 0, y: h * k }];
+            reason = `Todos os ângulos são 90° e as razões batem: ${fmtNum(w * k)}/${w} = ${fmtNum(h * k)}/${h} = <strong>${fmtNum(k)}</strong>.`;
+          } else {
+            if (Math.random() < 0.55) {
+              const add = pick([2, 3]);
+              figB = [{ x: 0, y: 0 }, { x: w + add, y: 0 }, { x: w + add, y: h + add }, { x: 0, y: h + add }];
+              reason = `Impostora aditiva (+${add})! As razões divergem: ${w + add}/${w} = <strong>${fmtNum((w + add) / w)}</strong> ≠ ${h + add}/${h} = <strong>${fmtNum((h + add) / h)}</strong>.`;
+            } else {
+              const shift = 1.3;
+              figB = [{ x: 0, y: 0 }, { x: w * 2, y: 0 }, { x: w * 2 + shift, y: h * 2 }, { x: shift, y: h * 2 }];
+              reason = `Apesar dos lados dobrados, os ângulos deixaram de ser 90° (virou paralelogramo inclinado). Semelhança exige ângulos congruentes!`;
+            }
+          }
+        } else if (shapeType === 'tri') {
+          const base = pick([4, 6]);
+          const alt = base === 4 ? 3 : 8;
+          figA = [{ x: 0, y: 0 }, { x: base, y: 0 }, { x: 0, y: alt }];
+          if (isSimilar) {
+            figB = figA.map(p => ({ x: p.x * k, y: p.y * k }));
+            reason = `Ângulos congruentes e todos os lados multiplicados por k = <strong>${fmtNum(k)}</strong>.`;
+          } else {
+            const add = 2;
+            figB = [{ x: 0, y: 0 }, { x: base + add, y: 0 }, { x: 0, y: alt + add }];
+            reason = `Os catetos receberam +${add}: ${base + add}/${base} = <strong>${fmtNum((base + add) / base)}</strong> ≠ ${alt + add}/${alt} = <strong>${fmtNum((alt + add) / alt)}</strong>.`;
+          }
+        } else if (shapeType === 'trap') {
+          figA = [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 2, y: 4 }, { x: 0, y: 4 }];
+          if (isSimilar) {
+            figB = figA.map(p => ({ x: p.x * k, y: p.y * k }));
+            reason = `Os quatro ângulos permanecem iguais e todos os lados obedecem à razão k = <strong>${fmtNum(k)}</strong>.`;
+          } else {
+            figB = [{ x: 0, y: 0 }, { x: 8, y: 0 }, { x: 4, y: 6 }, { x: 0, y: 6 }];
+            reason = `As razões falham: base maior 8/5 = 1,6, altura 6/4 = 1,5 e base menor 4/2 = 2. A figura foi deformada!`;
+          }
+        } else {
+          figA = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 0, y: 3 }];
+          if (isSimilar) {
+            figB = figA.map(p => ({ x: p.x * k, y: p.y * k }));
+            reason = `Todas as arestas do "L" cresceram exatamente × <strong>${fmtNum(k)}</strong>, mantendo todos os ângulos retos.`;
+          } else {
+            figB = [{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 6, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 5 }, { x: 0, y: 5 }];
+            reason = `As pontas do "L" esticaram (+2), mas a espessura continuou 1 e 2. Semelhança exige multiplicar todos os lados pelo mesmo k!`;
+          }
+        }
+
+        auditState.current = {
+          type: 'impostor',
+          isSimilar,
+          figA, figB,
+          rotB: shapeType === 'lshape' ? pick([Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) : rot,
+          reason
+        };
+
+        document.getElementById('audit-stage-title').textContent = 'Auditoria — Semelhante ou Impostora?';
+        document.getElementById('audit-prompt').innerHTML =
+          'A <strong>Figura B</strong> (mesmo rotacionada) é <strong>semelhante</strong> à Figura A ou é uma <strong>impostora</strong>?';
+        document.getElementById('audit-impostor-controls').style.display = 'flex';
+        document.getElementById('audit-missing-controls').style.display = 'none';
+        document.getElementById('btn-audit-yes').disabled = false;
+        document.getElementById('btn-audit-no').disabled = false;
+      } else {
+        const askForK = Math.random() < 0.28;
+        const k = pick([0.5, 1.5, 2, 2.5, 3]);
+        const shapeType = pick(['rect', 'tri', 'trap']);
+        let figA, figB, missingEdgeIdx, targetVal, knownEdgeIdx;
+
+        if (shapeType === 'rect') {
+          const w = pick([4, 6, 8]);
+          const h = pick([2, 4]);
+          figA = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+          figB = figA.map(p => ({ x: p.x * k, y: p.y * k }));
+          knownEdgeIdx = 0;
+          missingEdgeIdx = 1;
+          targetVal = askForK ? k : h * k;
+        } else if (shapeType === 'tri') {
+          figA = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }];
+          figB = figA.map(p => ({ x: p.x * k, y: p.y * k }));
+          knownEdgeIdx = 0;
+          missingEdgeIdx = pick([1, 2]);
+          const origLen = dist(figA[missingEdgeIdx], figA[(missingEdgeIdx + 1) % 3]);
+          targetVal = askForK ? k : origLen * k;
+        } else {
+          figA = [{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }];
+          figB = figA.map(p => ({ x: p.x * k, y: p.y * k }));
+          knownEdgeIdx = 0;
+          missingEdgeIdx = 2;
+          targetVal = askForK ? k : 4 * k;
+        }
+
+        const origKnown = dist(figA[knownEdgeIdx], figA[(knownEdgeIdx + 1) % figA.length]);
+        const newKnown = origKnown * k;
+        const origMiss = dist(figA[missingEdgeIdx], figA[(missingEdgeIdx + 1) % figA.length]);
+
+        const stepsHtml = askForK
+          ? `
+            <h4>Proporção Passo a Passo</h4>
+            <p>1. Divida um lado da Figura B pelo correspondente da Figura A:</p>
+            <div class="math-line">k = ${fmtNum(newKnown)} ÷ ${fmtNum(origKnown)} = ${fmtNum(k)}</div>
+          `
+          : `
+            <h4>Proporção Passo a Passo</h4>
+            <p>1. Encontre a razão k entre lados correspondentes conhecidos:</p>
+            <div class="math-line">k = ${fmtNum(newKnown)} ÷ ${fmtNum(origKnown)} = ${fmtNum(k)}</div>
+            <p>2. Aplique a mesma razão para achar x:</p>
+            <div class="math-line">x / ${fmtNum(origMiss)} = ${fmtNum(k)}  ⇒  x = ${fmtNum(origMiss)} × ${fmtNum(k)} = ${fmtNum(targetVal)}</div>
+          `;
+
+        auditState.current = {
+          type: 'missing',
+          askForK,
+          k,
+          figA, figB,
+          rotB: pick([0, Math.PI / 2, Math.PI]),
+          missingEdgeIdx: askForK ? -1 : missingEdgeIdx,
+          targetVal,
+          stepsHtml
+        };
+
+        document.getElementById('audit-stage-title').textContent = 'Auditoria — Descubra o Elo Perdido';
+        document.getElementById('audit-prompt').innerHTML = askForK
+          ? '<strong>Semelhança garantida!</strong> Qual é a razão de semelhança <strong>k</strong> (da Figura A para a Figura B)?'
+          : '<strong>Semelhança garantida!</strong> Calcule a medida desconhecida <strong>x</strong> destacada em dourado.';
+        document.getElementById('audit-input-label').textContent = askForK ? 'Digite a razão k (B ÷ A)' : 'Digite o valor de x';
+        document.getElementById('audit-impostor-controls').style.display = 'none';
+        document.getElementById('audit-missing-controls').style.display = 'flex';
+        const inp = document.getElementById('audit-x-input');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('btn-audit-check').disabled = false;
+      }
+
+      renderAuditoria();
+    }
+
+    function updateAuditScoreboard() {
+      document.getElementById('audit-score').textContent = auditState.score;
+      document.getElementById('audit-streak').textContent = `${auditState.streak}🔥`;
+      document.getElementById('audit-total').textContent = auditState.total;
+    }
+
+    function showAuditFeedback(ok, title, body) {
+      const fb = document.getElementById('audit-feedback');
+      fb.className = `feedback-box visible ${ok ? 'success' : 'error'}`;
+      fb.innerHTML = `<div class="feedback-title">${title}</div><div>${body}</div>`;
+    }
+
+    function answerAuditImpostor(userSaysSimilar) {
+      if (auditState.answered || !auditState.current) return;
+      auditState.answered = true;
+      auditState.total++;
+      const ok = userSaysSimilar === auditState.current.isSimilar;
+      if (ok) {
+        auditState.score += 10;
+        auditState.streak++;
+        auditState.flashColor = COLORS.emerald;
+        showAuditFeedback(true, '✓ Diagnóstico Perfeito!', auditState.current.reason);
+      } else {
+        auditState.streak = 0;
+        auditState.flashColor = COLORS.magenta;
+        showAuditFeedback(false, '✕ Atenção à Proporção!', auditState.current.reason);
+      }
+      document.getElementById('btn-audit-yes').disabled = true;
+      document.getElementById('btn-audit-no').disabled = true;
+      updateAuditScoreboard();
+      renderAuditoria();
+    }
+
+    function checkAuditMissing() {
+      if (auditState.answered || !auditState.current) return;
+      const inp = document.getElementById('audit-x-input');
+      const val = parseUserNumber(inp.value);
+      if (isNaN(val)) {
+        showAuditFeedback(false, 'Digite um número válido', 'Aceitamos inteiros ou decimais com vírgula ou ponto (ex: 7,5).');
+        return;
+      }
+
+      const ok = Math.abs(val - auditState.current.targetVal) < 0.06;
+      const stepsBox = document.getElementById('audit-steps-box');
+      if (ok) {
+        auditState.answered = true;
+        auditState.total++;
+        auditState.score += 15;
+        auditState.streak++;
+        auditState.flashColor = COLORS.emerald;
+        inp.disabled = true;
+        document.getElementById('btn-audit-check').disabled = true;
+        showAuditFeedback(true, '✓ Encaixe Perfeito!', `Resposta exata: <strong>${fmtNum(auditState.current.targetVal)}</strong>.`);
+        stepsBox.innerHTML = auditState.current.stepsHtml;
+        stepsBox.classList.add('visible');
+      } else {
+        auditState.streak = 0;
+        auditState.flashColor = COLORS.magenta;
+        showAuditFeedback(false, '✕ Ainda não encaixou...', 'Veja a proporção montada abaixo e tente novamente!');
+        stepsBox.innerHTML = auditState.current.stepsHtml;
+        stepsBox.classList.add('visible');
+      }
+      updateAuditScoreboard();
+      renderAuditoria();
+    }
+
+    document.querySelectorAll('#audit-mode-btns .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#audit-mode-btns .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        auditState.mode = btn.dataset.mode;
+        generateAuditMission();
+      });
+    });
+
+    document.getElementById('btn-audit-yes').addEventListener('click', () => answerAuditImpostor(true));
+    document.getElementById('btn-audit-no').addEventListener('click', () => answerAuditImpostor(false));
+    document.getElementById('btn-audit-check').addEventListener('click', checkAuditMissing);
+    document.getElementById('audit-x-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkAuditMissing();
+    });
+    document.getElementById('btn-audit-next').addEventListener('click', generateAuditMission);
+
+    function renderAuditoria() {
+      const canvas = document.getElementById('canvas-auditoria');
+      const { ctx, w, h } = setupHiDPICanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!auditState.current) return;
+      const m = auditState.current;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(w / 2, 24); ctx.lineTo(w / 2, h - 24); ctx.stroke();
+      ctx.restore();
+
+      const pad = 62;
+      const boxW = w / 2 - pad * 1.45;
+      const boxH = h - pad * 2.1;
+
+      function getSpan(pts, rot) {
+        const r = rotatePoints(pts.map(p => ({ x: p.x, y: -p.y })), rot);
+        return {
+          w: Math.max(...r.map(p => p.x)) - Math.min(...r.map(p => p.x)),
+          h: Math.max(...r.map(p => p.y)) - Math.min(...r.map(p => p.y))
+        };
+      }
+      const sA = getSpan(m.figA, 0);
+      const sB = getSpan(m.figB, m.rotB);
+      const commonScale = Math.min(boxW / Math.max(sA.w, sB.w, 1), boxH / Math.max(sA.h, sB.h, 1));
+
+      const screenA = fitPolygonInBox(m.figA, 0, pad * 0.72, pad * 1.15, boxW, boxH, commonScale);
+      const screenB = fitPolygonInBox(m.figB, m.rotB, w / 2 + pad * 0.72, pad * 1.15, boxW, boxH, commonScale);
+
+      const strokeB = auditState.flashColor || COLORS.gold;
+      const fillB = auditState.flashColor === COLORS.emerald
+        ? COLORS.emeraldFill
+        : (auditState.flashColor === COLORS.magenta ? COLORS.magentaFill : COLORS.goldFill);
+      const glowB = auditState.flashColor === COLORS.emerald ? 26 : 12;
+
+      function drawAuditPoly(screenPts, mathPts, strokeCol, fillCol, title, missingIdx = -1, glow = 12) {
+        ctx.save();
+        ctx.beginPath();
+        screenPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.shadowColor = strokeCol;
+        ctx.shadowBlur = glow;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = glow > 20 ? 4 : 3;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < screenPts.length; i++) {
+          drawPolygonAngleArc(ctx, screenPts, i, ANGLE_PALETTE[i % ANGLE_PALETTE.length], { radius: 18, showDeg: true });
+        }
+
+        const isRect = mathPts.length === 4 &&
+          Math.abs(dist(mathPts[0], mathPts[1]) - dist(mathPts[2], mathPts[3])) < 1e-4 &&
+          Math.abs(dist(mathPts[1], mathPts[2]) - dist(mathPts[3], mathPts[0])) < 1e-4;
+
+        for (let i = 0; i < screenPts.length; i++) {
+          if (isRect && i >= 2 && i !== missingIdx) continue;
+          const j = (i + 1) % screenPts.length;
+          const isMissing = (i === missingIdx);
+          const len = dist(mathPts[i], mathPts[j]);
+          const label = isMissing ? (auditState.answered ? `x = ${fmtNum(len)}` : 'x = ?') : fmtNum(len, 1);
+          const col = isMissing ? (auditState.answered ? COLORS.emerald : '#fde047') : strokeCol;
+          drawEdgeLabelOutside(ctx, screenPts[i], screenPts[j], label, screenPts, 20, col, col, isMissing ? 15 : 13);
+        }
+
+        const avgX = (Math.min(...screenPts.map(p => p.x)) + Math.max(...screenPts.map(p => p.x))) / 2;
+        drawPillLabel(ctx, avgX, 28, title, strokeCol, strokeCol, 14);
+      }
+
+      drawAuditPoly(screenA, m.figA, COLORS.cyan, COLORS.cyanFill, 'FIGURA A', -1, 12);
+      drawAuditPoly(screenB, m.figB, strokeB, fillB, 'FIGURA B', m.type === 'missing' ? m.missingEdgeIdx : -1, glowB);
+    }
+
+    /* ==========================================================================
+       ABA 4: ARENA DOS TRIÂNGULOS (FASE FINAL + PROVA VISUAL POR SOBREPOSIÇÃO)
+       ========================================================================== */
+    const ARENA_RANKS = [
+      { minXp: 0,   name: 'Cadete Geométrico' },
+      { minXp: 100, name: 'Navegador Estelar' },
+      { minXp: 250, name: 'Comandante de Tales' },
+      { minXp: 450, name: 'Mestre do Cosmos' }
+    ];
+
+    const arenaState = {
+      mode: 'criteria', // criteria | tales
+      xp: 0,
+      streak: 0,
+      answered: false,
+      current: null,
+      flashColor: null,
+      // Estado da Prova Visual por Sobreposição
+      superposeT: 0,
+      anchorIdx: 0, // 0=A, 1=B, 2=C
+      animId: null
+    };
+
+    function updateArenaScoreboard() {
+      document.getElementById('arena-xp').textContent = `${arenaState.xp} XP`;
+      document.getElementById('arena-streak').textContent = `${arenaState.streak}⚡`;
+
+      let currIdx = 0;
+      for (let i = 0; i < ARENA_RANKS.length; i++) {
+        if (arenaState.xp >= ARENA_RANKS[i].minXp) currIdx = i;
+      }
+      document.getElementById('arena-rank').textContent = ARENA_RANKS[currIdx].name;
+
+      const nextRank = ARENA_RANKS[currIdx + 1];
+      const nextLabel = document.getElementById('arena-next-rank');
+      const fracLabel = document.getElementById('arena-xp-frac');
+      const fill = document.getElementById('arena-xp-fill');
+
+      if (nextRank) {
+        const prevMin = ARENA_RANKS[currIdx].minXp;
+        const pct = Math.min(100, Math.round(((arenaState.xp - prevMin) / (nextRank.minXp - prevMin)) * 100));
+        nextLabel.textContent = `Próxima: ${nextRank.name}`;
+        fracLabel.textContent = `${arenaState.xp} / ${nextRank.minXp} XP`;
+        fill.style.width = `${pct}%`;
+      } else {
+        nextLabel.textContent = 'Patente Máxima Alcançada! ✦';
+        fracLabel.textContent = `${arenaState.xp} XP`;
+        fill.style.width = '100%';
+      }
+    }
+
+    // Constrói triângulo [A=(0,0), B=(c,0), C] a partir dos 3 lados c=AB, b=AC, a=BC
+    function triangleFromSides(c, b, a) {
+      const cosA = Math.max(-0.98, Math.min(0.98, (b * b + c * c - a * a) / (2 * b * c)));
+      const sinA = Math.sqrt(Math.max(0.01, 1 - cosA * cosA));
+      return [
+        { x: 0, y: 0 },
+        { x: c, y: 0 },
+        { x: b * cosA, y: b * sinA }
+      ];
+    }
+
+    function generateArenaCriteria() {
+      const kind = pick(['AA', 'AA_INDIRECT', 'LAL', 'LLL', 'TRAP_LLA', 'TRAP_RATIO', 'TRAP_ANGLE']);
+      const rotB = pick([Math.PI / 5, -Math.PI / 4, Math.PI * 0.68, -Math.PI * 0.55]);
+      const k = pick([1.5, 1.75, 2]);
+
+      let triA, triB, answer, explain;
+      let sidesA = [null, null, null], sidesB = [null, null, null];
+      let anglesA = [null, null, null], anglesB = [null, null, null];
+
+      if (kind === 'AA') {
+        const ang1 = pick([40, 45, 50, 55]);
+        const ang2 = pick([60, 65, 70]);
+        const ang3 = 180 - ang1 - ang2;
+        const r1 = ang1 * Math.PI / 180, r2 = ang2 * Math.PI / 180, r3 = ang3 * Math.PI / 180;
+        const c = 6, a = c * Math.sin(r1) / Math.sin(r3), b = c * Math.sin(r2) / Math.sin(r3);
+        triA = triangleFromSides(c, b, a);
+        triB = triA.map(p => ({ x: p.x * 1.5, y: p.y * 1.5 }));
+
+        anglesA = [{ deg: ang1, ticks: 1, col: COLORS.emerald }, { deg: ang2, ticks: 2, col: COLORS.gold }, null];
+        anglesB = [{ deg: ang1, ticks: 1, col: COLORS.emerald }, { deg: ang2, ticks: 2, col: COLORS.gold }, null];
+        answer = 'AA';
+        explain = `<strong>Caso AA:</strong> dois pares de ângulos correspondentes são congruentes (${ang1}° e ${ang2}°). O terceiro ângulo também vale ${ang3}°. Use a <strong>Sobreposição</strong> abaixo para confirmar!`;
+      } else if (kind === 'AA_INDIRECT') {
+        const ang1 = 50, ang2 = 60, ang3 = 70;
+        const r1 = ang1 * Math.PI / 180, r2 = ang2 * Math.PI / 180, r3 = ang3 * Math.PI / 180;
+        const c = 6, a = c * Math.sin(r1) / Math.sin(r3), b = c * Math.sin(r2) / Math.sin(r3);
+        triA = triangleFromSides(c, b, a);
+        triB = triA.map(p => ({ x: p.x * 1.5, y: p.y * 1.5 }));
+
+        anglesA = [{ deg: ang1, ticks: 1, col: COLORS.emerald }, { deg: ang2, ticks: 2, col: COLORS.gold }, null];
+        anglesB = [{ deg: ang1, ticks: 1, col: COLORS.emerald }, null, { deg: ang3, ticks: 3, col: COLORS.purple }];
+        answer = 'AA';
+        explain = `<strong>Caso AA!</strong> Como a soma interna é 180°, o 3º ângulo do Triângulo 1 vale 180° − (50° + 60°) = <strong>70°</strong>. Ambos têm 50°, 60° e 70°!`;
+      } else if (kind === 'LAL') {
+        const s1 = pick([4, 6]);
+        const s2 = pick([5, 7]);
+        const ang = pick([50, 60, 72]);
+        const s3 = Math.sqrt(s1 * s1 + s2 * s2 - 2 * s1 * s2 * Math.cos(ang * Math.PI / 180));
+        triA = triangleFromSides(s1, s2, s3);
+        triB = triA.map(p => ({ x: p.x * k, y: p.y * k }));
+
+        sidesA = [fmtNum(s1), null, fmtNum(s2)];
+        sidesB = [fmtNum(s1 * k), null, fmtNum(s2 * k)];
+        anglesA = [{ deg: ang, ticks: 1, col: COLORS.emerald }, null, null];
+        anglesB = [{ deg: ang, ticks: 1, col: COLORS.emerald }, null, null];
+        answer = 'LAL';
+        explain = `<strong>Caso LAL:</strong> dois pares de lados são proporcionais (${fmtNum(s1 * k)}/${s1} = ${fmtNum(s2 * k)}/${s2} = ${fmtNum(k)}) e o ângulo de <strong>${ang}° está compreendido entre eles</strong>.`;
+      } else if (kind === 'LLL') {
+        const baseTri = pick([[3, 4, 5], [4, 5, 6], [5, 6, 7]]);
+        triA = triangleFromSides(baseTri[0], baseTri[2], baseTri[1]);
+        triB = triA.map(p => ({ x: p.x * k, y: p.y * k }));
+
+        sidesA = [fmtNum(baseTri[0]), fmtNum(baseTri[1]), fmtNum(baseTri[2])];
+        sidesB = [fmtNum(baseTri[0] * k), fmtNum(baseTri[1] * k), fmtNum(baseTri[2] * k)];
+        answer = 'LLL';
+        explain = `<strong>Caso LLL:</strong> os três pares de lados correspondentes obedecem exatamente à mesma razão k = <strong>${fmtNum(k)}</strong>.`;
+      } else if (kind === 'TRAP_LLA') {
+        // Caso ambíguo REAL de LLA (Lei dos Senos): c=6, b=5, B=53° -> duas raízes reais a1=5.04 e a2=2.18!
+        // Triângulo 1 usa a1=5.04; Triângulo 2 escala c'=9, b'=7.5 e usa a2*1.5 = 3.27 (mesmo B=53°, forma totalmente diferente!)
+        triA = triangleFromSides(6, 5, 5.04);
+        triB = triangleFromSides(9, 7.5, 3.27);
+        sidesA = ['6', null, '5'];
+        sidesB = ['9', null, '7,5'];
+        anglesA = [null, { deg: 53, ticks: 1, col: COLORS.magenta }, null];
+        anglesB = [null, { deg: 53, ticks: 1, col: COLORS.magenta }, null];
+        answer = 'NONE';
+        explain = `<strong>Pegadinha LLA (Impostor)!</strong> Os lados 6 e 5 cresceram × 1,5 (para 9 e 7,5), mas o ângulo de 53° <strong>não está entre eles</strong>. Teste a <strong>Sobreposição</strong> no Vértice B e depois no Vértice A para ver a deformação!`;
+      } else if (kind === 'TRAP_RATIO') {
+        // Mesmo ângulo A=60° entre os lados, mas razões diferentes (8/4=2 vs 9,5/6=1,58)
+        const s3A = Math.sqrt(4 * 4 + 6 * 6 - 2 * 4 * 6 * Math.cos(Math.PI / 3));
+        const s3B = Math.sqrt(8 * 8 + 9.5 * 9.5 - 2 * 8 * 9.5 * Math.cos(Math.PI / 3));
+        triA = triangleFromSides(4, 6, s3A);
+        triB = triangleFromSides(8, 9.5, s3B);
+        sidesA = ['4', null, '6'];
+        sidesB = ['8', null, '9,5'];
+        anglesA = [{ deg: 60, ticks: 1, col: COLORS.emerald }, null, null];
+        anglesB = [{ deg: 60, ticks: 1, col: COLORS.emerald }, null, null];
+        answer = 'NONE';
+        explain = `<strong>Impostor (Razão Quebrada)!</strong> O ângulo de 60° está entre os lados, mas 8/4 = <strong>2</strong> ≠ 9,5/6 ≈ <strong>1,58</strong>. Sobreponha no Vértice A e veja o terceiro lado perder o paralelismo!`;
+      } else {
+        // Ângulos incompatíveis
+        const r = d => d * Math.PI / 180;
+        const c1 = 5.5, a1 = c1 * Math.sin(r(50)) / Math.sin(r(65)), b1 = c1 * Math.sin(r(65)) / Math.sin(r(65));
+        const c2 = 8.2, a2 = c2 * Math.sin(r(50)) / Math.sin(r(55)), b2 = c2 * Math.sin(r(75)) / Math.sin(r(55));
+        triA = triangleFromSides(c1, b1, a1);
+        triB = triangleFromSides(c2, b2, a2);
+        anglesA = [{ deg: 50, ticks: 1, col: COLORS.emerald }, { deg: 65, ticks: 2, col: COLORS.gold }, null];
+        anglesB = [{ deg: 50, ticks: 1, col: COLORS.emerald }, { deg: 75, ticks: 2, col: COLORS.magenta }, null];
+        answer = 'NONE';
+        explain = `<strong>Impostor (Ângulos Incompatíveis)!</strong> Triângulo 1 tem 50°, 65° e 65°; Triângulo 2 tem 50°, 75° e 55°. Sobreponha no Vértice B para enxergar a fresta angular!`;
+      }
+
+      return { mode: 'criteria', triA, triB, rotB, sidesA, sidesB, anglesA, anglesB, answer, explain };
+    }
+
+    function generateArenaTales() {
+      const config = pick(['separated', 'nested', 'hourglass']);
+
+      if (config === 'separated') {
+        const k = pick([1.5, 2, 2.5, 3]);
+        const a1 = pick([4, 6]);
+        const b1 = pick([5, 6, 8]);
+        const c1 = Math.max(4, Math.min(a1 + b1 - 2, 7));
+        const triA = triangleFromSides(a1, b1, c1);
+        const triB = triA.map(p => ({ x: p.x * k, y: p.y * k }));
+        const xVal = b1 * k;
+
+        return {
+          mode: 'tales',
+          config: 'separated',
+          triA, triB,
+          rotB: pick([Math.PI / 3, -Math.PI / 4, Math.PI * 0.78]),
+          mirrorB: Math.random() < 0.45,
+          a1, b1, a2: a1 * k, xVal, k,
+          prompt: 'Os dois triângulos são semelhantes (observe os arcos nos ângulos). Calcule <strong>x</strong>.',
+          hintHtml: `<h4>💡 Dica Rápida</h4><p>Combine os lados que ficam entre os mesmos arcos de ângulos: o lado <strong>${fmtNum(a1)}</strong> corresponde ao <strong>${fmtNum(a1 * k)}</strong>. Divida um pelo outro para achar k!</p>`,
+          stepsHtml: `
+            <h4>Resolução Passo a Passo</h4>
+            <p>1. Dois pares de ângulos congruentes garantem semelhança (<strong>Caso AA</strong>).</p>
+            <p>2. Montando a regra de três com lados correspondentes:</p>
+            <div class="math-line">x / ${fmtNum(b1)} = ${fmtNum(a1 * k)} / ${fmtNum(a1)}</div>
+            <p>3. A razão de semelhança é k = ${fmtNum(a1 * k)} ÷ ${fmtNum(a1)} = <strong>${fmtNum(k)}</strong>.</p>
+            <div class="math-line">x = ${fmtNum(b1)} × ${fmtNum(k)} = ${fmtNum(xVal)}</div>
+          `
+        };
+      } else if (config === 'nested') {
+        const scenarios = [
+          { ad: 4, db: 4, de: 5, ask: 'bc' },
+          { ad: 6, db: 3, de: 4, ask: 'bc' },
+          { ad: 4, db: 6, de: 6, ask: 'bc' },
+          { ad: 5, db: 5, de: 6, ask: 'de' },
+          { ad: 4, db: 2, de: 6, ask: 'de' }
+        ];
+        const sc = pick(scenarios);
+        const ab = sc.ad + sc.db;
+        const k = ab / sc.ad;
+        const bc = sc.de * k;
+        const xVal = sc.ask === 'bc' ? bc : sc.de;
+
+        return {
+          mode: 'tales',
+          config: 'nested',
+          ad: sc.ad, db: sc.db, ab, de: sc.de, bc, ask: sc.ask, k, xVal,
+          prompt: 'Teorema Fundamental da Semelhança: <strong>DE ∥ BC</strong>. Calcule o valor de <strong>x</strong>.',
+          hintHtml: `<h4>💡 Dica Rápida</h4><p>Atenção ao clássico erro de sala: o lado do triângulo grande <strong>△ABC</strong> é o segmento inteiro <strong>AB = AD + DB = ${sc.ad} + ${sc.db} = ${ab}</strong>, e não apenas ${sc.db}!</p>`,
+          stepsHtml: `
+            <h4>Resolução Passo a Passo (Tales)</h4>
+            <p>1. Como <strong>DE ∥ BC</strong>, temos <strong>△ADE ~ △ABC</strong> pelo Caso AA.</p>
+            <p>2. O lado inteiro do triângulo grande é AB = ${sc.ad} + ${sc.db} = <strong>${ab}</strong>.</p>
+            <p>3. Montando a proporção (Grande / Pequeno):</p>
+            <div class="math-line">${sc.ask === 'bc' ? 'x' : fmtNum(bc)} / ${sc.ask === 'de' ? 'x' : fmtNum(sc.de)} = ${ab} / ${sc.ad}</div>
+            <div class="math-line">${sc.ask === 'bc' ? `x = ${fmtNum(sc.de)} × ${fmtNum(k)} = ${fmtNum(xVal)}` : `x = ${fmtNum(bc)} ÷ ${fmtNum(k)} = ${fmtNum(xVal)}`}</div>
+          `
+        };
+      } else {
+        const k = pick([1.5, 2, 2.5]);
+        const ob = pick([4, 6]);
+        const ab = pick([6, 8]);
+        const od = ob * k;
+        const cd = ab * k;
+        const ask = pick(['cd', 'od']);
+        const xVal = ask === 'cd' ? cd : od;
+
+        return {
+          mode: 'tales',
+          config: 'hourglass',
+          ob, od, ab, cd, k, ask, xVal,
+          prompt: 'Configuração em <strong>Ampulheta</strong> com bases paralelas (<strong>AB ∥ CD</strong>). Calcule <strong>x</strong>.',
+          hintHtml: `<h4>💡 Dica Rápida</h4><p>Como <strong>AB ∥ CD</strong>, os triângulos de cima e de baixo são semelhantes (AA). A base <strong>AB</strong> corresponde à base <strong>CD</strong>, e o segmento <strong>OB</strong> corresponde a <strong>OD</strong> na mesma reta!</p>`,
+          stepsHtml: `
+            <h4>Resolução Passo a Passo (Ampulheta)</h4>
+            <p>1. Os ângulos em O são opostos pelo vértice e, com <strong>AB ∥ CD</strong>, os alternos internos são congruentes → <strong>△OAB ~ △OCD (AA)</strong>.</p>
+            <p>2. Alinhando os lados correspondentes:</p>
+            <div class="math-line">${ask === 'cd' ? `x / ${ab} = ${fmtNum(od)} / ${ob}` : `x / ${ob} = ${fmtNum(cd)} / ${ab}`}</div>
+            <div class="math-line">x = ${ask === 'cd' ? `${ab} × ${fmtNum(k)}` : `${ob} × ${fmtNum(k)}`} = ${fmtNum(xVal)}</div>
+          `
+        };
+      }
+    }
+
+    function stopSuperposeAnim() {
+      if (arenaState.animId) {
+        cancelAnimationFrame(arenaState.animId);
+        arenaState.animId = null;
+      }
+    }
+
+    function setSuperposeUI(unlocked) {
+      const panel = document.getElementById('superpose-panel');
+      const lockNote = document.getElementById('superpose-lock-note');
+      const controls = document.getElementById('superpose-controls');
+      const verdict = document.getElementById('superpose-verdict');
+
+      panel.style.display = arenaState.mode === 'criteria' ? 'flex' : 'none';
+      panel.classList.toggle('locked', !unlocked);
+      lockNote.style.display = unlocked ? 'none' : 'block';
+      controls.style.display = unlocked ? 'flex' : 'none';
+      if (!unlocked) {
+        verdict.className = 'superpose-verdict';
+        verdict.innerHTML = '';
+      }
+    }
+
+    function generateArenaMission() {
+      stopSuperposeAnim();
+      arenaState.answered = false;
+      arenaState.flashColor = null;
+      arenaState.superposeT = 0;
+      arenaState.anchorIdx = 0;
+
+      document.getElementById('superpose-slider').value = '0';
+      document.getElementById('superpose-pct').textContent = '0%';
+      document.querySelectorAll('#superpose-anchor-btns .btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.anchor === '0');
+      });
+
+      const fb = document.getElementById('arena-feedback');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+
+      const hintBox = document.getElementById('arena-hint-box');
+      hintBox.className = 'steps-box';
+      hintBox.innerHTML = '';
+
+      const stepsBox = document.getElementById('arena-steps-box');
+      stepsBox.className = 'steps-box';
+      stepsBox.innerHTML = '';
+
+      if (arenaState.mode === 'criteria') {
+        arenaState.current = generateArenaCriteria();
+        document.getElementById('arena-stage-title').textContent = 'Arena dos Triângulos — Detector de Critérios';
+        document.getElementById('arena-prompt').innerHTML =
+          'Analise os ângulos e lados marcados. Qual <strong>caso de semelhança</strong> se aplica?';
+        document.getElementById('arena-criteria-controls').style.display = 'flex';
+        document.getElementById('arena-tales-controls').style.display = 'none';
+        document.querySelectorAll('#arena-criteria-controls .btn').forEach(b => b.disabled = false);
+        setSuperposeUI(false);
+      } else {
+        arenaState.current = generateArenaTales();
+        document.getElementById('arena-stage-title').textContent = 'Arena dos Triângulos — Missão Tales & Triângulos';
+        document.getElementById('arena-prompt').innerHTML = arenaState.current.prompt;
+        document.getElementById('arena-criteria-controls').style.display = 'none';
+        document.getElementById('arena-tales-controls').style.display = 'flex';
+        setSuperposeUI(false);
+        const inp = document.getElementById('arena-x-input');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('btn-arena-check').disabled = false;
+      }
+
+      renderArena();
+    }
+
+    function showArenaFeedback(ok, title, body) {
+      const fb = document.getElementById('arena-feedback');
+      fb.className = `feedback-box visible ${ok ? 'success' : 'error'}`;
+      fb.innerHTML = `<div class="feedback-title">${title}</div><div>${body}</div>`;
+    }
+
+    // Controles da Sobreposição
+    const superposeSlider = document.getElementById('superpose-slider');
+    const superposePct = document.getElementById('superpose-pct');
+
+    superposeSlider.addEventListener('input', () => {
+      stopSuperposeAnim();
+      arenaState.superposeT = parseInt(superposeSlider.value, 10) / 100;
+      superposePct.textContent = `${superposeSlider.value}%`;
+      renderArena();
+    });
+
+    document.getElementById('btn-superpose-anim').addEventListener('click', () => {
+      if (!arenaState.answered || arenaState.mode !== 'criteria') return;
+      stopSuperposeAnim();
+      const startT = arenaState.superposeT >= 0.99 ? 0 : arenaState.superposeT;
+      const startTime = performance.now();
+      const duration = Math.max(450, (1 - startT) * 1150);
+
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        // Smoothstep easing
+        const eased = p * p * (3 - 2 * p);
+        arenaState.superposeT = startT + (1 - startT) * eased;
+        const pct = Math.round(arenaState.superposeT * 100);
+        superposeSlider.value = String(pct);
+        superposePct.textContent = `${pct}%`;
+        renderArena();
+        if (p < 1) {
+          arenaState.animId = requestAnimationFrame(step);
+        } else {
+          arenaState.animId = null;
+        }
+      }
+      arenaState.animId = requestAnimationFrame(step);
+    });
+
+    document.getElementById('btn-superpose-reset').addEventListener('click', () => {
+      stopSuperposeAnim();
+      arenaState.superposeT = 0;
+      superposeSlider.value = '0';
+      superposePct.textContent = '0%';
+      renderArena();
+    });
+
+    document.querySelectorAll('#superpose-anchor-btns .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#superpose-anchor-btns .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        arenaState.anchorIdx = parseInt(btn.dataset.anchor, 10);
+        renderArena();
+      });
+    });
+
+    document.querySelectorAll('#arena-mode-btns .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#arena-mode-btns .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        arenaState.mode = btn.dataset.mode;
+        generateArenaMission();
+      });
+    });
+
+    document.querySelectorAll('#arena-criteria-controls .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (arenaState.answered || !arenaState.current) return;
+        arenaState.answered = true;
+        const ok = btn.dataset.ans === arenaState.current.answer;
+        if (ok) {
+          const gained = 35 + Math.min(25, arenaState.streak * 5);
+          arenaState.xp += gained;
+          arenaState.streak++;
+          arenaState.flashColor = COLORS.emerald;
+          showArenaFeedback(true, `✓ Acertou! (+${gained} XP)`, arenaState.current.explain);
+        } else {
+          arenaState.streak = 0;
+          arenaState.flashColor = COLORS.magenta;
+          showArenaFeedback(false, '✕ Atenção à Pegadinha!', arenaState.current.explain);
+        }
+        document.querySelectorAll('#arena-criteria-controls .btn').forEach(b => b.disabled = true);
+        // Desbloqueia automaticamente a Prova Visual por Sobreposição!
+        setSuperposeUI(true);
+        updateArenaScoreboard();
+        renderArena();
+      });
+    });
+
+    function checkArenaTales() {
+      if (arenaState.answered || !arenaState.current) return;
+      const inp = document.getElementById('arena-x-input');
+      const val = parseUserNumber(inp.value);
+      if (isNaN(val)) {
+        showArenaFeedback(false, 'Digite um número válido', 'Exemplos aceitos: 10 ou 7,5.');
+        return;
+      }
+      const ok = Math.abs(val - arenaState.current.xVal) < 0.06;
+      const stepsBox = document.getElementById('arena-steps-box');
+      if (ok) {
+        arenaState.answered = true;
+        const gained = 50 + Math.min(30, arenaState.streak * 10);
+        arenaState.xp += gained;
+        arenaState.streak++;
+        arenaState.flashColor = COLORS.emerald;
+        inp.disabled = true;
+        document.getElementById('btn-arena-check').disabled = true;
+        showArenaFeedback(true, `✓ Exato! x = ${fmtNum(arenaState.current.xVal)} (+${gained} XP)`, 'Proporção resolvida com precisão estelar!');
+        stepsBox.innerHTML = arenaState.current.stepsHtml;
+        stepsBox.classList.add('visible');
+      } else {
+        arenaState.streak = 0;
+        arenaState.flashColor = COLORS.magenta;
+        showArenaFeedback(false, '✕ Valor incorreto', 'Tente novamente ou use os botões "Dica" e "Passo a Passo".');
+      }
+      updateArenaScoreboard();
+      renderArena();
+    }
+
+    document.getElementById('btn-arena-check').addEventListener('click', checkArenaTales);
+    document.getElementById('arena-x-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkArenaTales();
+    });
+
+    document.getElementById('btn-arena-hint').addEventListener('click', () => {
+      if (!arenaState.current || !arenaState.current.hintHtml) return;
+      const box = document.getElementById('arena-hint-box');
+      box.innerHTML = arenaState.current.hintHtml;
+      box.classList.toggle('visible');
+    });
+
+    document.getElementById('btn-arena-steps').addEventListener('click', () => {
+      if (!arenaState.current || !arenaState.current.stepsHtml) return;
+      const box = document.getElementById('arena-steps-box');
+      box.innerHTML = arenaState.current.stepsHtml;
+      box.classList.toggle('visible');
+    });
+
+    document.getElementById('btn-arena-next').addEventListener('click', generateArenaMission);
+
+    /* ==========================================================================
+       RENDERIZAÇÃO DO CANVAS DA ARENA DOS TRIÂNGULOS
+       ========================================================================== */
+    function renderArena() {
+      const canvas = document.getElementById('canvas-arena');
+      const { ctx, w, h } = setupHiDPICanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!arenaState.current) return;
+      const m = arenaState.current;
+
+      if (m.mode === 'criteria') {
+        renderArenaCriteriaCanvas(ctx, w, h, m);
+      } else if (m.config === 'separated') {
+        renderArenaSeparatedCanvas(ctx, w, h, m);
+      } else if (m.config === 'nested') {
+        renderArenaNestedCanvas(ctx, w, h, m);
+      } else {
+        renderArenaHourglassCanvas(ctx, w, h, m);
+      }
+    }
+
+    function renderArenaCriteriaCanvas(ctx, w, h, m) {
+      const t = arenaState.answered ? arenaState.superposeT : 0;
+
+      // Divisória central some suavemente durante a sobreposição
+      if (t < 0.85) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - t * 1.25);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(w / 2, 24); ctx.lineTo(w / 2, h - 24); ctx.stroke();
+        ctx.restore();
+      }
+
+      const pad = 62;
+      const boxW = w / 2 - pad * 1.4;
+      const boxH = h - pad * 2.15;
+
+      // Usa ESCALA COMUM para os dois triângulos para que o encaixe físico seja 100% fiel às medidas!
+      function getSpan(pts, rot) {
+        const r = rotatePoints(pts.map(p => ({ x: p.x, y: -p.y })), rot);
+        return {
+          w: Math.max(...r.map(p => p.x)) - Math.min(...r.map(p => p.x)),
+          h: Math.max(...r.map(p => p.y)) - Math.min(...r.map(p => p.y))
+        };
+      }
+      const sA = getSpan(m.triA, 0);
+      const sB = getSpan(m.triB, m.rotB);
+      const commonScale = Math.min(boxW / Math.max(sA.w, sB.w, 1), boxH / Math.max(sA.h, sB.h, 1));
+
+      const basePtsA = fitPolygonInBox(m.triA, 0, pad * 0.7, pad * 1.15, boxW, boxH, commonScale);
+      const ptsB = fitPolygonInBox(m.triB, m.rotB, w / 2 + pad * 0.7, pad * 1.15, boxW, boxH, commonScale);
+
+      // Calcula a transformação rígida (rotação + translação) de basePtsA sobre ptsB no vértice-âncora
+      const anchor = arenaState.anchorIdx;
+      const nextIdx = (anchor + 1) % 3;
+      const prevIdx = (anchor + 2) % 3;
+
+      const angA = Math.atan2(basePtsA[nextIdx].y - basePtsA[anchor].y, basePtsA[nextIdx].x - basePtsA[anchor].x);
+      const angB = Math.atan2(ptsB[nextIdx].y - ptsB[anchor].y, ptsB[nextIdx].x - ptsB[anchor].x);
+      const deltaRot = normalizeAngle(angB - angA);
+
+      const currAnchor = {
+        x: basePtsA[anchor].x + (ptsB[anchor].x - basePtsA[anchor].x) * t,
+        y: basePtsA[anchor].y + (ptsB[anchor].y - basePtsA[anchor].y) * t
+      };
+      const currRot = deltaRot * t;
+      const cosR = Math.cos(currRot);
+      const sinR = Math.sin(currRot);
+
+      const ptsA = basePtsA.map(p => {
+        const dx = p.x - basePtsA[anchor].x;
+        const dy = p.y - basePtsA[anchor].y;
+        return {
+          x: currAnchor.x + dx * cosR - dy * sinR,
+          y: currAnchor.y + dx * sinR + dy * cosR
+        };
+      });
+
+      const colB = arenaState.flashColor || COLORS.gold;
+      const fillB = arenaState.flashColor === COLORS.emerald
+        ? COLORS.emeraldFill
+        : (arenaState.flashColor === COLORS.magenta ? COLORS.magentaFill : COLORS.goldFill);
+
+      // Desenha Triângulo 2 (Alvo maior, fixo à direita)
+      function drawTri(pts, sides, angles, strokeCol, fillCol, title, isMoving, showTitle) {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.shadowColor = strokeCol;
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // Arcos de ângulos dados
+        for (let i = 0; i < 3; i++) {
+          if (angles[i] && (!isMoving || t < 0.75)) {
+            drawPolygonAngleArc(ctx, pts, i, angles[i].col, {
+              radius: 24, ticks: angles[i].ticks, customLabel: `${angles[i].deg}°`
+            });
+          }
+        }
+
+        // Lados dados (esconde os do triângulo móvel perto de 100% para não poluir a prova visual)
+        if (!isMoving || t < 0.65) {
+          for (let i = 0; i < 3; i++) {
+            if (sides[i]) {
+              drawEdgeLabelOutside(ctx, pts[i], pts[(i + 1) % 3], sides[i], pts, 22, strokeCol, strokeCol, 14);
+            }
+          }
+        }
+
+        // Letras dos vértices A, B, C
+        const vLetters = isMoving ? ['A', 'B', 'C'] : ["A'", "B'", "C'"];
+        const c = polygonCentroid(pts);
+        for (let i = 0; i < 3; i++) {
+          const dx = pts[i].x - c.x;
+          const dy = pts[i].y - c.y;
+          const len = Math.hypot(dx, dy) || 1;
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, i === anchor && t > 0.05 ? 6 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = (i === anchor && t > 0.05) ? '#ffffff' : strokeCol;
+          ctx.fill();
+
+          if (!isMoving || t < 0.85) {
+            ctx.font = '800 13px Inter, sans-serif';
+            ctx.fillStyle = strokeCol;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(vLetters[i], pts[i].x + (dx / len) * 16, pts[i].y + (dy / len) * 16);
+          }
+        }
+
+        if (showTitle) {
+          const avgX = (Math.min(...pts.map(p => p.x)) + Math.max(...pts.map(p => p.x))) / 2;
+          drawPillLabel(ctx, avgX, 26, title, strokeCol, strokeCol, 13);
+        }
+      }
+
+      drawTri(ptsB, m.sidesB, m.anglesB, colB, fillB, 'TRIÂNGULO 2', false, true);
+
+      // Rastro pontilhado do vértice-âncora durante o movimento
+      if (t > 0.02 && t < 0.98) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(basePtsA[anchor].x, basePtsA[anchor].y);
+        ctx.lineTo(ptsB[anchor].x, ptsB[anchor].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawTri(ptsA, m.sidesA, m.anglesA, COLORS.cyan, 'rgba(56, 189, 248, 0.24)', 'TRIÂNGULO 1', true, t < 0.4);
+
+      // ANÁLISE GEOMÉTRICA NO ENCAIXE (t >= 0.92)
+      const verdictEl = document.getElementById('superpose-verdict');
+      if (arenaState.answered && t >= 0.92) {
+        const degA = vertexAngleDeg(ptsA, anchor);
+        const degB = vertexAngleDeg(ptsB, anchor);
+        const angleMatches = Math.abs(degA - degB) < 1.2;
+
+        // Verifica paralelismo do lado oposto (nextIdx -> prevIdx)
+        const vOppA = { x: ptsA[prevIdx].x - ptsA[nextIdx].x, y: ptsA[prevIdx].y - ptsA[nextIdx].y };
+        const vOppB = { x: ptsB[prevIdx].x - ptsB[nextIdx].x, y: ptsB[prevIdx].y - ptsB[nextIdx].y };
+        const angOppDiff = Math.abs(normalizeAngle(Math.atan2(vOppA.y, vOppA.x) - Math.atan2(vOppB.y, vOppB.x))) * 180 / Math.PI;
+        const oppParallel = Math.min(angOppDiff, Math.abs(180 - angOppDiff)) < 1.5;
+
+        const isSimilarProof = angleMatches && oppParallel;
+        const vName = ['A', 'B', 'C'][anchor];
+
+        if (isSimilarProof) {
+          // Destaca o paralelismo dos dois lados opostos em verde esmeralda + marcas //
+          ctx.save();
+          ctx.strokeStyle = COLORS.emerald;
+          ctx.lineWidth = 4.2;
+          ctx.shadowColor = COLORS.emerald;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(ptsA[nextIdx].x, ptsA[nextIdx].y);
+          ctx.lineTo(ptsA[prevIdx].x, ptsA[prevIdx].y);
+          ctx.moveTo(ptsB[nextIdx].x, ptsB[nextIdx].y);
+          ctx.lineTo(ptsB[prevIdx].x, ptsB[prevIdx].y);
+          ctx.stroke();
+          ctx.restore();
+
+          drawParallelMarks(ctx, ptsA[nextIdx], ptsA[prevIdx], COLORS.emerald, 2);
+          drawParallelMarks(ctx, ptsB[nextIdx], ptsB[prevIdx], COLORS.emerald, 2);
+
+          drawPillLabel(ctx, w * 0.5, h - 24, `✓ Vértice ${vName} encaixou e os lados opostos são PARALELOS!`, '#d1fae5', COLORS.emerald, 13);
+
+          verdictEl.className = 'superpose-verdict visible ok';
+          verdictEl.innerHTML = `<strong>✓ Lados opostos paralelos!</strong> Forma preservada (Homotetia/Tales). Alterne entre os vértices A, B e C para comprovar todos os ângulos.`;
+        } else if (!angleMatches) {
+          // Destaca a FRESTA ANGULAR no vértice-âncora em magenta vibrante!
+          const aEdgeA = Math.atan2(ptsA[prevIdx].y - ptsA[anchor].y, ptsA[prevIdx].x - ptsA[anchor].x);
+          const aEdgeB = Math.atan2(ptsB[prevIdx].y - ptsB[anchor].y, ptsB[prevIdx].x - ptsB[anchor].x);
+          const diffRad = normalizeAngle(aEdgeB - aEdgeA);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(ptsB[anchor].x, ptsB[anchor].y);
+          ctx.arc(ptsB[anchor].x, ptsB[anchor].y, 58, aEdgeA, aEdgeA + diffRad, diffRad < 0);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.42)';
+          ctx.fill();
+          ctx.strokeStyle = COLORS.magenta;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+
+          drawPillLabel(ctx, w * 0.5, h - 24, `✕ FRESTA ANGULAR em ${vName}: ${Math.round(degA)}° ≠ ${Math.round(degB)}° (Impostor!)`, '#ffe4e6', COLORS.magenta, 13);
+
+          verdictEl.className = 'superpose-verdict visible bad';
+          verdictEl.innerHTML = `<strong>✕ Fresta angular detectada!</strong> No vértice ${vName}, os ângulos não coincidem (${Math.round(degA)}° vs ${Math.round(degB)}°) — Impostor desmascarado!`;
+        } else {
+          // Ângulo bateu, mas o 3º lado NÃO é paralelo!
+          ctx.save();
+          ctx.strokeStyle = COLORS.magenta;
+          ctx.lineWidth = 4.2;
+          ctx.shadowColor = COLORS.magenta;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(ptsA[nextIdx].x, ptsA[nextIdx].y);
+          ctx.lineTo(ptsA[prevIdx].x, ptsA[prevIdx].y);
+          ctx.moveTo(ptsB[nextIdx].x, ptsB[nextIdx].y);
+          ctx.lineTo(ptsB[prevIdx].x, ptsB[prevIdx].y);
+          ctx.stroke();
+          ctx.restore();
+
+          const mxA = (ptsA[nextIdx].x + ptsA[prevIdx].x) / 2;
+          const myA = (ptsA[nextIdx].y + ptsA[prevIdx].y) / 2;
+          drawPillLabel(ctx, mxA, myA, '∦ Não paralelo!', '#ffe4e6', COLORS.magenta, 12);
+          drawPillLabel(ctx, w * 0.5, h - 24, `✕ Lado oposto INCLINADO (∦) — Impostor desmascarado!`, '#ffe4e6', COLORS.magenta, 13);
+
+          verdictEl.className = 'superpose-verdict visible bad';
+          verdictEl.innerHTML = `<strong>✕ Terceiro lado NÃO paralelo!</strong> Mesmo com o ângulo ${vName} encaixado, os lados opostos têm inclinações diferentes — Impostor desmascarado!`;
+        }
+      } else if (arenaState.answered) {
+        verdictEl.className = 'superpose-verdict';
+        verdictEl.innerHTML = '';
+      }
+    }
+
+    function renderArenaSeparatedCanvas(ctx, w, h, m) {
+      const pad = 62;
+      const boxW = w / 2 - pad * 1.4;
+      const boxH = h - pad * 2.1;
+
+      const ptsA = fitPolygonInBox(m.triA, 0, pad * 0.7, pad * 1.15, boxW, boxH, null, false);
+      const ptsB = fitPolygonInBox(m.triB, m.rotB, w / 2 + pad * 0.7, pad * 1.15, boxW, boxH, null, m.mirrorB);
+
+      const colB = arenaState.flashColor || COLORS.gold;
+      const fillB = arenaState.flashColor === COLORS.emerald ? COLORS.emeraldFill : COLORS.goldFill;
+
+      function drawSepTri(pts, side0, side2, strokeCol, fillCol, title, isTarget = false) {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        drawPolygonAngleArc(ctx, pts, 0, COLORS.emerald, { radius: 24, ticks: 1, showDeg: false });
+        drawPolygonAngleArc(ctx, pts, 1, COLORS.purple, { radius: 24, ticks: 2, showDeg: false });
+
+        drawEdgeLabelOutside(ctx, pts[0], pts[1], side0, pts, 22, strokeCol, strokeCol, 15);
+        const xCol = isTarget ? (arenaState.answered ? COLORS.emerald : '#fde047') : strokeCol;
+        drawEdgeLabelOutside(ctx, pts[2], pts[0], side2, pts, 22, xCol, xCol, isTarget ? 16 : 15);
+
+        const avgX = (Math.min(...pts.map(p => p.x)) + Math.max(...pts.map(p => p.x))) / 2;
+        drawPillLabel(ctx, avgX, 28, title, strokeCol, strokeCol, 14);
+      }
+
+      drawSepTri(ptsA, fmtNum(m.a1), fmtNum(m.b1), COLORS.cyan, COLORS.cyanFill, 'TRIÂNGULO 1', false);
+      const xTxt = arenaState.answered ? `x = ${fmtNum(m.xVal)}` : 'x = ?';
+      drawSepTri(ptsB, fmtNum(m.a2), xTxt, colB, fillB, 'TRIÂNGULO 2', true);
+    }
+
+    function renderArenaNestedCanvas(ctx, w, h, m) {
+      const A = { x: w * 0.48, y: h * 0.14 };
+      const B = { x: w * 0.18, y: h * 0.84 };
+      const C = { x: w * 0.82, y: h * 0.84 };
+
+      const t = m.ad / m.ab;
+      const D = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+      const E = { x: A.x + (C.x - A.x) * t, y: A.y + (C.y - A.y) * t };
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+      ctx.fill();
+      ctx.strokeStyle = COLORS.cyan;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y); ctx.lineTo(D.x, D.y); ctx.lineTo(E.x, E.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.15)';
+      ctx.fill();
+
+      ctx.strokeStyle = COLORS.emerald;
+      ctx.shadowColor = COLORS.emerald;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(D.x, D.y); ctx.lineTo(E.x, E.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.stroke();
+      ctx.restore();
+
+      drawParallelMarks(ctx, D, E, COLORS.emerald, 2);
+      drawParallelMarks(ctx, B, C, COLORS.emerald, 2);
+      drawPolygonAngleArc(ctx, [A, B, C], 0, COLORS.gold, { radius: 28, ticks: 1, showDeg: false });
+
+      const ptsMap = [
+        { p: A, n: 'A', ox: 0, oy: -20 },
+        { p: B, n: 'B', ox: -22, oy: 12 },
+        { p: C, n: 'C', ox: 22, oy: 12 },
+        { p: D, n: 'D', ox: -24, oy: -4 },
+        { p: E, n: 'E', ox: 24, oy: -4 }
+      ];
+      for (const item of ptsMap) {
+        ctx.beginPath(); ctx.arc(item.p.x, item.p.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.n, item.p.x + item.ox, item.p.y + item.oy);
+      }
+
+      drawPillLabel(ctx, (A.x + D.x) / 2 - 28, (A.y + D.y) / 2 - 6, fmtNum(m.ad), COLORS.cyan, COLORS.cyan, 15);
+      drawPillLabel(ctx, (D.x + B.x) / 2 - 28, (D.y + B.y) / 2 - 4, fmtNum(m.db), COLORS.cyan, COLORS.cyan, 15);
+
+      const xCol = arenaState.answered ? COLORS.emerald : '#fde047';
+      const deTxt = m.ask === 'de' ? (arenaState.answered ? `x = ${fmtNum(m.xVal)}` : 'x = ?') : fmtNum(m.de);
+      const bcTxt = m.ask === 'bc' ? (arenaState.answered ? `x = ${fmtNum(m.xVal)}` : 'x = ?') : fmtNum(m.bc);
+
+      drawPillLabel(ctx, (D.x + E.x) / 2, D.y - 21, deTxt, m.ask === 'de' ? xCol : COLORS.emerald, m.ask === 'de' ? xCol : COLORS.emerald, m.ask === 'de' ? 16 : 15);
+      drawPillLabel(ctx, (B.x + C.x) / 2, B.y + 24, bcTxt, m.ask === 'bc' ? xCol : COLORS.emerald, m.ask === 'bc' ? xCol : COLORS.emerald, m.ask === 'bc' ? 16 : 15);
+      drawPillLabel(ctx, w * 0.5, 24, 'DE ∥ BC (Teorema Fundamental)', COLORS.emerald, COLORS.emerald, 13);
+    }
+
+    function renderArenaHourglassCanvas(ctx, w, h, m) {
+      const topY = h * 0.19;
+      const botY = h * 0.82;
+      const cx = w * 0.5;
+      const topHalf = Math.min(w * 0.16, 110);
+      const botHalf = topHalf * Math.min(1.85, Math.max(1.35, m.k * 0.85));
+
+      const A = { x: cx - topHalf, y: topY };
+      const B = { x: cx + topHalf, y: topY };
+      const C = { x: cx + botHalf, y: botY };
+      const D = { x: cx - botHalf, y: botY };
+
+      const frac = topHalf / (topHalf + botHalf);
+      const O = { x: cx, y: topY + (botY - topY) * frac };
+
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.closePath();
+      ctx.fillStyle = COLORS.cyanFill; ctx.fill();
+
+      ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(C.x, C.y); ctx.lineTo(D.x, D.y); ctx.closePath();
+      ctx.fillStyle = arenaState.flashColor === COLORS.emerald ? COLORS.emeraldFill : COLORS.goldFill; ctx.fill();
+
+      ctx.strokeStyle = COLORS.cyan;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y); ctx.lineTo(C.x, C.y);
+      ctx.moveTo(B.x, B.y); ctx.lineTo(D.x, D.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = COLORS.emerald;
+      ctx.shadowColor = COLORS.emerald;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+      ctx.moveTo(D.x, D.y); ctx.lineTo(C.x, C.y);
+      ctx.stroke();
+      ctx.restore();
+
+      drawParallelMarks(ctx, A, B, COLORS.emerald, 2);
+      drawParallelMarks(ctx, D, C, COLORS.emerald, 2);
+
+      drawPolygonAngleArc(ctx, [O, A, B], 0, COLORS.purple, { radius: 22, ticks: 1, showDeg: false });
+      drawPolygonAngleArc(ctx, [O, C, D], 0, COLORS.purple, { radius: 22, ticks: 1, showDeg: false });
+
+      const vList = [
+        { p: A, n: 'A', ox: -18, oy: -12 },
+        { p: B, n: 'B', ox: 18, oy: -12 },
+        { p: C, n: 'C', ox: 18, oy: 12 },
+        { p: D, n: 'D', ox: -18, oy: 12 },
+        { p: O, n: 'O', ox: 22, oy: 0 }
+      ];
+      for (const v of vList) {
+        ctx.beginPath(); ctx.arc(v.p.x, v.p.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(v.n, v.p.x + v.ox, v.p.y + v.oy);
+      }
+
+      const xCol = arenaState.answered ? COLORS.emerald : '#fde047';
+      const cdTxt = m.ask === 'cd' ? (arenaState.answered ? `x = ${fmtNum(m.xVal)}` : 'x = ?') : fmtNum(m.cd);
+      const odTxt = m.ask === 'od' ? (arenaState.answered ? `x = ${fmtNum(m.xVal)}` : 'x = ?') : fmtNum(m.od);
+
+      drawPillLabel(ctx, (A.x + B.x) / 2, topY - 22, fmtNum(m.ab), COLORS.emerald, COLORS.emerald, 15);
+      drawPillLabel(ctx, (C.x + D.x) / 2, botY + 24, cdTxt, m.ask === 'cd' ? xCol : COLORS.emerald, m.ask === 'cd' ? xCol : COLORS.emerald, m.ask === 'cd' ? 16 : 15);
+      drawPillLabel(ctx, (O.x + B.x) / 2 + 28, (O.y + B.y) / 2, fmtNum(m.ob), COLORS.cyan, COLORS.cyan, 15);
+      drawPillLabel(ctx, (O.x + D.x) / 2 - 30, (O.y + D.y) / 2, odTxt, m.ask === 'od' ? xCol : COLORS.gold, m.ask === 'od' ? xCol : COLORS.gold, m.ask === 'od' ? 16 : 15);
+
+      drawPillLabel(ctx, w * 0.5, 24, 'AB ∥ CD (Configuração em Ampulheta)', COLORS.emerald, COLORS.emerald, 13);
+    }
+
+    /* ==========================================================================
+       INICIALIZAÇÃO GLOBAL
+       ========================================================================== */
+    window.addEventListener('load', () => {
+      renderLab();
+      generateAuditMission();
+      updateArenaScoreboard();
+      generateArenaMission();
+    });
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

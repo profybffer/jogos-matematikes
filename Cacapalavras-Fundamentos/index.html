@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máquina de Fundamentos — Caça-Palavras do Matematiquês</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brass: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Previne seleção nativa de texto ao arrastar o dedo ou mouse sobre a matriz */
+    .word-grid {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Fonte responsiva fluida para as células da grade 15x15 caberem 100% no celular */
+    .grid-cell {
+      font-size: clamp(0.68rem, 2.8vw, 1.05rem);
+      line-height: 1;
+    }
+
+    /* Layout responsivo: Lado a lado em PC (>= 960px) e Abas exclusivas em Mobile (< 960px) */
+    @media (min-width: 960px) {
+      .arena-layout {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1.25rem;
+        align-items: start;
+      }
+      .arena-col-grid {
+        grid-column: span 6 / span 6;
+        display: flex !important;
+      }
+      .arena-col-defs {
+        grid-column: span 6 / span 6;
+        display: flex !important;
+      }
+      .mobile-tabs-bar {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 959px) {
+      .arena-layout {
+        display: block;
+      }
+      .mobile-tabs-bar {
+        display: grid;
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .cell-active-drag {
+      background-color: #f59e0b !important;
+      color: #0f172a !important;
+      transform: scale(1.08);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+    }
+
+    .cell-first-pick {
+      animation: pulseBorder 1.5s infinite;
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.25) !important;
+    }
+
+    /* Scrollbar customizada discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.6);
+    }
+  </style>
+</head>
+<body class="dark bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- BARRA SUPERIOR DE COMANDO -->
+  <header class="border-b border-slate-800 dark:border-slate-800 bg-slate-900/90 dark:bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Identidade da Estação -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-display font-extrabold text-xl shadow-md shadow-amber-500/20">
+          ⚙
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-base sm:text-xl tracking-wide text-amber-400">
+              MÁQUINA DE FUNDAMENTOS
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              FASE 1 • NIVELAMENTO
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Decodificação do Matematiquês — Complete as lacunas na matriz</p>
+        </div>
+      </div>
+
+      <!-- Controles Operacionais -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Cronômetro -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-mono">
+          <span class="text-amber-400">⏱</span>
+          <span id="timerDisplay" class="font-bold text-slate-100">00:00</span>
+        </div>
+
+        <!-- Progresso -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/70 border border-emerald-700/50 text-xs sm:text-sm">
+          <span class="text-emerald-400 font-bold" id="progressCount">0/15</span>
+          <span class="text-emerald-200/80 hidden sm:inline">Dominados</span>
+        </div>
+
+        <!-- Som -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="Alternar Efeitos Sonoros"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition active:scale-95">
+          <span id="soundIcon">🔊</span>
+        </button>
+
+        <!-- Tema Claro / Escuro -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="Alternar Tema Escuro/Claro"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition active:scale-95">
+          <span id="themeIcon">☀️</span>
+        </button>
+
+        <!-- Editor do Regente -->
+        <button onclick="openEditorModal()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>📜</span>
+          <span>Editor do Regente</span>
+        </button>
+
+        <!-- Nova Matriz -->
+        <button onclick="initNewMatrix()"
+          class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition active:scale-95">
+          <span>🎲</span>
+          <span>Nova Matriz</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Identificação do Clã / Aprendiz -->
+    <div class="bg-slate-950/60 border-t border-slate-800/80 px-3 sm:px-6 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <span class="text-amber-400/90 font-semibold uppercase tracking-wider">Registro de Bancada:</span>
+          <input id="clanNameInput" type="text" placeholder="Nome do Clã (ex: Clã Pitágoras)"
+            class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none text-slate-100 placeholder-slate-500 w-44 sm:w-52" />
+          <input id="studentNameInput" type="text" placeholder="Nome do Aprendiz (Minion)"
+            class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none text-slate-100 placeholder-slate-500 w-44 sm:w-56" />
+        </div>
+        <div class="text-slate-400 hidden lg:block">
+          💡 Dica: Arraste sobre as letras <strong class="text-slate-200">OU</strong> clique na 1ª e na última letra da palavra.
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA FIXA DE TROCA DE TELAS NO MOBILE (< 960px) -->
+  <nav id="mobileTabsBar" class="mobile-tabs-bar grid-cols-2 gap-2 px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 sticky top-[61px] z-20 shadow-md">
+    <button id="tabGridBtn" onclick="switchMobileTab('grid')"
+      class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/20">
+      <span>🔠 Grade de Letras</span>
+    </button>
+    <button id="tabDefsBtn" onclick="switchMobileTab('defs')"
+      class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+      <span id="mobileTabDefsLabel">📜 Definições (0/15)</span>
+    </button>
+  </nav>
+
+  <!-- BANNER DE AVISO / FEEDBACK DO REGENTE -->
+  <div id="toastBanner" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-[94%] max-w-xl">
+    <div id="toastCard" class="px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md flex items-start justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span id="toastIcon" class="text-2xl shrink-0 mt-0.5">⚖️</span>
+        <div>
+          <p id="toastTitle" class="font-bold text-xs sm:text-sm"></p>
+          <p id="toastMessage" class="text-xs opacity-95 mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <button id="toastActionBtn" onclick="jumpToDefinitionFromToast()"
+        class="hidden shrink-0 pointer-events-auto px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow transition active:scale-95">
+        Ver no Pergaminho
+      </button>
+    </div>
+  </div>
+
+  <!-- ÁREA PRINCIPAL DO JOGO -->
+  <main class="arena-layout flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-3 sm:py-6">
+
+    <!-- COLUNA ESQUERDA: MATRIZ DO CAÇA-PALAVRAS -->
+    <section id="gridSection" class="arena-col-grid flex flex-col items-center">
+      <div class="w-full rounded-2xl bg-slate-900/90 border border-slate-800 p-2.5 sm:p-4 shadow-xl">
+        
+        <!-- Cabeçalho da Matriz -->
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <h2 class="font-display font-bold text-xs sm:text-base tracking-wide text-slate-200">
+              MATRIZ (<span id="gridSizeLabel">15×15</span>)
+            </h2>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span id="selectionPreview" class="font-mono text-xs px-2 py-0.5 rounded-lg bg-slate-800 text-amber-400 border border-slate-700 min-w-[72px] text-center">
+              ---
+            </span>
+            <button onclick="giveHint()" title="Solicitar Pista do Regente (destaca a inicial de um termo)"
+              class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium transition active:scale-95">
+              🔦 Pista
+            </button>
+          </div>
+        </div>
+
+        <!-- Grade Interativa -->
+        <div class="w-full flex justify-center items-center">
+          <div id="gridContainer"
+            class="word-grid grid gap-[1px] sm:gap-1 w-full max-w-[540px] aspect-square bg-slate-950 p-1 sm:p-2 rounded-xl border border-slate-800 shadow-inner">
+            <!-- Células geradas via JS -->
+          </div>
+        </div>
+
+        <!-- Legenda inferior -->
+        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>Arraste ou toque na 1ª e última letra</span>
+          <span class="text-rose-400/90 font-medium">⚠️ Cuidado com iscas do Tribunal!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: PERGAMINHO DE DEFINIÇÕES COM LACUNAS -->
+    <section id="defsSection" class="arena-col-defs hidden flex-col">
+      <div class="w-full rounded-2xl bg-slate-900/90 border border-slate-800 p-3 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800">
+          <div>
+            <h2 class="font-display font-bold text-sm sm:text-base tracking-wide text-amber-400">
+              PERGAMINHO DO MATEMATIQUÊS
+            </h2>
+            <p class="text-xs text-slate-400">
+              Investigação ativa: descubra cada termo na grade para revelar a lacuna.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+            <!-- Alternador do Regente: Mostrar/Ocultar quantidade de letras -->
+            <button id="toggleCountBtn" onclick="toggleLetterCountHint()" title="Alternar exibição da quantidade de letras nas lacunas"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-amber-300 transition">
+              🔢 Nº Letras: ON
+            </button>
+
+            <!-- Barra visual de progresso -->
+            <div class="w-32 sm:w-36">
+              <div class="flex justify-between text-[11px] mb-1 font-semibold">
+                <span class="text-slate-400">Progresso</span>
+                <span id="progressPercent" class="text-emerald-400">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista das 15 Definições -->
+        <div id="definitionsList" class="space-y-2.5 lg:max-h-[64vh] lg:overflow-y-auto pr-0.5">
+          <!-- Cards gerados via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: EDITOR DO REGENTE -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📜</span>
+          <div>
+            <h3 class="font-display font-bold text-lg text-amber-400">Editor do Regente — Banco de Termos</h3>
+            <p class="text-xs text-slate-400">Edite ou cole novas duplas no formato <code class="text-amber-300">TERMO | DEFINIÇÃO COM [LACUNA]</code></p>
+          </div>
+        </div>
+        <button onclick="closeEditorModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div class="text-xs bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-slate-300 leading-relaxed">
+          <strong class="text-amber-400">Instruções rápidas:</strong> Coloque 1 item por linha. Use letras sem espaços no termo (ou palavras compostas sem hífen, máx. 14 letras). Use <code class="px-1 py-0.5 rounded bg-slate-800 text-amber-300">[LACUNA]</code> onde o termo deve aparecer após ser descoberto.
+        </div>
+
+        <textarea id="editorTextarea" rows="11"
+          class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none p-3 font-mono text-xs text-slate-100 leading-relaxed"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button onclick="restoreDefaultBank()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+            ↺ Restaurar 15 Termos Originais
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="closeEditorModal()"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+              Cancelar
+            </button>
+            <button onclick="saveAndGenerateCustomBank()"
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold shadow-lg transition">
+              ✓ Aplicar e Gerar Matriz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CERTIFICADO / RECIBO DE NIVELAMENTO -->
+  <div id="victoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4">
+    <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl relative overflow-hidden animate-pop">
+      
+      <!-- Selo decorativo -->
+      <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-amber-500/10 border border-amber-500/20 pointer-events-none"></div>
+
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-3xl text-slate-950 shadow-lg mb-3">
+          🏆
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
+          Nivelamento Concluído
+        </span>
+        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-amber-400">
+          RECIBO OFICIAL DE FUNDAMENTOS
+        </h3>
+        <p class="text-xs text-slate-400 mt-1">
+          Apresente este comprovante ao Regente ou Tesoureiro do Clã para liberar suas Mat-Coins e habilitar sua entrada no Torneio do Saber!
+        </p>
+      </div>
+
+      <!-- Dados do Recibo -->
+      <div class="mt-5 rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2.5 text-sm">
+        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 text-xs">CLÃ:</span>
+          <input id="receiptClanInput" type="text" oninput="syncReceiptInputs()" placeholder="Digite o Clã..."
+            class="text-right font-bold text-amber-300 bg-transparent border-b border-dashed border-slate-700 focus:border-amber-400 focus:outline-none w-48" />
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 text-xs">APRENDIZ (MINION):</span>
+          <input id="receiptStudentInput" type="text" oninput="syncReceiptInputs()" placeholder="Digite seu nome..."
+            class="text-right font-bold text-slate-100 bg-transparent border-b border-dashed border-slate-700 focus:border-amber-400 focus:outline-none w-48" />
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 text-xs">FUNDAMENTOS DOMINADOS:</span>
+          <span id="receiptScore" class="font-bold text-emerald-400">15 / 15 (100%)</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+          <span class="text-slate-400 text-xs">TEMPO DE DECODIFICAÇÃO:</span>
+          <span id="receiptTime" class="font-mono font-bold text-slate-200">00:00</span>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <span class="text-slate-400 text-xs">CÓDIGO DO REGENTE:</span>
+          <span id="receiptCode" class="font-mono font-extrabold text-base tracking-widest text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-lg border border-amber-500/30">
+            MAT-0000
+          </span>
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button onclick="copyReceiptText()"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span>📋</span>
+          <span>Copiar Recibo</span>
+        </button>
+        <button onclick="closeVictoryModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+          Revisar Pergaminho
+        </button>
+        <button onclick="closeVictoryModal(); initNewMatrix();"
+          class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 text-xs font-bold shadow-lg transition">
+          🎲 Jogar Nova Matriz
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ FILOSÓFICO -->
+  <footer class="border-t border-slate-800/80 py-3 px-4 text-center text-xs text-slate-500">
+    "A opinião pergunta. A lógica analisa. A ciência testa. A justiça equilibra." — <span class="text-amber-500/80 font-medium">Ecossistema Matematiquês</span>
+  </footer>
+
+  <script>
+    /**
+     * BANCO OFICIAL DE 15 DEFINIÇÕES DO MATEMATIQUÊS
+     * Acervo exato do Regente sem exposição prévia da lista de palavras.
+     */
+    const DEFAULT_BANK = [
+      {
+        term: "DECIMAL",
+        display: "DECIMAL",
+        definition: "[LACUNA]: Número que possui vírgula para separar a parte inteira da parte fracionária, muito comum em preços como R$ 3,50."
+      },
+      {
+        term: "DECIMO",
+        display: "DÉCIMO",
+        definition: "[LACUNA]: Primeira casa decimal logo à direita da vírgula, representando um todo dividido em 10 partes iguais."
+      },
+      {
+        term: "CENTESIMO",
+        display: "CENTÉSIMO",
+        definition: "[LACUNA]: Segunda casa decimal após a vírgula, representando um todo dividido em 100 partes iguais (a casa dos centavos)."
+      },
+      {
+        term: "PORCENTAGEM",
+        display: "PORCENTAGEM",
+        definition: "[LACUNA]: Razão especial cujo denominador é sempre igual a 100, representada pelo símbolo %."
+      },
+      {
+        term: "PERIMETRO",
+        display: "PERÍMETRO",
+        definition: "[LACUNA]: Medida exata do contorno de qualquer figura geométrica plana, obtida pela soma de todos os lados."
+      },
+      {
+        term: "AREA",
+        display: "ÁREA",
+        definition: "[LACUNA]: Medida da superfície interna ocupada por uma figura plana, geralmente expressa em unidades quadradas como m²."
+      },
+      {
+        term: "TROCO",
+        display: "TROCO",
+        definition: "[LACUNA]: Quantia em dinheiro devolvida ao cliente quando ele paga um valor maior do que o total da compra."
+      },
+      {
+        term: "INCOGNITA",
+        display: "INCÓGNITA",
+        definition: "[LACUNA]: Valor desconhecido escondido dentro de uma equação matemática, geralmente representado por letras como x ou y."
+      },
+      {
+        term: "PROBABILIDADE",
+        display: "PROBABILIDADE",
+        definition: "[LACUNA]: Ramo da matemática que calcula a chance de um evento acontecer, variando sempre de 0 a 1 (ou 0% a 100%)."
+      },
+      {
+        term: "MEDIA",
+        display: "MÉDIA",
+        definition: "[LACUNA]: Medida de tendência central obtida somando todos os valores de um conjunto e dividindo pelo total de elementos."
+      },
+      {
+        term: "POLIGONO",
+        display: "POLÍGONO",
+        definition: "[LACUNA]: Figura geométrica plana fechada formada apenas por segmentos de reta que não se cruzam."
+      },
+      {
+        term: "CIRCUNFERENCIA",
+        display: "CIRCUNFERÊNCIA",
+        definition: "[LACUNA]: Conjunto de todos os infinitos pontos de um plano que estão à mesma distância de um ponto central fixado."
+      },
+      {
+        term: "RAIO",
+        display: "RAIO",
+        definition: "[LACUNA]: Segmento que liga o centro da circunferência a qualquer um de seus pontos externos."
+      },
+      {
+        term: "DIAMETRO",
+        display: "DIÂMETRO",
+        definition: "[LACUNA]: Qualquer corda que passa exatamente pelo centro da circunferência, equivalendo ao dobro do raio."
+      },
+      {
+        term: "CORDA",
+        display: "CORDA",
+        definition: "[LACUNA]: Qualquer segmento de reta interno cujas duas extremidades tocam a linha da circunferência."
+      }
+    ];
+
+    // Palavras-isca (distratores pedagógicos do Tribunal)
+    const DECOY_WORDS = [
+      { word: "CHUTE", reason: "CHUTE é uma isca do Tribunal! No Matematiquês, afirmações sem prova são descartadas." },
+      { word: "BOATO", reason: "BOATO é uma isca do Tribunal! No Matematiquês, afirmações sem prova são descartadas." },
+      { word: "FALACIA", reason: "FALÁCIA é uma isca do Tribunal! No Matematiquês, afirmações sem prova são descartadas." }
+    ];
+
+    // Paleta de cores vibrantes e legíveis para destacar cada palavra encontrada na grade
+    const FOUND_COLORS = [
+      { bg: "bg-emerald-500/30", border: "border-emerald-400", text: "text-emerald-200", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
+      { bg: "bg-amber-500/30", border: "border-amber-400", text: "text-amber-200", badge: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+      { bg: "bg-sky-500/30", border: "border-sky-400", text: "text-sky-200", badge: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
+      { bg: "bg-purple-500/30", border: "border-purple-400", text: "text-purple-200", badge: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
+      { bg: "bg-teal-500/30", border: "border-teal-400", text: "text-teal-200", badge: "bg-teal-500/20 text-teal-300 border-teal-500/40" },
+      { bg: "bg-indigo-500/30", border: "border-indigo-400", text: "text-indigo-200", badge: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40" },
+      { bg: "bg-lime-500/30", border: "border-lime-400", text: "text-lime-200", badge: "bg-lime-500/20 text-lime-300 border-lime-500/40" },
+      { bg: "bg-cyan-500/30", border: "border-cyan-400", text: "text-cyan-200", badge: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40" }
+    ];
+
+    // Estado Global da Aplicação
+    let activeBank = JSON.parse(JSON.stringify(DEFAULT_BANK));
+    let GRID_SIZE = 15;
+    let grid = [];
+    let placedWords = []; // { term, display, cells: [{r,c}], found: boolean, colorIdx: number, isDecoy: boolean }
+    let foundTerms = new Set();
+    let isDark = true;
+    let soundEnabled = true;
+    let showLetterCount = true;
+    let activeMobileTab = 'grid'; // 'grid' | 'defs'
+    let lastFoundTermForToast = null;
+
+    // Estado de Interação (Arrastar ou 2 cliques)
+    let isDragging = false;
+    let startCell = null;
+    let currentPath = [];
+    let firstClickCell = null;
+
+    // Estado do Cronômetro
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let gameCompleted = false;
+
+    // Contexto de Áudio Web Audio API (Zero dependências externas)
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'found') {
+          // Acorde ascendente sutil de acerto
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        } else if (type === 'decoy') {
+          // Som grave de alerta do Regente
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'victory') {
+          // Fanfarra curta de conclusão
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.16, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.45);
+          });
+        }
+      } catch (e) {
+        // Ignora silenciosamente se áudio for bloqueado pelo navegador
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(
+        soundEnabled ? 'Áudio Ativado' : 'Áudio Silenciado',
+        soundEnabled ? 'Efeitos sonoros da bancada ligados.' : 'Modo silencioso ativado.',
+        'info'
+      );
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      const body = document.body;
+      const icon = document.getElementById('themeIcon');
+      if (isDark) {
+        body.classList.add('dark', 'bg-slate-950', 'text-slate-100');
+        body.classList.remove('bg-stone-100', 'text-slate-900');
+        icon.textContent = '☀️';
+      } else {
+        body.classList.remove('dark', 'bg-slate-950', 'text-slate-100');
+        body.classList.add('bg-stone-100', 'text-slate-900');
+        icon.textContent = '🌙';
+      }
+      applyThemeSurfaces();
+      renderGrid();
+      renderDefinitions();
+    }
+
+    function applyThemeSurfaces() {
+      // Ajusta containers principais para tema claro limpo quando alternado
+      const header = document.querySelector('header');
+      const mobileNav = document.getElementById('mobileTabsBar');
+      const sections = document.querySelectorAll('main section > div');
+      if (!isDark) {
+        header.className = 'border-b border-stone-300 bg-white/95 backdrop-blur-md sticky top-0 z-30 shadow-sm';
+        mobileNav.className = 'mobile-tabs-bar grid-cols-2 gap-2 px-3 py-2.5 bg-stone-100/95 border-b border-stone-300 sticky top-[61px] z-20 shadow-sm';
+        sections.forEach(sec => {
+          sec.className = 'w-full rounded-2xl bg-white border border-stone-300 p-3 sm:p-5 shadow-md';
+        });
+      } else {
+        header.className = 'border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 shadow-lg';
+        mobileNav.className = 'mobile-tabs-bar grid-cols-2 gap-2 px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 sticky top-[61px] z-20 shadow-md';
+        sections.forEach(sec => {
+          sec.className = 'w-full rounded-2xl bg-slate-900/90 border border-slate-800 p-3 sm:p-5 shadow-xl';
+        });
+      }
+      updateMobileTabsUI();
+    }
+
+    /**
+     * NAVEGAÇÃO POR ABAS NO MOBILE (< 960px)
+     */
+    function switchMobileTab(tab) {
+      activeMobileTab = tab;
+      const gridSec = document.getElementById('gridSection');
+      const defsSec = document.getElementById('defsSection');
+
+      if (tab === 'grid') {
+        gridSec.classList.remove('hidden');
+        gridSec.classList.add('flex');
+        defsSec.classList.add('hidden');
+        defsSec.classList.remove('flex');
+      } else {
+        defsSec.classList.remove('hidden');
+        defsSec.classList.add('flex');
+        gridSec.classList.add('hidden');
+        gridSec.classList.remove('flex');
+      }
+      updateMobileTabsUI();
+    }
+
+    function updateMobileTabsUI() {
+      const btnGrid = document.getElementById('tabGridBtn');
+      const btnDefs = document.getElementById('tabDefsBtn');
+      const activeClasses = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/20';
+      const inactiveClasses = isDark
+        ? 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'
+        : 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all bg-white text-slate-700 border border-stone-300 hover:bg-stone-200';
+
+      if (activeMobileTab === 'grid') {
+        btnGrid.className = activeClasses;
+        btnDefs.className = inactiveClasses;
+      } else {
+        btnDefs.className = activeClasses;
+        btnGrid.className = inactiveClasses;
+      }
+    }
+
+    function toggleLetterCountHint() {
+      showLetterCount = !showLetterCount;
+      document.getElementById('toggleCountBtn').textContent = `🔢 Nº Letras: ${showLetterCount ? 'ON' : 'OFF'}`;
+      renderDefinitions();
+    }
+
+    // Normaliza texto removendo acentos e caracteres inválidos para a grade
+    function normalizeTerm(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[^A-Z]/g, '');
+    }
+
+    // Direções permitidas (Horizontal, Vertical e Diagonais)
+    const DIRECTIONS = [
+      { dr: 0, dc: 1 },   // Direita
+      { dr: 1, dc: 0 },   // Baixo
+      { dr: 1, dc: 1 },   // Diagonal inferior direita
+      { dr: -1, dc: 1 },  // Diagonal superior direita
+      { dr: 0, dc: -1 },  // Esquerda
+      { dr: -1, dc: 0 },  // Cima
+      { dr: 1, dc: -1 },  // Diagonal inferior esquerda
+      { dr: -1, dc: -1 }  // Diagonal superior esquerda
+    ];
+
+    /**
+     * GERADOR DA MATRIZ DO CAÇA-PALAVRAS
+     * Garante que todas as palavras do banco + palavras-isca caibam sem conflitos.
+     */
+    function generateMatrixData() {
+      // Ajusta tamanho da grade caso o Regente insira termos maiores
+      const maxTermLen = Math.max(...activeBank.map(item => item.term.length), 14);
+      GRID_SIZE = Math.max(15, Math.min(18, maxTermLen + 1));
+      document.getElementById('gridSizeLabel').textContent = `${GRID_SIZE}×${GRID_SIZE}`;
+
+      // Tenta gerar até conseguir alocar 100% das palavras
+      let success = false;
+      let attempts = 0;
+
+      while (!success && attempts < 60) {
+        attempts++;
+        grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+        placedWords = [];
+
+        // Ordena palavras da maior para a menor para facilitar o encaixe
+        const itemsToPlace = [
+          ...activeBank.map((item, idx) => ({
+            term: normalizeTerm(item.term),
+            display: item.display || item.term,
+            colorIdx: idx % FOUND_COLORS.length,
+            isDecoy: false
+          })),
+          ...DECOY_WORDS.map(d => ({
+            term: normalizeTerm(d.word),
+            display: d.word,
+            reason: d.reason,
+            colorIdx: -1,
+            isDecoy: true
+          }))
+        ].sort((a, b) => b.term.length - a.term.length);
+
+        let allPlaced = true;
+
+        for (const item of itemsToPlace) {
+          const word = item.term;
+          if (word.length > GRID_SIZE) continue;
+
+          // Embaralha posições e direções
+          const candidates = [];
+          for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+              for (const dir of DIRECTIONS) {
+                candidates.push({ r, c, dir });
+              }
+            }
+          }
+          shuffleArray(candidates);
+
+          let placed = false;
+          for (const { r, c, dir } of candidates) {
+            if (canPlaceWord(word, r, c, dir.dr, dir.dc)) {
+              const cells = [];
+              for (let i = 0; i < word.length; i++) {
+                const nr = r + i * dir.dr;
+                const nc = c + i * dir.dc;
+                grid[nr][nc] = word[i];
+                cells.push({ r: nr, c: nc });
+              }
+              placedWords.push({
+                ...item,
+                cells,
+                found: false
+              });
+              placed = true;
+              break;
+            }
+          }
+
+          if (!placed && !item.isDecoy) {
+            allPlaced = false;
+            break;
+          }
+        }
+
+        if (allPlaced) {
+          success = true;
+        }
+      }
+
+      // Preenche células vazias com letras aleatórias ponderadas (evita excesso de K, W, Y)
+      const fillerLetters = "ABCDEEFGHIIJLMNOOPQRSTUUVXZ";
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c] === '') {
+            grid[r][c] = fillerLetters[Math.floor(Math.random() * fillerLetters.length)];
+          }
+        }
+      }
+    }
+
+    function canPlaceWord(word, startR, startC, dr, dc) {
+      for (let i = 0; i < word.length; i++) {
+        const r = startR + i * dr;
+        const c = startC + i * dc;
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) {
+          return false;
+        }
+        const existing = grid[r][c];
+        if (existing !== '' && existing !== word[i]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    /**
+     * INICIALIZA OU REINICIA A MATRIZ
+     */
+    function initNewMatrix() {
+      foundTerms.clear();
+      firstClickCell = null;
+      isDragging = false;
+      currentPath = [];
+      gameCompleted = false;
+
+      generateMatrixData();
+      renderGrid();
+      renderDefinitions();
+      updateProgressUI();
+      startTimer();
+      document.getElementById('selectionPreview').textContent = '---';
+    }
+
+    /**
+     * RENDERIZA A GRADE INTERATIVA
+     */
+    function renderGrid() {
+      const container = document.getElementById('gridContainer');
+      container.style.gridTemplateColumns = `repeat(${GRID_SIZE}, minmax(0, 1fr))`;
+      container.innerHTML = '';
+
+      // Mapeia células já descobertas para colorir
+      const cellColorMap = new Map();
+      placedWords.forEach(pw => {
+        if (pw.found && !pw.isDecoy) {
+          pw.cells.forEach(({ r, c }) => {
+            cellColorMap.set(`${r},${c}`, FOUND_COLORS[pw.colorIdx]);
+          });
+        }
+      });
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          const key = `${r},${c}`;
+          const foundStyle = cellColorMap.get(key);
+
+          let baseClasses = isDark
+            ? 'bg-slate-900/90 text-slate-200 border-slate-800/90 hover:bg-slate-800'
+            : 'bg-stone-50 text-slate-800 border-stone-200 hover:bg-amber-50';
+
+          if (foundStyle) {
+            baseClasses = isDark
+              ? `${foundStyle.bg} ${foundStyle.border} ${foundStyle.text} font-extrabold`
+              : `bg-emerald-100 border-emerald-500 text-emerald-900 font-extrabold`;
+          }
+
+          cell.className = `grid-cell flex items-center justify-center rounded-md border font-mono font-bold cursor-pointer transition-all duration-150 select-none ${baseClasses}`;
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.textContent = grid[r][c];
+
+          container.appendChild(cell);
+        }
+      }
+    }
+
+    // Eventos globais de finalização de arraste e toque mobile (Pointer Events unificados)
+    const gridEl = document.getElementById('gridContainer');
+
+    gridEl.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.grid-cell');
+      if (!target) return;
+      e.preventDefault();
+      if (gridEl.setPointerCapture && e.pointerId !== undefined) {
+        try { gridEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      handlePointerStart(parseInt(target.dataset.r), parseInt(target.dataset.c));
+    });
+
+    gridEl.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      if (target && target.classList.contains('grid-cell')) {
+        handlePointerMove(parseInt(target.dataset.r), parseInt(target.dataset.c));
+      }
+    });
+
+    gridEl.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      if (gridEl.releasePointerCapture && e.pointerId !== undefined) {
+        try { gridEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      handlePointerEnd();
+    });
+
+    gridEl.addEventListener('pointercancel', () => {
+      if (isDragging) {
+        isDragging = false;
+        clearDragHighlights();
+        startCell = null;
+        currentPath = [];
+      }
+    });
+
+    /**
+     * LÓGICA DE SELEÇÃO (ARRASTE CONTÍNUO OU 2 CLIQUES)
+     */
+    function handlePointerStart(r, c) {
+      isDragging = true;
+      startCell = { r, c };
+      currentPath = [{ r, c }];
+      highlightPath(currentPath);
+    }
+
+    function handlePointerMove(r, c) {
+      if (!startCell) return;
+      const path = computeStraightPath(startCell.r, startCell.c, r, c);
+      if (path.length > 0) {
+        currentPath = path;
+        highlightPath(currentPath);
+      }
+    }
+
+    function handlePointerEnd() {
+      isDragging = false;
+
+      // Se o usuário apenas clicou em uma única célula (sem arrastar), ativa modo 2 cliques
+      if (currentPath.length === 1) {
+        const clicked = currentPath[0];
+        clearDragHighlights();
+
+        if (!firstClickCell) {
+          firstClickCell = clicked;
+          markFirstClickCell(clicked.r, clicked.c);
+          document.getElementById('selectionPreview').textContent = grid[clicked.r][clicked.c] + '...';
+        } else {
+          // Segundo clique: calcula linha reta entre o primeiro e o segundo clique
+          const twoClickPath = computeStraightPath(firstClickCell.r, firstClickCell.c, clicked.r, clicked.c);
+          clearFirstClickHighlight();
+          firstClickCell = null;
+
+          if (twoClickPath.length > 1) {
+            validateSelectionPath(twoClickPath);
+          } else {
+            document.getElementById('selectionPreview').textContent = '---';
+          }
+        }
+        startCell = null;
+        currentPath = [];
+        return;
+      }
+
+      // Caso tenha arrastado por várias letras
+      clearFirstClickHighlight();
+      firstClickCell = null;
+      validateSelectionPath(currentPath);
+      clearDragHighlights();
+      startCell = null;
+      currentPath = [];
+    }
+
+    // Calcula caminho em linha reta (horizontal, vertical ou diagonal exata 45°)
+    function computeStraightPath(r1, c1, r2, c2) {
+      const dr = r2 - r1;
+      const dc = c2 - c1;
+
+      if (dr === 0 && dc === 0) return [{ r: r1, c: c1 }];
+
+      const isHorizontal = dr === 0;
+      const isVertical = dc === 0;
+      const isDiagonal = Math.abs(dr) === Math.abs(dc);
+
+      if (!isHorizontal && !isVertical && !isDiagonal) {
+        return [];
+      }
+
+      const steps = Math.max(Math.abs(dr), Math.abs(dc));
+      const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+      const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+
+      const path = [];
+      for (let i = 0; i <= steps; i++) {
+        path.push({
+          r: r1 + i * stepR,
+          c: c1 + i * stepC
+        });
+      }
+      return path;
+    }
+
+    function highlightPath(path) {
+      clearDragHighlights();
+      let previewStr = '';
+      path.forEach(({ r, c }) => {
+        const cell = document.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+        if (cell) cell.classList.add('cell-active-drag');
+        previewStr += grid[r][c];
+      });
+      document.getElementById('selectionPreview').textContent = previewStr || '---';
+    }
+
+    function clearDragHighlights() {
+      document.querySelectorAll('.cell-active-drag').forEach(el => el.classList.remove('cell-active-drag'));
+    }
+
+    function markFirstClickCell(r, c) {
+      const cell = document.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+      if (cell) cell.classList.add('cell-first-pick');
+    }
+
+    function clearFirstClickHighlight() {
+      document.querySelectorAll('.cell-first-pick').forEach(el => el.classList.remove('cell-first-pick'));
+    }
+
+    /**
+     * VALIDA A PALAVRA SELECIONADA
+     */
+    function validateSelectionPath(path) {
+      const selectedWord = path.map(({ r, c }) => grid[r][c]).join('');
+      const reversedWord = selectedWord.split('').reverse().join('');
+
+      document.getElementById('selectionPreview').textContent = selectedWord;
+
+      // 1. Verifica se é uma palavra-isca (CHUTE, BOATO, FALACIA)
+      const decoyMatch = DECOY_WORDS.find(d => d.word === selectedWord || d.word === reversedWord);
+      if (decoyMatch) {
+        playTone('decoy');
+        showToast(
+          `⚠️ ALERTA DO REGENTE: ${decoyMatch.word} é uma isca do Tribunal!`,
+          `No Matematiquês, afirmações sem prova são descartadas.`,
+          'decoy'
+        );
+        setTimeout(() => {
+          document.getElementById('selectionPreview').textContent = '---';
+        }, 900);
+        return;
+      }
+
+      // 2. Verifica se corresponde a algum termo oficial ainda não encontrado
+      const match = placedWords.find(pw =>
+        !pw.isDecoy &&
+        !pw.found &&
+        (pw.term === selectedWord || pw.term === reversedWord)
+      );
+
+      if (match) {
+        match.found = true;
+        foundTerms.add(match.term);
+        playTone('found');
+
+        renderGrid();
+        renderDefinitions(match.term);
+        updateProgressUI();
+
+        // Monta frase limpa da definição recém-completada para o toast imediato
+        const bankEntry = activeBank.find(b => normalizeTerm(b.term) === match.term);
+        const cleanDefinition = bankEntry
+          ? bankEntry.definition.replace('[LACUNA]:', '').replace('[LACUNA]', match.display).trim()
+          : 'Lacuna preenchida no Pergaminho do Matematiquês!';
+
+        showToast(
+          `✓ ${match.display} Decodificado!`,
+          cleanDefinition,
+          'success',
+          match.term
+        );
+
+        // Verifica vitória total
+        const totalTargets = placedWords.filter(pw => !pw.isDecoy).length;
+        if (foundTerms.size === totalTargets && !gameCompleted) {
+          gameCompleted = true;
+          stopTimer();
+          setTimeout(() => {
+            playTone('victory');
+            openVictoryModal();
+          }, 650);
+        }
+      } else {
+        setTimeout(() => {
+          document.getElementById('selectionPreview').textContent = '---';
+        }, 600);
+      }
+    }
+
+    /**
+     * RENDERIZA AS DEFINIÇÕES COM LACUNAS DINÂMICAS
+     */
+    function renderDefinitions(newlyFoundTerm = null) {
+      const list = document.getElementById('definitionsList');
+      list.innerHTML = '';
+
+      activeBank.forEach((item, index) => {
+        const normTerm = normalizeTerm(item.term);
+        const isFound = foundTerms.has(normTerm);
+        const pwObj = placedWords.find(pw => pw.term === normTerm);
+        const colorStyle = pwObj ? FOUND_COLORS[pwObj.colorIdx] : FOUND_COLORS[0];
+
+        const card = document.createElement('div');
+        const isJustFound = newlyFoundTerm === normTerm;
+
+        if (isFound) {
+          card.className = isDark
+            ? `p-3 rounded-xl border border-emerald-500/40 bg-emerald-950/25 transition-all ${isJustFound ? 'animate-pop ring-2 ring-amber-400' : ''}`
+            : `p-3 rounded-xl border border-emerald-400 bg-emerald-50 transition-all ${isJustFound ? 'animate-pop ring-2 ring-amber-400' : ''}`;
+        } else {
+          card.className = isDark
+            ? `p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-700 transition-all`
+            : `p-3 rounded-xl border border-stone-200 bg-stone-50 hover:border-amber-300 transition-all`;
+        }
+
+        // Substitui [LACUNA] pelo espaço vazio ou pelo termo revelado
+        const countTag = showLetterCount ? ` (${normTerm.length} letras)` : '';
+        const badgeHtml = isFound
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-mono font-extrabold text-xs sm:text-sm border ${isDark ? colorStyle.badge : 'bg-emerald-600 text-white border-emerald-700'} animate-pop">✓ ${item.display || item.term}</span>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg font-mono font-bold text-xs border border-dashed ${isDark ? 'border-amber-500/50 bg-amber-500/10 text-amber-300' : 'border-amber-600 bg-amber-100 text-amber-900'}">[ _____${countTag} ]</span>`;
+
+        let formattedDef = item.definition;
+        if (formattedDef.includes('[LACUNA]')) {
+          formattedDef = formattedDef.replace('[LACUNA]', badgeHtml);
+        } else {
+          formattedDef = `${badgeHtml}: ${formattedDef}`;
+        }
+
+        card.id = `def-card-${normTerm}`;
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="mt-0.5 w-6 h-6 shrink-0 rounded-lg flex items-center justify-center font-mono text-xs font-bold ${
+              isFound
+                ? 'bg-emerald-500 text-slate-950'
+                : isDark ? 'bg-slate-800 text-amber-400' : 'bg-amber-100 text-amber-800'
+            }">
+              ${isFound ? '✓' : String(index + 1).padStart(2, '0')}
+            </span>
+            <p class="text-xs sm:text-sm leading-relaxed ${
+              isFound
+                ? isDark ? 'text-slate-200' : 'text-slate-800'
+                : isDark ? 'text-slate-300' : 'text-slate-700'
+            }">
+              ${formattedDef}
+            </p>
+          </div>
+        `;
+
+        list.appendChild(card);
+
+        if (isJustFound) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    /**
+     * ATUALIZA CONTADORES DE PROGRESSO
+     */
+    function updateProgressUI() {
+      const total = placedWords.filter(pw => !pw.isDecoy).length;
+      const count = foundTerms.size;
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+      document.getElementById('progressCount').textContent = `${count}/${total}`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const mobileTabLabel = document.getElementById('mobileTabDefsLabel');
+      if (mobileTabLabel) {
+        mobileTabLabel.textContent = `📜 Definições (${count}/${total})`;
+      }
+    }
+
+    /**
+     * BOTÃO PISTA DO REGENTE (DESTACA A PRIMEIRA LETRA DE UM TERMO PENDENTE)
+     */
+    function giveHint() {
+      const unfound = placedWords.filter(pw => !pw.isDecoy && !pw.found);
+      if (unfound.length === 0) return;
+
+      const randomTarget = unfound[Math.floor(Math.random() * unfound.length)];
+      const firstCell = randomTarget.cells[0];
+      const cellEl = document.querySelector(`.grid-cell[data-r="${firstCell.r}"][data-c="${firstCell.c}"]`);
+
+      if (cellEl) {
+        cellEl.classList.add('ring-4', 'ring-amber-400', 'bg-amber-500', 'text-slate-950');
+        setTimeout(() => {
+          cellEl.classList.remove('ring-4', 'ring-amber-400', 'bg-amber-500', 'text-slate-950');
+        }, 2200);
+      }
+
+      showToast(
+        '🔦 Pista do Regente Concedida!',
+        `Observe a letra inicial "${randomTarget.term[0]}" piscando na matriz.`,
+        'info'
+      );
+    }
+
+    /**
+     * CRONÔMETRO
+     */
+    function startTimer() {
+      stopTimer();
+      timerSeconds = 0;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    function formatTimeText(sec) {
+      const mins = String(Math.floor(sec / 60)).padStart(2, '0');
+      const secs = String(sec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    /**
+     * SISTEMA DE NOTIFICAÇÕES (TOAST DO REGENTE)
+     */
+    let toastTimeout = null;
+    function showToast(title, message, type = 'info', targetTerm = null) {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      const iconEl = document.getElementById('toastIcon');
+      const titleEl = document.getElementById('toastTitle');
+      const msgEl = document.getElementById('toastMessage');
+      const actionBtn = document.getElementById('toastActionBtn');
+
+      lastFoundTermForToast = targetTerm;
+
+      if (type === 'success') {
+        card.className = 'px-4 py-3 rounded-2xl border border-emerald-400/70 bg-emerald-950/95 text-emerald-100 shadow-2xl backdrop-blur-md flex items-start justify-between gap-3';
+        iconEl.textContent = '✨';
+      } else if (type === 'decoy') {
+        card.className = 'px-4 py-3 rounded-2xl border border-rose-500/70 bg-rose-950/95 text-rose-100 shadow-2xl backdrop-blur-md flex items-start justify-between gap-3';
+        iconEl.textContent = '🚨';
+      } else {
+        card.className = 'px-4 py-3 rounded-2xl border border-amber-400/50 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md flex items-start justify-between gap-3';
+        iconEl.textContent = '⚖️';
+      }
+
+      if (targetTerm && window.innerWidth < 960) {
+        actionBtn.classList.remove('hidden');
+      } else {
+        actionBtn.classList.add('hidden');
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-4');
+      }, targetTerm ? 5200 : 3600);
+    }
+
+    function jumpToDefinitionFromToast() {
+      if (window.innerWidth < 960) {
+        switchMobileTab('defs');
+      }
+      if (lastFoundTermForToast) {
+        setTimeout(() => {
+          const cardEl = document.getElementById(`def-card-${lastFoundTermForToast}`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 80);
+      }
+    }
+
+    /**
+     * MODAL: EDITOR DO REGENTE
+     */
+    function openEditorModal() {
+      const textarea = document.getElementById('editorTextarea');
+      textarea.value = activeBank
+        .map(item => `${item.display || item.term} | ${item.definition}`)
+        .join('\n');
+
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function restoreDefaultBank() {
+      activeBank = JSON.parse(JSON.stringify(DEFAULT_BANK));
+      const textarea = document.getElementById('editorTextarea');
+      textarea.value = activeBank
+        .map(item => `${item.display || item.term} | ${item.definition}`)
+        .join('\n');
+      showToast('Banco Restaurado', 'Os 15 fundamentos originais foram recarregados no editor.', 'info');
+    }
+
+    function saveAndGenerateCustomBank() {
+      const rawText = document.getElementById('editorTextarea').value.trim();
+      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const line of lines) {
+        const parts = line.split('|');
+        if (parts.length >= 2) {
+          const displayTerm = parts[0].trim();
+          const norm = normalizeTerm(displayTerm);
+          const def = parts.slice(1).join('|').trim();
+          if (norm.length >= 2 && norm.length <= 16) {
+            parsed.push({
+              term: norm,
+              display: displayTerm.toUpperCase(),
+              definition: def.includes('[LACUNA]') ? def : `${def} [LACUNA]`
+            });
+          }
+        }
+      }
+
+      if (parsed.length === 0) {
+        showToast('Erro de Formato', 'Insira pelo menos 1 linha válida no formato TERMO | DEFINIÇÃO.', 'decoy');
+        return;
+      }
+
+      activeBank = parsed;
+      closeEditorModal();
+      initNewMatrix();
+      showToast('Matriz Personalizada Gerada!', `${activeBank.length} fundamentos carregados na Máquina.`, 'success');
+    }
+
+    /**
+     * MODAL: CERTIFICADO / RECIBO DE NIVELAMENTO
+     */
+    function openVictoryModal() {
+      const clanVal = document.getElementById('clanNameInput').value.trim();
+      const studentVal = document.getElementById('studentNameInput').value.trim();
+
+      document.getElementById('receiptClanInput').value = clanVal;
+      document.getElementById('receiptStudentInput').value = studentVal;
+
+      const total = placedWords.filter(pw => !pw.isDecoy).length;
+      document.getElementById('receiptScore').textContent = `${total} / ${total} (100%)`;
+      document.getElementById('receiptTime').textContent = formatTimeText(timerSeconds);
+
+      // Gera código verificável baseado no tempo e quantidade de termos
+      const hashPart = ((timerSeconds * 17 + total * 31) % 8999 + 1000);
+      document.getElementById('receiptCode').textContent = `MAT-${total}-${hashPart}`;
+
+      const modal = document.getElementById('victoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVictoryModal() {
+      const modal = document.getElementById('victoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function syncReceiptInputs() {
+      document.getElementById('clanNameInput').value = document.getElementById('receiptClanInput').value;
+      document.getElementById('studentNameInput').value = document.getElementById('receiptStudentInput').value;
+    }
+
+    function copyReceiptText() {
+      const clan = document.getElementById('receiptClanInput').value.trim() || 'Não informado';
+      const student = document.getElementById('receiptStudentInput').value.trim() || 'Aprendiz';
+      const score = document.getElementById('receiptScore').textContent;
+      const time = document.getElementById('receiptTime').textContent;
+      const code = document.getElementById('receiptCode').textContent;
+
+      const textToCopy = `⚙️ RECIBO OFICIAL — MÁQUINA DE FUNDAMENTOS\n• Clã: ${clan}\n• Aprendiz: ${student}\n• Desempenho: ${score}\n• Tempo: ${time}\n• Código de Validação: ${code}`;
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+
+      showToast('Recibo Copiado!', 'Cole no grupo do Clã ou mostre ao Regente/Tesoureiro.', 'success');
+    }
+
+    // Inicializa ao carregar a janela
+    window.onload = function () {
+      initNewMatrix();
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

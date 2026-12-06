@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oráculo de Artheia — Português & Matematikês</title>
+  <style>
+    /* ==========================================================================
+       ORÁCULO DE ARTHEIA — ESTILOS PUROS (100% OFFLINE E ULTRA LEVE)
+       Sem fontes externas, sem bibliotecas e sem animações pesadas.
+       ========================================================================== */
+
+    :root {
+      --bg-cosmos: #090e1c;
+      --bg-surface: #11182c;
+      --bg-surface-alt: #161f38;
+      --bg-chip: #131c33;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.28);
+      --gold-faint: rgba(212, 175, 55, 0.1);
+      --celestial: #8ab4f8;
+      --celestial-soft: rgba(138, 180, 248, 0.25);
+      --text-main: #f3efe6;
+      --text-muted: #b8c2d9;
+      --text-dim: #8a96b3;
+      --border-subtle: rgba(243, 239, 230, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-math: "Cambria Math", "STIX Two Math", "DejaVu Sans", Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background-color: var(--bg-cosmos);
+      /* Estrelas sutis e estáticas em CSS puro — custo zero de processamento */
+      background-image:
+        radial-gradient(1.2px 1.2px at 12% 18%, rgba(243, 239, 230, 0.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 28% 72%, rgba(138, 180, 248, 0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 46% 12%, rgba(212, 175, 55, 0.5) 50%, transparent 100%),
+        radial-gradient(1px 1px at 67% 34%, rgba(243, 239, 230, 0.45) 50%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 84% 20%, rgba(138, 180, 248, 0.5) 50%, transparent 100%),
+        radial-gradient(1px 1px at 91% 66%, rgba(243, 239, 230, 0.4) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 19% 88%, rgba(212, 175, 55, 0.35) 50%, transparent 100%),
+        radial-gradient(1px 1px at 58% 82%, rgba(243, 239, 230, 0.35) 50%, transparent 100%),
+        radial-gradient(ellipse at 50% 0%, rgba(26, 40, 78, 0.55) 0%, transparent 65%);
+      background-attachment: fixed;
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO
+       ========================================================================== */
+    .header {
+      text-align: center;
+      padding: 1.25rem 0 1.75rem;
+    }
+
+    .emblem {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 0.75rem;
+      display: block;
+    }
+
+    .header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .header h1 span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .divider {
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 1rem auto 0;
+    }
+
+    /* ==========================================================================
+       PAINEL DE CONSULTA HÍBRIDA
+       ========================================================================== */
+    .query-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.75rem 2.6rem 0.75rem 1rem;
+      font-size: 1.05rem;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: var(--bg-cosmos);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold-faint);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    /* Lista de autocompletar */
+    .suggestions-list {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 30;
+      list-style: none;
+      background: #0d1426;
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-md);
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+
+    .suggestions-list.open {
+      display: block;
+    }
+
+    .suggestion-item {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item.active {
+      background: var(--bg-surface-alt);
+    }
+
+    .suggestion-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .suggestion-expr {
+      font-family: var(--font-math);
+      color: var(--gold);
+      font-size: 1rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .suggestion-title {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .suggestion-cat {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--celestial);
+      white-space: nowrap;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--celestial-soft);
+      border-radius: 999px;
+    }
+
+    /* Botões principais */
+    .btn {
+      min-height: 48px;
+      padding: 0.7rem 1.2rem;
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0b1020;
+    }
+
+    .btn-primary:hover {
+      background: #e2be4a;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-alt);
+      color: var(--text-main);
+      border-color: var(--celestial-soft);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--celestial);
+      background: #1c2745;
+    }
+
+    .btn-reveal {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+    }
+
+    .btn-reveal:hover {
+      background: var(--gold-faint);
+    }
+
+    .btn-speak {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      min-height: 38px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.88rem;
+      border-radius: 999px;
+    }
+
+    .btn-speak:hover {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+    }
+
+    .btn-speak.speaking {
+      background: var(--gold);
+      color: #0b1020;
+      border-color: var(--gold);
+    }
+
+    /* Barra secundária: Modo Enigma, Voz e Filtros */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.9rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .voice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(243, 239, 230, 0.08);
+    }
+
+    .voice-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--text-dim);
+      flex: 1 1 220px;
+    }
+
+    .voice-select {
+      flex: 1 1 auto;
+      max-width: 320px;
+      min-height: 36px;
+      padding: 0.35rem 0.65rem;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      color: var(--text-main);
+      background: var(--bg-cosmos);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    .voice-select:focus {
+      border-color: var(--gold);
+    }
+
+    .voice-status {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      min-height: 38px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      background: var(--bg-cosmos);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--celestial);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: var(--gold-faint);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Toggle Modo Enigma */
+    .enigma-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-cosmos);
+    }
+
+    .enigma-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      width: 38px;
+      height: 22px;
+      background: #232f4f;
+      border-radius: 999px;
+      position: relative;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .enigma-toggle input:checked + .toggle-track {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+    }
+
+    .enigma-toggle input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(16px);
+      background: var(--gold);
+    }
+
+    .enigma-toggle input:focus-visible + .toggle-track {
+      outline: 2px solid var(--celestial);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       CARTÃO PRINCIPAL DO ORÁCULO
+       ========================================================================== */
+    .oracle-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 3.5vw, 2.25rem);
+      margin-bottom: 1.5rem;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--celestial);
+      background: rgba(138, 180, 248, 0.1);
+      border: 1px solid var(--celestial-soft);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .card-index {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      font-family: var(--font-math);
+    }
+
+    .expression-stage {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      margin-bottom: 1.5rem;
+      background: var(--bg-cosmos);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .expression-main {
+      font-family: var(--font-math);
+      font-size: clamp(1.85rem, 5.5vw, 3.3rem);
+      line-height: 1.3;
+      color: var(--gold);
+      word-break: break-word;
+      margin-bottom: 0.45rem;
+    }
+
+    .expression-main.phrase-mode {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 3.6vw, 2.05rem);
+      color: var(--text-main);
+    }
+
+    .expression-title {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Camadas de resposta */
+    .layers-wrapper {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .layer-box {
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.35rem;
+    }
+
+    .layer-translation {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--celestial-soft);
+      border-left: 4px solid var(--celestial);
+    }
+
+    .layer-artheia {
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid var(--gold-soft);
+      border-left: 4px solid var(--gold);
+    }
+
+    .layer-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.55rem;
+      display: block;
+    }
+
+    .layer-translation .layer-label {
+      color: var(--celestial);
+    }
+
+    .layer-artheia .layer-label {
+      color: var(--gold);
+    }
+
+    .translation-text {
+      font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+      color: var(--text-main);
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+
+    .translation-text.math-highlight {
+      font-family: var(--font-math);
+      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+      color: var(--gold);
+    }
+
+    .example-line {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .example-line strong {
+      color: var(--celestial);
+      font-weight: 600;
+    }
+
+    .example-math {
+      font-family: var(--font-math);
+      color: var(--text-main);
+    }
+
+    .artheia-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.4vw, 1.24rem);
+      line-height: 1.65;
+      color: var(--text-main);
+      font-style: italic;
+    }
+
+    /* Bloco de véu do Modo Enigma */
+    .enigma-veil {
+      text-align: center;
+      padding: 1.75rem 1rem;
+      border: 1px dashed var(--gold-soft);
+      border-radius: var(--radius-md);
+      background: rgba(9, 14, 28, 0.6);
+    }
+
+    .enigma-prompt {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Cartão de Defesa de Artheia (consulta fora do banco) */
+    .defense-card {
+      text-align: center;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .defense-query {
+      font-size: 0.92rem;
+      color: var(--text-dim);
+      margin-bottom: 1rem;
+    }
+
+    .defense-query span {
+      color: var(--celestial);
+      font-style: italic;
+    }
+
+    .defense-message {
+      font-family: var(--font-serif);
+      font-size: clamp(1.18rem, 2.8vw, 1.42rem);
+      color: var(--text-main);
+      max-width: 660px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.65;
+    }
+
+    .defense-suggestions-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .defense-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    /* ==========================================================================
+       GRADE COMPACTA DE CONSTELAÇÕES (ACESSO RÁPIDO)
+       ========================================================================== */
+    .constellations-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .constellations-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .constellations-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .constellations-count {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .entry-chip {
+      min-height: 42px;
+      padding: 0.45rem 0.85rem;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .entry-chip:hover {
+      border-color: var(--celestial);
+      background: var(--bg-surface-alt);
+    }
+
+    .entry-chip.active {
+      border-color: var(--gold);
+      background: var(--gold-faint);
+    }
+
+    .chip-symbol {
+      font-family: var(--font-math);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .chip-label {
+      color: var(--text-muted);
+    }
+
+    .entry-chip.active .chip-label {
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       RODAPÉ
+       ========================================================================== */
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    /* Responsividade mobile */
+    @media (max-width: 600px) {
+      body {
+        padding: 0.85rem 0.75rem 2.25rem;
+      }
+
+      .query-panel,
+      .constellations-section {
+        padding: 1rem;
+      }
+
+      .search-row .btn {
+        flex: 1 1 auto;
+      }
+
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .enigma-toggle {
+        justify-content: space-between;
+      }
+
+      .entry-chip {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CABEÇALHO -->
+    <header class="header">
+      <!-- Emblema geométrico em SVG inline leve -->
+      <svg class="emblem" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="40" cy="40" r="35" stroke="#d4af37" stroke-width="1.4" stroke-opacity="0.75" />
+        <circle cx="40" cy="40" r="24" stroke="#8ab4f8" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="3 3" />
+        <polygon points="40,10 66,55 14,55" stroke="#d4af37" stroke-width="1.3" fill="rgba(212, 175, 55, 0.06)" />
+        <polygon points="40,70 66,25 14,25" stroke="#8ab4f8" stroke-width="1" stroke-opacity="0.6" fill="none" />
+        <circle cx="40" cy="40" r="4" fill="#d4af37" />
+      </svg>
+      <h1>Oráculo de <span>Artheia</span></h1>
+      <p class="subtitle">Traduções entre o Português e o Matematikês</p>
+      <div class="divider" aria-hidden="true"></div>
+    </header>
+
+    <!-- PAINEL DE CONSULTA HÍBRIDA -->
+    <section class="query-panel" aria-label="Consulta ao Oráculo">
+      <div class="search-row">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Digite um termo ou símbolo (ex: dobro, infinito, ∀, π, par, raiz)..."
+            autocomplete="off"
+            aria-label="Consultar símbolo ou expressão"
+            aria-autocomplete="list"
+            aria-controls="suggestionsList"
+          >
+          <button type="button" id="clearBtn" class="clear-btn" aria-label="Limpar busca">&times;</button>
+          <ul id="suggestionsList" class="suggestions-list" role="listbox"></ul>
+        </div>
+        <button type="button" id="consultBtn" class="btn btn-primary">Consultar</button>
+        <button type="button" id="randomBtn" class="btn btn-secondary">✨ Revelação Aleatória</button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="category-filters" role="group" aria-label="Filtrar por categoria">
+          <button type="button" class="filter-btn active" data-category="todos">Todos</button>
+          <button type="button" class="filter-btn" data-category="simbolos">Símbolos</button>
+          <button type="button" class="filter-btn" data-category="pt-mat">Português &rarr; Matematikês</button>
+          <button type="button" class="filter-btn" data-category="mat-pt">Matematikês &rarr; Português</button>
+        </div>
+
+        <div class="toggles-group">
+          <label class="enigma-toggle" for="autoVoiceToggle" title="Faz Artheia falar automaticamente ao consultar um verbete">
+            <span>Voz Automática</span>
+            <input type="checkbox" id="autoVoiceToggle" checked>
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+
+          <label class="enigma-toggle" for="enigmaToggle" title="Oculta a tradução e a reflexão até que você clique em Revelar Sentido">
+            <span>Modo Enigma</span>
+            <input type="checkbox" id="enigmaToggle">
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="voice-bar" id="voiceBar">
+        <label class="voice-select-wrap" for="voiceSelect">
+          <span>Voz do sistema:</span>
+          <select id="voiceSelect" class="voice-select" aria-label="Selecionar voz em português">
+            <option value="">Carregando vozes...</option>
+          </select>
+        </label>
+        <span id="voiceStatus" class="voice-status">Ritmo firme e sereno (pt-BR)</span>
+      </div>
+    </section>
+
+    <!-- CARTÃO PRINCIPAL DO ORÁCULO -->
+    <main id="oracleCard" class="oracle-card" aria-live="polite"></main>
+
+    <!-- GRADE COMPACTA DE CONSTELAÇÕES (ACESSO RÁPIDO) -->
+    <section class="constellations-section" aria-label="Constelações de verbetes">
+      <div class="constellations-header">
+        <h2>Constelações do Dicionário</h2>
+        <span id="constellationsCount" class="constellations-count"></span>
+      </div>
+      <div id="chipsGrid" class="chips-grid"></div>
+    </section>
+
+    <footer class="footer">
+      Oráculo de Artheia &middot; Dicionário Vivo de Matematikês &middot; Modo Offline
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       BANCO DE DADOS DO ORÁCULO DE ARTHEIA
+       --------------------------------------------------------------------------
+       COMO ADICIONAR NOVOS VERBETES:
+       1. Copie um dos blocos abaixo (entre { e },).
+       2. Cole dentro da lista ORACULO_DB, respeitando a vírgula entre blocos.
+       3. Escolha a categoria exata:
+          - "simbolos"  -> Símbolos
+          - "pt-mat"    -> Português → Matematikês
+          - "mat-pt"    -> Matematikês → Português
+       4. Preencha "palavrasChave" com sinônimos e termos que os alunos costumam
+          digitar. A busca já ignora acentos e letras maiúsculas automaticamente.
+       ========================================================================== */
+    const ORACULO_DB = [
+      /* ------------------------------------------------------------------------
+         CATEGORIA 1: SÍMBOLOS (14 verbetes)
+         ------------------------------------------------------------------------ */
+      {
+        id: "sim-igual",
+        categoria: "simbolos",
+        titulo: "Igualdade",
+        expressao: "=",
+        traducao: "É igual a; tem exatamente o mesmo valor que.",
+        exemplo: "3 + 4 = 7 significa que a soma de 3 e 4 equivale ao valor 7.",
+        artheia: "A igualdade não é um comando para calcular, mas uma balança em repouso. Dois lados distintos podem vestir formas diferentes e, ainda assim, guardar a mesma medida.",
+        palavrasChave: ["=", "igual", "igualdade", "equivalente", "mesmo valor", "balanca", "equacao"]
+      },
+      {
+        id: "sim-diferente",
+        categoria: "simbolos",
+        titulo: "Diferença",
+        expressao: "≠",
+        traducao: "É diferente de; não possui o mesmo valor que.",
+        exemplo: "2 + 3 ≠ 6 indica que o resultado da soma não coincide com 6.",
+        artheia: "Saber o que uma coisa não é já limpa metade do caminho. A diferença traça a fronteira onde a precisão começa.",
+        palavrasChave: ["≠", "!=", "diferente", "diferenca", "desigual", "nao igual", "distinto"]
+      },
+      {
+        id: "sim-para-todo",
+        categoria: "simbolos",
+        titulo: "Para todo (Quantificador Universal)",
+        expressao: "∀",
+        traducao: "Para todo; qualquer que seja; sem exceção.",
+        exemplo: "∀x ∈ ℕ lê-se: 'para todo número natural x'.",
+        artheia: "Quando este sinal aparece, a afirmação não aceita privilégios nem desvios. Basta uma única exceção em todo o universo para derrubar uma lei universal.",
+        palavrasChave: ["∀", "para todo", "todo", "todos", "qualquer", "qualquer que seja", "universal", "quantificador", "sem excecao"]
+      },
+      {
+        id: "sim-existe",
+        categoria: "simbolos",
+        titulo: "Existe (Quantificador Existencial)",
+        expressao: "∃",
+        traducao: "Existe pelo menos um; há algum.",
+        exemplo: "∃x ∈ ℤ tal que x + 3 = 0 (pois x = −3 existe nos inteiros).",
+        artheia: "Nem toda verdade precisa ocupar o todo para ser real. Às vezes, basta provar que ao menos um ponto sustenta a promessa.",
+        palavrasChave: ["∃", "existe", "existencial", "ha", "algum", "pelo menos um", "quantificador"]
+      },
+      {
+        id: "sim-pertence",
+        categoria: "simbolos",
+        titulo: "Pertence a",
+        expressao: "∈",
+        traducao: "Pertence a; é elemento de; faz parte do conjunto.",
+        exemplo: "5 ∈ ℕ significa que o número 5 faz parte do conjunto dos números naturais.",
+        artheia: "Pertencer é reconhecer o próprio lugar sem perder a identidade. Um elemento ganha contexto quando sabe de qual conjunto faz parte.",
+        palavrasChave: ["∈", "pertence", "elemento", "conjunto", "faz parte", "dentro"]
+      },
+      {
+        id: "sim-vazio",
+        categoria: "simbolos",
+        titulo: "Conjunto Vazio",
+        expressao: "∅",
+        traducao: "Conjunto vazio; nenhum elemento; ausência total de soluções.",
+        exemplo: "O conjunto dos números naturais menores que 0 é ∅.",
+        artheia: "O vazio não é erro nem fracasso. Nomear a ausência com clareza é uma das formas mais maduras de compreender o que está diante de nós.",
+        palavrasChave: ["∅", "vazio", "conjunto vazio", "nada", "nenhum", "sem solucao", "nulo", "{}"]
+      },
+      {
+        id: "sim-implica",
+        categoria: "simbolos",
+        titulo: "Implica (Se... então)",
+        expressao: "⇒",
+        traducao: "Implica que; logo; se a primeira afirmação vale, então a segunda também vale.",
+        exemplo: "x = 4 ⇒ x² = 16 (se x é 4, então x ao quadrado é 16).",
+        artheia: "A seta da implicação tem direção firme: ela conduz da causa à consequência. Mas lembre-se com serenidade: o caminho de ida nem sempre garante o de volta.",
+        palavrasChave: ["⇒", "=>", "->", "implica", "implicacao", "entao", "se entao", "consequencia", "seta"]
+      },
+      {
+        id: "sim-equivalencia",
+        categoria: "simbolos",
+        titulo: "Se, e somente se (Equivalência)",
+        expressao: "⇔",
+        traducao: "Se, e somente se; equivale logicamente a (vale nos dois sentidos).",
+        exemplo: "x + 1 = 5 ⇔ x = 4 (uma afirmação é verdadeira exatamente quando a outra também é).",
+        artheia: "Aqui a ponte sustenta o passo nos dois sentidos. Duas ideias que se implicam mutuamente são faces distintas de uma mesma verdade.",
+        palavrasChave: ["⇔", "<=>", "se e somente se", "equivalencia", "equivale", "dupla seta", "bicondicional"]
+      },
+      {
+        id: "sim-infinito",
+        categoria: "simbolos",
+        titulo: "Infinito",
+        expressao: "∞",
+        traducao: "Infinito; sem fim; grandeza que cresce além de qualquer limite fixo.",
+        exemplo: "Os números naturais seguem 1, 2, 3, ... rumo a ∞.",
+        artheia: "O infinito não é um número guardado no fim da estrada, mas a certeza de que sempre haverá mais um passo possível. Ele pede respeito, não pressa.",
+        palavrasChave: ["∞", "infinito", "sem fim", "ilimitado", "eterno", "lemniscata"]
+      },
+      {
+        id: "sim-pi",
+        categoria: "simbolos",
+        titulo: "Número Pi",
+        expressao: "π",
+        traducao: "Razão constante entre o contorno de qualquer círculo e seu diâmetro (≈ 3,14159...).",
+        exemplo: "Um círculo de diâmetro 10 cm tem contorno igual a 10π cm (cerca de 31,4 cm).",
+        artheia: "Não importa se o círculo cabe na palma da mão ou envolve uma órbita inteira: a proporção permanece intacta. Em π, o simples e o inesgotável convivem sem conflito.",
+        palavrasChave: ["π", "pi", "circulo", "circunferencia", "diametro", "3,14", "3.14", "irracional"]
+      },
+      {
+        id: "sim-raiz",
+        categoria: "simbolos",
+        titulo: "Raiz Quadrada",
+        expressao: "√",
+        traducao: "Raiz quadrada de um número não negativo: o valor não negativo que, multiplicado por si mesmo, devolve o número original.",
+        exemplo: "√25 = 5, pois 5 × 5 = 25.",
+        artheia: "Extrair uma raiz é fazer a pergunta de volta: conhecendo o fruto expandido, qual foi a medida original que o gerou?",
+        palavrasChave: ["√", "raiz", "raiz quadrada", "radical", "quadrado", "lado"]
+      },
+      {
+        id: "sim-portanto",
+        categoria: "simbolos",
+        titulo: "Portanto",
+        expressao: "∴",
+        traducao: "Portanto; logo; conclui-se que.",
+        exemplo: "Todo múltiplo de 4 é par, e 12 é múltiplo de 4; ∴ 12 é par.",
+        artheia: "Três pontos discretos que fecham um raciocínio limpo. O 'portanto' não impõe uma opinião: ele apenas colhe o que as premissas já semearam.",
+        palavrasChave: ["∴", "portanto", "logo", "conclusao", "conclui-se", "tres pontos"]
+      },
+      {
+        id: "sim-aproximado",
+        categoria: "simbolos",
+        titulo: "Aproximadamente igual",
+        expressao: "≈",
+        traducao: "É aproximadamente igual a; está muito próximo de.",
+        exemplo: "π ≈ 3,14 e √2 ≈ 1,41.",
+        artheia: "Aproximar não é mentir, desde que se declare o limite. Na prática, saber o quão perto estamos do exato é uma forma serena de honestidade.",
+        palavrasChave: ["≈", "aproximadamente", "aproximado", "quase igual", "perto de", "arredondamento"]
+      },
+      {
+        id: "sim-menor-maior",
+        categoria: "simbolos",
+        titulo: "Menor que e Maior que",
+        expressao: "<  e  >",
+        traducao: "'a < b' lê-se 'a é menor que b'; 'a > b' lê-se 'a é maior que b'. A abertura sempre aponta para o valor maior.",
+        exemplo: "3 < 8 (3 é menor que 8) e 10 > 4 (10 é maior que 4).",
+        artheia: "Estes sinais colocam ordem onde havia apenas quantidade. Comparar com clareza evita confundir tamanho com valor, mas mostra com nitidez quem antecede quem.",
+        palavrasChave: ["<", ">", "menor", "maior", "menor que", "maior que", "desigualdade", "ordem", "comparacao"]
+      },
+
+      /* ------------------------------------------------------------------------
+         CATEGORIA 2: PORTUGUÊS → MATEMATIKÊS (7 verbetes)
+         ------------------------------------------------------------------------ */
+      {
+        id: "pt-desconhecido",
+        categoria: "pt-mat",
+        titulo: "Incógnita ou Variável",
+        expressao: "Um número desconhecido",
+        traducao: "x",
+        exemplo: "Se um número desconhecido somado a 4 dá 11, escrevemos: x + 4 = 11.",
+        artheia: "Dar um nome ao que ainda não sabemos não esconde a ignorância — ao contrário, permite trabalhar com ela. A letra x é um espaço reservado para a resposta que virá.",
+        palavrasChave: ["x", "desconhecido", "incognita", "variavel", "numero", "letra", "valor desconhecido"]
+      },
+      {
+        id: "pt-dobro-mais-5",
+        categoria: "pt-mat",
+        titulo: "Expressão Algébrica Linear",
+        expressao: "O dobro de um número aumentado de 5",
+        traducao: "2x + 5",
+        exemplo: "Se o número escolhido for x = 6, o resultado é 2 · 6 + 5 = 17.",
+        artheia: "Cada palavra da frase ocupa um gesto preciso: 'dobro' multiplica, 'aumentado' acrescenta. Ler com calma dissolve metade da dificuldade de qualquer problema.",
+        palavrasChave: ["dobro", "aumentado", "2x + 5", "2x+5", "vezes dois", "soma", "algebrica", "problema"]
+      },
+      {
+        id: "pt-metade-soma",
+        categoria: "pt-mat",
+        titulo: "Média de Dois Valores",
+        expressao: "A metade da soma de dois números",
+        traducao: "(x + y) / 2",
+        exemplo: "Para x = 8 e y = 12, temos (8 + 12) / 2 = 10 — o ponto exato entre os dois.",
+        artheia: "Os parênteses protegem a ordem do pensamento: primeiro se reúne, depois se reparte. Sem cuidado com a ordem, a frase muda de sentido.",
+        palavrasChave: ["metade", "soma", "media", "(x+y)/2", "dois numeros", "dividido por 2", "parenteses"]
+      },
+      {
+        id: "pt-numero-par",
+        categoria: "pt-mat",
+        titulo: "Forma Geral de um Número Par",
+        expressao: "Um número par qualquer",
+        traducao: "2k,  com k ∈ ℤ",
+        exemplo: "Para k = 3 temos 6; para k = 0 temos 0; para k = −2 temos −4.",
+        artheia: "Em vez de listar infinitos exemplos, o Matematikês captura o padrão inteiro em dois símbolos. O par não é apenas um número bonito: é tudo o que se divide em dois sem sobra.",
+        palavrasChave: ["par", "numero par", "2k", "2n", "multiplo de 2", "divisivel por 2"]
+      },
+      {
+        id: "pt-numero-impar",
+        categoria: "pt-mat",
+        titulo: "Forma Geral de um Número Ímpar",
+        expressao: "Um número ímpar qualquer",
+        traducao: "2k + 1,  com k ∈ ℤ",
+        exemplo: "Para k = 4 temos 2 · 4 + 1 = 9; para k = 0 temos 1.",
+        artheia: "Todo ímpar carrega um par seguido de um passo solitário. A estrutura mais elegante muitas vezes nasce de uma pequena diferença bem definida.",
+        palavrasChave: ["impar", "numero impar", "2k+1", "2k + 1", "2n+1", "resto 1"]
+      },
+      {
+        id: "pt-consecutivos",
+        categoria: "pt-mat",
+        titulo: "Sucessão nos Inteiros",
+        expressao: "Dois números inteiros consecutivos",
+        traducao: "n  e  n + 1  (com n ∈ ℤ)",
+        exemplo: "Se n = 14, os consecutivos são 14 e 15. A soma deles é n + (n + 1) = 2n + 1.",
+        artheia: "Vizinhos na reta inteira guardam distância exata de uma unidade. Representá-los com a mesma letra revela o vínculo que os liga antes mesmo de saber quem são.",
+        palavrasChave: ["consecutivos", "seguidos", "sucessor", "n e n+1", "inteiros consecutivos", "vizinhos"]
+      },
+      {
+        id: "pt-proporcional",
+        categoria: "pt-mat",
+        titulo: "Proporcionalidade Direta",
+        expressao: "Grandezas diretamente proporcionais",
+        traducao: "y = k · x  (com k constante, k ≠ 0)",
+        exemplo: "Se cada caderno custa R$ 12, o total pago é y = 12 · x, onde x é a quantidade.",
+        artheia: "Quando duas grandezas crescem no mesmo compasso, a razão entre elas permanece serena e constante. A proporção é a música silenciosa das relações cotidianas.",
+        palavrasChave: ["proporcional", "proporcionalidade", "diretamente proporcional", "y = kx", "razao", "constante", "regra de tres"]
+      },
+
+      /* ------------------------------------------------------------------------
+         CATEGORIA 3: MATEMATIKÊS → PORTUGUÊS (5 verbetes)
+         ------------------------------------------------------------------------ */
+      {
+        id: "mat-quadrado-nao-negativo",
+        categoria: "mat-pt",
+        titulo: "Sinal do Quadrado nos Reais",
+        expressao: "∀x ∈ ℝ,  x² ≥ 0",
+        traducao: "Para todo número real x, o quadrado de x é sempre maior ou igual a zero.",
+        exemplo: "Tanto 3² = 9 quanto (−3)² = 9 são positivos; e 0² = 0.",
+        artheia: "Multiplicar um número real por si mesmo reconcilia o sinal negativo. Há estruturas matemáticas que, por natureza própria, jamais caem abaixo do zero.",
+        palavrasChave: ["∀x", "x²", "x^2", "reais", "quadrado", "maior ou igual", "positivo", "nao negativo"]
+      },
+      {
+        id: "mat-conjuntos-disjuntos",
+        categoria: "mat-pt",
+        titulo: "Conjuntos Disjuntos",
+        expressao: "A ∩ B = ∅",
+        traducao: "A interseção entre os conjuntos A e B é vazia; ou seja, A e B não têm nenhum elemento em comum.",
+        exemplo: "Se A é o conjunto dos números pares e B o dos ímpares, então A ∩ B = ∅.",
+        artheia: "Dois caminhos podem coexistir sem jamais se cruzar. Reconhecer quando duas categorias não compartilham elementos traz clareza imediata ao raciocínio.",
+        palavrasChave: ["∩", "intersecao", "disjuntos", "a ∩ b", "vazio", "em comum", "conjuntos"]
+      },
+      {
+        id: "mat-funcao-afim",
+        categoria: "mat-pt",
+        titulo: "Regra de uma Função",
+        expressao: "f(x) = 3x − 1",
+        traducao: "A função f recebe qualquer número x, multiplica-o por 3 e subtrai 1 do resultado.",
+        exemplo: "Para x = 4, f(4) = 3 · 4 − 1 = 11.",
+        artheia: "Uma função não é uma fórmula rígida para decorar, mas um pacto de transformação: para cada entrada entregue, uma única saída coerente é devolvida.",
+        palavrasChave: ["f(x)", "funcao", "3x - 1", "3x-1", "regra", "transformacao", "afim", "entrada", "saida"]
+      },
+      {
+        id: "mat-divisibilidade",
+        categoria: "mat-pt",
+        titulo: "Relação de Divisibilidade",
+        expressao: "a | b",
+        traducao: "O número a divide o número b exatamente, sem deixar resto (b é múltiplo de a).",
+        exemplo: "4 | 20 é verdadeiro, pois 20 ÷ 4 = 5 com resto 0. Já 4 não divide 21.",
+        artheia: "Um único traço vertical separa a divisão exata da aproximada. Quando um número cabe no outro sem sobras, revela-se uma afinidade estrutural entre eles.",
+        palavrasChave: ["a | b", "a|b", "divide", "divisibilidade", "divisor", "multiplo", "resto zero", "exata"]
+      },
+      {
+        id: "mat-equacao-equivalente",
+        categoria: "mat-pt",
+        titulo: "Equivalência na Resolução de Equações",
+        expressao: "x + 2 = 7  ⇔  x = 5",
+        traducao: "A soma de x com 2 é igual a 7 se, e somente se, o valor de x for igual a 5.",
+        exemplo: "Subtraindo 2 dos dois lados, preservamos o equilíbrio e isolamos a resposta: x = 5.",
+        artheia: "Resolver uma equação não é 'passar números para o outro lado' por mágica, mas simplificar a frase sem jamais trair a verdade que ela afirma.",
+        palavrasChave: ["x + 2 = 7", "equacao", "resolver", "equivalente", "x = 5", "isolar"]
+      }
+    ];
+
+    /* ==========================================================================
+       FRASES DE DEFESA DE ARTHEIA (TOM FIRME E SERENO)
+       Exibidas quando a consulta não corresponde a nenhum verbete do banco.
+       ========================================================================== */
+    const ARTHEIA_DEFENSES = [
+      "O ruído passa; a proporção permanece. Consulte um símbolo, uma relação ou uma frase matemática.",
+      "Não interpreto rumores terrenos, apenas a arquitetura das ideias. Escolha um conceito abaixo ou digite um símbolo.",
+      "Essa pergunta pertence ao acaso do momento, não ao Matematikês. Traga uma ideia matemática e a traduziremos com clareza.",
+      "O Oráculo não adivinha o futuro nem responde a distrações; ele ilumina o sentido dos símbolos. Tente um dos termos sugeridos.",
+      "Cada linguagem tem seu território. Aqui traduzimos formas, quantidades e lógica — escolha um ponto de partida abaixo.",
+      "A serenidade do raciocínio começa por fazer a pergunta certa. Digite um símbolo, uma operação ou explore as constelações.",
+      "Não há fórmula escondida nessa frase. Quando quiser decifrar o Matematikês, estarei aqui.",
+      "Entre o barulho e o sentido, escolho o sentido. Selecione um dos conceitos abaixo para iniciarmos a tradução."
+    ];
+
+    const CATEGORY_LABELS = {
+      "simbolos": "Símbolo",
+      "pt-mat": "Português → Matematikês",
+      "mat-pt": "Matematikês → Português"
+    };
+
+    /* ==========================================================================
+       ESTADO DA APLICAÇÃO
+       ========================================================================== */
+    const state = {
+      activeCategory: "todos",
+      currentEntry: ORACULO_DB[2], // Começa com ∀ (Para todo) como cartão inicial
+      enigmaMode: false,
+      revealed: true,
+      autoVoice: true,
+      hasInteracted: false,
+      isSpeaking: false,
+      defenseIndex: 0,
+      isDefenseView: false,
+      lastUnmatchedQuery: "",
+      lastDefensePhrase: "",
+      activeSuggestionIdx: -1,
+      currentSuggestions: []
+    };
+
+    /* ==========================================================================
+       REFERÊNCIAS DO DOM
+       ========================================================================== */
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const suggestionsList = document.getElementById("suggestionsList");
+    const consultBtn = document.getElementById("consultBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const enigmaToggle = document.getElementById("enigmaToggle");
+    const autoVoiceToggle = document.getElementById("autoVoiceToggle");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const oracleCard = document.getElementById("oracleCard");
+    const chipsGrid = document.getElementById("chipsGrid");
+    const constellationsCount = document.getElementById("constellationsCount");
+
+    /* ==========================================================================
+       SISTEMA DE VOZ DE ARTHEIA (WEB SPEECH API — 100% OFFLINE)
+       ========================================================================== */
+    const speechSupported = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+    let availableVoices = [];
+    let selectedVoice = null;
+
+    /**
+     * Prioriza vozes femininas em pt-BR (ex: Francisca, Maria, Google pt-BR, Luciana).
+     */
+    function scoreVoice(voice) {
+      const lang = (voice.lang || "").toLowerCase();
+      const name = (voice.name || "").toLowerCase();
+      let score = 0;
+
+      if (lang === "pt-br" || lang.startsWith("pt_br")) score += 100;
+      else if (lang.startsWith("pt")) score += 50;
+      else return -1;
+
+      const preferredFemale = ["francisca", "maria", "luciana", "google português do brasil", "thalita", "vitoria", "vitória", "raquel", "fernanda", "joana", "camila", "heloisa", "female", "feminina"];
+      for (let i = 0; i < preferredFemale.length; i++) {
+        if (name.includes(preferredFemale[i])) {
+          score += 40 - i;
+          break;
+        }
+      }
+
+      if (voice.localService) score += 10;
+      return score;
+    }
+
+    function populateVoices() {
+      if (!speechSupported) {
+        voiceSelect.innerHTML = '<option value="">Voz indisponível neste navegador</option>';
+        voiceSelect.disabled = true;
+        voiceStatus.textContent = "Navegador sem suporte à síntese de voz";
+        return;
+      }
+
+      const all = window.speechSynthesis.getVoices() || [];
+      const ptVoices = all
+        .filter((v) => (v.lang || "").toLowerCase().startsWith("pt"))
+        .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+      availableVoices = ptVoices.length > 0 ? ptVoices : all;
+
+      if (availableVoices.length === 0) {
+        voiceSelect.innerHTML = '<option value="">Nenhuma voz instalada</option>';
+        voiceStatus.textContent = "Aguardando vozes do sistema...";
+        return;
+      }
+
+      const previousName = selectedVoice ? selectedVoice.name : null;
+      selectedVoice =
+        availableVoices.find((v) => v.name === previousName) ||
+        availableVoices[0];
+
+      voiceSelect.innerHTML = availableVoices
+        .map((v, i) => {
+          const sel = v.name === selectedVoice.name ? "selected" : "";
+          const tag = v.lang ? ` (${v.lang})` : "";
+          return `<option value="${i}" ${sel}>${escapeHtml(v.name + tag)}</option>`;
+        })
+        .join("");
+
+      voiceStatus.textContent = ptVoices.length > 0
+        ? "Ritmo firme e sereno (pt-BR)"
+        : "Usando voz padrão do sistema";
+    }
+
+    /**
+     * Limpa símbolos crus e caracteres decorativos para uma leitura natural em português.
+     */
+    function cleanTextForSpeech(text) {
+      return String(text || "")
+        .replace(/∀/g, "para todo ")
+        .replace(/∃!/g, "existe um único ")
+        .replace(/∃/g, "existe ")
+        .replace(/∈/g, " pertence a ")
+        .replace(/∅/g, " conjunto vazio ")
+        .replace(/⇒/g, " implica que ")
+        .replace(/⇔/g, " se, e somente se, ")
+        .replace(/∞/g, " infinito ")
+        .replace(/π/g, " pi ")
+        .replace(/√/g, " raiz quadrada de ")
+        .replace(/∴/g, " portanto ")
+        .replace(/≈/g, " aproximadamente igual a ")
+        .replace(/≠/g, " diferente de ")
+        .replace(/≥/g, " maior ou igual a ")
+        .replace(/≤/g, " menor ou igual a ")
+        .replace(/∩/g, " interseção com ")
+        .replace(/ℝ/g, " reais ")
+        .replace(/ℕ/g, " naturais ")
+        .replace(/ℤ/g, " inteiros ")
+        .replace(/²/g, " ao quadrado ")
+        .replace(/·/g, " vezes ")
+        .replace(/×/g, " vezes ")
+        .replace(/÷/g, " dividido por ")
+        .replace(/−/g, " menos ")
+        .replace(/\|/g, " divide ")
+        .replace(/[“”"']/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function updateSpeakButtonsUI() {
+      const btn = document.getElementById("speakBtn");
+      if (!btn) return;
+      btn.classList.toggle("speaking", state.isSpeaking);
+      btn.textContent = state.isSpeaking ? "⏹️ Parar" : "🔊 Ouvir Artheia";
+    }
+
+    function stopSpeech() {
+      if (speechSupported) {
+        window.speechSynthesis.cancel();
+      }
+      state.isSpeaking = false;
+      updateSpeakButtonsUI();
+    }
+
+    function speakText(rawText) {
+      if (!speechSupported) return;
+      const cleaned = cleanTextForSpeech(rawText);
+      if (!cleaned) return;
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(cleaned);
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+        utterance.lang = selectedVoice.lang || "pt-BR";
+      } else {
+        utterance.lang = "pt-BR";
+      }
+
+      // Ritmo firme e sereno
+      utterance.rate = 0.92;
+      utterance.pitch = 0.95;
+      utterance.volume = 1;
+
+      utterance.onstart = () => {
+        state.isSpeaking = true;
+        updateSpeakButtonsUI();
+      };
+
+      utterance.onend = () => {
+        state.isSpeaking = false;
+        updateSpeakButtonsUI();
+      };
+
+      utterance.onerror = () => {
+        state.isSpeaking = false;
+        updateSpeakButtonsUI();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function buildEntrySpeechText(entry) {
+      if (!entry) return "";
+      return `${entry.titulo}. Tradução: ${entry.traducao}. ${entry.artheia}`;
+    }
+
+    function speakCurrentCard() {
+      if (state.isDefenseView) {
+        speakText(state.lastDefensePhrase);
+      } else if (state.currentEntry && (!state.enigmaMode || state.revealed)) {
+        speakText(buildEntrySpeechText(state.currentEntry));
+      }
+    }
+
+    if (speechSupported) {
+      populateVoices();
+      if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+    } else {
+      populateVoices();
+    }
+
+    /* ==========================================================================
+       UTILITÁRIOS DE BUSCA E NORMALIZAÇÃO
+       ========================================================================== */
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Busca verbetes relevantes ordenados por precisão.
+     * Ignora maiúsculas, minúsculas e acentos.
+     */
+    function searchEntries(rawQuery) {
+      const query = normalizeText(rawQuery);
+      if (!query) return [];
+
+      const scored = [];
+
+      for (const entry of ORACULO_DB) {
+        const exprNorm = normalizeText(entry.expressao);
+        const titleNorm = normalizeText(entry.titulo);
+        const tradNorm = normalizeText(entry.traducao);
+        const keywordsNorm = entry.palavrasChave.map(normalizeText);
+
+        let score = 0;
+
+        if (exprNorm === query || titleNorm === query || keywordsNorm.includes(query)) {
+          score += 100;
+        } else if (exprNorm.includes(query)) {
+          score += 75;
+        } else if (keywordsNorm.some((kw) => kw.startsWith(query))) {
+          score += 60;
+        } else if (titleNorm.includes(query)) {
+          score += 50;
+        } else if (keywordsNorm.some((kw) => kw.includes(query))) {
+          score += 40;
+        } else if (tradNorm.includes(query)) {
+          score += 20;
+        }
+
+        // Também permite busca multi-palavras (ex: "numero par" ou "para todo")
+        if (score === 0 && query.includes(" ")) {
+          const words = query.split(/\s+/).filter((w) => w.length >= 2);
+          if (words.length > 0) {
+            const haystack = `${exprNorm} ${titleNorm} ${tradNorm} ${keywordsNorm.join(" ")}`;
+            const allMatch = words.every((w) => haystack.includes(w));
+            if (allMatch) score += 30;
+          }
+        }
+
+        if (score > 0) {
+          scored.push({ entry, score });
+        }
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored.map((item) => item.entry);
+    }
+
+    function getFilteredEntries() {
+      if (state.activeCategory === "todos") return ORACULO_DB;
+      return ORACULO_DB.filter((item) => item.categoria === state.activeCategory);
+    }
+
+    function getRandomSuggestions(count) {
+      const pool = [...ORACULO_DB];
+      const chosen = [];
+      while (chosen.length < count && pool.length > 0) {
+        const idx = Math.floor(Math.random() * pool.length);
+        chosen.push(pool.splice(idx, 1)[0]);
+      }
+      return chosen;
+    }
+
+    /* ==========================================================================
+       RENDERIZAÇÃO DO CARTÃO PRINCIPAL
+       ========================================================================== */
+    function renderOracleCard() {
+      if (state.isDefenseView) {
+        renderDefenseCard();
+        return;
+      }
+
+      const entry = state.currentEntry;
+      if (!entry) return;
+
+      const idxInDb = ORACULO_DB.findIndex((item) => item.id === entry.id) + 1;
+      const isPhrase = entry.categoria === "pt-mat";
+      const isMathTranslation = entry.categoria === "pt-mat";
+      const shouldHideAnswer = state.enigmaMode && !state.revealed;
+      const speakButtonHtml = (!shouldHideAnswer && speechSupported)
+        ? `<button type="button" id="speakBtn" class="btn btn-speak ${state.isSpeaking ? "speaking" : ""}">${state.isSpeaking ? "⏹️ Parar" : "🔊 Ouvir Artheia"}</button>`
+        : "";
+
+      let bottomSectionHtml = "";
+
+      if (shouldHideAnswer) {
+        bottomSectionHtml = `
+          <div class="enigma-veil">
+            <p class="enigma-prompt">Modo Enigma ativo. Tente decifrar o sentido antes de consultar Artheia.</p>
+            <button type="button" id="revealBtn" class="btn btn-reveal">Revelar Sentido</button>
+          </div>
+        `;
+      } else {
+        bottomSectionHtml = `
+          <div class="layers-wrapper">
+            <div class="layer-box layer-translation">
+              <span class="layer-label">Tradução Direta</span>
+              <p class="translation-text ${isMathTranslation ? "math-highlight" : ""}">${escapeHtml(entry.traducao)}</p>
+              <p class="example-line"><strong>Exemplo:</strong> <span class="example-math">${escapeHtml(entry.exemplo)}</span></p>
+            </div>
+
+            <div class="layer-box layer-artheia">
+              <span class="layer-label">Voz de Artheia</span>
+              <p class="artheia-quote">“${escapeHtml(entry.artheia)}”</p>
+            </div>
+          </div>
+        `;
+      }
+
+      oracleCard.innerHTML = `
+        <div class="card-top">
+          <span class="badge">${escapeHtml(CATEGORY_LABELS[entry.categoria])}</span>
+          <div class="card-top-right">
+            ${speakButtonHtml}
+            <span class="card-index">Verbete ${String(idxInDb).padStart(2, "0")} / ${ORACULO_DB.length}</span>
+          </div>
+        </div>
+
+        <div class="expression-stage">
+          <div class="expression-main ${isPhrase ? "phrase-mode" : ""}">${escapeHtml(entry.expressao)}</div>
+          <div class="expression-title">${escapeHtml(entry.titulo)}</div>
+        </div>
+
+        ${bottomSectionHtml}
+      `;
+
+      const speakBtn = document.getElementById("speakBtn");
+      if (speakBtn) {
+        speakBtn.addEventListener("click", () => {
+          state.hasInteracted = true;
+          if (state.isSpeaking) {
+            stopSpeech();
+          } else {
+            speakCurrentCard();
+          }
+        });
+      }
+
+      const revealBtn = document.getElementById("revealBtn");
+      if (revealBtn) {
+        revealBtn.addEventListener("click", () => {
+          state.hasInteracted = true;
+          state.revealed = true;
+          renderOracleCard();
+          if (state.autoVoice) {
+            speakCurrentCard();
+          }
+        });
+      }
+    }
+
+    function renderDefenseCard() {
+      const phrase = ARTHEIA_DEFENSES[state.defenseIndex % ARTHEIA_DEFENSES.length];
+      state.defenseIndex = (state.defenseIndex + 1) % ARTHEIA_DEFENSES.length;
+      state.lastDefensePhrase = phrase;
+
+      const suggested = getRandomSuggestions(3);
+      const chipsHtml = suggested
+        .map(
+          (item) => `
+          <button type="button" class="entry-chip" data-entry-id="${escapeHtml(item.id)}">
+            <span class="chip-symbol">${escapeHtml(item.categoria === "pt-mat" ? item.traducao : item.expressao)}</span>
+            <span class="chip-label">${escapeHtml(item.titulo)}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      const speakButtonHtml = speechSupported
+        ? `<button type="button" id="speakBtn" class="btn btn-speak ${state.isSpeaking ? "speaking" : ""}">${state.isSpeaking ? "⏹️ Parar" : "🔊 Ouvir Artheia"}</button>`
+        : "";
+
+      oracleCard.innerHTML = `
+        <div class="card-top">
+          <span class="badge">Voz de Artheia</span>
+          <div class="card-top-right">
+            ${speakButtonHtml}
+            <span class="card-index">Fora do Léxico</span>
+          </div>
+        </div>
+
+        <div class="defense-card">
+          <p class="defense-query">Consulta recebida: <span>“${escapeHtml(state.lastUnmatchedQuery)}”</span></p>
+          <p class="defense-message">“${escapeHtml(phrase)}”</p>
+          <div class="defense-suggestions-label">Sugestões para iniciar a tradução</div>
+          <div class="defense-chips">${chipsHtml}</div>
+        </div>
+      `;
+
+      const speakBtn = document.getElementById("speakBtn");
+      if (speakBtn) {
+        speakBtn.addEventListener("click", () => {
+          state.hasInteracted = true;
+          if (state.isSpeaking) {
+            stopSpeech();
+          } else {
+            speakCurrentCard();
+          }
+        });
+      }
+
+      oracleCard.querySelectorAll(".entry-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-entry-id");
+          const found = ORACULO_DB.find((item) => item.id === id);
+          if (found) selectEntry(found);
+        });
+      });
+
+      if (state.autoVoice && state.hasInteracted) {
+        speakText(phrase);
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZAÇÃO DA GRADE DE CONSTELAÇÕES
+       ========================================================================== */
+    function renderChipsGrid() {
+      const list = getFilteredEntries();
+      constellationsCount.textContent = `${list.length} ${list.length === 1 ? "verbete" : "verbetes"}`;
+
+      chipsGrid.innerHTML = list
+        .map((item) => {
+          const isActive = !state.isDefenseView && state.currentEntry && state.currentEntry.id === item.id;
+          const primaryLabel = item.categoria === "pt-mat" ? item.traducao : item.expressao;
+          const secondaryLabel = item.categoria === "pt-mat" ? item.expressao : item.titulo;
+
+          return `
+            <button
+              type="button"
+              class="entry-chip ${isActive ? "active" : ""}"
+              data-entry-id="${escapeHtml(item.id)}"
+            >
+              <span class="chip-symbol">${escapeHtml(primaryLabel)}</span>
+              <span class="chip-label">${escapeHtml(secondaryLabel)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      chipsGrid.querySelectorAll(".entry-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const id = chip.getAttribute("data-entry-id");
+          const entry = ORACULO_DB.find((item) => item.id === id);
+          if (entry) {
+            selectEntry(entry);
+            oracleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+    }
+
+    /* ==========================================================================
+       AUTOCOMPLETAR E CONSULTA
+       ========================================================================== */
+    function closeSuggestions() {
+      suggestionsList.classList.remove("open");
+      suggestionsList.innerHTML = "";
+      state.activeSuggestionIdx = -1;
+      state.currentSuggestions = [];
+    }
+
+    function renderSuggestions(query) {
+      const results = searchEntries(query).slice(0, 7);
+      state.currentSuggestions = results;
+      state.activeSuggestionIdx = -1;
+
+      if (results.length === 0) {
+        closeSuggestions();
+        return;
+      }
+
+      suggestionsList.innerHTML = results
+        .map((item, idx) => {
+          const mainExpr = item.categoria === "pt-mat" ? item.expressao : item.expressao;
+          const subLabel = item.categoria === "pt-mat" ? item.traducao : item.titulo;
+          return `
+            <li class="suggestion-item" role="option" data-index="${idx}">
+              <div class="suggestion-main">
+                <span class="suggestion-expr">${escapeHtml(mainExpr)}</span>
+                <span class="suggestion-title">${escapeHtml(subLabel)}</span>
+              </div>
+              <span class="suggestion-cat">${escapeHtml(CATEGORY_LABELS[item.categoria])}</span>
+            </li>
+          `;
+        })
+        .join("");
+
+      suggestionsList.classList.add("open");
+
+      suggestionsList.querySelectorAll(".suggestion-item").forEach((el) => {
+        el.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const idx = Number(el.getAttribute("data-index"));
+          if (state.currentSuggestions[idx]) {
+            selectEntry(state.currentSuggestions[idx]);
+          }
+        });
+      });
+    }
+
+    function highlightSuggestion(idx) {
+      const items = suggestionsList.querySelectorAll(".suggestion-item");
+      items.forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+      if (items[idx]) {
+        items[idx].scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function selectEntry(entry) {
+      state.hasInteracted = true;
+      stopSpeech();
+      state.currentEntry = entry;
+      state.isDefenseView = false;
+      state.revealed = !state.enigmaMode;
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      closeSuggestions();
+      renderOracleCard();
+      renderChipsGrid();
+
+      if (state.autoVoice && state.revealed) {
+        speakCurrentCard();
+      }
+    }
+
+    function handleConsult() {
+      state.hasInteracted = true;
+      const raw = searchInput.value.trim();
+      if (!raw) {
+        pickRandomEntry();
+        return;
+      }
+
+      const matches = searchEntries(raw);
+      closeSuggestions();
+
+      if (matches.length > 0) {
+        selectEntry(matches[0]);
+      } else {
+        stopSpeech();
+        state.isDefenseView = true;
+        state.lastUnmatchedQuery = raw;
+        renderOracleCard();
+        renderChipsGrid();
+      }
+    }
+
+    function pickRandomEntry() {
+      const pool = getFilteredEntries();
+      if (pool.length === 0) return;
+
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.currentEntry && candidate.id === state.currentEntry.id) {
+        const others = pool.filter((item) => item.id !== state.currentEntry.id);
+        candidate = others[Math.floor(Math.random() * others.length)];
+      }
+
+      selectEntry(candidate);
+    }
+
+    /* ==========================================================================
+       EVENTOS
+       ========================================================================== */
+    searchInput.addEventListener("input", () => {
+      const val = searchInput.value;
+      clearBtn.classList.toggle("visible", val.length > 0);
+      if (val.trim().length > 0) {
+        renderSuggestions(val);
+      } else {
+        closeSuggestions();
+      }
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      const isOpen = suggestionsList.classList.contains("open");
+      const count = state.currentSuggestions.length;
+
+      if (e.key === "ArrowDown" && isOpen && count > 0) {
+        e.preventDefault();
+        state.activeSuggestionIdx = (state.activeSuggestionIdx + 1) % count;
+        highlightSuggestion(state.activeSuggestionIdx);
+      } else if (e.key === "ArrowUp" && isOpen && count > 0) {
+        e.preventDefault();
+        state.activeSuggestionIdx = (state.activeSuggestionIdx - 1 + count) % count;
+        highlightSuggestion(state.activeSuggestionIdx);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (isOpen && state.activeSuggestionIdx >= 0 && state.currentSuggestions[state.activeSuggestionIdx]) {
+          selectEntry(state.currentSuggestions[state.activeSuggestionIdx]);
+        } else {
+          handleConsult();
+        }
+      } else if (e.key === "Escape") {
+        closeSuggestions();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) {
+        closeSuggestions();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      closeSuggestions();
+      searchInput.focus();
+    });
+
+    consultBtn.addEventListener("click", handleConsult);
+    randomBtn.addEventListener("click", pickRandomEntry);
+
+    enigmaToggle.addEventListener("change", () => {
+      state.hasInteracted = true;
+      state.enigmaMode = enigmaToggle.checked;
+      state.revealed = !state.enigmaMode;
+      if (state.enigmaMode) {
+        stopSpeech();
+      }
+      if (!state.isDefenseView) {
+        renderOracleCard();
+      }
+    });
+
+    autoVoiceToggle.addEventListener("change", () => {
+      state.hasInteracted = true;
+      state.autoVoice = autoVoiceToggle.checked;
+      if (!state.autoVoice) {
+        stopSpeech();
+      }
+    });
+
+    voiceSelect.addEventListener("change", () => {
+      state.hasInteracted = true;
+      const idx = Number(voiceSelect.value);
+      if (availableVoices[idx]) {
+        selectedVoice = availableVoices[idx];
+        if (state.isSpeaking) {
+          speakCurrentCard();
+        }
+      }
+    });
+
+    window.addEventListener("beforeunload", stopSpeech);
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeCategory = btn.getAttribute("data-category");
+        renderChipsGrid();
+      });
+    });
+
+    /* ==========================================================================
+       INICIALIZAÇÃO
+       ========================================================================== */
+    renderOracleCard();
+    renderChipsGrid();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O Cerco ao Irracional — Laboratório Cósmico</title>
+  <style>
+    /* ==========================================================================
+       TEMA CÓSMICO DE ALTO CONTRASTE — 100% OFFLINE (CSS PURO)
+       ========================================================================== */
+    :root {
+      --bg-deep: #070b18;
+      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-card: rgba(22, 33, 62, 0.82);
+      --border-subtle: rgba(148, 163, 184, 0.24);
+      --border-accent: rgba(34, 211, 238, 0.5);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.16);
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.18);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.18);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.18);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fundo estrelado */
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 12px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 20px 24px 48px;
+        gap: 18px;
+      }
+    }
+
+    /* ==========================================================================
+       BOTÕES E CONTROLES GLOBAIS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.16);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #2563eb);
+      border-color: rgba(34, 211, 238, 0.65);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(8, 145, 178, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.32);
+      border-color: var(--amber-light);
+    }
+
+    .btn-violet {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #ede9fe;
+    }
+
+    .btn-violet:hover:not(:disabled) {
+      background: rgba(139, 92, 246, 0.34);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO E SELETOR DE ALVOS
+       ========================================================================== */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-panel);
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 20px;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(167, 139, 250, 0.28));
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #22d3ee 60%, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .target-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .target-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10px 12px;
+      min-height: 58px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .target-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .target-btn.active {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(99, 102, 241, 0.2));
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.22);
+    }
+
+    .target-btn.rational.active {
+      border-color: var(--emerald);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(16, 185, 129, 0.14));
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.22);
+    }
+
+    .target-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .target-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-secondary);
+    }
+
+    .target-btn.rational .target-tag {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .target-btn.active:not(.rational) .target-tag {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .target-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       PAINEL RECOLHÍVEL: MISSÕES INVESTIGATIVAS
+       ========================================================================== */
+    .missions-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .missions-drawer.open {
+      display: flex;
+    }
+
+    .mission-card {
+      background: rgba(10, 16, 34, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .mission-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mission-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .mission-q strong {
+      color: var(--cyan);
+    }
+
+    .mission-hint {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--amber-light);
+      background: rgba(245, 158, 11, 0.08);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+
+    .mission-hint.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       NAVEGAÇÃO EM 3 ABAS
+       ========================================================================== */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+    }
+
+    @media (min-width: 700px) {
+      .tabs-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tab-btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(99, 102, 241, 0.25));
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       COMPONENTES INTERNOS DAS ABAS
+       ========================================================================== */
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(34, 211, 238, 0.4); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-light); border-color: rgba(245, 158, 11, 0.4); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 25%, #111c3a 0%, #070b18 100%);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      overflow: hidden;
+    }
+
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-compass { height: 320px; }
+    .stage-hunt { height: 270px; }
+    .stage-chart { height: 340px; }
+
+    @media (min-width: 768px) {
+      .stage-compass { height: 400px; }
+      .stage-hunt { height: 310px; }
+      .stage-chart { height: 410px; }
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 16, 34, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      min-height: 44px;
+    }
+
+    .slider-wrap label {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .caption-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 16, 34, 0.88);
+      border-left: 4px solid var(--cyan);
+      font-size: 0.92rem;
+    }
+
+    .caption-box strong { color: var(--cyan); }
+
+    /* ==========================================================================
+       ABA 2: CAÇA MANUAL
+       ========================================================================== */
+    .hunt-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      background: rgba(10, 16, 34, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 105px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .field input {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: #060a17;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      width: 100%;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+    }
+
+    .slash-divider {
+      font-size: 1.7rem;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+      user-select: none;
+    }
+
+    .error-inline {
+      width: 100%;
+      font-size: 0.84rem;
+      color: var(--rose);
+      display: none;
+    }
+
+    .error-inline.visible {
+      display: block;
+    }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-chip {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.78);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    /* HUD de Zoom sobre o canvas */
+    .zoom-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .zoom-box {
+      pointer-events: auto;
+      background: rgba(7, 11, 24, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .zoom-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .zoom-phase {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--amber-light);
+    }
+
+    .zoom-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+
+    .zoom-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--amber-light));
+    }
+
+    .zoom-controls {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: rgba(7, 11, 24, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .speed-btn {
+      min-height: 30px;
+      padding: 4px 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: rgba(34, 211, 238, 0.22);
+      color: var(--cyan);
+    }
+
+    .exact-alert {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid var(--emerald);
+      color: #d1fae5;
+      font-weight: 700;
+    }
+
+    .exact-alert.visible {
+      display: block;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .d-match { color: var(--emerald); }
+    .d-miss { color: var(--text-secondary); }
+
+    .history-box {
+      margin-top: 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: rgba(10, 16, 34, 0.75);
+      overflow: hidden;
+    }
+
+    .history-head {
+      padding: 9px 13px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      padding: 9px 13px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      align-items: center;
+    }
+
+    .history-row:last-child { border-bottom: none; }
+    .history-row.best { background: rgba(52, 211, 153, 0.1); border-left: 3px solid var(--emerald); }
+
+    .history-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ABA 3: TORRE CONTÍNUA & GRÁFICO DE PINÇA
+       ========================================================================== */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .grid-2col {
+        grid-template-columns: 1fr 1.15fr;
+        align-items: start;
+      }
+    }
+
+    .cf-compact {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(7, 11, 24, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-bottom: 12px;
+    }
+
+    .cf-compact .t-done { color: var(--cyan); font-weight: 700; }
+    .cf-compact .t-curr { color: var(--amber-light); font-weight: 800; }
+
+    .cf-tower-box {
+      background: rgba(7, 11, 24, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      min-height: 170px;
+      max-height: 350px;
+      overflow: auto;
+      font-family: var(--font-mono);
+    }
+
+    .cf-expr {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1rem;
+    }
+
+    .cf-a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .cf-a.latest {
+      color: #070b18;
+      background: var(--amber-light);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+    }
+
+    .cf-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+    }
+
+    .cf-num {
+      padding: 0 8px 3px;
+      border-bottom: 2px solid rgba(148, 163, 184, 0.65);
+      width: 100%;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .cf-den { padding-top: 4px; }
+    .cf-dots { color: var(--violet); font-weight: 700; }
+
+    .finite-seal {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald);
+      color: #d1fae5;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .finite-seal.visible { display: block; }
+
+    .insight-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(167, 139, 250, 0.13);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ede9fe;
+      font-size: 0.88rem;
+    }
+
+    .insight-card strong { color: var(--violet); }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 11, 24, 0.96);
+      border: 1px solid var(--cyan);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+    }
+
+    .chart-tooltip.visible { opacity: 1; }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         1. CABEÇALHO, SELETOR DE ALVOS E PAINEL DE MISSÕES
+         ====================================================================== -->
+    <header class="panel">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" stroke="#a78bfa" stroke-dasharray="3 3" />
+              <circle cx="12" cy="12" r="3" fill="#22d3ee" />
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="22" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <h1>O Cerco ao Irracional</h1>
+            <p>Laboratório investigativo de geometria, aproximação racional e frações contínuas</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-amber" id="btn-toggle-missions" aria-expanded="false">
+          🧭 Missões Investigativas (5)
+        </button>
+      </div>
+
+      <!-- Seletor dos 5 números alvo -->
+      <div class="target-grid" id="target-selector" role="radiogroup" aria-label="Selecionar número alvo"></div>
+
+      <!-- Painel recolhível de Missões Investigativas -->
+      <div class="missions-drawer" id="missions-drawer">
+        <div class="mission-card">
+          <div class="mission-top">
+            <div class="mission-q"><strong>Missão 1:</strong> Selecione 1,4 = 7/5 na Aba 3 e suba a torre. Por que ela para de repente, diferente de √2?</div>
+            <button type="button" class="btn btn-sm btn-violet mission-hint-btn">Ver Pista</button>
+          </div>
+          <div class="mission-hint">Todo número racional tem fração contínua FINITA (em 7/5 ela trava em [1; 2, 2] com erro = 0). Irracionais como √2, √3, φ e π geram torres infinitas.</div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-top">
+            <div class="mission-q"><strong>Missão 2:</strong> No gráfico da Aba 3, por que os pontos sempre pulam de cima para baixo da linha alvo e nunca caem duas vezes do mesmo lado?</div>
+            <button type="button" class="btn btn-sm btn-violet mission-hint-btn">Ver Pista</button>
+          </div>
+          <div class="mission-hint">Cada novo andar aumenta um denominador. Aumentar o denominador diminui a fração; mas como ela está no denominador da camada acima, isso inverte o efeito e cria o "efeito pinça".</div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-top">
+            <div class="mission-q"><strong>Missão 3:</strong> Qual é a melhor fração com denominador menor que 20 para aproximar √2? Teste na Aba 2 e confirme na Aba 3!</div>
+            <button type="button" class="btn btn-sm btn-violet mission-hint-btn">Ver Pista</button>
+          </div>
+          <div class="mission-hint">É <strong>17/12</strong> (≈ 1,41666...), que surge exatamente no 4º andar da torre contínua de √2.</div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-top">
+            <div class="mission-q"><strong>Missão 4:</strong> Em φ (Razão Áurea), qual sequência famosa aparece nos numeradores e denominadores da Aba 3?</div>
+            <button type="button" class="btn btn-sm btn-violet mission-hint-btn">Ver Pista</button>
+          </div>
+          <div class="mission-hint">A sequência de <strong>Fibonacci</strong>: 1/1, 2/1, 3/2, 5/3, 8/5, 13/8, 21/13... Como só tem números "1" na torre, φ é o irracional que converge mais devagar.</div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-top">
+            <div class="mission-q"><strong>Missão 5:</strong> Em π, observe o salto do 4º para o 5º andar (onde surge o número 292). Por que 355/113 é tão precisa?</div>
+            <button type="button" class="btn btn-sm btn-violet mission-hint-btn">Ver Pista</button>
+          </div>
+          <div class="mission-hint">Um termo gigante (292) significa que o resto descartado antes dele é minúsculo (&lt; 1/292). Por isso 355/113 crava 6 casas decimais de π!</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         2. NAVEGAÇÃO EM 3 ABAS
+         ====================================================================== -->
+    <nav class="tabs-bar" role="tablist" aria-label="Abas do laboratório">
+      <button type="button" class="tab-btn active" data-tab="compass" role="tab" aria-selected="true">1. O Compasso</button>
+      <button type="button" class="tab-btn" data-tab="hunt" role="tab" aria-selected="false">2. Caça Manual</button>
+      <button type="button" class="tab-btn" data-tab="tower" role="tab" aria-selected="false">3. Torre Contínua</button>
+    </nav>
+
+    <!-- ======================================================================
+         ABA 1: O COMPASSO (ORIGEM GEOMÉTRICA)
+         ====================================================================== -->
+    <section class="tab-view active" id="view-compass" role="tabpanel">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Origem Geométrica na Reta Numérica</span>
+            <span class="badge badge-cyan" id="compass-target-badge">Alvo: √2</span>
+          </div>
+          <span class="badge badge-violet" id="compass-status-badge">Pronto</span>
+        </div>
+
+        <div class="canvas-stage stage-compass">
+          <canvas id="compass-canvas"></canvas>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="btn btn-primary" id="btn-compass-play">▶ Animar Compasso</button>
+          <button type="button" class="btn" id="btn-compass-reset">↺ Reiniciar</button>
+          <div class="slider-wrap">
+            <label for="compass-slider">Progresso:</label>
+            <input type="range" id="compass-slider" min="0" max="100" step="0.5" value="0" />
+            <span id="compass-pct" style="font-family: var(--font-mono); font-size: 0.86rem; min-width: 38px; text-align: right;">0%</span>
+          </div>
+        </div>
+
+        <div class="caption-box" id="compass-caption"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ABA 2: CAÇA MANUAL (ZOOM CINEMATOGRÁFICO LENTO + MARCAS PERSISTENTES)
+         ====================================================================== -->
+    <section class="tab-view" id="view-hunt" role="tabpanel">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Caça Manual — Sonda de Frações (p / q)</span>
+            <span class="badge badge-cyan" id="hunt-target-badge">Alvo: √2</span>
+          </div>
+          <span class="badge badge-amber" id="hunt-zoom-badge">Zoom: 1×</span>
+        </div>
+
+        <form class="hunt-form" id="hunt-form" novalidate>
+          <div class="field">
+            <label for="input-p">Numerador (p)</label>
+            <input type="number" id="input-p" min="1" max="10000000" step="1" value="14" inputmode="numeric" />
+          </div>
+          <div class="slash-divider">/</div>
+          <div class="field">
+            <label for="input-q">Denominador (q)</label>
+            <input type="number" id="input-q" min="1" max="10000000" step="1" value="10" inputmode="numeric" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="min-width: 170px;">🚀 Disparar Sonda</button>
+          <div class="error-inline" id="hunt-error-msg"></div>
+        </form>
+
+        <div class="presets-bar" id="hunt-presets"></div>
+
+        <div class="canvas-stage stage-hunt">
+          <div class="zoom-hud">
+            <div class="zoom-box">
+              <div class="zoom-box-top">
+                <span id="hud-zoom-val">Zoom: 1×</span>
+                <span class="zoom-phase" id="hud-zoom-phase">Macro</span>
+              </div>
+              <div class="zoom-track">
+                <div class="zoom-fill" id="hud-zoom-bar"></div>
+              </div>
+            </div>
+
+            <div class="zoom-controls">
+              <div class="speed-group" role="group" aria-label="Velocidade do zoom">
+                <button type="button" class="speed-btn active" data-ms="4000">Normal 4s</button>
+                <button type="button" class="speed-btn" data-ms="7000">Super Lento 7s</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-amber" id="btn-replay-zoom" disabled>↺ Repetir Zoom</button>
+              <button type="button" class="btn btn-sm" id="btn-clear-marks">🗑 Limpar Marcas</button>
+            </div>
+          </div>
+          <canvas id="hunt-canvas"></canvas>
+        </div>
+
+        <div class="exact-alert" id="hunt-exact-alert">
+          ★ ALVO CRAVADO! Erro = 0 — Esta fração coincide exatamente com o número racional na reta!
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Alvo Exato</div>
+            <div class="metric-val" id="hunt-target-dec">1,41421356237...</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Sonda Atual (Dígitos em Verde)</div>
+            <div class="metric-val" id="hunt-probe-dec">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Erro Absoluto &amp; Relativo</div>
+            <div class="metric-val" id="hunt-err-val">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Melhor Recorde</div>
+            <div class="metric-val" id="hunt-record-val" style="color: var(--emerald);">—</div>
+          </div>
+        </div>
+
+        <div class="history-box">
+          <div class="history-head">
+            <span>Histórico de Disparos na Rodada</span>
+            <span style="font-size: 0.76rem; color: var(--text-secondary);">Ciano: atual • Âmbar: anterior • Violeta: antigas</span>
+          </div>
+          <div class="history-list" id="hunt-history-list">
+            <div class="history-empty">Nenhum disparo ainda. Digite uma fração p/q ou clique num atalho acima!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ABA 3: TORRE CONTÍNUA & GRÁFICO DE PINÇA
+         ====================================================================== -->
+    <section class="tab-view" id="view-tower" role="tabpanel">
+      <div class="grid-2col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>Torre de Fração Contínua</span>
+              <span class="badge badge-cyan" id="tower-step-badge">Andar 4 de 10</span>
+            </div>
+            <span class="badge badge-violet" id="tower-target-badge">√2</span>
+          </div>
+
+          <div class="controls-row" style="margin-top: 0; margin-bottom: 12px;">
+            <button type="button" class="btn btn-primary" id="btn-tower-up">+1 Andar</button>
+            <button type="button" class="btn" id="btn-tower-down">-1 Andar</button>
+            <button type="button" class="btn" id="btn-tower-reset">↺ Reiniciar Torre</button>
+          </div>
+
+          <div class="cf-compact" id="cf-compact"></div>
+          <div class="cf-tower-box" id="cf-tower"></div>
+
+          <div class="finite-seal" id="tower-finite-seal">
+            ★ TORRE FINITA — RACIONAL EXATO! (Erro = 0)
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Convergente (p / q)</div>
+              <div class="metric-val" id="tower-frac" style="color: var(--cyan);">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Valor Decimal</div>
+              <div class="metric-val" id="tower-dec">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Erro Absoluto</div>
+              <div class="metric-val" id="tower-err">—</div>
+            </div>
+          </div>
+
+          <div class="insight-card" id="tower-insight"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>Gráfico de Oscilação ("Efeito Pinça")</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-violet" id="btn-chart-mode">Modo: Escala Real</button>
+          </div>
+
+          <div class="canvas-stage stage-chart">
+            <canvas id="pincer-canvas"></canvas>
+            <div class="chart-tooltip" id="chart-tooltip"></div>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="dot" style="background: var(--amber-light);"></span> Acima do alvo</span>
+            <span class="legend-item"><span class="dot" style="background: var(--cyan);"></span> Abaixo do alvo</span>
+            <span class="legend-item"><span class="dot" style="background: var(--emerald);"></span> Exato (Erro = 0)</span>
+            <span class="legend-item"><span class="dot" style="background: var(--violet); border-radius: 2px; width: 14px; height: 3px;"></span> Linha Alvo</span>
+          </div>
+
+          <div class="caption-box" style="border-left-color: var(--violet);">
+            Passe o mouse ou toque em qualquer ponto para ver a fração <strong>p/q</strong> e o erro exato daquele andar. Use <strong>Zoom no Erro (Log)</strong> para enxergar a queda exponencial do erro.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      O Cerco ao Irracional • 100% Offline • Matemática Experimental
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. DADOS DOS 5 ALVOS MATEMÁTICOS
+         ====================================================================== */
+      const TARGETS = {
+        sqrt2: {
+          id: 'sqrt2',
+          symbol: '√2',
+          tag: 'Irracional',
+          isRational: false,
+          value: Math.SQRT2,
+          exactStr: '1.4142135623730950488',
+          terms: [1, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+          exactFrac: null,
+          presets: [
+            { p: 14, q: 10 },
+            { p: 141, q: 100 },
+            { p: 7, q: 5 },
+            { p: 17, q: 12 },
+            { p: 99, q: 70 }
+          ],
+          steps: [
+            'Desenhamos um quadrado unitário 1×1 apoiado na reta numérica de 0 até 1.',
+            'Traçamos a diagonal: pelo Teorema de Pitágoras, ela mede exatamente √(1² + 1²) = √2.',
+            'Com a ponta seca do compasso em 0, tombamos a diagonal até tocar a reta numérica.',
+            'Ponto cravado! √2 ≈ 1,41421356... existe geometricamente com precisão absoluta.'
+          ]
+        },
+        rat75: {
+          id: 'rat75',
+          symbol: '1,4 = 7/5',
+          tag: 'Racional',
+          isRational: true,
+          value: 1.4,
+          exactStr: '1.4000000000000000000',
+          terms: [1, 2, 2],
+          exactFrac: { p: 7n, q: 5n },
+          presets: [
+            { p: 3, q: 2 },
+            { p: 13, q: 10 },
+            { p: 7, q: 5 },
+            { p: 14, q: 10 }
+          ],
+          steps: [
+            'Marcamos o segmento de 0 até 2 sobre a reta numérica.',
+            'Dividimos cada unidade em 5 partes exatas (quintos: 1/5, 2/5, 3/5...).',
+            'Contamos exatamente 7 quintos a partir do zero (5/5 = 1, mais 2/5).',
+            'Ponto exato! 7/5 = 1,4 é racional e pode ser atingido com erro igual a zero.'
+          ]
+        },
+        sqrt3: {
+          id: 'sqrt3',
+          symbol: '√3',
+          tag: 'Irracional',
+          isRational: false,
+          value: Math.sqrt(3),
+          exactStr: '1.7320508075688772935',
+          terms: [1, 1, 2, 1, 2, 1, 2, 1, 2, 1],
+          exactFrac: null,
+          presets: [
+            { p: 7, q: 4 },
+            { p: 17, q: 10 },
+            { p: 19, q: 11 },
+            { p: 26, q: 15 }
+          ],
+          steps: [
+            'Na Espiral de Teodoro, começamos com o triângulo 1×1 que gera a hipotenusa √2.',
+            'Erguemos um cateto perpendicular de tamanho 1 na ponta de √2, formando a hipotenusa √3.',
+            'Com a ponta seca do compasso na origem (0), tombamos √3 sobre a reta numérica.',
+            'Ponto cravado! √3 ≈ 1,7320508... está marcado com exatidão na reta.'
+          ]
+        },
+        phi: {
+          id: 'phi',
+          symbol: 'φ',
+          tag: 'Irracional',
+          isRational: false,
+          value: (1 + Math.sqrt(5)) / 2,
+          exactStr: '1.6180339887498948482',
+          terms: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          exactFrac: null,
+          presets: [
+            { p: 3, q: 2 },
+            { p: 8, q: 5 },
+            { p: 13, q: 8 },
+            { p: 21, q: 13 }
+          ],
+          steps: [
+            'Desenhamos o quadrado unitário 1×1 e marcamos o ponto médio da base em 0,5.',
+            'Traçamos o segmento de (0,5; 0) até o vértice (1; 1), que mede √(0,5² + 1²) = √5/2.',
+            'Com a ponta seca em 0,5, giramos esse raio com o compasso até tocar a reta.',
+            'Ponto cravado em 0,5 + √5/2 = φ ≈ 1,61803398..., a Razão Áurea!'
+          ]
+        },
+        pi: {
+          id: 'pi',
+          symbol: 'π',
+          tag: 'Irracional',
+          isRational: false,
+          value: Math.PI,
+          exactStr: '3.1415926535897932385',
+          terms: [3, 7, 15, 1, 292, 1, 1, 1, 2, 1],
+          exactFrac: null,
+          presets: [
+            { p: 22, q: 7 },
+            { p: 314, q: 100 },
+            { p: 333, q: 106 },
+            { p: 355, q: 113 }
+          ],
+          steps: [
+            'Apoiamos uma circunferência de diâmetro igual a 1 sobre o ponto 0 da reta.',
+            'Rolamos a circunferência sem deslizar, desenrolando seu perímetro na reta.',
+            'A roda gira até completar 360° (uma volta inteira).',
+            'Volta completa! Como C = π × diâmetro e d = 1, a marca toca exatamente em π ≈ 3,14159...'
+          ]
+        }
+      };
+
+      /* ======================================================================
+         2. ESTADO GLOBAL
+         ====================================================================== */
+      const state = {
+        targetId: 'sqrt2',
+        activeTab: 'compass',
+
+        // Aba 1: Compasso
+        compassProgress: 0,
+        compassPlaying: false,
+        compassLastTs: 0,
+
+        // Aba 2: Caça Manual
+        huntHistory: { sqrt2: [], rat75: [], sqrt3: [], phi: [], pi: [] },
+        huntCounter: { sqrt2: 0, rat75: 0, sqrt3: 0, phi: 0, pi: 0 },
+        currentProbe: null,
+        zoomDurationMs: 4000,
+        zoomAnim: {
+          active: false,
+          rafId: null,
+          startTime: 0,
+          pauseMs: 500,
+          startWidth: 4,
+          endWidth: 4,
+          startCenter: Math.SQRT2,
+          endCenter: Math.SQRT2,
+          currentWidth: 4,
+          currentCenter: Math.SQRT2,
+          progress: 0,
+          phase: 'idle'
+        },
+
+        // Aba 3: Torre & Gráfico
+        towerDepth: 4,
+        chartLogMode: false,
+        chartPoints: [],
+        hoveredIdx: -1
+      };
+
+      /* ======================================================================
+         3. UTILITÁRIOS MATEMÁTICOS E CANVAS
+         ====================================================================== */
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function fmtPt(num, dec) {
+        if (!Number.isFinite(num)) return '—';
+        return num.toFixed(dec).replace('.', ',');
+      }
+
+      function fmtErr(err) {
+        if (err === 0) return '0 (Exato!)';
+        if (err >= 0.0001) return err.toFixed(7).replace('.', ',');
+        return err.toExponential(3).replace('.', ',');
+      }
+
+      function fmtZoom(factor) {
+        if (factor < 10) return factor.toFixed(1).replace('.', ',') + '×';
+        if (factor < 1000000) return Math.round(factor).toLocaleString('pt-BR') + '×';
+        return factor.toExponential(1).replace('.', ',') + '×';
+      }
+
+      function computeConvergents(terms) {
+        const list = [];
+        let p2 = 0n, p1 = 1n;
+        let q2 = 1n, q1 = 0n;
+        for (let i = 0; i < terms.length; i++) {
+          const a = BigInt(terms[i]);
+          const p = a * p1 + p2;
+          const q = a * q1 + q2;
+          list.push({ n: i + 1, a: terms[i], p: p, q: q, val: Number(p) / Number(q) });
+          p2 = p1; p1 = p;
+          q2 = q1; q1 = q;
+        }
+        return list;
+      }
+
+      function highlightDigits(approxVal, target, maxDec) {
+        const targetStr = target.exactStr;
+        const approxStr = approxVal.toFixed(maxDec);
+
+        if (Math.abs(approxVal - target.value) === 0) {
+          const disp = target.isRational ? fmtPt(approxVal, 4) : approxStr.replace('.', ',');
+          return '<span class="d-match">' + disp + '</span>';
+        }
+
+        let match = 0;
+        const len = Math.min(approxStr.length, targetStr.length);
+        for (let i = 0; i < len; i++) {
+          if (approxStr[i] === targetStr[i]) match++;
+          else break;
+        }
+        const ok = approxStr.slice(0, match).replace('.', ',');
+        const rest = approxStr.slice(match).replace('.', ',');
+        return '<span class="d-match">' + ok + '</span><span class="d-miss">' + rest + '</span>';
+      }
+
+      function setupCanvas(canvas) {
+        const parent = canvas.parentElement;
+        if (!parent || parent.offsetWidth === 0) return null;
+        const rect = parent.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(180, Math.floor(rect.height));
+
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, width: w, height: h };
+      }
+
+      /* ======================================================================
+         4. FUNDO ESTRELADO
+         ====================================================================== */
+      function initStarfield() {
+        const canvas = document.getElementById('starfield-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let w = 0, h = 0;
+
+        function resize() {
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = w;
+          canvas.height = h;
+          const count = Math.min(120, Math.floor((w * h) / 12000));
+          stars = [];
+          for (let i = 0; i < count; i++) {
+            stars.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: Math.random() * 1.3 + 0.4,
+              a: Math.random() * 0.55 + 0.2,
+              s: Math.random() * 0.005 + 0.002,
+              p: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function loop(ts) {
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < stars.length; i++) {
+            const st = stars[i];
+            const tw = 0.55 + 0.45 * Math.sin(ts * st.s + st.p);
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(226, 232, 240, ' + (st.a * tw).toFixed(3) + ')';
+            ctx.fill();
+          }
+          requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        requestAnimationFrame(loop);
+      }
+
+      /* ======================================================================
+         5. SELETOR DE ALVOS, MISSÕES E ABAS
+         ====================================================================== */
+      function renderTargetSelector() {
+        const container = document.getElementById('target-selector');
+        container.innerHTML = '';
+        Object.keys(TARGETS).forEach(function (key) {
+          const t = TARGETS[key];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'target-btn' + (t.isRational ? ' rational' : '') + (state.targetId === t.id ? ' active' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', state.targetId === t.id ? 'true' : 'false');
+
+          const preview = t.isRational ? '1,4 (Exato)' : fmtPt(t.value, 5) + '...';
+          btn.innerHTML =
+            '<div class="target-head"><span>' + t.symbol + '</span><span class="target-tag">' + t.tag + '</span></div>' +
+            '<div class="target-val">' + preview + '</div>';
+
+          btn.addEventListener('click', function () {
+            selectTarget(t.id);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function selectTarget(id) {
+        state.targetId = id;
+        const t = TARGETS[id];
+        renderTargetSelector();
+
+        // Reseta Aba 1
+        state.compassPlaying = false;
+        state.compassProgress = 0;
+        document.getElementById('compass-slider').value = 0;
+        document.getElementById('compass-pct').textContent = '0%';
+        document.getElementById('btn-compass-play').textContent = '▶ Animar Compasso';
+        document.getElementById('compass-target-badge').textContent = 'Alvo: ' + t.symbol;
+
+        // Atualiza Aba 2
+        stopZoomAnimation();
+        document.getElementById('hunt-target-badge').textContent = 'Alvo: ' + t.symbol;
+        document.getElementById('hunt-target-dec').textContent = t.isRational ? '1,4 (Exato)' : fmtPt(t.value, 11) + '...';
+        document.getElementById('input-p').value = t.presets[0].p;
+        document.getElementById('input-q').value = t.presets[0].q;
+        document.getElementById('hunt-error-msg').classList.remove('visible');
+
+        const hist = state.huntHistory[id];
+        state.currentProbe = hist.length > 0 ? hist[0] : null;
+        resetHuntCamera();
+        renderHuntPresets();
+        updateHuntUI();
+
+        // Atualiza Aba 3
+        const maxD = t.terms.length;
+        state.towerDepth = t.isRational ? Math.min(2, maxD) : Math.min(4, maxD);
+        document.getElementById('tower-target-badge').textContent = t.symbol;
+        updateTowerAndChart();
+
+        redrawActiveTab();
+      }
+
+      function redrawActiveTab() {
+        requestAnimationFrame(function () {
+          if (state.activeTab === 'compass') drawCompass();
+          if (state.activeTab === 'hunt') drawHunt();
+          if (state.activeTab === 'tower') drawPincerChart();
+        });
+      }
+
+      function setupMissionsAndTabs() {
+        // Botão recolhível das Missões
+        const btnMissions = document.getElementById('btn-toggle-missions');
+        const drawer = document.getElementById('missions-drawer');
+        btnMissions.addEventListener('click', function () {
+          const isOpen = drawer.classList.toggle('open');
+          btnMissions.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        // Botões individuais de pista nas Missões
+        const hintBtns = document.querySelectorAll('.mission-hint-btn');
+        hintBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const card = btn.closest('.mission-card');
+            const hint = card.querySelector('.mission-hint');
+            const open = hint.classList.toggle('open');
+            btn.textContent = open ? 'Ocultar Pista' : 'Ver Pista';
+          });
+        });
+
+        // Abas
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const views = document.querySelectorAll('.tab-view');
+        tabBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const tab = btn.dataset.tab;
+            state.activeTab = tab;
+            tabBtns.forEach(function (b) {
+              const active = b.dataset.tab === tab;
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            views.forEach(function (v) {
+              v.classList.toggle('active', v.id === 'view-' + tab);
+            });
+            redrawActiveTab();
+          });
+        });
+      }
+
+      /* ======================================================================
+         6. ABA 1: O COMPASSO (ORIGEM GEOMÉTRICA)
+         ====================================================================== */
+      function drawBeacon(ctx, x, y, label, color) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(x, y, 2, x, y, 20);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '800 13px ui-monospace, monospace';
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(label, x, y - 13);
+        ctx.restore();
+      }
+
+      function drawCompassLegs(ctx, cx, cy, px, py) {
+        const mx = (cx + px) / 2;
+        const dist = Math.hypot(px - cx, py - cy);
+        const vx = mx;
+        const vy = Math.min(cy, py) - Math.max(50, dist * 0.5);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(vx, vy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(vx, vy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCompass() {
+        const canvas = document.getElementById('compass-canvas');
+        const info = setupCanvas(canvas);
+        if (!info) return;
+
+        const ctx = info.ctx;
+        const width = info.width;
+        const height = info.height;
+        const t = TARGETS[state.targetId];
+        const prog = state.compassProgress;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const maxX = t.id === 'pi' ? 3.6 : 2.3;
+        const minX = -0.35;
+        const padX = Math.max(24, width * 0.06);
+        const scale = Math.min((width - padX * 2) / (maxX - minX), height * 0.5);
+        const originX = padX - minX * scale;
+        const axisY = Math.min(height * 0.76, height - 50);
+
+        const toX = function (x) { return originX + x * scale; };
+        const toY = function (y) { return axisY - y * scale; };
+
+        // Grade sutil
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= maxX; gx += 0.5) {
+          ctx.beginPath();
+          ctx.moveTo(toX(gx), 16);
+          ctx.lineTo(toX(gx), height - 16);
+          ctx.stroke();
+        }
+
+        // Reta numérica
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX * 0.5, axisY);
+        ctx.lineTo(width - padX * 0.5, axisY);
+        ctx.stroke();
+
+        // Marcas inteiras
+        ctx.font = '700 13px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let ix = 0; ix <= Math.floor(maxX); ix++) {
+          const px = toX(ix);
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, axisY - 7);
+          ctx.lineTo(px, axisY + 7);
+          ctx.stroke();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(String(ix), px, axisY + 12);
+        }
+
+        // Construção específica por alvo
+        if (t.id === 'sqrt2') {
+          const p1 = easeInOutCubic(clamp01(prog / 0.3));
+          const p2 = easeInOutCubic(clamp01((prog - 0.3) / 0.25));
+          const p3 = easeInOutCubic(clamp01((prog - 0.55) / 0.42));
+
+          if (p1 > 0) {
+            ctx.fillStyle = 'rgba(34, 211, 238, ' + (0.12 * p1) + ')';
+            ctx.strokeStyle = 'rgba(34, 211, 238, ' + (0.8 * p1) + ')';
+            ctx.lineWidth = 2;
+            ctx.fillRect(toX(0), toY(1), scale * p1, scale);
+            ctx.strokeRect(toX(0), toY(1), scale * p1, scale);
+          }
+          if (p2 > 0) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(p2), toY(p2));
+            ctx.stroke();
+          }
+          if (p3 > 0) {
+            const rad = Math.SQRT2 * scale;
+            const startA = -Math.PI / 4;
+            const curA = startA + (Math.PI / 4) * p3;
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.arc(toX(0), toY(0), rad, startA, curA, false);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (p3 < 0.99) {
+              drawCompassLegs(ctx, toX(0), toY(0), toX(0) + rad * Math.cos(curA), toY(0) + rad * Math.sin(curA));
+            }
+          }
+          if (prog >= 0.97) drawBeacon(ctx, toX(Math.SQRT2), toY(0), '√2 ≈ 1,4142', '#34d399');
+
+        } else if (t.id === 'rat75') {
+          const p1 = easeInOutCubic(clamp01(prog / 0.3));
+          const p2 = easeInOutCubic(clamp01((prog - 0.3) / 0.35));
+          const p3 = easeInOutCubic(clamp01((prog - 0.65) / 0.32));
+
+          if (p1 > 0) {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(2 * p1), toY(0));
+            ctx.stroke();
+          }
+          if (p2 > 0) {
+            for (let i = 1; i <= 9; i++) {
+              if (i === 5) continue;
+              const x = toX(i / 5);
+              ctx.strokeStyle = 'rgba(167, 139, 250, ' + p2 + ')';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(x, toY(0) - 11 * p2);
+              ctx.lineTo(x, toY(0) + 11 * p2);
+              ctx.stroke();
+            }
+          }
+          if (p3 > 0) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.4;
+            const hops = p3 * 7;
+            for (let h = 0; h < 7; h++) {
+              const loc = clamp01(hops - h);
+              if (loc > 0) {
+                const x1 = toX(h * 0.2);
+                const x2 = toX((h + 1) * 0.2);
+                ctx.beginPath();
+                ctx.arc((x1 + x2) / 2, toY(0), (x2 - x1) / 2, Math.PI, Math.PI + Math.PI * loc, false);
+                ctx.stroke();
+              }
+            }
+          }
+          if (prog >= 0.97) drawBeacon(ctx, toX(1.4), toY(0), '7/5 = 1,4 (Exato!)', '#34d399');
+
+        } else if (t.id === 'sqrt3') {
+          const p1 = easeInOutCubic(clamp01(prog / 0.28));
+          const p2 = easeInOutCubic(clamp01((prog - 0.28) / 0.28));
+          const p3 = easeInOutCubic(clamp01((prog - 0.56) / 0.41));
+
+          // Triângulo 1x1 -> √2
+          if (p1 > 0) {
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(Math.SQRT2 * p1), toY(0));
+            ctx.stroke();
+          }
+          // Cateto 1 sobre √2 -> hipotenusa √3
+          if (p2 > 0) {
+            ctx.fillStyle = 'rgba(167, 139, 250, ' + (0.14 * p2) + ')';
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(Math.SQRT2), toY(0));
+            ctx.lineTo(toX(Math.SQRT2), toY(p2));
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(toX(Math.SQRT2), toY(0));
+            ctx.lineTo(toX(Math.SQRT2), toY(p2));
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(Math.SQRT2 * p2), toY(p2));
+            ctx.stroke();
+          }
+          if (p3 > 0) {
+            const rad = Math.sqrt(3) * scale;
+            const startA = -Math.atan2(1, Math.SQRT2);
+            const curA = startA + (-startA) * p3;
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.arc(toX(0), toY(0), rad, startA, curA, false);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (p3 < 0.99) {
+              drawCompassLegs(ctx, toX(0), toY(0), toX(0) + rad * Math.cos(curA), toY(0) + rad * Math.sin(curA));
+            }
+          }
+          if (prog >= 0.97) drawBeacon(ctx, toX(Math.sqrt(3)), toY(0), '√3 ≈ 1,7320', '#34d399');
+
+        } else if (t.id === 'phi') {
+          const p1 = easeInOutCubic(clamp01(prog / 0.28));
+          const p2 = easeInOutCubic(clamp01((prog - 0.28) / 0.27));
+          const p3 = easeInOutCubic(clamp01((prog - 0.55) / 0.42));
+
+          if (p1 > 0) {
+            ctx.fillStyle = 'rgba(34, 211, 238, ' + (0.1 * p1) + ')';
+            ctx.strokeStyle = 'rgba(34, 211, 238, ' + (0.75 * p1) + ')';
+            ctx.lineWidth = 2;
+            ctx.fillRect(toX(0), toY(1), scale * p1, scale);
+            ctx.strokeRect(toX(0), toY(1), scale * p1, scale);
+
+            ctx.fillStyle = '#a78bfa';
+            ctx.beginPath();
+            ctx.arc(toX(0.5), toY(0), 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (p2 > 0) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(toX(0.5), toY(0));
+            ctx.lineTo(toX(0.5 + 0.5 * p2), toY(p2));
+            ctx.stroke();
+          }
+          if (p3 > 0) {
+            const rad = (Math.sqrt(5) / 2) * scale;
+            const startA = -Math.atan2(1, 0.5);
+            const curA = startA + (-startA) * p3;
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.arc(toX(0.5), toY(0), rad, startA, curA, false);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (p3 < 0.99) {
+              drawCompassLegs(ctx, toX(0.5), toY(0), toX(0.5) + rad * Math.cos(curA), toY(0) + rad * Math.sin(curA));
+            }
+          }
+          if (prog >= 0.97) drawBeacon(ctx, toX(t.value), toY(0), 'φ ≈ 1,6180', '#34d399');
+
+        } else if (t.id === 'pi') {
+          const pRoll = easeInOutCubic(clamp01((prog - 0.08) / 0.89));
+          const dist = Math.PI * pRoll;
+          const r = 0.5 * scale;
+          const cx = toX(dist);
+          const cy = toY(0.5);
+
+          if (pRoll > 0) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(cx, toY(0));
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = '#22d3ee';
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const ang = Math.PI / 2 + pRoll * Math.PI * 2;
+          const dx = cx + r * Math.cos(ang);
+          const dy = cy + r * Math.sin(ang);
+          ctx.strokeStyle = '#a78bfa';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(dx, dy);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (prog >= 0.97) drawBeacon(ctx, toX(Math.PI), toY(0), 'π ≈ 3,1416', '#34d399');
+        }
+
+        // Atualiza legenda e selo
+        const stepIdx = prog < 0.25 ? 0 : prog < 0.55 ? 1 : prog < 0.96 ? 2 : 3;
+        document.getElementById('compass-caption').innerHTML =
+          '<strong>Etapa ' + (stepIdx + 1) + '/4:</strong> ' + t.steps[stepIdx];
+
+        const badge = document.getElementById('compass-status-badge');
+        if (prog >= 0.99) {
+          badge.textContent = 'Cravado na Reta';
+          badge.className = 'badge badge-emerald';
+        } else if (state.compassPlaying) {
+          badge.textContent = 'Animando...';
+          badge.className = 'badge badge-amber';
+        } else {
+          badge.textContent = prog > 0 ? 'Pausado' : 'Pronto';
+          badge.className = 'badge badge-violet';
+        }
+      }
+
+      function animateCompass(ts) {
+        if (!state.compassPlaying) return;
+        if (!state.compassLastTs) state.compassLastTs = ts;
+        const dt = (ts - state.compassLastTs) / 1000;
+        state.compassLastTs = ts;
+
+        state.compassProgress = Math.min(1, state.compassProgress + dt / 4);
+        const pct = Math.round(state.compassProgress * 100);
+        document.getElementById('compass-slider').value = pct;
+        document.getElementById('compass-pct').textContent = pct + '%';
+        drawCompass();
+
+        if (state.compassProgress >= 1) {
+          state.compassPlaying = false;
+          document.getElementById('btn-compass-play').textContent = '▶ Repetir Compasso';
+        } else {
+          requestAnimationFrame(animateCompass);
+        }
+      }
+
+      function setupCompassControls() {
+        const btnPlay = document.getElementById('btn-compass-play');
+        const btnReset = document.getElementById('btn-compass-reset');
+        const slider = document.getElementById('compass-slider');
+
+        btnPlay.addEventListener('click', function () {
+          if (state.compassPlaying) {
+            state.compassPlaying = false;
+            btnPlay.textContent = '▶ Continuar';
+          } else {
+            if (state.compassProgress >= 0.99) state.compassProgress = 0;
+            state.compassPlaying = true;
+            state.compassLastTs = 0;
+            btnPlay.textContent = '⏸ Pausar';
+            requestAnimationFrame(animateCompass);
+          }
+        });
+
+        btnReset.addEventListener('click', function () {
+          state.compassPlaying = false;
+          state.compassProgress = 0;
+          slider.value = 0;
+          document.getElementById('compass-pct').textContent = '0%';
+          btnPlay.textContent = '▶ Animar Compasso';
+          drawCompass();
+        });
+
+        slider.addEventListener('input', function () {
+          state.compassPlaying = false;
+          state.compassProgress = Number(slider.value) / 100;
+          document.getElementById('compass-pct').textContent = Math.round(slider.value) + '%';
+          btnPlay.textContent = state.compassProgress >= 0.99 ? '▶ Repetir Compasso' : '▶ Continuar';
+          drawCompass();
+        });
+      }
+
+      /* ======================================================================
+         7. ABA 2: CAÇA MANUAL (ZOOM CINEMATOGRÁFICO + MARCAS PERSISTENTES)
+         ====================================================================== */
+      function stopZoomAnimation() {
+        if (state.zoomAnim.rafId !== null) {
+          cancelAnimationFrame(state.zoomAnim.rafId);
+          state.zoomAnim.rafId = null;
+        }
+        state.zoomAnim.active = false;
+      }
+
+      function updateZoomHUD(factor, progress01, phaseText) {
+        const txt = 'Zoom: ' + fmtZoom(Math.max(1, factor));
+        document.getElementById('hud-zoom-val').textContent = txt;
+        document.getElementById('hud-zoom-phase').textContent = phaseText;
+        document.getElementById('hud-zoom-bar').style.width = Math.round(clamp01(progress01) * 100) + '%';
+        document.getElementById('hunt-zoom-badge').textContent = txt;
+      }
+
+      function resetHuntCamera() {
+        const t = TARGETS[state.targetId];
+        const z = state.zoomAnim;
+        z.startWidth = 4;
+        z.endWidth = 4;
+        z.startCenter = t.value;
+        z.endCenter = t.value;
+        z.currentWidth = 4;
+        z.currentCenter = t.value;
+        z.progress = 0;
+        z.phase = 'idle';
+        updateZoomHUD(1, 0, 'Macro');
+        document.getElementById('btn-replay-zoom').disabled = !state.currentProbe;
+      }
+
+      function startZoomAnimation() {
+        const probe = state.currentProbe;
+        if (!probe) return;
+        const t = TARGETS[state.targetId];
+        const hist = state.huntHistory[state.targetId];
+        const prev = hist.length > 1 ? hist[1] : null;
+        stopZoomAnimation();
+
+        const z = state.zoomAnim;
+        const dCurr = Math.abs(probe.val - t.value);
+        const dPrev = prev ? Math.abs(prev.val - t.value) : 0;
+        const maxDist = Math.max(dCurr, Math.min(dPrev, 2.5));
+
+        z.startWidth = Math.max(4, maxDist * 2.6);
+        z.startCenter = t.value;
+
+        if (probe.isExact) {
+          z.endWidth = 0.08;
+          z.endCenter = t.value;
+        } else {
+          z.endWidth = Math.max(dCurr * 2.6, 1e-11);
+          z.endCenter = (probe.val + t.value) / 2;
+        }
+
+        z.currentWidth = z.startWidth;
+        z.currentCenter = z.startCenter;
+        z.progress = 0;
+        z.phase = 'pause';
+        z.active = true;
+        z.startTime = performance.now();
+
+        document.getElementById('btn-replay-zoom').disabled = false;
+        updateZoomHUD(1, 0, 'Visão Macro...');
+        drawHunt();
+
+        function tick(now) {
+          if (!z.active) return;
+          const elapsed = now - z.startTime;
+
+          if (elapsed < z.pauseMs) {
+            z.phase = 'pause';
+            z.progress = 0;
+            z.currentWidth = z.startWidth;
+            z.currentCenter = z.startCenter;
+            updateZoomHUD(1, 0, 'Visão Macro...');
+          } else {
+            const rawT = clamp01((elapsed - z.pauseMs) / state.zoomDurationMs);
+            const eased = easeInOutCubic(rawT);
+            z.currentWidth = z.startWidth * Math.pow(z.endWidth / z.startWidth, eased);
+            z.currentCenter = z.startCenter + (z.endCenter - z.startCenter) * eased;
+            z.progress = rawT;
+
+            const factor = z.startWidth / z.currentWidth;
+            if (rawT < 1) {
+              z.phase = 'zooming';
+              updateZoomHUD(factor, rawT, 'Mergulhando...');
+            } else {
+              z.phase = 'done';
+              z.active = false;
+              z.rafId = null;
+              updateZoomHUD(factor, 1, probe.isExact ? 'Alvo Cravado!' : 'Fresta Revelada');
+            }
+          }
+
+          drawHunt();
+          if (z.active) z.rafId = requestAnimationFrame(tick);
+        }
+
+        z.rafId = requestAnimationFrame(tick);
+      }
+
+      function renderHuntPresets() {
+        const t = TARGETS[state.targetId];
+        const bar = document.getElementById('hunt-presets');
+        bar.innerHTML = '<span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Atalhos:</span>';
+        t.presets.forEach(function (pr) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip';
+          btn.textContent = pr.p + '/' + pr.q;
+          btn.addEventListener('click', function () {
+            document.getElementById('input-p').value = pr.p;
+            document.getElementById('input-q').value = pr.q;
+            launchProbe(pr.p, pr.q);
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function launchProbe(p, q) {
+        const t = TARGETS[state.targetId];
+        const val = p / q;
+        let isExact = false;
+        if (t.isRational && t.exactFrac) {
+          isExact = (BigInt(p) * t.exactFrac.q === BigInt(q) * t.exactFrac.p);
+        }
+        const error = isExact ? 0 : Math.abs(val - t.value);
+        const relPct = isExact ? 0 : (error / t.value) * 100;
+
+        state.huntCounter[state.targetId] += 1;
+        const attempt = {
+          num: state.huntCounter[state.targetId],
+          p: p,
+          q: q,
+          val: val,
+          error: error,
+          relPct: relPct,
+          isExact: isExact
+        };
+
+        state.currentProbe = attempt;
+        const hist = state.huntHistory[state.targetId];
+        hist.unshift(attempt);
+        if (hist.length > 25) hist.pop();
+
+        updateHuntUI();
+        startZoomAnimation();
+      }
+
+      function updateHuntUI() {
+        const t = TARGETS[state.targetId];
+        const probe = state.currentProbe;
+        const hist = state.huntHistory[state.targetId];
+        const exactAlert = document.getElementById('hunt-exact-alert');
+
+        if (!probe) {
+          document.getElementById('hunt-probe-dec').textContent = '—';
+          document.getElementById('hunt-err-val').textContent = '—';
+          document.getElementById('hunt-record-val').textContent = '—';
+          exactAlert.classList.remove('visible');
+        } else {
+          document.getElementById('hunt-probe-dec').innerHTML =
+            '#' + probe.num + ' (' + probe.p + '/' + probe.q + ') = ' + highlightDigits(probe.val, t, 10);
+          document.getElementById('hunt-err-val').textContent =
+            fmtErr(probe.error) + (probe.isExact ? '' : ' (' + fmtPt(probe.relPct, 4) + '%)');
+          exactAlert.classList.toggle('visible', probe.isExact);
+        }
+
+        let best = null;
+        for (let i = 0; i < hist.length; i++) {
+          if (!best || hist[i].error < best.error) best = hist[i];
+        }
+        if (best) {
+          document.getElementById('hunt-record-val').textContent =
+            '#' + best.num + ' ' + best.p + '/' + best.q + ' (err: ' + fmtErr(best.error) + ')';
+        }
+
+        const list = document.getElementById('hunt-history-list');
+        if (hist.length === 0) {
+          list.innerHTML = '<div class="history-empty">Nenhum disparo ainda. Digite uma fração p/q ou clique num atalho acima!</div>';
+        } else {
+          list.innerHTML = hist.map(function (item) {
+            const isBest = best && item.num === best.num;
+            const side = item.isExact ? 'EXATO' : (item.val > t.value ? '▲ Acima' : '▼ Abaixo');
+            const color = item.isExact ? 'var(--emerald)' : (item.val > t.value ? 'var(--amber-light)' : 'var(--cyan)');
+            return (
+              '<div class="history-row' + (isBest ? ' best' : '') + '">' +
+                '<span style="font-weight: 800;">#' + item.num + ' ' + item.p + '/' + item.q + '</span>' +
+                '<span style="color: var(--text-secondary);">≈ ' + fmtPt(item.val, 8) + '</span>' +
+                '<span style="color: ' + color + '; font-weight: 700;">' + (isBest ? '★ ' : '') + side + ' • ' + fmtErr(item.error) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function drawHunt() {
+        const canvas = document.getElementById('hunt-canvas');
+        const info = setupCanvas(canvas);
+        if (!info) return;
+
+        const ctx = info.ctx;
+        const width = info.width;
+        const height = info.height;
+        const t = TARGETS[state.targetId];
+        const probe = state.currentProbe;
+        const hist = state.huntHistory[state.targetId];
+        const z = state.zoomAnim;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const span = z.currentWidth;
+        const minX = z.currentCenter - span / 2;
+        const maxX = z.currentCenter + span / 2;
+
+        const padX = Math.max(28, width * 0.06);
+        const axisY = height * 0.64;
+        const leftBound = padX * 0.45;
+        const rightBound = width - padX * 0.45;
+        const toX = function (v) { return padX + ((v - minX) / span) * (width - padX * 2); };
+
+        // Reta numérica
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.58)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(leftBound, axisY);
+        ctx.lineTo(rightBound, axisY);
+        ctx.stroke();
+
+        // Ticks adaptativos
+        const rough = span / 5.5;
+        const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+        const norm = rough / mag;
+        const mult = norm < 1.5 ? 1 : (norm < 3.5 ? 2 : (norm < 7.5 ? 5 : 10));
+        const major = mult * mag;
+        const dec = Math.min(11, Math.max(0, -Math.floor(Math.log10(major)) + (mult === 1 ? 0 : 1)));
+
+        const firstTick = Math.ceil(minX / major) * major;
+        ctx.font = '600 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        for (let v = firstTick; v <= maxX + major * 0.001; v += major) {
+          const x = toX(v);
+          if (x < leftBound + 6 || x > rightBound - 6) continue;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.48)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, axisY - 7);
+          ctx.lineTo(x, axisY + 7);
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(fmtPt(Math.abs(v) < 1e-12 ? 0 : v, dec), x, axisY + 12);
+        }
+
+        // Farol do Alvo Exato
+        const targetX = toX(t.value);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(targetX, 68);
+        ctx.lineTo(targetX, axisY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawBeacon(ctx, targetX, axisY, 'Alvo ' + t.symbol, '#fbbf24');
+        ctx.restore();
+
+        // Marcas persistentes anteriores (#N-1 em âmbar, antigas em violeta)
+        const offLeft = [];
+        const offRight = [];
+
+        for (let i = hist.length - 1; i >= 1; i--) {
+          const item = hist[i];
+          const isPrev = (i === 1);
+          const px = toX(item.val);
+          const color = isPrev ? '#f59e0b' : '#a78bfa';
+
+          if (px < leftBound) {
+            offLeft.push({ item: item, isPrev: isPrev, color: color });
+            continue;
+          }
+          if (px > rightBound) {
+            offRight.push({ item: item, isPrev: isPrev, color: color });
+            continue;
+          }
+
+          ctx.save();
+          const stemH = isPrev ? 24 : 15;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = isPrev ? 2 : 1.4;
+          ctx.beginPath();
+          ctx.moveTo(px, axisY);
+          ctx.lineTo(px, axisY - stemH);
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, axisY, isPrev ? 5.5 : 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#070b18';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.font = isPrev ? '700 11.5px ui-monospace, monospace' : '600 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('#' + item.num + ' (' + item.p + '/' + item.q + ')', px, axisY - stemH - (isPrev ? 4 : (i % 2 === 0 ? 4 : 16)));
+          ctx.restore();
+        }
+
+        // Etiquetas nas bordas para marcas fora da tela durante o zoom
+        function drawEdgeBadges(arr, side) {
+          if (arr.length === 0) return;
+          const sorted = arr.slice().sort(function (a, b) { return (b.isPrev ? 1 : 0) - (a.isPrev ? 1 : 0); }).slice(0, 2);
+          sorted.forEach(function (entry, idx) {
+            const label = side === 'left'
+              ? '◀ #' + entry.item.num + ' (' + entry.item.p + '/' + entry.item.q + ')'
+              : '#' + entry.item.num + ' (' + entry.item.p + '/' + entry.item.q + ') ▶';
+            ctx.save();
+            ctx.font = '700 10.5px ui-monospace, monospace';
+            const tw = ctx.measureText(label).width;
+            const bx = side === 'left' ? 10 : width - tw - 22;
+            const by = axisY - 56 + idx * 22;
+
+            ctx.fillStyle = 'rgba(7, 11, 24, 0.9)';
+            ctx.strokeStyle = entry.color;
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(bx, by, tw + 12, 18);
+            ctx.strokeRect(bx, by, tw + 12, 18);
+
+            ctx.fillStyle = entry.color;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, bx + 6, by + 9.5);
+            ctx.restore();
+          });
+        }
+
+        drawEdgeBadges(offLeft, 'left');
+        drawEdgeBadges(offRight, 'right');
+
+        // Disparo Atual (Ciano brilhante) + Fresta
+        if (probe) {
+          const probeX = toX(probe.val);
+
+          if (probe.isExact) {
+            ctx.save();
+            const g = ctx.createRadialGradient(targetX, axisY, 4, targetX, axisY, 32);
+            g.addColorStop(0, 'rgba(52, 211, 153, 0.85)');
+            g.addColorStop(1, 'rgba(52, 211, 153, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(targetX, axisY, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#34d399';
+            ctx.font = '800 13px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('★ CRAVADO! #' + probe.num + ' (' + probe.p + '/' + probe.q + ')', targetX, axisY + 34);
+            ctx.restore();
+          } else {
+            const gap = Math.abs(probeX - targetX);
+            if (gap > 6) {
+              const alpha = clamp01((gap - 6) / 32);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = 'rgba(251, 113, 133, 0.24)';
+              ctx.fillRect(Math.min(targetX, probeX), axisY - 13, gap, 26);
+
+              ctx.strokeStyle = '#fb7185';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(targetX, axisY);
+              ctx.lineTo(probeX, axisY);
+              ctx.stroke();
+
+              if (z.progress > 0.7 || z.phase === 'done') {
+                const by = axisY - 32;
+                const lx = Math.min(targetX, probeX);
+                const rx = Math.max(targetX, probeX);
+                ctx.strokeStyle = '#fda4af';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(lx, by + 6);
+                ctx.lineTo(lx, by);
+                ctx.lineTo(rx, by);
+                ctx.lineTo(rx, by + 6);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '800 11.5px ui-monospace, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('Fresta = ' + fmtErr(probe.error), (lx + rx) / 2, by - 4);
+              }
+              ctx.restore();
+            }
+
+            // Pino ciano atual
+            ctx.save();
+            ctx.fillStyle = '#22d3ee';
+            ctx.shadowColor = 'rgba(34, 211, 238, 0.85)';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(probeX, axisY, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = '800 12.5px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('#' + probe.num + ' (' + probe.p + '/' + probe.q + ')', probeX, axisY + 34);
+            ctx.restore();
+          }
+        }
+      }
+
+      function setupHuntControls() {
+        const form = document.getElementById('hunt-form');
+        const errMsg = document.getElementById('hunt-error-msg');
+        const btnReplay = document.getElementById('btn-replay-zoom');
+        const btnClear = document.getElementById('btn-clear-marks');
+        const speedBtns = document.querySelectorAll('.speed-btn');
+
+        speedBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.zoomDurationMs = Number(btn.dataset.ms);
+            speedBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          });
+        });
+
+        btnReplay.addEventListener('click', function () {
+          if (state.currentProbe) startZoomAnimation();
+        });
+
+        btnClear.addEventListener('click', function () {
+          stopZoomAnimation();
+          state.huntHistory[state.targetId] = [];
+          state.huntCounter[state.targetId] = 0;
+          state.currentProbe = null;
+          resetHuntCamera();
+          updateHuntUI();
+          drawHunt();
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const p = Number(document.getElementById('input-p').value.trim());
+          const q = Number(document.getElementById('input-q').value.trim());
+
+          if (!Number.isInteger(p) || !Number.isInteger(q) || p <= 0 || q <= 0) {
+            errMsg.textContent = 'Digite dois inteiros positivos (ex.: p = 17, q = 12).';
+            errMsg.classList.add('visible');
+            return;
+          }
+          if (p > 10000000 || q > 10000000) {
+            errMsg.textContent = 'Use números de até 10.000.000.';
+            errMsg.classList.add('visible');
+            return;
+          }
+          errMsg.classList.remove('visible');
+          launchProbe(p, q);
+        });
+      }
+
+      /* ======================================================================
+         8. ABA 3: TORRE CONTÍNUA & GRÁFICO DE PINÇA
+         ====================================================================== */
+      function buildNestedHTML(terms, depth, isFiniteEnd) {
+        function build(idx) {
+          const isLast = idx === depth - 1;
+          const cls = isLast ? 'cf-a latest' : 'cf-a';
+          if (isLast) {
+            const dots = isFiniteEnd ? '' : '<span class="cf-dots"> + ⋯</span>';
+            return '<span class="cf-expr"><span class="' + cls + '">' + terms[idx] + '</span>' + dots + '</span>';
+          }
+          return (
+            '<span class="cf-expr">' +
+              '<span class="' + cls + '">' + terms[idx] + '</span>' +
+              '<span>+</span>' +
+              '<span class="cf-frac"><span class="cf-num">1</span><span class="cf-den">' + build(idx + 1) + '</span></span>' +
+            '</span>'
+          );
+        }
+        return build(0);
+      }
+
+      function getInsight(t, depth, conv) {
+        if (t.id === 'rat75') {
+          return depth >= t.terms.length
+            ? '<strong>Torre Finita:</strong> Em 7/5, a fração contínua termina exatamente no 3º andar com erro zero — marca registrada de todo número racional.'
+            : '<strong>Dica:</strong> Clique em "+1 Andar" até o fim para ver a diferença entre um racional e os irracionais.';
+        }
+        if (t.id === 'sqrt2') {
+          return '<strong>Padrão Periódico:</strong> Na base 10 parece caos, mas aqui √2 revela simetria eterna: <code>[1; 2, 2, 2, 2...]</code>.';
+        }
+        if (t.id === 'sqrt3') {
+          return '<strong>Ritmo Alternado:</strong> √3 alterna perfeitamente entre 1 e 2 para sempre: <code>[1; 1, 2, 1, 2...]</code>.';
+        }
+        if (t.id === 'phi') {
+          return '<strong>Fibonacci Oculto:</strong> O convergente <strong>' + conv.p + '/' + conv.q + '</strong> é uma razão de números de Fibonacci! Só com "1" na torre, φ é o mais lento para convergir.';
+        }
+        if (t.id === 'pi') {
+          if (depth === 2) return '<strong>Clássico de Arquimedes:</strong> No 2º andar surge <strong>22/7</strong>!';
+          if (depth === 4) return '<strong>Fração Lendária:</strong> <strong>355/113</strong> acerta 6 casas decimais de π porque o próximo termo é o gigante <strong>292</strong>!';
+          if (depth >= 5) return '<strong>Salto do 292:</strong> O erro despencou! Alterne o gráfico para <em>Zoom no Erro (Log)</em> para continuar acompanhando a queda.';
+          return '<strong>Sem Ciclo Conhecido:</strong> Os termos de π (<code>[3; 7, 15, 1, 292...]</code>) não apresentam padrão periódico.';
+        }
+        return '';
+      }
+
+      function updateTowerAndChart() {
+        const t = TARGETS[state.targetId];
+        const maxD = t.terms.length;
+        state.towerDepth = Math.max(1, Math.min(state.towerDepth, maxD));
+        const d = state.towerDepth;
+
+        const convs = computeConvergents(t.terms);
+        const curr = convs[d - 1];
+        const isExact = t.isRational && d === maxD;
+        const err = isExact ? 0 : Math.abs(curr.val - t.value);
+
+        document.getElementById('tower-step-badge').textContent = 'Andar ' + d + ' de ' + maxD;
+        document.getElementById('btn-tower-up').disabled = d >= maxD;
+        document.getElementById('btn-tower-down').disabled = d <= 1;
+
+        const parts = t.terms.slice(0, d).map(function (val, idx) {
+          return '<span class="' + (idx === d - 1 ? 't-curr' : 't-done') + '">' + val + '</span>';
+        });
+        const tail = (!t.isRational || d < maxD) ? ', ...' : '';
+        const compact = parts.length === 1
+          ? '[' + parts[0] + tail + ']'
+          : '[' + parts[0] + '; ' + parts.slice(1).join(', ') + tail + ']';
+        document.getElementById('cf-compact').innerHTML = 'Sequência: ' + compact;
+
+        document.getElementById('cf-tower').innerHTML = buildNestedHTML(t.terms, d, isExact);
+        document.getElementById('tower-finite-seal').classList.toggle('visible', isExact);
+
+        document.getElementById('tower-frac').textContent = curr.p + ' / ' + curr.q;
+        document.getElementById('tower-dec').innerHTML = highlightDigits(curr.val, t, 10);
+        document.getElementById('tower-err').textContent = fmtErr(err);
+        document.getElementById('tower-insight').innerHTML = getInsight(t, d, curr);
+
+        drawPincerChart();
+      }
+
+      function drawPincerChart() {
+        const canvas = document.getElementById('pincer-canvas');
+        const info = setupCanvas(canvas);
+        if (!info) return;
+
+        const ctx = info.ctx;
+        const width = info.width;
+        const height = info.height;
+        const t = TARGETS[state.targetId];
+        const convs = computeConvergents(t.terms);
+        const visible = convs.slice(0, state.towerDepth);
+        const maxN = t.terms.length;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const padL = 60, padR = 22, padT = 26, padB = 42;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+
+        const toX = function (n) {
+          return maxN <= 1 ? padL + plotW / 2 : padL + ((n - 1) / (maxN - 1)) * plotW;
+        };
+
+        let toY, targetY;
+        if (!state.chartLogMode) {
+          let minV = t.value, maxV = t.value;
+          visible.forEach(function (c) {
+            if (c.val < minV) minV = c.val;
+            if (c.val > maxV) maxV = c.val;
+          });
+          const dev = Math.max(Math.abs(maxV - t.value), Math.abs(minV - t.value), 0.02);
+          const yMin = t.value - dev * 1.25;
+          const yMax = t.value + dev * 1.25;
+
+          toY = function (v) { return padT + ((yMax - v) / (yMax - yMin)) * plotH; };
+          targetY = toY(t.value);
+
+          ctx.font = '600 11px ui-monospace, monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i <= 4; i++) {
+            const v = yMin + ((yMax - yMin) * i) / 4;
+            const y = toY(v);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(width - padR, y);
+            ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(fmtPt(v, 3), padL - 8, y);
+          }
+        } else {
+          // Modo Log: mostra queda exponencial do erro |Alvo - p/q|
+          const minExp = -11, maxExp = 0;
+          targetY = height - padB;
+          toY = function (errVal) {
+            if (errVal <= 1e-12) return targetY;
+            const exp = Math.max(minExp, Math.min(maxExp, Math.log10(errVal)));
+            const norm = (exp - minExp) / (maxExp - minExp);
+            return height - padB - norm * plotH;
+          };
+
+          ctx.font = '600 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          [0, -3, -6, -9].forEach(function (e) {
+            const y = toY(Math.pow(10, e));
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(width - padR, y);
+            ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('10^' + e, padL - 7, y);
+          });
+        }
+
+        // Eixo X
+        ctx.font = '600 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let n = 1; n <= maxN; n++) {
+          const x = toX(n);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, height - padB);
+          ctx.stroke();
+          ctx.fillStyle = n <= state.towerDepth ? '#e2e8f0' : '#475569';
+          ctx.fillText('n=' + n, x, height - padB + 10);
+        }
+
+        // Linha alvo
+        ctx.save();
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padL, targetY);
+        ctx.lineTo(width - padR, targetY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(state.chartLogMode ? 'Erro = 0' : 'Alvo ' + t.symbol, width - padR, targetY - 5);
+        ctx.restore();
+
+        // Pontos
+        state.chartPoints = visible.map(function (c) {
+          const isExact = t.isRational && c.n === maxN;
+          const err = isExact ? 0 : Math.abs(c.val - t.value);
+          const x = toX(c.n);
+          const y = state.chartLogMode ? toY(err) : (isExact ? targetY : toY(c.val));
+          const color = isExact ? '#34d399' : (c.val > t.value ? '#fbbf24' : '#22d3ee');
+          return { n: c.n, p: c.p, q: c.q, val: c.val, err: err, isExact: isExact, x: x, y: y, color: color };
+        });
+
+        if (state.chartPoints.length > 1) {
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          state.chartPoints.forEach(function (pt, idx) {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+
+        state.chartPoints.forEach(function (pt, idx) {
+          const isLatest = idx === state.chartPoints.length - 1;
+          const isHov = idx === state.hoveredIdx;
+          const r = isHov ? 8 : (isLatest ? 6.5 : 5);
+
+          ctx.save();
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#070b18';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          if (isLatest || isHov || state.chartPoints.length <= 4) {
+            ctx.fillStyle = pt.color;
+            ctx.font = '700 11px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            const above = pt.y <= targetY;
+            ctx.textBaseline = above ? 'bottom' : 'top';
+            ctx.fillText(pt.p + '/' + pt.q, pt.x, above ? pt.y - 9 : pt.y + 9);
+          }
+          ctx.restore();
+        });
+      }
+
+      function setupTowerControls() {
+        document.getElementById('btn-tower-up').addEventListener('click', function () {
+          state.towerDepth++;
+          updateTowerAndChart();
+        });
+        document.getElementById('btn-tower-down').addEventListener('click', function () {
+          state.towerDepth--;
+          updateTowerAndChart();
+        });
+        document.getElementById('btn-tower-reset').addEventListener('click', function () {
+          state.towerDepth = 1;
+          updateTowerAndChart();
+        });
+
+        const btnMode = document.getElementById('btn-chart-mode');
+        btnMode.addEventListener('click', function () {
+          state.chartLogMode = !state.chartLogMode;
+          btnMode.textContent = state.chartLogMode ? 'Modo: Zoom no Erro (Log)' : 'Modo: Escala Real';
+          drawPincerChart();
+        });
+
+        const canvas = document.getElementById('pincer-canvas');
+        const tooltip = document.getElementById('chart-tooltip');
+
+        function handlePointer(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+
+          let nearest = -1;
+          let bestDist = 28;
+          state.chartPoints.forEach(function (pt, idx) {
+            const d = Math.hypot(pt.x - x, pt.y - y);
+            if (d < bestDist) {
+              bestDist = d;
+              nearest = idx;
+            }
+          });
+
+          if (nearest !== state.hoveredIdx) {
+            state.hoveredIdx = nearest;
+            drawPincerChart();
+          }
+
+          if (nearest >= 0) {
+            const pt = state.chartPoints[nearest];
+            tooltip.innerHTML =
+              '<div style="color:' + pt.color + '; font-weight:800;">Andar n = ' + pt.n + '</div>' +
+              '<div>Fração: <strong>' + pt.p + '/' + pt.q + '</strong></div>' +
+              '<div>Valor: ' + fmtPt(pt.val, 8) + '</div>' +
+              '<div>Erro: ' + fmtErr(pt.err) + '</div>';
+            tooltip.style.left = Math.min(rect.width - 180, Math.max(8, pt.x + 12)) + 'px';
+            tooltip.style.top = Math.min(rect.height - 88, Math.max(8, pt.y - 35)) + 'px';
+            tooltip.classList.add('visible');
+          } else {
+            tooltip.classList.remove('visible');
+          }
+        }
+
+        canvas.addEventListener('mousemove', function (e) { handlePointer(e.clientX, e.clientY); });
+        canvas.addEventListener('mouseleave', function () {
+          state.hoveredIdx = -1;
+          tooltip.classList.remove('visible');
+          drawPincerChart();
+        });
+        canvas.addEventListener('touchstart', function (e) {
+          if (e.touches.length > 0) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+      }
+
+      /* ======================================================================
+         9. INICIALIZAÇÃO SEGURA
+         ====================================================================== */
+      document.addEventListener('DOMContentLoaded', function () {
+        initStarfield();
+        setupMissionsAndTabs();
+        setupCompassControls();
+        setupHuntControls();
+        setupTowerControls();
+        selectTarget('sqrt2');
+
+        let resizeTimer = null;
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(redrawActiveTab, 80);
+        });
+      });
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

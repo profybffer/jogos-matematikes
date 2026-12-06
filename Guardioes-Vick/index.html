@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Os Guardiões da Rainha Vick — Balística de Aleffia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-twilight: #0b1220;
+      --gold-royal: #e5b15c;
+      --arcane-cyan: #5cc8f0;
+      --hit-emerald: #4ade80;
+      --entropy-purple: #d946ef;
+      --entropy-crimson: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-twilight);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-royal { font-family: 'Cinzel', serif; }
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+
+    .astral-card {
+      background: rgba(13, 21, 38, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(229, 177, 92, 0.25);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Cards dos 5 Especialistas */
+    .specialist-btn {
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .specialist-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(92, 200, 240, 0.65);
+    }
+    .specialist-btn.is-active {
+      background: linear-gradient(155deg, rgba(229, 177, 92, 0.22), rgba(15, 25, 46, 0.95));
+      border-color: #e5b15c;
+      box-shadow: 0 0 16px rgba(229, 177, 92, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Sliders Customizados Amigáveis ao Toque */
+    input[type="range"].astral-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #070c16;
+      border: 1px solid rgba(92, 200, 240, 0.35);
+      outline: none;
+    }
+    input[type="range"].astral-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fde68a, #e5b15c);
+      border: 2px solid #0b1220;
+      box-shadow: 0 0 10px rgba(229, 177, 92, 0.75);
+      cursor: pointer;
+    }
+    input[type="range"].astral-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fde68a, #e5b15c);
+      border: 2px solid #0b1220;
+      box-shadow: 0 0 10px rgba(229, 177, 92, 0.75);
+      cursor: pointer;
+    }
+    input[type="range"].astral-slider:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    input[type="range"].astral-slider:disabled::-webkit-slider-thumb {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    @media (max-height: 560px) and (orientation: landscape) {
+      #app-shell { padding: 4px 8px !important; gap: 4px !important; }
+      #top-header { padding: 4px 10px !important; }
+      #control-dock { padding: 5px 10px !important; gap: 6px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="w-full h-full flex flex-col justify-between p-1.5 sm:p-2.5 gap-1.5 max-w-[1440px] mx-auto">
+
+    <!-- =======================================================================
+         1. BARRA SUPERIOR DE COMANDO (TÍTULO, ATO/FASE, MUNIÇÃO E GUIA)
+         ======================================================================= -->
+    <header id="top-header" class="astral-card rounded-xl px-2.5 py-1.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#e5b15c] shrink-0"></span>
+        <div class="min-w-0">
+          <h1 class="font-royal text-sm sm:text-lg font-bold tracking-wide text-amber-200 leading-none truncate">
+            OS GUARDIÕES DA RAINHA <span class="text-sky-300">VICK</span>
+          </h1>
+          <p class="hidden sm:block font-math text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">
+            Balística de Aleffia · Nove Especialistas da Ordem vs. Sombras da Entropia
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Badge do Ato Atual -->
+        <span id="act-badge" class="px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-400/45 font-math text-[10px] sm:text-[11px] font-bold text-sky-200">
+          ATO I · RECONHECIMENTO
+        </span>
+
+        <!-- Seletor de Fase (1 a 14) -->
+        <select id="select-stage" class="bg-slate-950/95 border border-amber-400/50 rounded-lg px-2 py-1 font-math text-[11px] text-amber-100 focus:outline-none">
+          <option value="0">Fase 1: Torre de Vigia</option>
+          <option value="1">Fase 2: Muralha Central</option>
+          <option value="2">Fase 3: Escudo da Cidadela</option>
+          <option value="3">Fase 4: Desfiladeiro Inclinado</option>
+          <option value="4">Fase 5: O Muro do Fosso</option>
+          <option value="5">Fase 6: Corredor das Raízes</option>
+          <option value="6">Fase 7: Sentinela Errante</option>
+          <option value="7">Fase 8: Tríade Ondulatória</option>
+          <option value="8">Fase 9: Cerco da Entropia</option>
+          <option value="9">Fase 10: A Abóbada Exponencial</option>
+          <option value="10">Fase 11: Degraus de Inflexão</option>
+          <option value="11">Fase 12: O Monólito Assintótico</option>
+          <option value="12">Fase 13: Escadaria Axiomática</option>
+          <option value="13">Fase 14: Espelho de Nexum</option>
+        </select>
+
+        <!-- Botão Destravar Ajuste (Visível no Ato I) -->
+        <button id="btn-unlock-act1" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 font-math text-[11px] font-bold text-amber-200 transition">
+          🔓 Destravar Ajuste
+        </button>
+
+        <!-- Bônus Tático: Elo Duplo de Nexum (Atos III e IV) -->
+        <button id="btn-nexum" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/60 font-math text-[11px] font-bold text-indigo-200 transition" title="Dispara duas curvas simétricas simultâneas">
+          ✦ Elo de Nexum (1)
+        </button>
+
+        <!-- Contador de Disparos Restantes -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-700 font-math text-[11px]">
+          <span class="text-slate-400 hidden sm:inline">Flechas:</span>
+          <span id="ammo-icons" class="text-amber-300 font-extrabold tracking-widest">🏹🏹🏹</span>
+        </div>
+
+        <!-- Botão Guia Rápido das Equações -->
+        <button id="btn-guide" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-sky-400/45 hover:border-sky-300 font-math text-[11px] font-bold text-sky-200 transition">
+          📖 Guia
+        </button>
+
+        <!-- Botão Som -->
+        <button id="btn-mute" class="px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-amber-400 text-xs transition" title="Alternar Áudio">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         2. ARENA CARTESIANA CENTRAL (CANVAS 2D FLUIDO A 60FPS)
+         ======================================================================= -->
+    <main id="canvas-wrapper" class="relative flex-1 min-h-0 w-full astral-card rounded-2xl overflow-hidden">
+      <canvas id="arena-canvas" class="block w-full h-full"></canvas>
+
+      <!-- Legenda da Equação Ativa com Valores Substituídos (Topo Esquerdo) -->
+      <div class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3.5 pointer-events-none flex flex-col gap-1 max-w-[92%]">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-950/88 border border-amber-400/45 shadow-lg">
+          <span id="live-spec-tag" class="font-math text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+            Eldo · Afim
+          </span>
+          <span class="text-slate-600">|</span>
+          <span id="live-eq-text" class="font-math text-xs sm:text-sm font-bold text-sky-300 truncate">
+            f(x) = 0.3·(x - 0.5) + 3.5
+          </span>
+        </div>
+        <div id="stage-hint-pill" class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] sm:text-xs text-slate-300 truncate">
+          Objetivo: Selecione o especialista adequado na aljava e dispare!
+        </div>
+      </div>
+
+      <!-- Banner de Feedback Rápido (Acerto / Colisão / Vitória / Falha) -->
+      <div id="feedback-banner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-950/95 border border-emerald-400/70 shadow-[0_0_28px_rgba(74,222,128,0.35)] items-center gap-3 z-20 max-w-[94%]">
+        <span id="feedback-text" class="font-math text-xs sm:text-sm font-bold text-emerald-300">
+          Alvo abatido!
+        </span>
+        <button id="btn-next-stage" class="hidden px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-math text-xs font-extrabold uppercase tracking-wider shrink-0">
+          Próxima Fase ▸
+        </button>
+        <button id="btn-retry-inline" class="hidden px-3 py-1 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200 font-math text-xs font-extrabold uppercase tracking-wider shrink-0">
+          Tentar Novamente ↻
+        </button>
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         3. DOCK INFERIOR DE CONTROLE: ESPECIALISTAS, SLIDERS E DISPARO
+         ======================================================================= -->
+    <footer id="control-dock" class="astral-card rounded-2xl px-2.5 py-2 sm:px-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 shrink-0">
+      <!-- ESQUERDA: Aljava dos 5 Especialistas da Ordem de Vick -->
+      <div id="specialists-strip" class="grid grid-cols-5 gap-1.5 sm:gap-2 lg:w-[390px] shrink-0">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- CENTRO: Sliders dos Parâmetros da Arma Selecionada -->
+      <div id="sliders-grid" class="flex-1 grid grid-cols-2 gap-2.5 sm:gap-3.5 bg-slate-950/75 border border-slate-800/90 rounded-xl px-3 py-1.5 items-center">
+        <!-- Parâmetro 1 -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between font-math text-[10px] sm:text-xs">
+            <span id="param1-label" class="text-slate-300 font-semibold truncate">Inclinação (a)</span>
+            <span id="param1-val" class="text-amber-300 font-extrabold ml-1">0.50</span>
+          </div>
+          <input id="slider-p1" type="range" class="astral-slider" min="-1.2" max="1.2" step="0.05" value="0.50" />
+        </div>
+
+        <!-- Parâmetro 2 -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between font-math text-[10px] sm:text-xs">
+            <span id="param2-label" class="text-slate-300 font-semibold truncate">Altura Inicial (y₀)</span>
+            <span id="param2-val" class="text-sky-300 font-extrabold ml-1">1.50</span>
+          </div>
+          <input id="slider-p2" type="range" class="astral-slider" min="0.5" max="6.5" step="0.25" value="1.50" />
+        </div>
+
+        <!-- Parâmetro 3 (Exibido para Iteron - Harpa Harmônica) -->
+        <div id="param3-box" class="hidden flex-col gap-1">
+          <div class="flex items-center justify-between font-math text-[10px] sm:text-xs">
+            <span id="param3-label" class="text-slate-300 font-semibold truncate">Eixo Central (y₀)</span>
+            <span id="param3-val" class="text-fuchsia-300 font-extrabold ml-1">3.50</span>
+          </div>
+          <input id="slider-p3" type="range" class="astral-slider" min="1.5" max="5.5" step="0.25" value="3.50" />
+        </div>
+      </div>
+
+      <!-- DIREITA: Botão DISPARAR (Espaço) & Reiniciar -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-fire" class="flex-1 lg:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 hover:brightness-110 active:scale-95 text-slate-950 font-royal text-xs sm:text-sm font-extrabold tracking-wider uppercase shadow-[0_0_20px_rgba(229,177,92,0.45)] transition">
+          🏹 DISPARAR <span class="hidden sm:inline font-math text-[10px] font-bold opacity-80">[Espaço]</span>
+        </button>
+        <button id="btn-reset-stage" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-400 font-math text-xs font-bold text-slate-200 transition" title="Reiniciar Fase Atual">
+          ↻
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: GUIA RÁPIDO DAS EQUAÇÕES DOS GUARDIÕES DE ALEFFIA
+       ========================================================================= -->
+  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md items-center justify-center p-3 sm:p-5">
+    <div class="astral-card rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col border border-amber-400/50 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-royal text-base sm:text-lg font-bold text-amber-200">Códice Balístico dos Guardiões da Rainha Vick</h2>
+          <p class="font-math text-[11px] text-sky-300">Domínio da Arena: x ∈ [0, 12] · Altura: y ∈ [0, 7] · Atirador em x = 0.5</p>
+        </div>
+        <button id="btn-close-guide" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-slate-200">
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="flex justify-between font-bold text-amber-300 mb-1">
+            <span>1. Batedor de Eldo (Afim)</span>
+            <span class="font-math text-sky-300">a(x - 0.5) + y₀</span>
+          </div>
+          <p class="text-slate-300">Lança retilínea direta. Use <strong>a &gt; 0</strong> para torres altas e <strong>a &lt; 0</strong> para trincheiras baixas sem obstáculos.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="flex justify-between font-bold text-amber-300 mb-1">
+            <span>2. Arqueira de Axia (Quadrática)</span>
+            <span class="font-math text-sky-300">a(x - xᵥ)² + yᵥ</span>
+          </div>
+          <p class="text-slate-300">Arco parabólico ancorado na arqueira. Ajuste o vértice <strong>(xᵥ, yᵥ)</strong> para encobrir muralhas por cima ou mergulhar por baixo.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="flex justify-between font-bold text-amber-300 mb-1">
+            <span>3. Sentinela de Vera (Módulo)</span>
+            <span class="font-math text-sky-300">a|x - h| + k</span>
+          </div>
+          <p class="text-slate-300">Lâmina modular que ricocheteia em ângulo vivo no vértice <strong>(h, k)</strong> para contornar escudos fechados.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="flex justify-between font-bold text-amber-300 mb-1">
+            <span>4. Engenheiro de Venn (Raiz)</span>
+            <span class="font-math text-sky-300">a√(x - 0.5) + y₀</span>
+          </div>
+          <p class="text-slate-300">Arpéu radical: sobe quase na vertical logo na saída e estabiliza na horizontal sob tetos longos.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="flex justify-between font-bold text-amber-300 mb-1">
+            <span>5. Barda de Iteron (Seno)</span>
+            <span class="font-math text-sky-300">A·sen((kπ/4)Δx) + y₀</span>
+          </div>
+          <p class="text-slate-300">Onda harmônica que serpenteia entre pilares alternados e atravessa <strong>múltiplos alvos</strong> em um único tiro.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-orange-500/35">
+          <div class="flex justify-between font-bold text-orange-300 mb-1">
+            <span>6. Alquimista de Numera (Exponencial)</span>
+            <span class="font-math text-amber-200">c·(2^(0.55Δx) - 1) + y₀</span>
+          </div>
+          <p class="text-slate-300">Chama exponencial: sai rasteira sob tetos baixos na primeira metade e dispara verticalmente no fim.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-teal-500/35">
+          <div class="flex justify-between font-bold text-teal-300 mb-1">
+            <span>7. Guardião de Magnus (Cúbica)</span>
+            <span class="font-math text-amber-200">a(x - xᵢ)³ + yᵢ</span>
+          </div>
+          <p class="text-slate-300">Flecha de inflexão em "S": inverte a concavidade no ponto <strong>(xᵢ, yᵢ)</strong> para vencer barreiras em degrau.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-fuchsia-500/35">
+          <div class="flex justify-between font-bold text-fuchsia-300 mb-1">
+            <span>8. Arquiteta de Artheia (1/x)</span>
+            <span class="font-math text-amber-200">k / (x - xₐ) + y₀</span>
+          </div>
+          <p class="text-slate-300">Lança assintótica: dispara a +∞ antes da assíntota <strong>x = xₐ</strong> e reaparece de -∞ depois dela, atravessando monólitos sólidos!</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/35">
+          <div class="flex justify-between font-bold text-indigo-300 mb-1">
+            <span>9. Sentinela de Eldran (Piso ⌊x⌋)</span>
+            <span class="font-math text-amber-200">a⌊x - 0.5⌋ + y₀</span>
+          </div>
+          <p class="text-slate-300">Passo axiomático: avança em patamares horizontais e salta discretamente a cada unidade inteira.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-gradient-to-r from-indigo-950/90 to-slate-950/90 border border-indigo-400/50">
+          <div class="flex justify-between font-bold text-indigo-200 mb-1">
+            <span>✦ Elo Duplo de Nexum (Atos III–IV)</span>
+            <span class="font-math text-sky-300">y_ref ± Δf(x)</span>
+          </div>
+          <p class="text-slate-300">Bônus tático (1× por fase): dispara simultaneamente a curva original e sua gêmea espelhada na altura de lançamento.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * OS GUARDIÕES DA RAINHA VICK — BALÍSTICA DE ALEFFIA
+     * Motor Cartesiano 2D (x ∈ [0, 12], y ∈ [0, 7]) · 60fps · Zero Dependências
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. ÁUDIO SINTETIZADO PROCEDURAL (WEB AUDIO API)
+    // ----------------------------------------------------------------------------
+    class RoyalAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      toggle() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      tone(f1, f2, dur = 0.16, type = 'sine', vol = 0.07) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      }
+      playLaunch(specId) {
+        if (specId === 'iteron' || specId === 'artheia') {
+          this.tone(440, 740, 0.26, 'sine', 0.07);
+          setTimeout(() => this.tone(587.33, 987.77, 0.26, 'triangle', 0.05), 60);
+        } else if (specId === 'vera' || specId === 'eldran') {
+          this.tone(620, 940, 0.16, 'triangle', 0.07);
+        } else {
+          this.tone(280, 520, 0.2, 'sawtooth', 0.06);
+        }
+      }
+      playWarp() {
+        this.tone(320, 1280, 0.22, 'sine', 0.08);
+      }
+      playHitEnemy() {
+        this.tone(523.25, 1046.5, 0.22, 'sine', 0.09);
+        setTimeout(() => this.tone(659.25, 1318.5, 0.26, 'triangle', 0.08), 70);
+      }
+      playWallClank() {
+        this.tone(165, 58, 0.2, 'square', 0.09);
+      }
+      playVictory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.tone(f, f * 1.03, 0.28, 'sine', 0.08), i * 85);
+        });
+      }
+    }
+    const audio = new RoyalAudio();
+
+    // ----------------------------------------------------------------------------
+    // 2. DEFINIÇÃO DOS 9 GUARDIÕES DA ORDEM DE VICK
+    // ----------------------------------------------------------------------------
+    const ARCHER_X = 0.5;
+
+    const SPECIALISTS = {
+      eldo: {
+        id: 'eldo',
+        shortName: 'Eldo',
+        fullName: 'Batedor de Eldo',
+        weapon: 'Lança Retilínea',
+        family: 'Afim',
+        baseFormula: 'f(x) = a(x - 0.5) + y₀',
+        color: '#5cc8f0',
+        p1: { label: 'Inclinação (a)', min: -1.2, max: 1.2, step: 0.05, def: 0.50 },
+        p2: { label: 'Altura Inicial (y₀)', min: 0.5, max: 6.5, step: 0.25, def: 1.50 },
+        evalY(x, a, y0) {
+          return a * (x - ARCHER_X) + y0;
+        },
+        formatEq(a, y0) {
+          return `f(x) = ${a.toFixed(2)}·(x - 0.5) + ${y0.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><line x1="4" y1="26" x2="28" y2="6" stroke="#5cc8f0" stroke-width="2.6" stroke-linecap="round"/><polygon points="28,6 21,7 26,12" fill="#e5b15c"/></svg>`
+      },
+
+      axia: {
+        id: 'axia',
+        shortName: 'Axia',
+        fullName: 'Arqueira de Axia',
+        weapon: 'Arco Parabólico',
+        family: 'Quadrática',
+        baseFormula: 'f(x) = a(x - xᵥ)² + yᵥ',
+        color: '#e5b15c',
+        p1: { label: 'Vértice X (xᵥ)', min: 2.5, max: 9.0, step: 0.25, def: 5.50 },
+        p2: { label: 'Vértice Y (yᵥ)', min: 0.5, max: 6.5, step: 0.25, def: 5.60 },
+        evalY(x, xv, yv, _p3, yArcher = 2.0) {
+          const denom = Math.pow(ARCHER_X - xv, 2);
+          const a = denom < 0.01 ? 0 : (yArcher - yv) / denom;
+          return a * Math.pow(x - xv, 2) + yv;
+        },
+        formatEq(xv, yv, _p3, yArcher = 2.0) {
+          const denom = Math.pow(ARCHER_X - xv, 2);
+          const a = denom < 0.01 ? 0 : (yArcher - yv) / denom;
+          return `f(x) = ${a.toFixed(3)}·(x - ${xv.toFixed(2)})² + ${yv.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><path d="M 4 24 Q 16 2 28 24" fill="none" stroke="#e5b15c" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="13" r="2.5" fill="#5cc8f0"/></svg>`
+      },
+
+      vera: {
+        id: 'vera',
+        shortName: 'Vera',
+        fullName: 'Sentinela de Vera',
+        weapon: 'Lâmina Modular',
+        family: 'Módulo',
+        baseFormula: 'f(x) = a|x - h| + k',
+        color: '#4ade80',
+        p1: { label: 'Quique X (h)', min: 2.5, max: 9.5, step: 0.25, def: 5.50 },
+        p2: { label: 'Altura (k)', min: 0.5, max: 6.5, step: 0.25, def: 0.50 },
+        evalY(x, h, k, _p3, yArcher = 5.5) {
+          const denom = Math.abs(ARCHER_X - h);
+          const a = denom < 0.01 ? 0 : (yArcher - k) / denom;
+          return a * Math.abs(x - h) + k;
+        },
+        formatEq(h, k, _p3, yArcher = 5.5) {
+          const denom = Math.abs(ARCHER_X - h);
+          const a = denom < 0.01 ? 0 : (yArcher - k) / denom;
+          return `f(x) = ${a.toFixed(2)}·|x - ${h.toFixed(2)}| + ${k.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><polyline points="4,10 16,26 28,10" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="26" r="2.5" fill="#e5b15c"/></svg>`
+      },
+
+      venn: {
+        id: 'venn',
+        shortName: 'Venn',
+        fullName: 'Engenheiro de Venn',
+        weapon: 'Arpéu Radical',
+        family: 'Raiz',
+        baseFormula: 'f(x) = a√(x - 0.5) + y₀',
+        color: '#38bdf8',
+        p1: { label: 'Tração (a)', min: -2.0, max: 2.5, step: 0.1, def: 1.4 },
+        p2: { label: 'Altura (y₀)', min: 0.5, max: 6.5, step: 0.25, def: 1.00 },
+        evalY(x, a, y0) {
+          return a * Math.sqrt(Math.max(0, x - ARCHER_X)) + y0;
+        },
+        formatEq(a, y0) {
+          return `f(x) = ${a.toFixed(2)}·√(x - 0.5) + ${y0.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><path d="M 5 26 Q 8 10 28 8" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/></svg>`
+      },
+
+      iteron: {
+        id: 'iteron',
+        shortName: 'Iteron',
+        fullName: 'Barda de Iteron',
+        weapon: 'Harpa Harmônica',
+        family: 'Seno',
+        baseFormula: 'f(x) = A·sen((kπ/4)(x - 0.5)) + y₀',
+        color: '#d946ef',
+        p1: { label: 'Amplitude (A)', min: 0.5, max: 3.0, step: 0.25, def: 2.00 },
+        p2: { label: 'Frequência (k)', min: 0.5, max: 4.0, step: 0.25, def: 2.00 },
+        p3: { label: 'Eixo (y₀)', min: 1.5, max: 5.5, step: 0.25, def: 3.50 },
+        evalY(x, amp, k, y0 = 3.5) {
+          return amp * Math.sin(((k * Math.PI) / 4) * (x - ARCHER_X)) + y0;
+        },
+        formatEq(amp, k, y0 = 3.5) {
+          return `f(x) = ${amp.toFixed(2)}·sen((${k.toFixed(2)}π/4)(x - 0.5)) + ${y0.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><path d="M 3 16 Q 9 4 16 16 T 29 16" fill="none" stroke="#d946ef" stroke-width="2.6" stroke-linecap="round"/></svg>`
+      },
+
+      numera: {
+        id: 'numera',
+        shortName: 'Numera',
+        fullName: 'Alquimista de Numera',
+        weapon: 'Chama Exponencial',
+        family: 'Exponencial',
+        baseFormula: 'f(x) = c·(2^(0.55(x - 0.5)) - 1) + y₀',
+        color: '#fb923c',
+        p1: { label: 'Escala (c)', min: -0.60, max: 0.80, step: 0.05, def: 0.30 },
+        p2: { label: 'Altura Inicial (y₀)', min: 0.5, max: 6.5, step: 0.25, def: 1.00 },
+        evalY(x, c, y0) {
+          return c * (Math.pow(2, 0.55 * Math.max(0, x - ARCHER_X)) - 1) + y0;
+        },
+        formatEq(c, y0) {
+          return `f(x) = ${c.toFixed(2)}·(2^(0.55Δx) - 1) + ${y0.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><path d="M 4 26 Q 21 25 27 5" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/></svg>`
+      },
+
+      magnus: {
+        id: 'magnus',
+        shortName: 'Magnus',
+        fullName: 'Guardião de Magnus',
+        weapon: 'Flecha de Inflexão',
+        family: 'Cúbica',
+        baseFormula: 'f(x) = a(x - xᵢ)³ + yᵢ',
+        color: '#2dd4bf',
+        p1: { label: 'Inflexão X (xᵢ)', min: 3.0, max: 8.5, step: 0.25, def: 5.50 },
+        p2: { label: 'Inflexão Y (yᵢ)', min: 1.0, max: 6.0, step: 0.25, def: 3.50 },
+        evalY(x, xi, yi, _p3, yArcher = 5.5) {
+          const denom = Math.pow(ARCHER_X - xi, 3);
+          const a = Math.abs(denom) < 0.01 ? 0 : (yArcher - yi) / denom;
+          return a * Math.pow(x - xi, 3) + yi;
+        },
+        formatEq(xi, yi, _p3, yArcher = 5.5) {
+          const denom = Math.pow(ARCHER_X - xi, 3);
+          const a = Math.abs(denom) < 0.01 ? 0 : (yArcher - yi) / denom;
+          return `f(x) = ${a.toFixed(4)}·(x - ${xi.toFixed(2)})³ + ${yi.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><path d="M 4 7 C 13 7, 13 16, 16 16 C 19 16, 19 25, 28 25" fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round"/></svg>`
+      },
+
+      artheia: {
+        id: 'artheia',
+        shortName: 'Artheia',
+        fullName: 'Arquiteta de Artheia',
+        weapon: 'Lança Assintótica',
+        family: 'Racional 1/x',
+        baseFormula: 'f(x) = k / (x - xₐ) + y₀',
+        color: '#e879f9',
+        p1: { label: 'Assíntota (xₐ)', min: 3.0, max: 8.5, step: 0.25, def: 5.50 },
+        p2: { label: 'Eixo Final (y₀)', min: 1.0, max: 6.0, step: 0.25, def: 4.00 },
+        evalY(x, xa, y0, _p3, yArcher = 4.5) {
+          const k = (yArcher - y0) * (ARCHER_X - xa);
+          const denom = x - xa;
+          if (Math.abs(denom) < 0.14) return denom >= 0 ? 45 : -45;
+          return k / denom + y0;
+        },
+        formatEq(xa, y0, _p3, yArcher = 4.5) {
+          const k = (yArcher - y0) * (ARCHER_X - xa);
+          return `f(x) = ${k.toFixed(2)} / (x - ${xa.toFixed(2)}) + ${y0.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><line x1="16" y1="3" x2="16" y2="29" stroke="#e5b15c" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M 4 13 Q 14 13 14 4 M 28 19 Q 18 19 18 28" fill="none" stroke="#e879f9" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      },
+
+      eldran: {
+        id: 'eldran',
+        shortName: 'Eldran',
+        fullName: 'Sentinela de Eldran',
+        weapon: 'Passo Axiomático',
+        family: 'Piso ⌊x⌋',
+        baseFormula: 'f(x) = a⌊x - 0.5⌋ + y₀',
+        color: '#818cf8',
+        p1: { label: 'Degrau (a)', min: -1.2, max: 1.2, step: 0.1, def: 0.50 },
+        p2: { label: 'Altura Inicial (y₀)', min: 0.5, max: 6.5, step: 0.25, def: 1.50 },
+        evalY(x, a, y0) {
+          return a * Math.floor(x - ARCHER_X + 1e-6) + y0;
+        },
+        formatEq(a, y0) {
+          return `f(x) = ${a.toFixed(2)}·⌊x - 0.5⌋ + ${y0.toFixed(2)}`;
+        },
+        iconSvg: `<svg viewBox="0 0 32 32" class="w-4 h-4 sm:w-5 sm:h-5"><polyline points="4,25 11,25 11,19 18,19 18,13 25,13 25,7 29,7" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      }
+    };
+
+    const DEFAULT_QUIVER = ['eldo', 'axia', 'vera', 'venn', 'iteron'];
+
+    // ----------------------------------------------------------------------------
+    // 3. AS 14 FASES EM 4 ATOS (CALIBRAGEM MATEMÁTICA VERIFICADA)
+    // ----------------------------------------------------------------------------
+    const STAGES = [
+      // === ATO I — RECONHECIMENTO ===
+      {
+        id: 1,
+        act: 1,
+        actTitle: 'ATO I · RECONHECIMENTO',
+        name: 'Fase 1: Torre de Vigia',
+        locked: true,
+        ammo: 3,
+        yArcher: 1.5,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Muro baixo [4.5, 5.5]×[0, 2.2] e alvo alto em (9.5, 6.0). Escolha o guardião de trajetória reta ascendente!',
+        solutionSpec: 'eldo',
+        presets: {
+          eldo: [0.50, 1.50, 1.50],
+          axia: [5.00, 3.00, 1.50],
+          vera: [4.00, 0.50, 1.50],
+          venn: [0.60, 1.50, 1.50],
+          iteron: [1.50, 1.00, 1.50]
+        },
+        walls: [{ x1: 4.5, x2: 5.5, y1: 0.0, y2: 2.2 }],
+        enemies: [{ x: 9.5, y: 6.0, r: 0.44 }]
+      },
+      {
+        id: 2,
+        act: 1,
+        actTitle: 'ATO I · RECONHECIMENTO',
+        name: 'Fase 2: Muralha Central',
+        locked: true,
+        ammo: 3,
+        yArcher: 2.0,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Muralha central [5.0, 6.0]×[0, 4.4] e alvo em (10.5, 2.0). Qual curva sobe ao vértice e mergulha no alvo?',
+        solutionSpec: 'axia',
+        presets: {
+          eldo: [0.15, 2.00, 2.00],
+          axia: [5.50, 5.60, 2.00],
+          vera: [4.00, 0.80, 2.00],
+          venn: [0.70, 2.00, 2.00],
+          iteron: [1.75, 1.00, 2.00]
+        },
+        walls: [{ x1: 5.0, x2: 6.0, y1: 0.0, y2: 4.4 }],
+        enemies: [{ x: 10.5, y: 2.0, r: 0.44 }]
+      },
+      {
+        id: 3,
+        act: 1,
+        actTitle: 'ATO I · RECONHECIMENTO',
+        name: 'Fase 3: Escudo da Cidadela',
+        locked: true,
+        ammo: 3,
+        yArcher: 5.5,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Teto [4.2, 6.8]×[2.8, 7.0] e escudo inferior [7.8, 8.4]×[0, 2.3]. Escolha quem ricocheteia em V!',
+        solutionSpec: 'vera',
+        presets: {
+          eldo: [-0.25, 5.50, 5.50],
+          axia: [5.50, 1.80, 5.50],
+          vera: [5.50, 0.50, 5.50],
+          venn: [-0.80, 5.50, 5.50],
+          iteron: [1.50, 1.00, 5.50]
+        },
+        walls: [
+          { x1: 4.2, x2: 6.8, y1: 2.8, y2: 7.0 },
+          { x1: 7.8, x2: 8.4, y1: 0.0, y2: 2.3 }
+        ],
+        enemies: [{ x: 10.0, y: 5.0, r: 0.44 }]
+      },
+
+      // === ATO II — CALIBRAÇÃO DE CAMPO ===
+      {
+        id: 4,
+        act: 2,
+        actTitle: 'ATO II · CALIBRAÇÃO DE CAMPO',
+        name: 'Fase 4: Desfiladeiro Inclinado',
+        locked: false,
+        ammo: 3,
+        yArcher: 5.0,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Passe entre o teto [4.0, 5.0]×[4.2, 7.0] e a rocha [6.0, 7.0]×[0, 2.2] para acertar (10.5, 1.5)!',
+        solutionSpec: 'eldo',
+        presets: {
+          eldo: [0.00, 5.00, 5.00],
+          axia: [5.50, 3.00, 5.00],
+          vera: [5.50, 2.50, 5.00],
+          venn: [-0.80, 5.00, 5.00],
+          iteron: [1.50, 1.00, 3.50]
+        },
+        walls: [
+          { x1: 4.0, x2: 5.0, y1: 4.2, y2: 7.0 },
+          { x1: 6.0, x2: 7.0, y1: 0.0, y2: 2.2 }
+        ],
+        enemies: [{ x: 10.5, y: 1.5, r: 0.44 }]
+      },
+      {
+        id: 5,
+        act: 2,
+        actTitle: 'ATO II · CALIBRAÇÃO DE CAMPO',
+        name: 'Fase 5: O Muro do Fosso',
+        locked: false,
+        ammo: 3,
+        yArcher: 1.5,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Muralha [4.8, 5.8]×[0, 4.6] e alvo em (10.5, 1.5). Ajuste o vértice (xᵥ, yᵥ) de Axia para encobrir o muro!',
+        solutionSpec: 'axia',
+        presets: {
+          eldo: [0.20, 1.50, 1.50],
+          axia: [4.00, 3.50, 1.50],
+          vera: [5.00, 4.00, 1.50],
+          venn: [0.80, 1.50, 1.50],
+          iteron: [1.50, 1.00, 3.50]
+        },
+        walls: [{ x1: 4.8, x2: 5.8, y1: 0.0, y2: 4.6 }],
+        enemies: [{ x: 10.5, y: 1.5, r: 0.44 }]
+      },
+      {
+        id: 6,
+        act: 2,
+        actTitle: 'ATO II · CALIBRAÇÃO DE CAMPO',
+        name: 'Fase 6: Corredor das Raízes',
+        locked: false,
+        ammo: 3,
+        yArcher: 1.0,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Muralha próxima [1.8, 2.4]×[0, 2.4] e teto longo [4.5, 10.5]×[5.8, 7.0]. Ajuste a tração (a) de Venn!',
+        solutionSpec: 'venn',
+        presets: {
+          eldo: [0.50, 1.00, 1.00],
+          axia: [4.50, 4.50, 1.00],
+          vera: [3.50, 4.50, 1.00],
+          venn: [0.80, 1.00, 1.00],
+          iteron: [1.50, 1.00, 3.50]
+        },
+        walls: [
+          { x1: 1.8, x2: 2.4, y1: 0.0, y2: 2.4 },
+          { x1: 4.5, x2: 10.5, y1: 5.8, y2: 7.0 }
+        ],
+        enemies: [{ x: 9.5, y: 5.2, r: 0.44 }]
+      },
+
+      // === ATO III — ASSALTO DA ENTROPIA ===
+      {
+        id: 7,
+        act: 3,
+        actTitle: 'ATO III · ASSALTO DA ENTROPIA',
+        name: 'Fase 7: Sentinela Errante',
+        locked: false,
+        ammo: 3,
+        yArcher: 3.5,
+        nexumCharges: 1,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Pilar superior [5.0, 5.6]×[2.5, 7.0] e Sombra oscilando em x = 9.5 entre y = 1.5 e y = 5.5!',
+        solutionSpec: 'vera',
+        presets: {
+          eldo: [-0.20, 3.50, 3.50],
+          axia: [5.25, 1.50, 3.50],
+          vera: [5.25, 1.00, 3.50],
+          venn: [-0.70, 3.50, 3.50],
+          iteron: [1.50, 1.50, 3.50]
+        },
+        walls: [{ x1: 5.0, x2: 5.6, y1: 2.5, y2: 7.0 }],
+        enemies: [{ x: 9.5, y: 3.5, r: 0.44, moveAxis: 'y', min: 1.5, max: 5.5, speed: 1.45, phase: 0 }]
+      },
+      {
+        id: 8,
+        act: 3,
+        actTitle: 'ATO III · ASSALTO DA ENTROPIA',
+        name: 'Fase 8: Tríade Ondulatória',
+        locked: false,
+        ammo: 3,
+        yArcher: 3.5,
+        nexumCharges: 1,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: '3 Sombras em (5.5, 5.5), (7.5, 1.5) e (9.5, 5.5) entre pilares! Calibre Iteron (A=2.0, k=2.0, y₀=3.5)!',
+        solutionSpec: 'iteron',
+        presets: {
+          eldo: [0.00, 3.50, 3.50],
+          axia: [5.50, 4.50, 3.50],
+          vera: [5.50, 1.50, 3.50],
+          venn: [0.50, 3.50, 3.50],
+          iteron: [1.50, 1.50, 3.50]
+        },
+        walls: [
+          { x1: 3.1, x2: 3.9, y1: 3.5, y2: 7.0 },
+          { x1: 5.1, x2: 5.9, y1: 0.0, y2: 3.5 },
+          { x1: 7.1, x2: 7.9, y1: 3.5, y2: 7.0 }
+        ],
+        enemies: [
+          { x: 5.5, y: 5.5, r: 0.44 },
+          { x: 7.5, y: 1.5, r: 0.44 },
+          { x: 9.5, y: 5.5, r: 0.44 }
+        ]
+      },
+      {
+        id: 9,
+        act: 3,
+        actTitle: 'ATO III · ASSALTO DA ENTROPIA',
+        name: 'Fase 9: Cerco da Entropia',
+        locked: false,
+        ammo: 4,
+        yArcher: 3.5,
+        nexumCharges: 1,
+        quiver: ['eldo', 'axia', 'vera', 'venn', 'iteron'],
+        hint: 'Bloqueio central [4.8, 5.8]×[2.2, 4.8] e 2 Sombras em x = 9.5 (uma fixa em 5.8, outra móvel entre 1.0 e 2.0)!',
+        solutionSpec: 'axia',
+        presets: {
+          eldo: [0.25, 3.50, 3.50],
+          axia: [5.25, 5.50, 3.50],
+          vera: [5.25, 1.20, 3.50],
+          venn: [0.80, 3.50, 3.50],
+          iteron: [2.25, 2.00, 3.50]
+        },
+        walls: [{ x1: 4.8, x2: 5.8, y1: 2.2, y2: 4.8 }],
+        enemies: [
+          { x: 9.5, y: 5.8, r: 0.44 },
+          { x: 9.5, y: 1.5, r: 0.44, moveAxis: 'y', min: 1.0, max: 2.0, speed: 1.4, phase: 0.5 }
+        ]
+      },
+
+      // === ATO IV — A MURALHA DO INFINITO (Novos Guardiões & Elo Duplo) ===
+      {
+        id: 10,
+        act: 4,
+        actTitle: 'ATO IV · A MURALHA DO INFINITO',
+        name: 'Fase 10: A Abóbada Exponencial',
+        locked: false,
+        ammo: 3,
+        yArcher: 1.0,
+        nexumCharges: 1,
+        quiver: ['eldo', 'venn', 'numera', 'axia', 'iteron'],
+        hint: 'Teto longo [2.0, 6.5]×[4.0, 7.0] e alvo alto em (8.0, 5.95). Use Numera (c = 0.30, y₀ = 1.00) para sair rasteiro e subir no fim!',
+        solutionSpec: 'numera',
+        presets: {
+          eldo: [0.35, 1.00, 1.00],
+          venn: [0.80, 1.00, 1.00],
+          numera: [0.15, 1.00, 1.00],
+          axia: [5.00, 3.50, 1.00],
+          iteron: [1.50, 1.00, 2.50]
+        },
+        walls: [{ x1: 2.0, x2: 6.5, y1: 4.0, y2: 7.0 }],
+        enemies: [{ x: 8.0, y: 5.95, r: 0.44 }]
+      },
+      {
+        id: 11,
+        act: 4,
+        actTitle: 'ATO IV · A MURALHA DO INFINITO',
+        name: 'Fase 11: Degraus de Inflexão',
+        locked: false,
+        ammo: 3,
+        yArcher: 5.5,
+        nexumCharges: 1,
+        quiver: ['eldo', 'axia', 'magnus', 'vera', 'iteron'],
+        hint: 'Teto [2.8, 4.2]×[4.2, 7.0] e pedestal [6.8, 8.2]×[0, 2.9] antes do alvo (10.5, 1.5). Ajuste a inflexão de Magnus (xᵢ = 5.5, yᵢ = 3.5)!',
+        solutionSpec: 'magnus',
+        presets: {
+          eldo: [-0.35, 5.50, 5.50],
+          axia: [5.50, 3.00, 5.50],
+          magnus: [4.50, 4.50, 5.50],
+          vera: [4.00, 3.20, 5.50],
+          iteron: [1.50, 1.50, 3.50]
+        },
+        walls: [
+          { x1: 2.8, x2: 4.2, y1: 4.2, y2: 7.0 },
+          { x1: 6.8, x2: 8.2, y1: 0.0, y2: 2.9 }
+        ],
+        enemies: [{ x: 10.5, y: 1.5, r: 0.44 }]
+      },
+      {
+        id: 12,
+        act: 4,
+        actTitle: 'ATO IV · A MURALHA DO INFINITO',
+        name: 'Fase 12: O Monólito Assintótico',
+        locked: false,
+        ammo: 3,
+        yArcher: 4.5,
+        nexumCharges: 1,
+        quiver: ['axia', 'vera', 'artheia', 'magnus', 'numera'],
+        hint: 'Monólito sólido [5.1, 5.9]×[0, 7] bloqueia toda a arena! Posicione a assíntota de Artheia em xₐ = 5.50 (y₀ = 4.00) para dobrar o espaço!',
+        solutionSpec: 'artheia',
+        presets: {
+          axia: [5.50, 5.50, 4.50],
+          vera: [5.50, 1.00, 4.50],
+          artheia: [4.00, 4.00, 4.50],
+          magnus: [5.50, 4.00, 4.50],
+          numera: [0.25, 4.50, 4.50]
+        },
+        walls: [{ x1: 5.1, x2: 5.9, y1: 0.0, y2: 7.0 }],
+        enemies: [{ x: 10.5, y: 3.5, r: 0.44 }]
+      },
+      {
+        id: 13,
+        act: 4,
+        actTitle: 'ATO IV · A MURALHA DO INFINITO',
+        name: 'Fase 13: Escadaria Axiomática',
+        locked: false,
+        ammo: 3,
+        yArcher: 1.5,
+        nexumCharges: 1,
+        quiver: ['eldo', 'venn', 'eldran', 'numera', 'axia'],
+        hint: 'Corredor em degraus alternados até (9.8, 6.0)! Escolha Eldran (a = 0.50, y₀ = 1.50) para saltar em patamares exatos!',
+        solutionSpec: 'eldran',
+        presets: {
+          eldo: [0.50, 1.50, 1.50],
+          venn: [1.30, 1.50, 1.50],
+          eldran: [0.20, 1.50, 1.50],
+          numera: [0.25, 1.50, 1.50],
+          axia: [6.50, 5.00, 1.50]
+        },
+        walls: [
+          { x1: 1.6, x2: 2.45, y1: 2.25, y2: 7.0 },
+          { x1: 2.55, x2: 3.5, y1: 0.0, y2: 2.25 },
+          { x1: 3.6, x2: 4.45, y1: 3.25, y2: 7.0 },
+          { x1: 4.55, x2: 5.5, y1: 0.0, y2: 3.25 },
+          { x1: 5.6, x2: 6.45, y1: 4.25, y2: 7.0 },
+          { x1: 6.55, x2: 7.5, y1: 0.0, y2: 4.25 }
+        ],
+        enemies: [{ x: 9.8, y: 6.0, r: 0.44 }]
+      },
+      {
+        id: 14,
+        act: 4,
+        actTitle: 'ATO IV · A MURALHA DO INFINITO',
+        name: 'Fase 14: Espelho de Nexum',
+        locked: false,
+        ammo: 3,
+        yArcher: 3.5,
+        nexumCharges: 1,
+        quiver: ['axia', 'vera', 'magnus', 'artheia', 'eldran'],
+        hint: 'Dois alvos simétricos em (9.5, 5.5) e (9.5, 1.5) atrás do bloco [4.8, 5.8]×[2.2, 4.8]. Ative ✦ Elo de Nexum + Axia (xᵥ=5.0, yᵥ=5.5)!',
+        solutionSpec: 'axia',
+        presets: {
+          axia: [5.00, 5.50, 3.50],
+          vera: [5.00, 5.50, 3.50],
+          magnus: [5.50, 4.50, 3.50],
+          artheia: [5.30, 5.00, 3.50],
+          eldran: [0.40, 3.50, 3.50]
+        },
+        walls: [{ x1: 4.8, x2: 5.8, y1: 2.2, y2: 4.8 }],
+        enemies: [
+          { x: 9.5, y: 5.5, r: 0.44 },
+          { x: 9.5, y: 1.5, r: 0.44 }
+        ]
+      }
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 4. ESTADO DO JOGO
+    // ----------------------------------------------------------------------------
+    const WORLD = { X_MIN: 0, X_MAX: 12, Y_MIN: 0, Y_MAX: 7 };
+
+    const state = {
+      stageIdx: 0,
+      specId: 'eldo',
+      p1: 0.5,
+      p2: 1.5,
+      p3: 3.5,
+      yArcher: 1.5,
+      controlsUnlocked: false,
+      nexumCharges: 0,
+      nexumArmed: false,
+      ammo: 3,
+      stageCleared: false,
+      stageFailed: false,
+      projectiles: [],   // Array de projéteis ativos (1 normal ou 2 com Elo de Nexum)
+      ghostTrails: [],   // [{ points: [], label, color }]
+      enemies: [],
+      walls: [],
+      particles: [],
+      floatingTexts: [],
+      stars: []
+    };
+
+    // ----------------------------------------------------------------------------
+    // 5. CONTROLES DA INTERFACE (ALJAVA, SLIDERS, FASES E MODAL)
+    // ----------------------------------------------------------------------------
+    const specialistsStrip = document.getElementById('specialists-strip');
+    const slidersGrid = document.getElementById('sliders-grid');
+    const sliderP1 = document.getElementById('slider-p1');
+    const sliderP2 = document.getElementById('slider-p2');
+    const sliderP3 = document.getElementById('slider-p3');
+    const param3Box = document.getElementById('param3-box');
+    const param1Label = document.getElementById('param1-label');
+    const param2Label = document.getElementById('param2-label');
+    const param3Label = document.getElementById('param3-label');
+    const param1Val = document.getElementById('param1-val');
+    const param2Val = document.getElementById('param2-val');
+    const param3Val = document.getElementById('param3-val');
+    const btnUnlockAct1 = document.getElementById('btn-unlock-act1');
+    const btnNexum = document.getElementById('btn-nexum');
+    const liveSpecTag = document.getElementById('live-spec-tag');
+    const liveEqText = document.getElementById('live-eq-text');
+    const ammoIcons = document.getElementById('ammo-icons');
+    const feedbackBanner = document.getElementById('feedback-banner');
+    const feedbackText = document.getElementById('feedback-text');
+    const btnNextStage = document.getElementById('btn-next-stage');
+    const btnRetryInline = document.getElementById('btn-retry-inline');
+
+    function buildSpecialistsBar() {
+      const stage = STAGES[state.stageIdx];
+      const quiver = stage.quiver || DEFAULT_QUIVER;
+
+      specialistsStrip.innerHTML = quiver.map((id) => {
+        const sp = SPECIALISTS[id];
+        return `
+          <button type="button" data-spec="${id}" class="specialist-btn rounded-xl bg-slate-950/90 border border-slate-700/90 px-1 py-1.5 sm:px-2 flex flex-col items-center justify-between text-center">
+            <div class="flex items-center gap-1">
+              ${sp.iconSvg}
+              <span class="font-royal text-[10px] sm:text-xs font-bold text-amber-100">${sp.shortName}</span>
+            </div>
+            <span class="font-math text-[8px] sm:text-[9.5px] text-sky-300 font-semibold truncate w-full">${sp.family}</span>
+          </button>
+        `;
+      }).join('');
+
+      specialistsStrip.querySelectorAll('.specialist-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.projectiles.length > 0) return;
+          audio.init();
+          selectSpecialist(btn.dataset.spec);
+        });
+      });
+    }
+
+    function updateNexumButton() {
+      const stage = STAGES[state.stageIdx];
+      if (!stage.nexumCharges && state.nexumCharges <= 0) {
+        btnNexum.classList.add('hidden');
+        return;
+      }
+      btnNexum.classList.remove('hidden');
+      if (state.nexumArmed) {
+        btnNexum.textContent = '✦ Elo de Nexum: ATIVO';
+        btnNexum.className = 'px-2.5 py-1 rounded-lg bg-indigo-500 text-white border border-indigo-200 font-math text-[11px] font-extrabold shadow-[0_0_16px_rgba(99,102,241,0.75)] transition';
+      } else if (state.nexumCharges > 0) {
+        btnNexum.textContent = `✦ Elo de Nexum (${state.nexumCharges})`;
+        btnNexum.className = 'px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/60 font-math text-[11px] font-bold text-indigo-200 transition';
+      } else {
+        btnNexum.textContent = '✦ Elo de Nexum (0)';
+        btnNexum.className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 font-math text-[11px] font-bold text-slate-500 opacity-60 cursor-not-allowed';
+      }
+    }
+
+    btnNexum.addEventListener('click', () => {
+      if (state.projectiles.length > 0 || state.nexumCharges <= 0) return;
+      audio.init();
+      state.nexumArmed = !state.nexumArmed;
+      updateNexumButton();
+    });
+
+    function applyLockState() {
+      const stage = STAGES[state.stageIdx];
+      const sp = SPECIALISTS[state.specId];
+      const isLocked = stage.locked && !state.controlsUnlocked;
+
+      sliderP1.disabled = isLocked;
+      sliderP2.disabled = isLocked;
+      sliderP3.disabled = isLocked;
+
+      param1Label.textContent = isLocked ? `${sp.p1.label} [Travado]` : sp.p1.label;
+      param2Label.textContent = isLocked ? `${sp.p2.label} [Travado]` : sp.p2.label;
+      if (sp.p3) {
+        param3Label.textContent = isLocked ? `${sp.p3.label} [Travado]` : sp.p3.label;
+      }
+
+      if (stage.locked) {
+        btnUnlockAct1.classList.remove('hidden');
+        if (state.controlsUnlocked) {
+          btnUnlockAct1.textContent = '🔒 Travar Pré-Ajuste';
+          btnUnlockAct1.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 font-math text-[11px] font-bold text-emerald-200 transition';
+        } else {
+          btnUnlockAct1.textContent = '🔓 Destravar Ajuste';
+          btnUnlockAct1.className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 font-math text-[11px] font-bold text-amber-200 transition';
+        }
+      } else {
+        btnUnlockAct1.classList.add('hidden');
+      }
+    }
+
+    btnUnlockAct1.addEventListener('click', () => {
+      if (state.projectiles.length > 0) return;
+      audio.init();
+      state.controlsUnlocked = !state.controlsUnlocked;
+      applyLockState();
+    });
+
+    function selectSpecialist(specId) {
+      const stage = STAGES[state.stageIdx];
+      const quiver = stage.quiver || DEFAULT_QUIVER;
+      if (!quiver.includes(specId)) specId = quiver[0];
+
+      state.specId = specId;
+      const sp = SPECIALISTS[specId];
+
+      const preset = stage.presets[specId] || [sp.p1.def, sp.p2.def, sp.p3 ? sp.p3.def : stage.yArcher];
+      state.p1 = preset[0];
+      state.p2 = preset[1];
+      state.p3 = preset[2] !== undefined ? preset[2] : (sp.p3 ? sp.p3.def : stage.yArcher);
+
+      sliderP1.min = sp.p1.min;
+      sliderP1.max = sp.p1.max;
+      sliderP1.step = sp.p1.step;
+      sliderP1.value = state.p1;
+
+      sliderP2.min = sp.p2.min;
+      sliderP2.max = sp.p2.max;
+      sliderP2.step = sp.p2.step;
+      sliderP2.value = state.p2;
+
+      if (sp.p3) {
+        slidersGrid.classList.remove('grid-cols-2');
+        slidersGrid.classList.add('grid-cols-3');
+        param3Box.classList.remove('hidden');
+        param3Box.classList.add('flex');
+        sliderP3.min = sp.p3.min;
+        sliderP3.max = sp.p3.max;
+        sliderP3.step = sp.p3.step;
+        sliderP3.value = state.p3;
+      } else {
+        slidersGrid.classList.remove('grid-cols-3');
+        slidersGrid.classList.add('grid-cols-2');
+        param3Box.classList.add('hidden');
+        param3Box.classList.remove('flex');
+      }
+
+      specialistsStrip.querySelectorAll('.specialist-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.spec === specId);
+      });
+
+      applyLockState();
+      updateEquationDisplay();
+    }
+
+    function updateEquationDisplay() {
+      const sp = SPECIALISTS[state.specId];
+      param1Val.textContent = Number(state.p1).toFixed(2);
+      param2Val.textContent = Number(state.p2).toFixed(2);
+      if (sp.p3) {
+        param3Val.textContent = Number(state.p3).toFixed(2);
+      }
+      liveSpecTag.textContent = `${sp.shortName} · ${sp.family}`;
+      liveEqText.textContent = sp.formatEq(Number(state.p1), Number(state.p2), Number(state.p3), state.yArcher);
+    }
+
+    sliderP1.addEventListener('input', (e) => {
+      state.p1 = parseFloat(e.target.value);
+      updateEquationDisplay();
+    });
+
+    sliderP2.addEventListener('input', (e) => {
+      state.p2 = parseFloat(e.target.value);
+      updateEquationDisplay();
+    });
+
+    sliderP3.addEventListener('input', (e) => {
+      state.p3 = parseFloat(e.target.value);
+      updateEquationDisplay();
+    });
+
+    function loadStage(idx) {
+      state.stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+      const stage = STAGES[state.stageIdx];
+
+      document.getElementById('select-stage').value = String(state.stageIdx);
+      document.getElementById('act-badge').textContent = stage.actTitle;
+      document.getElementById('stage-hint-pill').textContent = stage.hint;
+
+      state.yArcher = stage.yArcher;
+      state.controlsUnlocked = false;
+      state.nexumCharges = stage.nexumCharges || 0;
+      state.nexumArmed = false;
+      state.ammo = stage.ammo;
+      state.stageCleared = false;
+      state.stageFailed = false;
+      state.projectiles = [];
+      state.ghostTrails = [];
+      state.particles = [];
+      state.floatingTexts = [];
+
+      state.walls = stage.walls.map((w) => ({ ...w }));
+      state.enemies = stage.enemies.map((e, i) => ({
+        ...e,
+        id: i,
+        alive: true,
+        baseX: e.x,
+        baseY: e.y,
+        t: e.phase || 0
+      }));
+
+      hideFeedback();
+      updateAmmoUI();
+      updateNexumButton();
+      buildSpecialistsBar();
+      selectSpecialist(state.specId);
+    }
+
+    function updateAmmoUI() {
+      if (state.ammo <= 0) {
+        ammoIcons.textContent = '0';
+        ammoIcons.className = 'text-rose-400 font-extrabold';
+      } else {
+        ammoIcons.textContent = '🏹'.repeat(state.ammo);
+        ammoIcons.className = 'text-amber-300 font-extrabold tracking-widest';
+      }
+    }
+
+    function showFeedback(msg, type = 'success') {
+      feedbackText.textContent = msg;
+      feedbackBanner.classList.remove('hidden');
+      feedbackBanner.classList.add('flex');
+
+      if (type === 'victory') {
+        feedbackBanner.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-950/95 border border-emerald-400 shadow-[0_0_28px_rgba(74,222,128,0.45)] flex items-center gap-3 z-20 max-w-[94%]';
+        feedbackText.className = 'font-math text-xs sm:text-sm font-bold text-emerald-300';
+        btnNextStage.classList.remove('hidden');
+        btnRetryInline.classList.add('hidden');
+      } else if (type === 'fail') {
+        feedbackBanner.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-950/95 border border-rose-400 shadow-[0_0_28px_rgba(244,63,94,0.45)] flex items-center gap-3 z-20 max-w-[94%]';
+        feedbackText.className = 'font-math text-xs sm:text-sm font-bold text-rose-300';
+        btnNextStage.classList.add('hidden');
+        btnRetryInline.classList.remove('hidden');
+      } else {
+        feedbackBanner.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-950/95 border border-sky-400/70 shadow-lg flex items-center gap-3 z-20 max-w-[94%]';
+        feedbackText.className = 'font-math text-xs sm:text-sm font-bold text-sky-200';
+        btnNextStage.classList.add('hidden');
+        btnRetryInline.classList.add('hidden');
+      }
+    }
+
+    function hideFeedback() {
+      feedbackBanner.classList.add('hidden');
+      feedbackBanner.classList.remove('flex');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. MECÂNICA DE DISPARO, COLISÃO CONTÍNUA POR SEGMENTOS E RASTRO FANTASMA
+    // ----------------------------------------------------------------------------
+    function distPointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-8) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      const projX = x1 + t * dx;
+      const projY = y1 + t * dy;
+      return Math.hypot(px - projX, py - projY);
+    }
+
+    function segmentHitsWall(x1, y1, x2, y2, w) {
+      const steps = 6;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const sx = x1 + (x2 - x1) * t;
+        const sy = y1 + (y2 - y1) * t;
+        if (sx >= w.x1 && sx <= w.x2 && sy >= w.y1 && sy <= w.y2) {
+          return { x: sx, y: sy };
+        }
+      }
+      return null;
+    }
+
+    function fireArrow() {
+      if (state.projectiles.length > 0 || state.stageCleared || state.stageFailed || state.ammo <= 0) return;
+
+      audio.init();
+      const sp = SPECIALISTS[state.specId];
+      const p1 = Number(state.p1);
+      const p2 = Number(state.p2);
+      const p3 = Number(state.p3);
+      const yArcher = state.yArcher;
+      const startY = sp.evalY(ARCHER_X, p1, p2, p3, yArcher);
+
+      state.ammo--;
+      updateAmmoUI();
+      hideFeedback();
+      audio.playLaunch(sp.id);
+
+      const useNexum = state.nexumArmed && state.nexumCharges > 0;
+      if (useNexum) {
+        state.nexumCharges--;
+        state.nexumArmed = false;
+        updateNexumButton();
+        spawnFloatingLabel(ARCHER_X + 0.6, startY + 0.5, '✦ ELO DUPLO DE NEXUM!', '#818cf8');
+      }
+
+      const baseProj = {
+        specId: sp.id,
+        p1,
+        p2,
+        p3,
+        yArcher,
+        eqLabel: sp.formatEq(p1, p2, p3, yArcher),
+        color: sp.color,
+        x: ARCHER_X,
+        y: startY,
+        prevX: ARCHER_X,
+        prevY: startY,
+        speedX: 6.0,
+        trail: [{ x: ARCHER_X, y: startY }],
+        active: true,
+        warped: false,
+        mirrorAxis: null,
+        failReason: ''
+      };
+
+      state.projectiles = [baseProj];
+
+      if (useNexum) {
+        state.projectiles.push({
+          ...baseProj,
+          color: '#818cf8',
+          eqLabel: `Espelho: ${baseProj.eqLabel}`,
+          trail: [{ x: ARCHER_X, y: startY }],
+          mirrorAxis: startY
+        });
+      }
+    }
+
+    function evalProjectileY(proj, x) {
+      const sp = SPECIALISTS[proj.specId];
+      const rawY = sp.evalY(x, proj.p1, proj.p2, proj.p3, proj.yArcher);
+      if (proj.mirrorAxis !== null) {
+        return 2 * proj.mirrorAxis - rawY;
+      }
+      return rawY;
+    }
+
+    function finalizeShot(reasonText) {
+      const remainingEnemies = state.enemies.filter((e) => e.alive).length;
+
+      if (remainingEnemies === 0) {
+        state.stageCleared = true;
+        audio.playVictory();
+        const isLast = state.stageIdx === STAGES.length - 1;
+        btnNextStage.textContent = isLast ? 'Reiniciar Campanha ↻' : 'Próxima Fase ▸';
+        showFeedback(
+          isLast
+            ? 'Campanha Concluída! A Entropia recuou diante dos Guardiões da Rainha Vick!'
+            : `Vitória! ${state.projectiles[0]?.eqLabel || 'Equação calibrada'} abateu todos os alvos!`,
+          'victory'
+        );
+      } else {
+        for (const proj of state.projectiles) {
+          state.ghostTrails.push({
+            points: [...proj.trail],
+            label: proj.eqLabel,
+            color: proj.color
+          });
+        }
+
+        if (state.ammo <= 0) {
+          state.stageFailed = true;
+          showFeedback(`Sem flechas restantes! (${reasonText})`, 'fail');
+        } else {
+          showFeedback(`${reasonText} · Ajuste os parâmetros e tente de novo!`, 'info');
+        }
+      }
+
+      state.projectiles = [];
+    }
+
+    function spawnBurst(x, y, color, count = 18) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 1.2 + Math.random() * 2.8;
+        const life = 0.42 + Math.random() * 0.25;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          size: 2.0 + Math.random() * 2.2,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    function spawnFloatingLabel(x, y, text, color = '#4ade80') {
+      state.floatingTexts.push({ x, y, text, color, alpha: 1.0, vy: 0.55 });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. ATUALIZAÇÃO DA SIMULAÇÃO (60FPS)
+    // ----------------------------------------------------------------------------
+    function updateSimulation(dt) {
+      // 1) Atualiza movimento dos Guerreiros Sombra móveis (Atos III e IV)
+      for (const e of state.enemies) {
+        if (!e.alive || !e.moveAxis) continue;
+        e.t += dt * e.speed;
+        const mid = (e.min + e.max) * 0.5;
+        const amp = (e.max - e.min) * 0.5;
+        if (e.moveAxis === 'y') {
+          e.y = mid + Math.sin(e.t) * amp;
+        } else if (e.moveAxis === 'x') {
+          e.x = mid + Math.sin(e.t) * amp;
+        }
+      }
+
+      // 2) Atualiza projéteis em voo por sub-passos precisos e colisão contínua por segmentos
+      if (state.projectiles.length > 0) {
+        const subSteps = 8;
+
+        for (const proj of state.projectiles) {
+          if (!proj.active) continue;
+          const stepDx = (proj.speedX * dt) / subSteps;
+
+          for (let s = 0; s < subSteps; s++) {
+            if (!proj.active) break;
+            proj.prevX = proj.x;
+            proj.prevY = proj.y;
+            proj.x += stepDx;
+            proj.y = evalProjectileY(proj, proj.x);
+
+            // Mecânica Especial de Artheia (1/x): dobra espacial através da assíntota x = p1
+            const inAsymptoteWarp = proj.specId === 'artheia' && Math.abs(proj.x - proj.p1) < 0.34;
+            if (inAsymptoteWarp) {
+              if (!proj.warped) {
+                proj.warped = true;
+                audio.playWarp();
+                spawnBurst(proj.p1, Math.max(0.3, Math.min(WORLD.Y_MAX - 0.3, proj.prevY)), '#e879f9', 16);
+                spawnFloatingLabel(proj.p1, 3.6, 'DOBRA ASSINTÓTICA (xₐ)!', '#e879f9');
+              }
+              continue;
+            }
+
+            const justExitedWarp = proj.warped && proj.prevX <= proj.p1 + 0.34 && proj.x > proj.p1 + 0.34;
+            if (justExitedWarp) {
+              proj.prevX = proj.x;
+              proj.prevY = proj.y;
+              proj.trail.push({ x: proj.x, y: proj.y, breakBefore: true });
+            } else {
+              proj.trail.push({ x: proj.x, y: proj.y });
+            }
+
+            // Checa colisão contínua com Muralhas de Obsidiana
+            let wallImpact = null;
+            for (const w of state.walls) {
+              const hit = segmentHitsWall(proj.prevX, proj.prevY, proj.x, proj.y, w);
+              if (hit) {
+                wallImpact = hit;
+                break;
+              }
+            }
+
+            if (wallImpact) {
+              proj.x = wallImpact.x;
+              proj.y = wallImpact.y;
+              proj.active = false;
+              proj.failReason = `Colisão na muralha em (${proj.x.toFixed(1)}, ${proj.y.toFixed(1)})`;
+              audio.playWallClank();
+              spawnBurst(proj.x, proj.y, '#f43f5e', 16);
+              spawnFloatingLabel(proj.x, proj.y + 0.35, 'BLOQUEADO NA MURALHA!', '#f43f5e');
+              break;
+            }
+
+            // Checa colisão contínua por segmento com Guerreiros Sombra
+            for (const e of state.enemies) {
+              if (!e.alive) continue;
+              const segDist = distPointToSegment(e.x, e.y, proj.prevX, proj.prevY, proj.x, proj.y);
+              if (segDist <= e.r + 0.14) {
+                e.alive = false;
+                audio.playHitEnemy();
+                spawnBurst(e.x, e.y, '#4ade80', 24);
+                spawnFloatingLabel(e.x, e.y + 0.45, `ALVO ABATIDO! (${e.x.toFixed(1)}, ${e.y.toFixed(1)})`, '#4ade80');
+              }
+            }
+
+            // Se abateu todos os inimigos da fase, encerra imediatamente com vitória
+            if (state.enemies.every((e) => !e.alive)) {
+              proj.active = false;
+              break;
+            }
+
+            // Checa saída dos limites da arena (x > 12 ou y fora de [0, 7])
+            if (proj.x > WORLD.X_MAX) {
+              proj.active = false;
+              proj.failReason = 'Disparo ultrapassou o campo';
+              break;
+            }
+            if (proj.y < WORLD.Y_MIN - 0.15 || proj.y > WORLD.Y_MAX + 0.15) {
+              proj.active = false;
+              proj.failReason = proj.y > WORLD.Y_MAX ? 'Disparo saiu pelo topo' : 'Disparo atingiu o solo';
+              audio.playWallClank();
+              spawnBurst(proj.x, Math.max(0, Math.min(WORLD.Y_MAX, proj.y)), '#fbbf24', 12);
+              break;
+            }
+          }
+        }
+
+        if (state.enemies.every((e) => !e.alive) || state.projectiles.every((p) => !p.active)) {
+          const reason = state.projectiles.find((p) => p.failReason)?.failReason || 'Alvos restantes na arena';
+          finalizeShot(reason);
+        }
+      }
+
+      // 3) Partículas e textos flutuantes
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 0.9;
+        if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. RENDERIZAÇÃO DO PLANO CARTESIANO CREPUSCULAR (CANVAS 2D)
+    // ----------------------------------------------------------------------------
+    const canvas = document.getElementById('arena-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    let cw = 900, ch = 480;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      cw = Math.max(300, Math.floor(rect.width));
+      ch = Math.max(200, Math.floor(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+    }
+
+    function initStars() {
+      state.stars = Array.from({ length: 95 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.78,
+        r: 0.5 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 1.1
+      }));
+    }
+
+    function toScreen(wx, wy) {
+      const padL = Math.max(36, cw * 0.048);
+      const padR = Math.max(24, cw * 0.032);
+      const padT = Math.max(46, ch * 0.11);
+      const padB = Math.max(32, ch * 0.08);
+      const plotW = cw - padL - padR;
+      const plotH = ch - padT - padB;
+      const sx = padL + ((wx - WORLD.X_MIN) / (WORLD.X_MAX - WORLD.X_MIN)) * plotW;
+      const sy = padT + ((WORLD.Y_MAX - wy) / (WORLD.Y_MAX - WORLD.Y_MIN)) * plotH;
+      return { x: sx, y: sy };
+    }
+
+    function render(nowMs) {
+      const t = nowMs * 0.001;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1) Céu Crepuscular de Aleffia (#0b1220 -> #16213e)
+      const sky = ctx.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, '#070c17');
+      sky.addColorStop(0.58, '#0b1220');
+      sky.addColorStop(1, '#151e34');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Estrelas cintilantes
+      for (const s of state.stars) {
+        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.fillStyle = `rgba(241, 245, 249, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Silhueta distante das torres de Aleffia ao fundo
+      const orig = toScreen(0, 0);
+      const topRight = toScreen(WORLD.X_MAX, WORLD.Y_MAX);
+      ctx.fillStyle = 'rgba(15, 24, 44, 0.72)';
+      const towers = [
+        [1.2, 2.2, 0.8], [2.6, 3.2, 0.7], [4.2, 2.5, 1.1],
+        [7.4, 3.0, 0.9], [9.1, 3.7, 0.85], [11.0, 2.6, 1.0]
+      ];
+      towers.forEach(([tx, th, tw]) => {
+        const p1 = toScreen(tx, th);
+        const p2 = toScreen(tx + tw, 0);
+        ctx.fillRect(p1.x, p1.y, p2.x - p1.x, orig.y - p1.y);
+      });
+
+      // 2) Malha Cartesiana (x ∈ [0, 12], y ∈ [0, 7])
+      for (let x = 0; x <= WORLD.X_MAX; x++) {
+        const p = toScreen(x, 0);
+        ctx.strokeStyle = x === 0 ? 'rgba(92, 200, 240, 0.65)' : 'rgba(92, 200, 240, 0.11)';
+        ctx.lineWidth = x === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x, topRight.y);
+        ctx.lineTo(p.x, orig.y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(x), p.x, orig.y + 6);
+      }
+
+      for (let y = 0; y <= WORLD.Y_MAX; y++) {
+        const p = toScreen(0, y);
+        ctx.strokeStyle = y === 0 ? 'rgba(229, 177, 92, 0.75)' : 'rgba(92, 200, 240, 0.11)';
+        ctx.lineWidth = y === 0 ? 2.2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(orig.x, p.y);
+        ctx.lineTo(topRight.x, p.y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(y), orig.x - 7, p.y);
+      }
+
+      // 3) Rastros Fantasma Tracejados (tentativas anteriores na fase)
+      for (const ghost of state.ghostTrails) {
+        if (ghost.points.length < 2) continue;
+        ctx.save();
+        ctx.strokeStyle = ghost.color;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ghost.points.forEach((pt, idx) => {
+          const sp = toScreen(pt.x, pt.y);
+          if (idx === 0 || pt.breakBefore) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.stroke();
+
+        const midPt = ghost.points[Math.floor(ghost.points.length * 0.55)];
+        if (midPt) {
+          const mp = toScreen(midPt.x, midPt.y);
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 0.72;
+          ctx.fillStyle = ghost.color;
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(ghost.label, mp.x, mp.y - 8);
+        }
+        ctx.restore();
+      }
+
+      // 4) Muralhas de Obsidiana (Barreiras da Fase)
+      for (const w of state.walls) {
+        const pTopLeft = toScreen(w.x1, w.y2);
+        const pBotRight = toScreen(w.x2, w.y1);
+        const rw = pBotRight.x - pTopLeft.x;
+        const rh = pBotRight.y - pTopLeft.y;
+
+        ctx.save();
+        const wallGrad = ctx.createLinearGradient(pTopLeft.x, pTopLeft.y, pBotRight.x, pBotRight.y);
+        wallGrad.addColorStop(0, '#1e1b2e');
+        wallGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = wallGrad;
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(pTopLeft.x, pTopLeft.y, rw, rh);
+        ctx.strokeRect(pTopLeft.x, pTopLeft.y, rw, rh);
+
+        // Coordenadas discretas na borda da barreira
+        if (rw >= 22 && rh >= 22) {
+          ctx.fillStyle = 'rgba(253, 164, 175, 0.75)';
+          ctx.font = '600 8.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`[${w.x1.toFixed(1)},${w.x2.toFixed(1)}]`, pTopLeft.x + rw * 0.5, pTopLeft.y + rh * 0.5);
+        }
+        ctx.restore();
+      }
+
+      // 5) Plataforma da Guarda Real de Aleffia & Especialista Ativo à Esquerda
+      const sp = SPECIALISTS[state.specId];
+      const rawStartY = sp.evalY(ARCHER_X, Number(state.p1), Number(state.p2), Number(state.p3), state.yArcher);
+      const launchY = Math.max(0.25, Math.min(WORLD.Y_MAX - 0.25, rawStartY));
+      const platTop = toScreen(0.15, launchY - 0.15);
+      const platBot = toScreen(0.85, 0);
+
+      ctx.save();
+      ctx.fillStyle = '#18243d';
+      ctx.strokeStyle = '#e5b15c';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(platTop.x, platTop.y, platBot.x - platTop.x, platBot.y - platTop.y);
+      ctx.strokeRect(platTop.x, platTop.y, platBot.x - platTop.x, platBot.y - platTop.y);
+
+      // Silhueta Luminosa do Especialista da Ordem de Vick
+      const archerPos = toScreen(ARCHER_X, launchY);
+      ctx.fillStyle = sp.color;
+      ctx.shadowColor = sp.color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(archerPos.x, archerPos.y - 10, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(archerPos.x - 7, archerPos.y + 4);
+      ctx.lineTo(archerPos.x, archerPos.y - 5);
+      ctx.lineTo(archerPos.x + 7, archerPos.y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 6) Assíntota Vertical (Artheia) e Vetor / Arco Guia Inicial
+      if (state.specId === 'artheia') {
+        const xa = Number(state.p1);
+        const topA = toScreen(xa, WORLD.Y_MAX);
+        const botA = toScreen(xa, WORLD.Y_MIN);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232, 121, 249, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(topA.x, topA.y);
+        ctx.lineTo(botA.x, botA.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f0abfc';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Assíntota xₐ = ${xa.toFixed(2)}`, topA.x, topA.y - 8);
+        ctx.restore();
+      }
+
+      if (state.projectiles.length === 0 && !state.stageCleared) {
+        const drawGuide = (mirrorAxis, strokeCol) => {
+          ctx.save();
+          ctx.strokeStyle = strokeCol;
+          ctx.shadowColor = strokeCol;
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([5, 4]);
+          ctx.lineDashOffset = -t * 36;
+          ctx.beginPath();
+          let first = true;
+          for (let dx = 0; dx <= 1.4; dx += 0.08) {
+            const wx = ARCHER_X + dx;
+            const rawY = sp.evalY(wx, Number(state.p1), Number(state.p2), Number(state.p3), state.yArcher);
+            const wy = mirrorAxis !== null ? (2 * mirrorAxis - rawY) : rawY;
+            if (wy < 0 || wy > WORLD.Y_MAX) break;
+            const pt = toScreen(wx, wy);
+            if (first) { ctx.moveTo(pt.x, pt.y); first = false; }
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        drawGuide(null, sp.color);
+        if (state.nexumArmed) {
+          drawGuide(launchY, '#818cf8');
+        }
+      }
+
+      // 7) Guerreiros Sombra da Entropia (Alvos)
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        const ep = toScreen(e.x, e.y);
+        const radPx = e.r * ((topRight.x - orig.x) / 12);
+
+        ctx.save();
+        // Aura púrpura pulsante
+        const pulse = 1 + 0.14 * Math.sin(t * 4 + e.id);
+        const aura = ctx.createRadialGradient(ep.x, ep.y, 2, ep.x, ep.y, radPx * 1.9 * pulse);
+        aura.addColorStop(0, 'rgba(217, 70, 239, 0.65)');
+        aura.addColorStop(0.6, 'rgba(244, 63, 94, 0.25)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(ep.x, ep.y, radPx * 1.9 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Núcleo sombrio
+        ctx.fillStyle = '#140924';
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(ep.x, ep.y, Math.max(9, radPx * 0.72), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Olhos carmesim da Entropia
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(ep.x - 4, ep.y - 2, 2.5, 2.5);
+        ctx.fillRect(ep.x + 1.5, ep.y - 2, 2.5, 2.5);
+
+        // Coordenada do alvo acima dele
+        ctx.fillStyle = '#f5d0fe';
+        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`(${e.x.toFixed(1)}, ${e.y.toFixed(1)})`, ep.x, ep.y - Math.max(13, radPx * 0.95));
+        ctx.restore();
+      }
+
+      // 8) Projéteis em Voo e Trilhas Matemáticas Iluminadas
+      for (const proj of state.projectiles) {
+        if (proj.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = proj.color;
+          ctx.shadowColor = proj.color;
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          proj.trail.forEach((pt, idx) => {
+            const spPt = toScreen(pt.x, pt.y);
+            if (idx === 0 || pt.breakBefore) ctx.moveTo(spPt.x, spPt.y);
+            else ctx.lineTo(spPt.x, spPt.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (proj.active && proj.y >= WORLD.Y_MIN - 0.5 && proj.y <= WORLD.Y_MAX + 0.5) {
+          const head = toScreen(proj.x, proj.y);
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = proj.color;
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 9) Partículas e Textos Flutuantes
+      for (const pt of state.particles) {
+        const spPt = toScreen(pt.x, pt.y);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(spPt.x, spPt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      for (const ft of state.floatingTexts) {
+        const spPt = toScreen(ft.x, ft.y);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = ft.color;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, spPt.x, spPt.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. EVENTOS DE BOTÕES, TECLADO E LOOP PRINCIPAL
+    // ----------------------------------------------------------------------------
+    document.getElementById('btn-fire').addEventListener('click', fireArrow);
+    document.getElementById('btn-reset-stage').addEventListener('click', () => {
+      audio.init();
+      loadStage(state.stageIdx);
+    });
+    btnRetryInline.addEventListener('click', () => {
+      audio.init();
+      loadStage(state.stageIdx);
+    });
+    btnNextStage.addEventListener('click', () => {
+      audio.init();
+      const next = (state.stageIdx + 1) % STAGES.length;
+      loadStage(next);
+    });
+    document.getElementById('select-stage').addEventListener('change', (e) => {
+      audio.init();
+      loadStage(Number(e.target.value));
+    });
+
+    const modalGuide = document.getElementById('modal-guide');
+    document.getElementById('btn-guide').addEventListener('click', () => {
+      modalGuide.classList.remove('hidden');
+      modalGuide.classList.add('flex');
+    });
+    document.getElementById('btn-close-guide').addEventListener('click', () => {
+      modalGuide.classList.add('hidden');
+      modalGuide.classList.remove('flex');
+    });
+
+    const btnMute = document.getElementById('btn-mute');
+    btnMute.addEventListener('click', () => {
+      audio.init();
+      btnMute.textContent = audio.toggle() ? '🔇' : '🔊';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fireArrow();
+      } else if (e.key.toLowerCase() === 'r') {
+        loadStage(state.stageIdx);
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    let lastTs = 0;
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.04, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      updateSimulation(dt);
+      render(ts);
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = function () {
+      initStars();
+      buildSpecialistsBar();
+      resizeCanvas();
+      loadStage(0);
+      requestAnimationFrame(loop);
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

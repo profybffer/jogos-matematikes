@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Paralelas e Transversal — 7º Ano</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO (VINHO #8f1d3b & PETRÓLEO #0f6e78)
+       ========================================================================= */
+    :root {
+      --bg-desk: #ebe3d5;
+      --bg-desk-2: #ddd2be;
+      --mdf-light: #f4efe6;
+      --mdf-frame: #c8b393;
+      --panel-bg: rgba(255, 253, 249, 0.97);
+      --panel-border: rgba(138, 118, 92, 0.28);
+
+      --wine: #8f1d3b;
+      --wine-dark: #70142d;
+      --wine-soft: #fdf2f5;
+      --wine-border: #f3c1ce;
+
+      --teal: #0f6e78;
+      --teal-dark: #0a525a;
+      --teal-soft: #eef8f9;
+      --teal-border: #b3dfe4;
+
+      --emerald: #15803d;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+
+      --coral: #dc2626;
+      --coral-soft: #fef2f2;
+      --coral-border: #fca5a5;
+
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 14px 34px rgba(56, 42, 24, 0.17), 0 3px 8px rgba(56, 42, 24, 0.11);
+      --shadow-panel: 0 10px 26px rgba(45, 35, 22, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 24% 18%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL RESPONSIVO (100dvh, SEM ROLAGEM NO CORPO)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 14px rgba(45, 35, 22, 0.07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--wine) 0%, var(--teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(143, 29, 59, 0.25);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* Seletor das 3 Fases */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #efe8dc;
+      border: 1px solid #dfd4c1;
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.4rem 0.3rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2):not(.active-p3) {
+      background: rgba(255, 255, 255, 0.74);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #a82447 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(143, 29, 59, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #148591 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 110, 120, 0.28);
+    }
+
+    .phase-tab.active-p3 {
+      background: linear-gradient(135deg, #c25e0a 0%, #9a4408 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(180, 83, 9, 0.28);
+    }
+
+    /* Área de Trabalho: Canvas + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 1 1 54%;
+      min-height: 46dvh;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--mdf-light);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo Flutuante no Topo do Canvas (Feedback de Encaixe / Sobreposição r=s) */
+    .canvas-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.93);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.44rem 0.9rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: none;
+      z-index: 16;
+      max-width: 94%;
+      text-align: center;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .canvas-badge.tone-emerald {
+      background: rgba(21, 128, 61, 0.96);
+    }
+
+    .canvas-badge.tone-coral {
+      background: rgba(220, 38, 38, 0.96);
+    }
+
+    .canvas-badge.tone-teal {
+      background: rgba(15, 110, 120, 0.96);
+    }
+
+    .canvas-badge.tone-amber {
+      background: rgba(180, 83, 9, 0.96);
+    }
+
+    .canvas-badge.hidden {
+      opacity: 0;
+      transform: translate(-50%, -8px);
+    }
+
+    /* Barra Flutuante Discreta da Peça Solta (Base do Canvas) */
+    .piece-toolbar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 253, 249, 0.95);
+      border: 1.5px solid rgba(138, 118, 92, 0.42);
+      border-radius: 999px;
+      padding: 0.28rem 0.4rem;
+      box-shadow: 0 8px 24px rgba(30, 22, 14, 0.22);
+      z-index: 18;
+      max-width: 96%;
+      backdrop-filter: blur(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .piece-toolbar.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+    }
+
+    .piece-tool-btn {
+      border: 1px solid #d6cbb8;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.38rem 0.68rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .piece-tool-btn:hover {
+      background: #f5f0e6;
+      border-color: #b4a287;
+    }
+
+    .piece-tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .piece-tool-btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .piece-tool-btn.primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .piece-tool-btn.danger {
+      color: var(--coral);
+      border-color: var(--coral-border);
+      background: var(--coral-soft);
+    }
+
+    .piece-tool-btn.danger:hover {
+      background: #fee2e2;
+    }
+
+    /* Painel de Controles */
+    .control-panel {
+      flex: 1 1 46%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(138, 118, 92, 0.32); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem Larga */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.7rem 0.9rem;
+        gap: 0.65rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.5rem 0.95rem;
+      }
+
+      .brand-title { font-size: 1.04rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.86rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.85rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 350px;
+        width: 350px;
+        max-height: 100%;
+        padding: 0.95rem;
+        gap: 0.68rem;
+      }
+
+      .piece-tool-btn {
+        font-size: 0.78rem;
+        padding: 0.42rem 0.78rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 368px;
+        width: 368px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.56rem;
+    }
+
+    .section-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.22rem;
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f1ece2;
+      border: 1px solid #dfd5c3;
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.46rem 0.35rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .sub-tab:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-main);
+    }
+
+    .sub-tab.active {
+      background: linear-gradient(135deg, #c25e0a 0%, #9a4408 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25);
+    }
+
+    /* Botões Táteis */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.6rem 0.74rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #a82447 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(143, 29, 59, 0.25);
+    }
+    .btn-wine:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #148591 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 110, 120, 0.25);
+    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #16a34a 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25);
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #f8fafc;
+      color: var(--text-main);
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Grade de Demonstrações Guiadas (Fase 2) */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.34rem;
+    }
+
+    .demo-btn {
+      border: 1.5px solid #d5cbb8;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 10px;
+      padding: 0.48rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .demo-btn:hover { background: #f8f4ec; border-color: #b4a287; }
+    .demo-btn.active {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      box-shadow: 0 2px 8px rgba(15, 110, 120, 0.15);
+    }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.36rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.46rem 0.66rem;
+      border-radius: 11px;
+      background: #faf7f0;
+      border: 1px solid #e4dac8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #f3ede1; }
+
+    .toggle-row.is-on-wine { background: var(--wine-soft); border-color: var(--wine-border); color: var(--wine-dark); }
+    .toggle-row.is-on-teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-dark); }
+    .toggle-row.is-on-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #92400e; }
+
+    .switch-track {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-wine .switch-track { background: var(--wine); }
+    .toggle-row.is-on-teal .switch-track { background: var(--teal); }
+    .toggle-row.is-on-amber .switch-track { background: #d97706; }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-wine .switch-thumb,
+    .toggle-row.is-on-teal .switch-thumb,
+    .toggle-row.is-on-amber .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    /* Cartões Informativos e Sliders */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.72rem;
+      border: 1.5px solid #dfd5c3;
+      background: #faf7f0;
+      transition: all 0.18s ease;
+    }
+
+    .info-card.tone-wine { background: var(--wine-soft); border-color: var(--wine-border); }
+    .info-card.tone-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+    .info-card.tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+
+    .info-title {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .info-text {
+      margin: 0.22rem 0 0;
+      font-size: 0.76rem;
+      line-height: 1.38;
+      color: var(--text-muted);
+    }
+
+    .equation-big {
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .slider-card {
+      background: #faf7f0;
+      border: 1px solid #e4dac8;
+      border-radius: 12px;
+      padding: 0.52rem 0.66rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-ok { background: var(--emerald-soft); color: #065f46; border: 1px solid var(--emerald-border); }
+    .badge-fail { background: var(--coral-soft); color: #991b1b; border: 1px solid var(--coral-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .badge-amber { background: var(--amber-soft); color: #92400e; border: 1px solid var(--amber-border); }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--teal);
+    }
+
+    input[type="range"].accent-amber {
+      accent-color: #b45309;
+    }
+
+    /* Modo Detetive: Botões Rápidos + Input Numérico */
+    .quick-choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .choice-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 0.52rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .choice-btn:hover {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .choice-btn:active { transform: scale(0.95); }
+
+    .choice-btn.correct {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .choice-btn.wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    .detective-input-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    .deg-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.48rem 0.7rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #ffffff;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .deg-input:focus { border-color: var(--teal); }
+
+    .hint-box {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: #faf7f0;
+      border: 1px dashed #d5c8b2;
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+      line-height: 1.36;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.52rem 0.6rem; font-size: 0.77rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="3" y1="8" x2="21" y2="8" />
+            <line x1="3" y1="16" x2="21" y2="16" />
+            <line x1="7" y1="21" x2="17" y2="3" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Paralelas e Transversal</h1>
+          <p class="brand-sub">7º Ano · Manipulação de fatias, sobreposição de paralelas e Detetive</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Fases do aplicativo">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          Fase 1 · 1 Cruzamento
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          Fase 2 · Paralelas
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          Fase 3 · Quebra e Detetive
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="workspace">
+      <!-- PALCO CANVAS -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="boardCanvas" aria-label="Tabuleiro Interativo de Retas Paralelas e Transversal"></canvas>
+
+        <!-- Selo Flutuante no Topo do Canvas -->
+        <div id="canvasBadge" class="canvas-badge hidden" role="status" aria-live="polite">
+          <span id="canvasBadgeText"></span>
+        </div>
+
+        <!-- Barra Flutuante da Peça Solta (Base do Canvas) -->
+        <div id="pieceToolbar" class="piece-toolbar hidden" role="toolbar" aria-label="Controles da peça solta">
+          <button id="btnPieceRot180" type="button" class="piece-tool-btn primary">
+            &#8635; Girar 180°
+          </button>
+          <button id="btnPieceRot15" type="button" class="piece-tool-btn">
+            &#8635; Girar 15°
+          </button>
+          <button id="btnPieceRelease" type="button" class="piece-tool-btn danger">
+            &#10005; Soltar Peça
+          </button>
+        </div>
+      </main>
+
+      <!-- PAINEL LATERAL / INFERIOR -->
+      <aside class="control-panel">
+        <!-- ===================== FASE 1: 1 CRUZAMENTO (OPV E 180°) ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <div class="info-card tone-wine">
+            <div class="info-title">
+              <span>Explore na mão</span>
+              <span class="badge-pill badge-amber">Toque nas fatias</span>
+            </div>
+            <p class="info-text">
+              Arraste qualquer fatia para sobrepor, ou gire a reta <strong>t</strong> pelas alças.
+            </p>
+          </div>
+
+          <!-- Cartão de Medidas (oculto no Modo Visual Puro) -->
+          <div id="p1MeasureCard" class="info-card tone-teal hidden">
+            <div class="info-title">
+              <span>Apenas 2 medidas no cruzamento</span>
+              <span class="badge-pill badge-ok">180°</span>
+            </div>
+            <div id="p1EqText" class="equation-big"></div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP1AnimOpv" type="button" class="btn btn-wine" style="flex:1.15;">
+              &#8635; Animar OPV (180°)
+            </button>
+            <button id="btnP1Half" type="button" class="btn btn-teal" style="flex:1;">
+              &#9680; Meia-Volta (180°)
+            </button>
+          </div>
+
+          <div class="toggle-list">
+            <div id="togP1Measures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Medidas (°)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP1Snap" class="toggle-row is-on-amber" role="switch" aria-checked="true" tabindex="0">
+              <span>Imã suave a cada 5° na reta t</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <button id="btnResetP1" type="button" class="btn btn-secondary">
+            &#8634; Resetar Fase 1
+          </button>
+        </div>
+
+        <!-- ===================== FASE 2: PARALELAS E TRANSVERSAL ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <!-- Cartão de Medidas (oculto no Modo Visual Puro) -->
+          <div id="p2MeasureCard" class="info-card tone-teal hidden">
+            <div class="info-title">
+              <span>Nos 8 ângulos, só há 2 medidas!</span>
+              <span class="badge-pill badge-ok">r ∥ s</span>
+            </div>
+            <div id="p2EqText" class="equation-big"></div>
+          </div>
+
+          <!-- Controle de Sobreposição das Paralelas r <-> s -->
+          <div class="slider-card">
+            <div class="slider-head">
+              <span>Distância r &harr; s (Sobrepor Paralelas)</span>
+              <span id="p2DistBadge" class="badge-pill badge-teal">100%</span>
+            </div>
+            <input id="sliderP2Dist" type="range" min="0" max="100" step="1" value="100" aria-label="Distância entre as paralelas r e s" />
+            <div style="display:flex; justify-content:space-between; font-size:0.67rem; color:var(--text-soft); font-weight:700;">
+              <span>0% (r sobre s)</span>
+              <span>100% (Separadas)</span>
+            </div>
+          </div>
+
+          <button id="btnP2OverlapAnim" type="button" class="btn btn-teal">
+            &#8645; Sobrepor e Separar (Ver Cópia)
+          </button>
+
+          <!-- Demonstrações Guiadas (criam peça manipulável!) -->
+          <div>
+            <div class="section-label">Demonstração Guiada (peça manipulável)</div>
+            <div class="demo-grid" id="p2DemoGrid">
+              <button type="button" class="demo-btn" data-demo="corr">Correspondentes</button>
+              <button type="button" class="demo-btn" data-demo="altInt">Alternos Internos</button>
+              <button type="button" class="demo-btn" data-demo="colInt">Colaterais (180°)</button>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <div id="togP2Measures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Medidas (°)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP2Letters" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Letras (a–h)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <button id="btnResetP2" type="button" class="btn btn-secondary">
+            &#8634; Resetar Fase 2
+          </button>
+
+          <div class="hint-box desktop-only">
+            <strong>Dica:</strong> arraste <strong>⇅ r</strong> para colar <strong>r</strong> sobre <strong>s</strong> e separar de novo, ou puxe qualquer uma das 8 fatias para testar sobreposição na mão!
+          </div>
+        </div>
+
+        <!-- ===================== FASE 3: QUEBRA E DETETIVE ===================== -->
+        <div id="paneP3" class="phase-pane hidden">
+          <div class="sub-tabs" id="p3SubTabs">
+            <button type="button" class="sub-tab active" data-sub="break">Quebrar Paralelismo</button>
+            <button type="button" class="sub-tab" data-sub="detective">Modo Detetive</button>
+          </div>
+
+          <!-- SUBMODO A: QUEBRAR PARALELISMO -->
+          <div id="p3BreakPane" class="phase-pane">
+            <div class="slider-card">
+              <div class="slider-head">
+                <span>Inclinação da reta s</span>
+                <span id="p3TiltBadge" class="badge-pill badge-fail">+14° (r ∦ s)</span>
+              </div>
+              <input id="sliderSTilt" type="range" class="accent-amber" min="-25" max="25" step="1" value="14" aria-label="Inclinação da reta s" />
+              <div style="display:flex; justify-content:space-between; font-size:0.67rem; color:var(--text-soft); font-weight:700;">
+                <span>-25°</span>
+                <span>0° (r ∥ s)</span>
+                <span>+25°</span>
+              </div>
+            </div>
+
+            <button id="btnP3AutoTest" type="button" class="btn btn-amber">
+              &#8675; Testar Encaixe Automático
+            </button>
+
+            <div class="btn-row">
+              <button id="btnP3Restore" type="button" class="btn btn-emerald" style="flex:1.35;">
+                Restaurar Paralelismo (0°)
+              </button>
+              <button id="btnResetP3A" type="button" class="btn btn-secondary" style="flex:0.75;">
+                Resetar
+              </button>
+            </div>
+
+            <div id="p3BreakCard" class="info-card tone-coral">
+              <div id="p3BreakTitle" class="info-title">Retas não paralelas (r ∦ s)</div>
+              <p id="p3BreakText" class="info-text">
+                Arraste qualquer fatia de <strong>r</strong> até <strong>s</strong> na mão ou clique em <em>Testar Encaixe Automático</em> para ver a sobra/falta em coral.
+              </p>
+            </div>
+
+            <div id="togP3AMeasures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Medidas (°)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <!-- SUBMODO B: MODO DETETIVE -->
+          <div id="p3DetectivePane" class="phase-pane hidden">
+            <div class="info-card tone-teal">
+              <div class="info-title">
+                <span id="detTitle">Desafio 1 de 6</span>
+                <span id="detScoreBadge" class="badge-pill badge-ok">Acertos: 0/6</span>
+              </div>
+              <p id="detPrompt" class="info-text"></p>
+            </div>
+
+            <div>
+              <div class="section-label">Escolha rápida ou digite o valor (°)</div>
+              <div id="detQuickChoices" class="quick-choices"></div>
+            </div>
+
+            <div class="detective-input-row">
+              <input id="detInput" type="number" inputmode="numeric" min="1" max="179" placeholder="Digite (°)" class="deg-input" aria-label="Valor do ângulo em graus" />
+              <button id="btnDetVerify" type="button" class="btn btn-teal" style="flex:0 0 auto; padding:0 1rem;">
+                Confirmar
+              </button>
+            </div>
+
+            <div id="detFeedbackCard" class="info-card hidden">
+              <div id="detFeedbackTitle" class="info-title"></div>
+              <p id="detFeedbackText" class="info-text"></p>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnDetNext" type="button" class="btn btn-emerald" style="flex:1.3;">
+                Próximo Desafio &rarr;
+              </button>
+              <button id="btnResetP3B" type="button" class="btn btn-secondary" style="flex:0.75;">
+                Resetar
+              </button>
+            </div>
+
+            <div id="togDetHint" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Dica das 2 Cores (α / β)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PARALELAS E TRANSVERSAL — 7º ANO
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (60fps, Retina/HiDPI) + Pointer Events unificados.
+     * - Mecânica 1: Peça-cópia física arrastável e rotacionável de qualquer fatia,
+     *   com imã suave nos cruzamentos, snap rotacional e detecção automática de:
+     *   * Congruência (=) -> borda verde-esmeralda (#15803d)
+     *   * Meia-volta (180°) -> arco tracejado externo
+     *   * Falha por não paralelismo -> cunha coral (#dc2626)
+     * - Mecânica 2 (Fase 2): Alça dedicada "⇅ r", slider 0%..100% e animação
+     *   "Sobrepor e Separar (Ver Cópia)" para ver r fundindo-se em s e formando
+     *   a cópia intacta pelo trilho da transversal t.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      const stageWrap = document.getElementById('stageWrap');
+      const canvas = document.getElementById('boardCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const tabP1 = document.getElementById('tabP1');
+      const tabP2 = document.getElementById('tabP2');
+      const tabP3 = document.getElementById('tabP3');
+      const paneP1 = document.getElementById('paneP1');
+      const paneP2 = document.getElementById('paneP2');
+      const paneP3 = document.getElementById('paneP3');
+
+      const canvasBadge = document.getElementById('canvasBadge');
+      const canvasBadgeText = document.getElementById('canvasBadgeText');
+
+      const pieceToolbar = document.getElementById('pieceToolbar');
+      const btnPieceRot180 = document.getElementById('btnPieceRot180');
+      const btnPieceRot15 = document.getElementById('btnPieceRot15');
+      const btnPieceRelease = document.getElementById('btnPieceRelease');
+
+      // Fase 1
+      const p1MeasureCard = document.getElementById('p1MeasureCard');
+      const p1EqText = document.getElementById('p1EqText');
+      const btnP1AnimOpv = document.getElementById('btnP1AnimOpv');
+      const btnP1Half = document.getElementById('btnP1Half');
+      const togP1Measures = document.getElementById('togP1Measures');
+      const togP1Snap = document.getElementById('togP1Snap');
+      const btnResetP1 = document.getElementById('btnResetP1');
+
+      // Fase 2
+      const p2MeasureCard = document.getElementById('p2MeasureCard');
+      const p2EqText = document.getElementById('p2EqText');
+      const sliderP2Dist = document.getElementById('sliderP2Dist');
+      const p2DistBadge = document.getElementById('p2DistBadge');
+      const btnP2OverlapAnim = document.getElementById('btnP2OverlapAnim');
+      const p2DemoGrid = document.getElementById('p2DemoGrid');
+      const togP2Measures = document.getElementById('togP2Measures');
+      const togP2Letters = document.getElementById('togP2Letters');
+      const btnResetP2 = document.getElementById('btnResetP2');
+
+      // Fase 3
+      const p3SubTabs = document.getElementById('p3SubTabs');
+      const p3BreakPane = document.getElementById('p3BreakPane');
+      const p3DetectivePane = document.getElementById('p3DetectivePane');
+      const sliderSTilt = document.getElementById('sliderSTilt');
+      const p3TiltBadge = document.getElementById('p3TiltBadge');
+      const btnP3AutoTest = document.getElementById('btnP3AutoTest');
+      const btnP3Restore = document.getElementById('btnP3Restore');
+      const btnResetP3A = document.getElementById('btnResetP3A');
+      const p3BreakCard = document.getElementById('p3BreakCard');
+      const p3BreakTitle = document.getElementById('p3BreakTitle');
+      const p3BreakText = document.getElementById('p3BreakText');
+      const togP3AMeasures = document.getElementById('togP3AMeasures');
+
+      // Fase 3B (Detetive)
+      const detTitle = document.getElementById('detTitle');
+      const detScoreBadge = document.getElementById('detScoreBadge');
+      const detPrompt = document.getElementById('detPrompt');
+      const detQuickChoices = document.getElementById('detQuickChoices');
+      const detInput = document.getElementById('detInput');
+      const btnDetVerify = document.getElementById('btnDetVerify');
+      const detFeedbackCard = document.getElementById('detFeedbackCard');
+      const detFeedbackTitle = document.getElementById('detFeedbackTitle');
+      const detFeedbackText = document.getElementById('detFeedbackText');
+      const btnDetNext = document.getElementById('btnDetNext');
+      const btnResetP3B = document.getElementById('btnResetP3B');
+      const togDetHint = document.getElementById('togDetHint');
+
+      // =======================================================================
+      // CONSTANTES VISUAIS E TEXTURA MDF
+      // =======================================================================
+      const WINE = '#8f1d3b';
+      const TEAL = '#0f6e78';
+      const EMERALD = '#15803d';
+      const CORAL = '#dc2626';
+      const AMBER = '#b45309';
+      const TWO_PI = Math.PI * 2;
+
+      // Letras dos 8 ângulos (r: 0=b, 1=a, 2=c, 3=d | s: 4=f, 5=e, 6=g, 7=h)
+      const ANGLE_LETTERS = ['b', 'a', 'c', 'd', 'f', 'e', 'g', 'h'];
+
+      // 6 Desafios Progressivos do Modo Detetive
+      const DETECTIVE_PRESETS = [
+        { theta: 55, givenIdx: 0, targetIdx: 4, relation: 'Correspondentes', sameColor: true },
+        { theta: 70, givenIdx: 2, targetIdx: 4, relation: 'Alternos Internos', sameColor: true },
+        { theta: 65, givenIdx: 3, targetIdx: 4, relation: 'Colaterais Internos', sameColor: false },
+        { theta: 50, givenIdx: 1, targetIdx: 3, relation: 'Opostos pelo Vértice (OPV)', sameColor: true },
+        { theta: 40, givenIdx: 0, targetIdx: 6, relation: 'Alternos Externos', sameColor: true },
+        { theta: 60, givenIdx: 2, targetIdx: 3, relation: 'Suplementares (meia-volta)', sameColor: false }
+      ];
+
+      let mdfPattern = null;
+      function buildMdfPattern() {
+        const off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#f4efe6';
+        octx.fillRect(0, 0, 140, 140);
+
+        octx.strokeStyle = 'rgba(176, 152, 120, 0.14)';
+        octx.lineWidth = 1;
+        for (let y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2.2, 95, y - 2.2, 140, y + 0.8);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(155, 130, 98, 0.13)';
+        for (let i = 0; i < 48; i++) {
+          const x = (i * 41 + 13) % 140;
+          const y = (i * 67 + 23) % 140;
+          octx.fillRect(x, y, 1.4, 1.4);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL DA APLICAÇÃO
+      // =======================================================================
+      const state = {
+        phase: 1, // 1, 2 ou 3
+        w: 640,
+        h: 500,
+        dpr: 1,
+
+        // Fase 1: 1 Cruzamento
+        p1: {
+          thetaDeg: 60,        // 20°..160°
+          snap5: true,
+          showMeasures: false, // Modo Visual Puro por padrão
+          halfActive: false,
+          halfProgress: 0
+        },
+
+        // Fase 2: Paralelas e Transversal
+        p2: {
+          thetaDeg: 60,        // 25°..155°
+          distFrac: 1,         // 0 (r sobre s) .. 1 (espaçamento completo)
+          overlapAnim: null,   // { startTime } para "Sobrepor e Separar"
+          activeDemo: null,    // null | 'corr' | 'altInt' | 'colInt'
+          showMeasures: false,
+          showLetters: false
+        },
+
+        // Fase 3: Quebra de Paralelismo + Detetive
+        p3: {
+          sub: 'break',        // 'break' | 'detective'
+          thetaDeg: 65,        // 35°..145°
+          sTiltDeg: 14,        // -25°..+25°
+          showMeasures: false,
+          // Modo Detetive
+          detIdx: 0,
+          detSolvedCount: 0,
+          detSolvedSet: new Set(),
+          detCurrent: null,
+          detShowHint: false,
+          detStatus: null,
+          detWrongChoice: null
+        },
+
+        // Peça-cópia física manipulável (ativa nas Fases 1, 2 e 3A)
+        piece: null,
+        // Avaliação de sobreposição do frame atual
+        pieceEval: null,
+
+        // Interação Pointer Events
+        drag: null,
+        // Cache de geometria interativa gerada em cada frame
+        scene: {
+          crossings: [], // [{ id: 'r'|'s', x, y, sectorR, sectors }]
+          handles: [],   // [{ id, x, y, r, cursor }]
+          pieceRotHandle: null,
+          p2SliderBounds: null
+        }
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS MATEMÁTICOS
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function degToRad(d) {
+        return (d * Math.PI) / 180;
+      }
+
+      function radToDeg(r) {
+        return (r * 180) / Math.PI;
+      }
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function shortestAngleDiff(a1, a2) {
+        let d = mod(a2 - a1 + Math.PI, TWO_PI) - Math.PI;
+        if (d <= -Math.PI) d += TWO_PI;
+        return d;
+      }
+
+      function angleInSector(ang, start, sweep) {
+        const diff = mod(ang - start, TWO_PI);
+        return diff >= 0 && diff <= sweep;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function lineIntersect(p1, d1, p2, d2) {
+        const det = d1.x * d2.y - d1.y * d2.x;
+        if (Math.abs(det) < 1e-6) return { x: p1.x, y: p1.y };
+        const t = ((p2.x - p1.x) * d2.y - (p2.y - p1.y) * d2.x) / det;
+        return { x: p1.x + t * d1.x, y: p1.y + t * d1.y };
+      }
+
+      // 4 setores de cruzamento horizontal com transversal t (inclinação thetaDeg)
+      function getHorizontalCrossSectors(thetaDeg) {
+        const th = degToRad(thetaDeg);
+        const beta = Math.PI - th;
+        return [
+          { idx: 0, start: -th,          sweep: th,   group: 'alpha', color: WINE, deg: thetaDeg },
+          { idx: 1, start: -Math.PI,     sweep: beta, group: 'beta',  color: TEAL, deg: 180 - thetaDeg },
+          { idx: 2, start: Math.PI - th, sweep: th,   group: 'alpha', color: WINE, deg: thetaDeg },
+          { idx: 3, start: 0,            sweep: beta, group: 'beta',  color: TEAL, deg: 180 - thetaDeg }
+        ];
+      }
+
+      // 4 setores de cruzamento com reta s inclinada em sTiltDeg
+      function getTiltedCrossSectors(thetaDeg, sTiltDeg) {
+        const th = degToRad(thetaDeg);
+        const sAng = degToRad(sTiltDeg);
+        const angTUp = -th;
+        const angTDown = Math.PI - th;
+        const angSRight = sAng;
+        const angSLeft = sAng - Math.PI;
+
+        const sw0 = mod(angSRight - angTUp, TWO_PI);
+        const sw1 = mod(angTUp - angSLeft, TWO_PI);
+        const sw2 = mod(angSLeft - angTDown, TWO_PI);
+        const sw3 = mod(angTDown - angSRight, TWO_PI);
+
+        return [
+          { idx: 0, start: angTUp,    sweep: sw0, group: 'alpha', color: WINE, deg: Math.round(radToDeg(sw0)) },
+          { idx: 1, start: angSLeft,  sweep: sw1, group: 'beta',  color: TEAL, deg: Math.round(radToDeg(sw1)) },
+          { idx: 2, start: angTDown,  sweep: sw2, group: 'alpha', color: WINE, deg: Math.round(radToDeg(sw2)) },
+          { idx: 3, start: angSRight, sweep: sw3, group: 'beta',  color: TEAL, deg: Math.round(radToDeg(sw3)) }
+        ];
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(220, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // GERENCIAMENTO DA PEÇA-CÓPIA MANIPULÁVEL E AVALIAÇÃO DE SOBREPOSIÇÃO
+      // =======================================================================
+      function clearPiece() {
+        state.piece = null;
+        state.pieceEval = null;
+        state.p2.activeDemo = null;
+        updatePieceToolbarUI();
+      }
+
+      function spawnPieceFromSector(cross, sec) {
+        state.piece = {
+          x: cross.x,
+          y: cross.y,
+          startAngle: sec.start,
+          sweep: sec.sweep,
+          deg: sec.deg,
+          color: sec.color,
+          group: sec.group,
+          sourceCross: cross.id,
+          sourceIdx: sec.idx,
+          radius: cross.sectorR,
+          snappedTo: cross.id,
+          anim: null
+        };
+        updatePieceToolbarUI();
+      }
+
+      function animatePieceTo(toX, toY, toStart, snappedTo, duration = 620) {
+        const pc = state.piece;
+        if (!pc) return;
+        pc.anim = {
+          fromX: pc.x,
+          fromY: pc.y,
+          fromStart: pc.startAngle,
+          toX,
+          toY,
+          toStart,
+          targetSnap: snappedTo,
+          startTime: performance.now(),
+          duration
+        };
+      }
+
+      function rotatePieceByDeg(deltaDeg) {
+        const pc = state.piece;
+        if (!pc) return;
+        const deltaRad = degToRad(deltaDeg);
+        if (Math.abs(deltaDeg) >= 90) {
+          animatePieceTo(pc.x, pc.y, pc.startAngle + deltaRad, pc.snappedTo, 320);
+        } else {
+          pc.anim = null;
+          pc.startAngle = mod(pc.startAngle + deltaRad, TWO_PI);
+          applyRotationSnapIfClose();
+        }
+      }
+
+      // Snap rotacional suave nos ângulos exatos de encaixe do cruzamento alvo
+      function applyRotationSnapIfClose() {
+        const pc = state.piece;
+        if (!pc || !pc.snappedTo) return;
+        const cross = state.scene.crossings.find(c => c.id === pc.snappedTo);
+        if (!cross) return;
+
+        const snapTol = degToRad(6.5);
+        let bestDiff = snapTol;
+        let bestStart = null;
+
+        for (const sec of cross.sectors) {
+          const candidates = [
+            sec.start,                         // Alinha início com início (sobreposição)
+            sec.start + sec.sweep - pc.sweep,  // Alinha fim com fim (sobreposição)
+            sec.start - pc.sweep,              // Encosta antes (meia-volta 180°)
+            sec.start + sec.sweep              // Encosta depois (meia-volta 180°)
+          ];
+          for (const cand of candidates) {
+            const d = Math.abs(shortestAngleDiff(pc.startAngle, cand));
+            if (d < bestDiff) {
+              bestDiff = d;
+              bestStart = cand;
+            }
+          }
+        }
+        if (bestStart !== null) {
+          pc.startAngle = bestStart;
+        }
+      }
+
+      // Avalia sobreposição da peça solta quando encaixada em um cruzamento
+      function evaluatePieceOverlap() {
+        const pc = state.piece;
+        if (!pc || pc.anim || !pc.snappedTo) return null;
+
+        const cross = state.scene.crossings.find(c => c.id === pc.snappedTo);
+        if (!cross) return null;
+
+        const angTol = degToRad(2.5);
+        const sideTol = degToRad(3.2);
+        const isBrokenP3 = (state.phase === 3 && state.p3.sub === 'break' && Math.abs(state.p3.sTiltDeg) >= 0.5);
+
+        // 1. Verifica encaixe perfeito (congruente)
+        for (const sec of cross.sectors) {
+          const dStart = Math.abs(shortestAngleDiff(pc.startAngle, sec.start));
+          const dSweep = Math.abs(pc.sweep - sec.sweep);
+          if (dStart < angTol && dSweep < angTol) {
+            // Se está exatamente no mesmo setor de onde acabou de sair e ainda está sendo arrastada pela 1ª vez,
+            // só não mostra se o usuário acabou de clicar sem mover — mas se soltou ou girou, mostra!
+            const sameSpotSameCross = (pc.sourceCross === cross.id && pc.sourceIdx === sec.idx);
+            if (sameSpotSameCross && state.drag && state.drag.type === 'piece-move') {
+              return null;
+            }
+            return {
+              type: 'congruent',
+              cross,
+              sector: sec,
+              text: 'Encaixe perfeito! Ângulos congruentes (=)'
+            };
+          }
+        }
+
+        // 2. Fase 3A com paralelismo quebrado: verifica tentativa de sobreposição falha (r -> s ou s -> r)
+        if (isBrokenP3 && pc.sourceCross !== cross.id) {
+          let bestOverlap = 0;
+          let targetSec = null;
+          let alignedEdge = null; // 'start' | 'end'
+
+          for (const sec of cross.sectors) {
+            const dStart = Math.abs(shortestAngleDiff(pc.startAngle, sec.start));
+            const dEnd = Math.abs(shortestAngleDiff(pc.startAngle + pc.sweep, sec.start + sec.sweep));
+            if (dStart < degToRad(8) && sec.group === pc.group) {
+              targetSec = sec;
+              alignedEdge = 'start';
+              break;
+            }
+            if (dEnd < degToRad(8) && sec.group === pc.group) {
+              targetSec = sec;
+              alignedEdge = 'end';
+              break;
+            }
+            // Checa sobreposição aproximada pelo centro angular
+            const midPc = pc.startAngle + pc.sweep / 2;
+            const midSec = sec.start + sec.sweep / 2;
+            const dMid = Math.abs(shortestAngleDiff(midPc, midSec));
+            const ov = Math.max(0, (pc.sweep + sec.sweep) / 2 - dMid);
+            if (ov > bestOverlap && sec.group === pc.group) {
+              bestOverlap = ov;
+              targetSec = sec;
+              alignedEdge = 'start';
+            }
+          }
+
+          if (targetSec && Math.abs(pc.sweep - targetSec.sweep) >= degToRad(1.5)) {
+            const diffSweep = Math.abs(pc.sweep - targetSec.sweep);
+            let diffStart;
+            if (alignedEdge === 'end') {
+              diffStart = pc.sweep > targetSec.sweep ? pc.startAngle : targetSec.start;
+            } else {
+              diffStart = pc.sweep > targetSec.sweep
+                ? (targetSec.start + targetSec.sweep)
+                : (pc.startAngle + pc.sweep);
+            }
+            return {
+              type: 'mismatch',
+              cross,
+              sector: targetSec,
+              diffStart,
+              diffSweep,
+              diffDeg: Math.round(radToDeg(diffSweep)),
+              text: 'Não encaixa! Retas não paralelas'
+            };
+          }
+        }
+
+        // 3. Verifica Meia-Volta (lado a lado somando 180°)
+        for (const sec of cross.sectors) {
+          if (Math.abs(pc.sweep + sec.sweep - Math.PI) < degToRad(2.8)) {
+            const endPcToStartSec = Math.abs(shortestAngleDiff(pc.startAngle + pc.sweep, sec.start));
+            const endSecToStartPc = Math.abs(shortestAngleDiff(sec.start + sec.sweep, pc.startAngle));
+            if (endPcToStartSec < sideTol) {
+              return {
+                type: 'supplementary',
+                cross,
+                sector: sec,
+                arcStart: pc.startAngle,
+                arcSweep: Math.PI,
+                text: 'Meia-volta! Somam 180°'
+              };
+            }
+            if (endSecToStartPc < sideTol) {
+              return {
+                type: 'supplementary',
+                cross,
+                sector: sec,
+                arcStart: sec.start,
+                arcSweep: Math.PI,
+                text: 'Meia-volta! Somam 180°'
+              };
+            }
+          }
+        }
+
+        return null;
+      }
+
+      function updatePieceToolbarUI() {
+        const show = state.piece !== null && !(state.phase === 3 && state.p3.sub === 'detective');
+        pieceToolbar.classList.toggle('hidden', !show);
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO (MDF, SETORES HACHURADOS, RETAS E ALÇAS)
+      // =======================================================================
+      function drawMdfBoard() {
+        const { w, h } = state;
+        ctx.fillStyle = mdfPattern || '#f4efe6';
+        ctx.fillRect(0, 0, w, h);
+
+        const grad = ctx.createRadialGradient(w * 0.42, h * 0.3, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        grad.addColorStop(1, 'rgba(176, 152, 118, 0.16)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Moldura interna sutil de madeira
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+      }
+
+      function drawHatchedSector(opts) {
+        const {
+          x, y, radius, startAngle, sweep,
+          color = WINE,
+          alpha = 1,
+          neutral = false,
+          strokeOverride = null,
+          strokeWidth = 1.7,
+          shadow = false,
+          label = null,
+          degText = null,
+          labelRatio = 0.57
+        } = opts;
+
+        if (sweep <= 0.004 || radius <= 4) return;
+        const endAngle = startAngle + sweep;
+        const hatchBand = Math.max(7, radius * 0.16);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (shadow) {
+          ctx.shadowColor = 'rgba(30, 22, 14, 0.28)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 5;
+        }
+
+        // Papel branco translúcido
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, radius, startAngle, endAngle, false);
+        ctx.closePath();
+        ctx.fillStyle = neutral ? 'rgba(255, 255, 255, 0.54)' : 'rgba(255, 255, 255, 0.88)';
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Tonalidade interna
+        ctx.fillStyle = neutral
+          ? 'rgba(148, 163, 184, 0.12)'
+          : (color === WINE ? 'rgba(143, 29, 59, 0.14)' :
+             color === TEAL ? 'rgba(15, 110, 120, 0.14)' :
+             color === CORAL ? 'rgba(220, 38, 38, 0.28)' : 'rgba(21, 128, 61, 0.16)');
+        ctx.fill();
+
+        // Hachura radial na borda (papel recortado)
+        if (!neutral) {
+          const rIn = Math.max(3, radius - hatchBand);
+          const arcLen = radius * sweep;
+          const numTicks = Math.max(5, Math.floor(arcLen / 5.5));
+          ctx.beginPath();
+          for (let i = 0; i <= numTicks; i++) {
+            const a = startAngle + (i / numTicks) * sweep;
+            const jitter = ((i % 3) - 1) * 0.55;
+            ctx.moveTo(x + Math.cos(a) * (rIn + jitter), y + Math.sin(a) * (rIn + jitter));
+            ctx.lineTo(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x, y, rIn, startAngle, endAngle, false);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+        }
+
+        // Contorno do setor
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, radius, startAngle, endAngle, false);
+        ctx.closePath();
+        ctx.strokeStyle = strokeOverride || (neutral ? 'rgba(100, 116, 139, 0.45)' : color);
+        ctx.lineWidth = strokeWidth;
+        ctx.stroke();
+
+        // Textos internos
+        if (label || degText) {
+          const mid = startAngle + sweep / 2;
+          const dist = radius * labelRatio;
+          const lx = x + Math.cos(mid) * dist;
+          const ly = y + Math.sin(mid) * dist;
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          if (label && degText) {
+            ctx.font = '800 12.5px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = neutral ? '#475569' : color;
+            ctx.fillText(label, lx, ly - 8);
+            ctx.font = '800 13px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(degText, lx, ly + 8);
+          } else if (degText) {
+            ctx.font = '800 14px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(degText, lx, ly);
+          } else if (label) {
+            ctx.font = label === '?' ? '900 22px "Segoe UI", system-ui, sans-serif' : '800 15px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = label === '?' ? AMBER : (neutral ? '#475569' : color);
+            ctx.fillText(label, lx, ly);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawLineSegment(p1, p2, opts = {}) {
+        const {
+          color = '#334155',
+          width = 3.2,
+          label = null,
+          labelSide = 'right',
+          parallelArrows = false,
+          dashed = false,
+          alpha = 1
+        } = opts;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([7, 6]);
+
+        ctx.strokeStyle = 'rgba(30, 22, 14, 0.13)';
+        ctx.lineWidth = width + 2;
+        ctx.beginPath();
+        ctx.moveTo(p1.x + 1.5, p1.y + 2);
+        ctx.lineTo(p2.x + 1.5, p2.y + 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (parallelArrows) {
+          const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+          const mx = p1.x + (p2.x - p1.x) * 0.84;
+          const my = p1.y + (p2.y - p1.y) * 0.84;
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(ang);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.1;
+          for (const off of [-4, 4]) {
+            ctx.beginPath();
+            ctx.moveTo(off - 6, -5.5);
+            ctx.lineTo(off, 0);
+            ctx.lineTo(off - 6, 5.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (label) {
+          const lx = labelSide === 'right' ? p2.x - 14 : (labelSide === 'top' ? p2.x + 16 : p1.x + 14);
+          const ly = labelSide === 'top' ? p2.y + 8 : p2.y - 16;
+          ctx.font = 'italic 800 17px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, lx, ly);
+        }
+
+        ctx.restore();
+      }
+
+      function drawWoodenPin(x, y, r = 6) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + 1.4, y + 2.2, r * 1.08, 0, TWO_PI);
+        ctx.fillStyle = 'rgba(45, 32, 18, 0.25)';
+        ctx.fill();
+
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+        g.addColorStop(0, '#f3dfc0');
+        g.addColorStop(0.65, '#c49b68');
+        g.addColorStop(1, '#7c5830');
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TWO_PI);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = '#6b4a26';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Alça circular padrão das retas (registra em state.scene.handles)
+      function drawLineHandle(id, x, y, color = AMBER, textLabel = null, cursor = 'grab') {
+        const isDragging = state.drag && state.drag.id === id;
+        const isPill = Boolean(textLabel);
+        const hitR = isPill ? 32 : 28;
+        state.scene.handles.push({ id, x, y, r: hitR, cursor });
+
+        ctx.save();
+        if (isPill) {
+          // Alça em formato de pílula tátil (ex: "⇅ r")
+          const pw = 54;
+          const ph = 30;
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = isDragging ? color : '#ffffff';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 15);
+          else ctx.rect(x - pw / 2, y - ph / 2, pw, ph);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.stroke();
+
+          ctx.fillStyle = isDragging ? '#ffffff' : color;
+          ctx.font = '800 13.5px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(textLabel, x, y + 0.5);
+        } else {
+          const r = isDragging ? 13.5 : 11.5;
+          ctx.beginPath();
+          ctx.arc(x, y, r + 6, 0, TWO_PI);
+          ctx.fillStyle = `${color}22`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, TWO_PI);
+          ctx.fillStyle = isDragging ? color : '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x, y, 3.8, 0, TWO_PI);
+          ctx.fillStyle = isDragging ? '#ffffff' : color;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Arco tracejado externo de meia-volta (180°)
+      function drawHalfTurnArc(x, y, r, startAngle, sweep, text = '180°', alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(x, y, r, startAngle, startAngle + sweep, false);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (const a of [startAngle, startAngle + sweep]) {
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3.6, 0, TWO_PI);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+        }
+
+        const mid = startAngle + sweep / 2;
+        const bx = x + Math.cos(mid) * (r + 18);
+        const by = y + Math.sin(mid) * (r + 18);
+        ctx.font = '800 12.5px "Segoe UI", system-ui, sans-serif';
+        const tw = ctx.measureText(text).width;
+        const bw = tw + 16;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx - bw / 2, by - 12, bw, 24, 12);
+        else ctx.rect(bx - bw / 2, by - 12, bw, 24);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx, by + 0.5);
+        ctx.restore();
+      }
+
+      // Desenha a peça-cópia solta, sua alça de rotação e o feedback de sobreposição
+      function renderFloatingPiece(now) {
+        const pc = state.piece;
+        state.scene.pieceRotHandle = null;
+        state.pieceEval = null;
+        if (!pc) return;
+
+        // Atualiza animação suave da peça (quando ativada por botões guiados ou Girar 180°)
+        if (pc.anim) {
+          const t = clamp((now - pc.anim.startTime) / pc.anim.duration, 0, 1);
+          const k = easeInOutCubic(t);
+          pc.x = pc.anim.fromX + (pc.anim.toX - pc.anim.fromX) * k;
+          pc.y = pc.anim.fromY + (pc.anim.toY - pc.anim.fromY) * k;
+          pc.startAngle = pc.anim.fromStart + (pc.anim.toStart - pc.anim.fromStart) * k;
+          if (t >= 1) {
+            pc.x = pc.anim.toX;
+            pc.y = pc.anim.toY;
+            pc.startAngle = mod(pc.anim.toStart, TWO_PI);
+            pc.snappedTo = pc.anim.targetSnap;
+            pc.anim = null;
+          }
+        } else if (pc.snappedTo) {
+          // Mantém a peça acompanhando o vértice se o usuário girar a reta ou mover r
+          const cross = state.scene.crossings.find(c => c.id === pc.snappedTo);
+          if (cross && (!state.drag || state.drag.type !== 'piece-move')) {
+            pc.x = cross.x;
+            pc.y = cross.y;
+          }
+        }
+
+        // Avalia sobreposição (Congruente / Meia-volta / Falha)
+        const ev = evaluatePieceOverlap();
+        state.pieceEval = ev;
+
+        // Se for falha por não paralelismo, desenha a cunha coral destacando a sobra/falta
+        if (ev && ev.type === 'mismatch') {
+          drawHatchedSector({
+            x: ev.cross.x,
+            y: ev.cross.y,
+            radius: pc.radius + 11,
+            startAngle: ev.diffStart,
+            sweep: ev.diffSweep,
+            color: CORAL,
+            alpha: 0.92,
+            strokeWidth: 2.6
+          });
+        }
+
+        // Desenha a própria peça-cópia translúcida com sombra elevada
+        const isCongruent = ev && ev.type === 'congruent';
+        const isMismatch = ev && ev.type === 'mismatch';
+        const showDeg = (state.phase === 1 && state.p1.showMeasures) ||
+                        (state.phase === 2 && state.p2.showMeasures) ||
+                        (state.phase === 3 && state.p3.sub === 'break' && state.p3.showMeasures);
+
+        drawHatchedSector({
+          x: pc.x,
+          y: pc.y,
+          radius: pc.radius + 3,
+          startAngle: pc.startAngle,
+          sweep: pc.sweep,
+          color: pc.color,
+          alpha: 0.86,
+          shadow: true,
+          strokeOverride: isCongruent ? EMERALD : (isMismatch ? CORAL : pc.color),
+          strokeWidth: (isCongruent || isMismatch) ? 3.8 : 2.5,
+          degText: showDeg ? `${Math.round(pc.deg)}°` : null
+        });
+
+        // Se encaixe perfeito, brilha um arco verde-esmeralda externo
+        if (isCongruent) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pc.x, pc.y, pc.radius + 9, pc.startAngle, pc.startAngle + pc.sweep, false);
+          ctx.strokeStyle = EMERALD;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Se meia-volta (180°), desenha o arco tracejado externo
+        if (ev && ev.type === 'supplementary') {
+          const txt = showDeg ? `${Math.round(pc.deg)}° + ${Math.round(ev.sector.deg)}° = 180°` : '180° (Meia-volta)';
+          drawHalfTurnArc(ev.cross.x, ev.cross.y, pc.radius + 15, ev.arcStart, ev.arcSweep, txt, 1);
+        }
+
+        // Pino discreto no vértice da peça
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pc.x, pc.y, 4.5, 0, TWO_PI);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = isCongruent ? EMERALD : pc.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Alça circular de rotação na borda externa do arco
+        if (!pc.anim) {
+          const mid = pc.startAngle + pc.sweep / 2;
+          const rotDist = pc.radius + 22;
+          const rx = pc.x + Math.cos(mid) * rotDist;
+          const ry = pc.y + Math.sin(mid) * rotDist;
+
+          state.scene.pieceRotHandle = { x: rx, y: ry, r: 28 };
+
+          ctx.save();
+          // Haste ligando o arco à alça de rotação
+          ctx.beginPath();
+          ctx.moveTo(pc.x + Math.cos(mid) * (pc.radius + 3), pc.y + Math.sin(mid) * (pc.radius + 3));
+          ctx.lineTo(rx, ry);
+          ctx.strokeStyle = pc.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          const isRotDrag = state.drag && state.drag.type === 'piece-rotate';
+          ctx.beginPath();
+          ctx.arc(rx, ry, 13, 0, TWO_PI);
+          ctx.fillStyle = isRotDrag ? pc.color : '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = pc.color;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // Ícone de seta circular dentro da alça
+          ctx.beginPath();
+          ctx.arc(rx, ry, 6, 0.35, Math.PI * 1.75);
+          ctx.strokeStyle = isRotDrag ? '#ffffff' : pc.color;
+          ctx.lineWidth = 1.9;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 1: 1 CRUZAMENTO (OPV E 180°)
+      // =======================================================================
+      function renderPhase1(dt) {
+        const p1 = state.p1;
+        const cx = state.w / 2;
+        const cy = state.h / 2;
+        const minDim = Math.min(state.w, state.h);
+        const lineLen = minDim * 0.41;
+        const sectorR = Math.max(54, Math.min(92, minDim * 0.21));
+
+        const targetHalf = p1.halfActive ? 1 : 0;
+        p1.halfProgress += (targetHalf - p1.halfProgress) * Math.min(1, dt * 6);
+        if (Math.abs(targetHalf - p1.halfProgress) < 0.004) p1.halfProgress = targetHalf;
+
+        const sectors = getHorizontalCrossSectors(p1.thetaDeg);
+        const th = degToRad(p1.thetaDeg);
+
+        state.scene.crossings.push({ id: 'r', x: cx, y: cy, sectorR, sectors });
+
+        // 1. 4 setores
+        sectors.forEach((sec, idx) => {
+          const isTop = idx === 0 || idx === 1;
+          const alpha = (p1.halfProgress > 0.05 && !isTop) ? (1 - p1.halfProgress * 0.7) : 1;
+          drawHatchedSector({
+            x: cx, y: cy,
+            radius: sectorR,
+            startAngle: sec.start,
+            sweep: sec.sweep,
+            color: sec.color,
+            alpha,
+            degText: p1.showMeasures ? `${Math.round(sec.deg)}°` : null
+          });
+        });
+
+        // 2. Retas r e t
+        const rHalf = Math.min(state.w * 0.44, lineLen * 1.15);
+        drawLineSegment({ x: cx - rHalf, y: cy }, { x: cx + rHalf, y: cy }, {
+          color: '#334155', width: 3.4, label: 'r', labelSide: 'right'
+        });
+
+        const ux = Math.cos(-th);
+        const uy = Math.sin(-th);
+        const tTop = { x: cx + ux * lineLen, y: cy + uy * lineLen };
+        const tBot = { x: cx - ux * lineLen, y: cy - uy * lineLen };
+        drawLineSegment(tBot, tTop, { color: '#78350f', width: 3.4, label: 't', labelSide: 'top' });
+
+        // 3. Meia-volta destacada se ativada
+        if (p1.halfProgress > 0.05) {
+          const txt = p1.showMeasures
+            ? `${Math.round(p1.thetaDeg)}° + ${Math.round(180 - p1.thetaDeg)}° = 180°`
+            : 'Meia-volta (180°)';
+          drawHalfTurnArc(cx, cy, sectorR + 15, -Math.PI, Math.PI, txt, p1.halfProgress);
+        }
+
+        // 4. Pino central e alças de t
+        drawWoodenPin(cx, cy, 6.5);
+        drawLineHandle('p1-t-top', tTop.x, tTop.y, AMBER);
+        drawLineHandle('p1-t-bot', tBot.x, tBot.y, AMBER);
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 2: PARALELAS E SOBREPOSIÇÃO (r <-> s)
+      // =======================================================================
+      function getParallelLayout(thetaDeg, distFrac = 1) {
+        const cx = state.w / 2;
+        const cy = state.h / 2;
+        // Garante espaço seguro mesmo em celulares estreitos para ângulos 25°..155°
+        const maxGap = Math.max(116, Math.min(210, state.h * 0.42, state.w * 0.40));
+        const yS = cy + maxGap * 0.48;
+        const yR = yS - maxGap * distFrac;
+        const lineHalfW = Math.min(state.w * 0.44, 275);
+
+        const th = degToRad(thetaDeg);
+        const dirT = { x: Math.cos(-th), y: Math.sin(-th) };
+        const dirH = { x: 1, y: 0 };
+
+        // t passa por (cx, cy) para que r deslize suavemente pelo trilho de t até fundir-se em s
+        const pR = lineIntersect({ x: cx, y: cy }, dirT, { x: cx, y: yR }, dirH);
+        const pS = lineIntersect({ x: cx, y: cy }, dirT, { x: cx, y: yS }, dirH);
+
+        const topLimit = cy - maxGap * 0.52;
+        const extTop = (cy - topLimit) / Math.max(0.42, Math.abs(dirT.y)) + Math.min(54, state.h * 0.11);
+        const extBot = (yS - cy) / Math.max(0.42, Math.abs(dirT.y)) + Math.min(54, state.h * 0.11);
+        const tTop = { x: cx + dirT.x * extTop, y: cy + dirT.y * extTop };
+        const tBot = { x: cx - dirT.x * extBot, y: cy - dirT.y * extBot };
+
+        const sectorR = Math.max(38, Math.min(62, maxGap * 0.29));
+        return { cx, cy, maxGap, yR, yS, lineHalfW, pR, pS, tTop, tBot, sectorR, dirT };
+      }
+
+      function renderPhase2(now) {
+        const p2 = state.p2;
+
+        // Atualiza animação "Sobrepor e Separar (Ver Cópia)"
+        let pulseGlow = 0;
+        if (p2.overlapAnim) {
+          const elapsed = (now - p2.overlapAnim.startTime) / 1000;
+          const dDown = 0.85;
+          const dHold = 0.95;
+          const dUp = 1.05;
+          if (elapsed < dDown) {
+            p2.distFrac = 1 - easeInOutCubic(elapsed / dDown);
+          } else if (elapsed < dDown + dHold) {
+            p2.distFrac = 0;
+            pulseGlow = Math.sin(((elapsed - dDown) / dHold) * Math.PI);
+          } else if (elapsed < dDown + dHold + dUp) {
+            p2.distFrac = easeInOutCubic((elapsed - dDown - dHold) / dUp);
+          } else {
+            p2.distFrac = 1;
+            p2.overlapAnim = null;
+          }
+          sliderP2Dist.value = String(Math.round(p2.distFrac * 100));
+          p2DistBadge.textContent = `${Math.round(p2.distFrac * 100)}%`;
+        }
+
+        const lay = getParallelLayout(p2.thetaDeg, p2.distFrac);
+        const sectors = getHorizontalCrossSectors(p2.thetaDeg);
+        const isOverlapped = p2.distFrac < 0.01;
+
+        state.scene.p2SliderBounds = { yS: lay.yS, maxGap: lay.maxGap };
+        state.scene.crossings.push({ id: 's', x: lay.pS.x, y: lay.pS.y, sectorR: lay.sectorR, sectors });
+        if (!isOverlapped) {
+          state.scene.crossings.push({ id: 'r', x: lay.pR.x, y: lay.pR.y, sectorR: lay.sectorR, sectors });
+        }
+
+        // 1. Setores do cruzamento inferior s (4..7)
+        for (let i = 0; i < 4; i++) {
+          const sec = sectors[i];
+          drawHatchedSector({
+            x: lay.pS.x, y: lay.pS.y,
+            radius: lay.sectorR,
+            startAngle: sec.start,
+            sweep: sec.sweep,
+            color: sec.color,
+            label: p2.showLetters ? ANGLE_LETTERS[i + 4] : null,
+            degText: p2.showMeasures ? `${Math.round(sec.deg)}°` : null
+          });
+        }
+
+        // 2. Setores do cruzamento superior r (0..3) — deslizam juntos com r!
+        for (let i = 0; i < 4; i++) {
+          const sec = sectors[i];
+          drawHatchedSector({
+            x: lay.pR.x, y: lay.pR.y,
+            radius: lay.sectorR,
+            startAngle: sec.start,
+            sweep: sec.sweep,
+            color: sec.color,
+            alpha: isOverlapped ? 0.55 : 0.96,
+            label: (!isOverlapped && p2.showLetters) ? ANGLE_LETTERS[i] : null,
+            degText: (!isOverlapped && p2.showMeasures) ? `${Math.round(sec.deg)}°` : null
+          });
+        }
+
+        // Pulso luminoso quando r coincide com s (r = s · Mesma figura!)
+        if (isOverlapped) {
+          const p = pulseGlow > 0 ? pulseGlow : (0.5 + 0.5 * Math.sin(now * 0.005));
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(lay.pS.x, lay.pS.y, lay.sectorR + 8 + p * 8, 0, TWO_PI);
+          ctx.strokeStyle = EMERALD;
+          ctx.globalAlpha = 0.45 + p * 0.55;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Retas s, r e transversal t
+        drawLineSegment(
+          { x: lay.cx - lay.lineHalfW, y: lay.yS },
+          { x: lay.cx + lay.lineHalfW, y: lay.yS },
+          { color: '#334155', width: 3.3, label: isOverlapped ? 'r = s' : 's', labelSide: 'right', parallelArrows: true }
+        );
+        drawLineSegment(
+          { x: lay.cx - lay.lineHalfW, y: lay.yR },
+          { x: lay.cx + lay.lineHalfW, y: lay.yR },
+          { color: isOverlapped ? EMERALD : TEAL, width: 3.5, label: isOverlapped ? null : 'r', labelSide: 'right', parallelArrows: !isOverlapped }
+        );
+        drawLineSegment(lay.tBot, lay.tTop, { color: '#78350f', width: 3.2, label: 't', labelSide: 'top' });
+
+        // 4. Pinos de madeira
+        drawWoodenPin(lay.pS.x, lay.pS.y, 5.8);
+        if (!isOverlapped) drawWoodenPin(lay.pR.x, lay.pR.y, 5.8);
+
+        // 5. Alça tátil dedicada "⇅ r" (mantém distância segura de pR)
+        let rHandleX = lay.cx - lay.lineHalfW * 0.72;
+        if (Math.abs(rHandleX - lay.pR.x) < lay.sectorR + 36) {
+          rHandleX = lay.cx + lay.lineHalfW * 0.68;
+        }
+        drawLineHandle('p2-r-move', rHandleX, lay.yR, isOverlapped ? EMERALD : TEAL, '⇅ r', 'ns-resize');
+
+        // 6. Alças da transversal t
+        drawLineHandle('p2-t-top', lay.tTop.x, lay.tTop.y, AMBER);
+        drawLineHandle('p2-t-bot', lay.tBot.x, lay.tBot.y, AMBER);
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 3A: QUEBRAR PARALELISMO
+      // =======================================================================
+      function renderPhase3Break() {
+        const p3 = state.p3;
+        const cx = state.w / 2;
+        const cy = state.h / 2;
+        const maxGap = Math.max(116, Math.min(205, state.h * 0.42, state.w * 0.40));
+        const yR = cy - maxGap * 0.5;
+        const yS = cy + maxGap * 0.5;
+        const lineHalfW = Math.min(state.w * 0.44, 270);
+        const sectorR = Math.max(38, Math.min(60, maxGap * 0.29));
+
+        const th = degToRad(p3.thetaDeg);
+        const sRad = degToRad(p3.sTiltDeg);
+        const isParallel = Math.abs(p3.sTiltDeg) < 0.5;
+
+        const dirT = { x: Math.cos(-th), y: Math.sin(-th) };
+        const dirR = { x: 1, y: 0 };
+        const dirS = { x: Math.cos(sRad), y: Math.sin(sRad) };
+
+        const pR = lineIntersect({ x: cx, y: cy }, dirT, { x: cx, y: yR }, dirR);
+        const pS = lineIntersect({ x: cx, y: cy }, dirT, { x: cx, y: yS }, dirS);
+
+        const extT = (maxGap * 0.5) / Math.max(0.45, Math.abs(dirT.y)) + Math.min(54, state.h * 0.11);
+        const tTop = { x: cx + dirT.x * extT, y: cy + dirT.y * extT };
+        const tBot = { x: cx - dirT.x * extT, y: cy - dirT.y * extT };
+
+        const sLeft = { x: cx - dirS.x * lineHalfW, y: yS - dirS.y * lineHalfW };
+        const sRight = { x: cx + dirS.x * lineHalfW, y: yS + dirS.y * lineHalfW };
+
+        const sectorsR = getHorizontalCrossSectors(p3.thetaDeg);
+        const sectorsS = getTiltedCrossSectors(p3.thetaDeg, p3.sTiltDeg);
+
+        state.scene.crossings.push({ id: 'r', x: pR.x, y: pR.y, sectorR, sectors: sectorsR });
+        state.scene.crossings.push({ id: 's', x: pS.x, y: pS.y, sectorR, sectors: sectorsS });
+
+        // 1. Setores em r e em s
+        for (let i = 0; i < 4; i++) {
+          drawHatchedSector({
+            x: pR.x, y: pR.y,
+            radius: sectorR,
+            startAngle: sectorsR[i].start,
+            sweep: sectorsR[i].sweep,
+            color: sectorsR[i].color,
+            degText: p3.showMeasures ? `${Math.round(sectorsR[i].deg)}°` : null
+          });
+          drawHatchedSector({
+            x: pS.x, y: pS.y,
+            radius: sectorR,
+            startAngle: sectorsS[i].start,
+            sweep: sectorsS[i].sweep,
+            color: sectorsS[i].color,
+            degText: p3.showMeasures ? `${Math.round(sectorsS[i].deg)}°` : null
+          });
+        }
+
+        // 2. Retas r, guia horizontal em s, s inclinada e transversal t
+        drawLineSegment(
+          { x: cx - lineHalfW, y: yR },
+          { x: cx + lineHalfW, y: yR },
+          { color: '#334155', width: 3.2, label: 'r', labelSide: 'right', parallelArrows: isParallel }
+        );
+        if (!isParallel) {
+          drawLineSegment(
+            { x: cx - lineHalfW * 0.85, y: yS },
+            { x: cx + lineHalfW * 0.85, y: yS },
+            { color: 'rgba(100, 116, 139, 0.35)', width: 1.5, dashed: true }
+          );
+        }
+        drawLineSegment(sLeft, sRight, {
+          color: isParallel ? '#334155' : CORAL,
+          width: 3.4,
+          label: 's',
+          labelSide: 'right',
+          parallelArrows: isParallel
+        });
+        drawLineSegment(tBot, tTop, { color: '#78350f', width: 3.2, label: 't', labelSide: 'top' });
+
+        // 3. Pinos e alças (t + s)
+        drawWoodenPin(pR.x, pR.y, 5.5);
+        drawWoodenPin(pS.x, pS.y, 5.5);
+        drawLineHandle('p3-t-top', tTop.x, tTop.y, AMBER);
+        drawLineHandle('p3-s-right', sRight.x, sRight.y, CORAL);
+        drawLineHandle('p3-s-left', sLeft.x, sLeft.y, CORAL);
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 3B: MODO DETETIVE
+      // =======================================================================
+      function buildDetectiveChallenge(idx) {
+        let base;
+        if (idx < DETECTIVE_PRESETS.length) {
+          base = DETECTIVE_PRESETS[idx];
+        } else {
+          const thetas = [35, 45, 50, 55, 60, 65, 70, 75, 80, 105, 115, 125, 135];
+          const theta = thetas[Math.floor(Math.random() * thetas.length)];
+          const pairs = [
+            { givenIdx: 0, targetIdx: 4, relation: 'Correspondentes', sameColor: true },
+            { givenIdx: 1, targetIdx: 5, relation: 'Correspondentes', sameColor: true },
+            { givenIdx: 2, targetIdx: 4, relation: 'Alternos Internos', sameColor: true },
+            { givenIdx: 3, targetIdx: 5, relation: 'Alternos Internos', sameColor: true },
+            { givenIdx: 2, targetIdx: 5, relation: 'Colaterais Internos', sameColor: false },
+            { givenIdx: 3, targetIdx: 4, relation: 'Colaterais Internos', sameColor: false },
+            { givenIdx: 0, targetIdx: 2, relation: 'Opostos pelo Vértice (OPV)', sameColor: true },
+            { givenIdx: 0, targetIdx: 6, relation: 'Alternos Externos', sameColor: true },
+            { givenIdx: 2, targetIdx: 3, relation: 'Suplementares (meia-volta)', sameColor: false }
+          ];
+          base = { theta, ...pairs[Math.floor(Math.random() * pairs.length)] };
+        }
+
+        const sectors = getHorizontalCrossSectors(base.theta);
+        const givenVal = Math.round(sectors[base.givenIdx % 4].deg);
+        const answer = Math.round(sectors[base.targetIdx % 4].deg);
+
+        // Gera 4 escolhas rápidas plausíveis e distintas
+        const set = new Set([answer, 180 - answer]);
+        const extras = [90, clamp(answer + 10, 15, 165), clamp(answer - 10, 15, 165), clamp(180 - answer + 15, 15, 165)];
+        for (const e of extras) {
+          if (set.size >= 4) break;
+          set.add(e);
+        }
+        const choices = Array.from(set).sort((a, b) => a - b);
+
+        return { ...base, givenVal, answer, choices };
+      }
+
+      function renderPhase3Detective(now) {
+        const p3 = state.p3;
+        if (!p3.detCurrent) p3.detCurrent = buildDetectiveChallenge(p3.detIdx);
+        const ch = p3.detCurrent;
+        const lay = getParallelLayout(ch.theta, 1);
+        const sectors = getHorizontalCrossSectors(ch.theta);
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
+
+        for (let i = 0; i < 8; i++) {
+          const pos = i < 4 ? lay.pR : lay.pS;
+          const sec = sectors[i % 4];
+          const isGiven = i === ch.givenIdx;
+          const isTarget = i === ch.targetIdx;
+          const solved = p3.detStatus && p3.detStatus.ok;
+
+          if (isGiven) {
+            drawHatchedSector({
+              x: pos.x, y: pos.y,
+              radius: lay.sectorR,
+              startAngle: sec.start,
+              sweep: sec.sweep,
+              color: sec.color,
+              strokeWidth: 2.6,
+              degText: `${ch.givenVal}°`
+            });
+          } else if (isTarget) {
+            const showColor = p3.detShowHint || solved;
+            drawHatchedSector({
+              x: pos.x, y: pos.y,
+              radius: lay.sectorR + (solved ? 0 : pulse * 5),
+              startAngle: sec.start,
+              sweep: sec.sweep,
+              color: showColor ? sec.color : AMBER,
+              neutral: !showColor,
+              strokeOverride: solved ? EMERALD : (showColor ? sec.color : AMBER),
+              strokeWidth: 2.8,
+              label: solved ? null : '?',
+              degText: solved ? `${ch.answer}°` : null
+            });
+
+            if (!solved) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(pos.x, pos.y, lay.sectorR + 8 + pulse * 4, sec.start, sec.start + sec.sweep, false);
+              ctx.strokeStyle = AMBER;
+              ctx.globalAlpha = 0.45 + pulse * 0.5;
+              ctx.lineWidth = 3;
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            drawHatchedSector({
+              x: pos.x, y: pos.y,
+              radius: lay.sectorR * 0.92,
+              startAngle: sec.start,
+              sweep: sec.sweep,
+              color: sec.color,
+              neutral: !p3.detShowHint,
+              alpha: p3.detShowHint ? 0.56 : 0.28
+            });
+          }
+        }
+
+        drawLineSegment(
+          { x: lay.cx - lay.lineHalfW, y: lay.yR },
+          { x: lay.cx + lay.lineHalfW, y: lay.yR },
+          { color: '#334155', width: 3.2, label: 'r', labelSide: 'right', parallelArrows: true }
+        );
+        drawLineSegment(
+          { x: lay.cx - lay.lineHalfW, y: lay.yS },
+          { x: lay.cx + lay.lineHalfW, y: lay.yS },
+          { color: '#334155', width: 3.2, label: 's', labelSide: 'right', parallelArrows: true }
+        );
+        drawLineSegment(lay.tBot, lay.tTop, { color: '#78350f', width: 3.2, label: 't', labelSide: 'top' });
+
+        drawWoodenPin(lay.pR.x, lay.pR.y, 5.5);
+        drawWoodenPin(lay.pS.x, lay.pS.y, 5.5);
+      }
+
+      // =======================================================================
+      // ATUALIZAÇÃO DO SELO FLUTUANTE NO TOPO DO CANVAS
+      // =======================================================================
+      let lastBadgeKey = '';
+      function updateCanvasBadge() {
+        let text = '';
+        let tone = '';
+
+        // Prioridade 1: Sobreposição total de r sobre s na Fase 2
+        if (state.phase === 2 && state.p2.distFrac < 0.01) {
+          if (state.p2.overlapAnim) {
+            text = 'r = s · Mesma figura! Observe a cópia intacta subindo pelo trilho de t.';
+          } else {
+            text = 'r sobre s · Cópia exata em formação — arraste ⇅ r para separar!';
+          }
+          tone = 'tone-emerald';
+        }
+        // Prioridade 2: Feedback da peça solta sobreposta em um cruzamento
+        else if (state.pieceEval) {
+          text = state.pieceEval.text;
+          if (state.pieceEval.type === 'congruent') tone = 'tone-emerald';
+          else if (state.pieceEval.type === 'mismatch') tone = 'tone-coral';
+          else tone = 'tone-teal';
+        }
+        // Prioridade 3: Acertou no Modo Detetive
+        else if (state.phase === 3 && state.p3.sub === 'detective' && state.p3.detStatus && state.p3.detStatus.ok) {
+          text = `Correto! ${state.p3.detCurrent.relation}: ${state.p3.detCurrent.answer}°.`;
+          tone = 'tone-emerald';
+        }
+
+        const key = `${tone}|${text}`;
+        if (key === lastBadgeKey) return;
+        lastBadgeKey = key;
+
+        if (!text) {
+          canvasBadge.className = 'canvas-badge hidden';
+          return;
+        }
+        canvasBadgeText.textContent = text;
+        canvasBadge.className = `canvas-badge ${tone}`;
+      }
+
+      // =======================================================================
+      // LOOP PRINCIPAL A 60FPS
+      // =======================================================================
+      let lastFrame = performance.now();
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        state.scene.crossings = [];
+        state.scene.handles = [];
+
+        drawMdfBoard();
+
+        if (state.phase === 1) {
+          renderPhase1(dt);
+          renderFloatingPiece(now);
+        } else if (state.phase === 2) {
+          renderPhase2(now);
+          renderFloatingPiece(now);
+        } else if (state.p3.sub === 'break') {
+          renderPhase3Break();
+          renderFloatingPiece(now);
+        } else {
+          renderPhase3Detective(now);
+        }
+
+        updateCanvasBadge();
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI DO PAINEL
+      // =======================================================================
+      function setToggleVisual(el, isOn, cls) {
+        el.classList.remove('is-on-wine', 'is-on-teal', 'is-on-amber');
+        if (isOn) el.classList.add(cls);
+        el.setAttribute('aria-checked', String(isOn));
+      }
+
+      function syncUI() {
+        const p = state.phase;
+
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.className = 'phase-tab' + (p === 3 ? ' active-p3' : '');
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+        paneP3.classList.toggle('hidden', p !== 3);
+
+        updatePieceToolbarUI();
+
+        // --- FASE 1 ---
+        if (p === 1) {
+          const a = Math.round(state.p1.thetaDeg);
+          p1MeasureCard.classList.toggle('hidden', !state.p1.showMeasures);
+          p1EqText.innerHTML = `<span style="color:var(--wine);">${a}°</span> + <span style="color:var(--teal);">${180 - a}°</span> = 180°`;
+          btnP1Half.textContent = state.p1.halfActive ? '◐ Ocultar Meia-Volta' : '◐ Meia-Volta (180°)';
+          setToggleVisual(togP1Measures, state.p1.showMeasures, 'is-on-wine');
+          setToggleVisual(togP1Snap, state.p1.snap5, 'is-on-amber');
+        }
+
+        // --- FASE 2 ---
+        if (p === 2) {
+          const a = Math.round(state.p2.thetaDeg);
+          p2MeasureCard.classList.toggle('hidden', !state.p2.showMeasures);
+          p2EqText.innerHTML = `<span style="color:var(--wine);">${a}°</span> + <span style="color:var(--teal);">${180 - a}°</span> = 180°`;
+
+          const pct = Math.round(state.p2.distFrac * 100);
+          sliderP2Dist.value = String(pct);
+          p2DistBadge.textContent = pct === 0 ? '0% (r = s)' : `${pct}%`;
+          p2DistBadge.className = 'badge-pill ' + (pct === 0 ? 'badge-ok' : 'badge-teal');
+
+          p2DemoGrid.querySelectorAll('.demo-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.demo === state.p2.activeDemo);
+          });
+
+          setToggleVisual(togP2Measures, state.p2.showMeasures, 'is-on-teal');
+          setToggleVisual(togP2Letters, state.p2.showLetters, 'is-on-wine');
+        }
+
+        // --- FASE 3 ---
+        if (p === 3) {
+          const p3 = state.p3;
+          p3SubTabs.querySelectorAll('.sub-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.sub === p3.sub);
+          });
+          p3BreakPane.classList.toggle('hidden', p3.sub !== 'break');
+          p3DetectivePane.classList.toggle('hidden', p3.sub !== 'detective');
+
+          if (p3.sub === 'break') {
+            const tilt = Math.round(p3.sTiltDeg);
+            const isPar = Math.abs(tilt) < 0.5;
+            sliderSTilt.value = String(tilt);
+            p3TiltBadge.textContent = isPar ? '0° (r ∥ s)' : `${tilt > 0 ? '+' : ''}${tilt}° (r ∦ s)`;
+            p3TiltBadge.className = 'badge-pill ' + (isPar ? 'badge-ok' : 'badge-fail');
+
+            p3BreakCard.className = 'info-card ' + (isPar ? 'tone-emerald' : 'tone-coral');
+            p3BreakTitle.textContent = isPar ? 'Retas paralelas (r ∥ s)' : 'Retas não paralelas (r ∦ s)';
+            p3BreakText.innerHTML = isPar
+              ? 'Com <strong>0°</strong> de inclinação, qualquer fatia arrastada de <strong>r</strong> até <strong>s</strong> encaixa perfeitamente!'
+              : 'Arraste qualquer fatia de <strong>r</strong> até <strong>s</strong> na mão ou clique em <em>Testar Encaixe Automático</em> para ver a sobra/falta em coral.';
+
+            setToggleVisual(togP3AMeasures, p3.showMeasures, 'is-on-amber');
+          } else {
+            if (!p3.detCurrent) p3.detCurrent = buildDetectiveChallenge(p3.detIdx);
+            const ch = p3.detCurrent;
+            detTitle.textContent = p3.detIdx < 6 ? `Desafio ${p3.detIdx + 1} de 6` : `Desafio Extra #${p3.detIdx + 1}`;
+            detScoreBadge.textContent = p3.detIdx < 6 ? `Acertos: ${p3.detSolvedSet.size}/6` : `Acertos: ${p3.detSolvedCount}`;
+            detPrompt.innerHTML = `Com <strong>r ∥ s</strong> e o ângulo destacado medindo <strong>${ch.givenVal}°</strong>, quanto mede o ângulo <strong>?</strong>`;
+
+            // Renderiza os 4 botões rápidos amigáveis ao celular
+            detQuickChoices.innerHTML = '';
+            const solved = p3.detStatus && p3.detStatus.ok;
+            for (const val of ch.choices) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'choice-btn';
+              if (solved && val === ch.answer) btn.classList.add('correct');
+              else if (p3.detWrongChoice === val) btn.classList.add('wrong');
+              btn.textContent = `${val}°`;
+              btn.addEventListener('click', () => {
+                detInput.value = String(val);
+                verifyDetectiveAnswer(val);
+              });
+              detQuickChoices.appendChild(btn);
+            }
+
+            setToggleVisual(togDetHint, p3.detShowHint, 'is-on-amber');
+
+            if (p3.detStatus) {
+              detFeedbackCard.classList.remove('hidden');
+              detFeedbackCard.className = 'info-card ' + (p3.detStatus.ok ? 'tone-emerald' : 'tone-coral');
+              detFeedbackTitle.textContent = p3.detStatus.title;
+              detFeedbackText.textContent = p3.detStatus.text;
+            } else {
+              detFeedbackCard.classList.add('hidden');
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // HIT-TESTING COM PRIORIDADE EXATA E POINTER EVENTS
+      // Ordem: 1) Alça rotação peça -> 2) Corpo peça solta -> 3) Alças r/s/t -> 4) Fatias
+      // =======================================================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function hitTestPointInPiece(pt) {
+        const pc = state.piece;
+        if (!pc || pc.anim) return false;
+        const d = Math.hypot(pt.x - pc.x, pt.y - pc.y);
+        if (d > pc.radius + 8) return false;
+        const ang = Math.atan2(pt.y - pc.y, pt.x - pc.x);
+        return angleInSector(ang, pc.startAngle, pc.sweep);
+      }
+
+      function hitTestLineHandle(pt) {
+        for (let i = state.scene.handles.length - 1; i >= 0; i--) {
+          const h = state.scene.handles[i];
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) return h;
+        }
+        return null;
+      }
+
+      function hitTestCrossingSector(pt) {
+        // Checa de trás para frente (cruzamento superior primeiro se próximos)
+        for (let cIdx = state.scene.crossings.length - 1; cIdx >= 0; cIdx--) {
+          const cross = state.scene.crossings[cIdx];
+          const d = Math.hypot(pt.x - cross.x, pt.y - cross.y);
+          if (d <= cross.sectorR + 6) {
+            const ang = Math.atan2(pt.y - cross.y, pt.x - cross.x);
+            for (const sec of cross.sectors) {
+              if (angleInSector(ang, sec.start, sec.sweep)) {
+                return { cross, sec };
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function computeTransversalAngleDeg(pt, cx, cy, minDeg, maxDeg, snap5) {
+        let ang = radToDeg(Math.atan2(cy - pt.y, pt.x - cx));
+        if (ang < 0) ang += 180;
+        ang = clamp(ang, minDeg, maxDeg);
+        if (snap5) ang = Math.round(ang / 5) * 5;
+        return clamp(ang, minDeg, maxDeg);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.drag) return;
+        const pt = getPointerPos(e);
+
+        // No Modo Detetive o canvas é travado
+        if (state.phase === 3 && state.p3.sub === 'detective') return;
+
+        // 1. Prioridade 1: Alça de rotação da peça solta
+        if (state.scene.pieceRotHandle) {
+          const rh = state.scene.pieceRotHandle;
+          if (Math.hypot(pt.x - rh.x, pt.y - rh.y) <= rh.r) {
+            state.piece.anim = null;
+            state.drag = { type: 'piece-rotate', pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            canvas.style.cursor = 'grabbing';
+            return;
+          }
+        }
+
+        // 2. Prioridade 2: Corpo da peça solta
+        if (hitTestPointInPiece(pt)) {
+          state.piece.anim = null;
+          state.drag = {
+            type: 'piece-move',
+            pointerId: e.pointerId,
+            offsetX: pt.x - state.piece.x,
+            offsetY: pt.y - state.piece.y
+          };
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+          return;
+        }
+
+        // 3. Prioridade 3: Alças das retas r, s e t
+        const lh = hitTestLineHandle(pt);
+        if (lh) {
+          if (lh.id === 'p2-r-move') state.p2.overlapAnim = null;
+          state.drag = { type: 'line-handle', id: lh.id, pointerId: e.pointerId };
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+          return;
+        }
+
+        // 4. Prioridade 4: Fatias nos cruzamentos -> destaca nova peça-cópia e já inicia arraste!
+        const secHit = hitTestCrossingSector(pt);
+        if (secHit) {
+          state.p2.activeDemo = null;
+          spawnPieceFromSector(secHit.cross, secHit.sec);
+          state.drag = {
+            type: 'piece-move',
+            pointerId: e.pointerId,
+            offsetX: pt.x - state.piece.x,
+            offsetY: pt.y - state.piece.y
+          };
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+          syncUI();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPointerPos(e);
+
+        if (!state.drag) {
+          if (state.phase === 3 && state.p3.sub === 'detective') {
+            canvas.style.cursor = 'default';
+            return;
+          }
+          if (state.scene.pieceRotHandle && Math.hypot(pt.x - state.scene.pieceRotHandle.x, pt.y - state.scene.pieceRotHandle.y) <= state.scene.pieceRotHandle.r) {
+            canvas.style.cursor = 'grab';
+          } else if (hitTestPointInPiece(pt)) {
+            canvas.style.cursor = 'grab';
+          } else {
+            const lh = hitTestLineHandle(pt);
+            if (lh) canvas.style.cursor = lh.cursor || 'grab';
+            else if (hitTestCrossingSector(pt)) canvas.style.cursor = 'pointer';
+            else canvas.style.cursor = 'default';
+          }
+          return;
+        }
+
+        if (e.pointerId !== state.drag.pointerId) return;
+
+        // Arraste da peça solta com snap magnético suave nos cruzamentos
+        if (state.drag.type === 'piece-move' && state.piece) {
+          let nx = clamp(pt.x - state.drag.offsetX, 24, state.w - 24);
+          let ny = clamp(pt.y - state.drag.offsetY, 24, state.h - 24);
+          let snappedTo = null;
+
+          for (const cross of state.scene.crossings) {
+            if (Math.hypot(nx - cross.x, ny - cross.y) <= 28) {
+              nx = cross.x;
+              ny = cross.y;
+              snappedTo = cross.id;
+              break;
+            }
+          }
+
+          state.piece.x = nx;
+          state.piece.y = ny;
+          state.piece.snappedTo = snappedTo;
+          if (snappedTo) applyRotationSnapIfClose();
+          return;
+        }
+
+        // Rotação livre da peça solta com snap magnético nos ângulos do cruzamento
+        if (state.drag.type === 'piece-rotate' && state.piece) {
+          const mid = Math.atan2(pt.y - state.piece.y, pt.x - state.piece.x);
+          state.piece.startAngle = mod(mid - state.piece.sweep / 2, TWO_PI);
+          applyRotationSnapIfClose();
+          return;
+        }
+
+        // Alças das retas r, s e t
+        if (state.drag.type === 'line-handle') {
+          const id = state.drag.id;
+          const cx = state.w / 2;
+          const cy = state.h / 2;
+
+          if (id === 'p1-t-top' || id === 'p1-t-bot') {
+            const deg = computeTransversalAngleDeg(pt, cx, cy, 20, 160, state.p1.snap5);
+            if (deg !== state.p1.thetaDeg) {
+              state.p1.thetaDeg = deg;
+              clearPiece();
+              syncUI();
+            }
+          } else if (id === 'p2-t-top' || id === 'p2-t-bot') {
+            const deg = computeTransversalAngleDeg(pt, cx, cy, 25, 155, true);
+            if (deg !== state.p2.thetaDeg) {
+              state.p2.thetaDeg = deg;
+              clearPiece();
+              syncUI();
+            }
+          } else if (id === 'p2-r-move' && state.scene.p2SliderBounds) {
+            const { yS, maxGap } = state.scene.p2SliderBounds;
+            let frac = (yS - pt.y) / maxGap;
+            frac = clamp(frac, 0, 1);
+            // Snap suave em 0 (sobreposição exata quando < 5px)
+            if (yS - pt.y < 5 || frac < 0.035) frac = 0;
+            if (frac !== state.p2.distFrac) {
+              state.p2.distFrac = frac;
+              syncUI();
+            }
+          } else if (id === 'p3-t-top') {
+            const deg = computeTransversalAngleDeg(pt, cx, cy, 35, 145, true);
+            if (deg !== state.p3.thetaDeg) {
+              state.p3.thetaDeg = deg;
+              clearPiece();
+              syncUI();
+            }
+          } else if (id === 'p3-s-right' || id === 'p3-s-left') {
+            const maxGap = Math.max(116, Math.min(205, state.h * 0.42, state.w * 0.40));
+            const yS = cy + maxGap * 0.5;
+            const dx = id === 'p3-s-right' ? (pt.x - cx) : (cx - pt.x);
+            const dy = id === 'p3-s-right' ? (pt.y - yS) : (yS - pt.y);
+            let tilt = Math.round(clamp(radToDeg(Math.atan2(dy, Math.max(20, dx))), -25, 25));
+            if (Math.abs(tilt) <= 2) tilt = 0;
+            if (tilt !== state.p3.sTiltDeg) {
+              state.p3.sTiltDeg = tilt;
+              syncUI();
+            }
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+        canvas.style.cursor = 'default';
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // EVENTOS DOS BOTÕES, ABAS, SLIDERS E MODO DETETIVE
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        clearPiece();
+        state.p2.overlapAnim = null;
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', () => switchPhase(1));
+      tabP2.addEventListener('click', () => switchPhase(2));
+      tabP3.addEventListener('click', () => switchPhase(3));
+
+      // Barra flutuante da peça solta
+      btnPieceRot180.addEventListener('click', () => rotatePieceByDeg(180));
+      btnPieceRot15.addEventListener('click', () => rotatePieceByDeg(15));
+      btnPieceRelease.addEventListener('click', () => { clearPiece(); syncUI(); });
+
+      // --- Fase 1 ---
+      btnP1AnimOpv.addEventListener('click', () => {
+        state.p1.halfActive = false;
+        const cross = state.scene.crossings[0];
+        if (!cross) return;
+        spawnPieceFromSector(cross, cross.sectors[0]);
+        animatePieceTo(cross.x, cross.y, cross.sectors[0].start + Math.PI, 'r', 680);
+        syncUI();
+      });
+
+      btnP1Half.addEventListener('click', () => {
+        state.p1.halfActive = !state.p1.halfActive;
+        if (state.p1.halfActive) clearPiece();
+        syncUI();
+      });
+
+      btnResetP1.addEventListener('click', () => {
+        state.p1.thetaDeg = 60;
+        state.p1.halfActive = false;
+        state.p1.halfProgress = 0;
+        state.p1.showMeasures = false;
+        state.p1.snap5 = true;
+        clearPiece();
+        syncUI();
+      });
+
+      // --- Fase 2 ---
+      sliderP2Dist.addEventListener('input', () => {
+        state.p2.overlapAnim = null;
+        let frac = Number(sliderP2Dist.value) / 100;
+        if (frac < 0.03) frac = 0;
+        state.p2.distFrac = frac;
+        syncUI();
+      });
+
+      btnP2OverlapAnim.addEventListener('click', () => {
+        clearPiece();
+        state.p2.overlapAnim = { startTime: performance.now() };
+        syncUI();
+      });
+
+      p2DemoGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.demo-btn');
+        if (!btn) return;
+        const demo = btn.dataset.demo;
+        state.p2.overlapAnim = null;
+        state.p2.distFrac = 1;
+        state.p2.activeDemo = demo;
+
+        const lay = getParallelLayout(state.p2.thetaDeg, 1);
+        const sectors = getHorizontalCrossSectors(state.p2.thetaDeg);
+        const crossR = { id: 'r', x: lay.pR.x, y: lay.pR.y, sectorR: lay.sectorR, sectors };
+
+        if (demo === 'corr') {
+          spawnPieceFromSector(crossR, sectors[0]);
+          animatePieceTo(lay.pS.x, lay.pS.y, sectors[0].start, 's', 650);
+        } else if (demo === 'altInt') {
+          spawnPieceFromSector(crossR, sectors[2]);
+          animatePieceTo(lay.pS.x, lay.pS.y, sectors[2].start + Math.PI, 's', 750);
+        } else if (demo === 'colInt') {
+          spawnPieceFromSector(crossR, sectors[2]);
+          animatePieceTo(lay.pS.x, lay.pS.y, sectors[2].start, 's', 650);
+        }
+        syncUI();
+      });
+
+      btnResetP2.addEventListener('click', () => {
+        state.p2.thetaDeg = 60;
+        state.p2.distFrac = 1;
+        state.p2.overlapAnim = null;
+        state.p2.showMeasures = false;
+        state.p2.showLetters = false;
+        clearPiece();
+        syncUI();
+      });
+
+      // --- Fase 3 ---
+      p3SubTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sub-tab');
+        if (!btn) return;
+        state.p3.sub = btn.dataset.sub;
+        clearPiece();
+        syncUI();
+      });
+
+      sliderSTilt.addEventListener('input', () => {
+        state.p3.sTiltDeg = Number(sliderSTilt.value);
+        syncUI();
+      });
+
+      btnP3AutoTest.addEventListener('click', () => {
+        const crossR = state.scene.crossings.find(c => c.id === 'r');
+        const crossS = state.scene.crossings.find(c => c.id === 's');
+        if (!crossR || !crossS) return;
+        spawnPieceFromSector(crossR, crossR.sectors[0]);
+        animatePieceTo(crossS.x, crossS.y, crossR.sectors[0].start, 's', 660);
+        syncUI();
+      });
+
+      btnP3Restore.addEventListener('click', () => {
+        state.p3.sTiltDeg = 0;
+        syncUI();
+      });
+
+      btnResetP3A.addEventListener('click', () => {
+        state.p3.thetaDeg = 65;
+        state.p3.sTiltDeg = 14;
+        state.p3.showMeasures = false;
+        clearPiece();
+        syncUI();
+      });
+
+      // --- Fase 3B: Modo Detetive ---
+      function verifyDetectiveAnswer(forcedVal) {
+        const p3 = state.p3;
+        if (!p3.detCurrent) return;
+        const ch = p3.detCurrent;
+        const val = forcedVal !== undefined ? forcedVal : parseInt(detInput.value, 10);
+
+        if (isNaN(val) || val <= 0 || val >= 180) {
+          p3.detStatus = {
+            ok: false,
+            title: 'Informe um valor entre 1° e 179°',
+            text: 'Digite o ângulo em graus ou toque em uma das 4 opções rápidas.'
+          };
+          syncUI();
+          return;
+        }
+
+        if (val === ch.answer) {
+          p3.detWrongChoice = null;
+          if (p3.detIdx < 6 && !p3.detSolvedSet.has(p3.detIdx)) {
+            p3.detSolvedSet.add(p3.detIdx);
+            p3.detSolvedCount++;
+          } else if (p3.detIdx >= 6 && (!p3.detStatus || !p3.detStatus.ok)) {
+            p3.detSolvedCount++;
+          }
+
+          p3.detStatus = {
+            ok: true,
+            title: `Correto! (${ch.relation})`,
+            text: ch.sameColor
+              ? `São ${ch.relation} (mesma cor), portanto possuem a mesma medida: ${ch.answer}°.`
+              : `São ${ch.relation} (cores diferentes), portanto somam 180°: 180° − ${ch.givenVal}° = ${ch.answer}°.`
+          };
+        } else {
+          p3.detWrongChoice = val;
+          p3.detStatus = {
+            ok: false,
+            title: 'Quase! Tente novamente',
+            text: ch.sameColor
+              ? `Dica: os dois ângulos são ${ch.relation} (mesma cor) — eles têm a mesma medida!`
+              : `Dica: os dois ângulos são ${ch.relation} (cores diferentes) — juntos somam 180°.`
+          };
+        }
+        syncUI();
+      }
+
+      btnDetVerify.addEventListener('click', () => verifyDetectiveAnswer());
+      detInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyDetectiveAnswer();
+        }
+      });
+
+      btnDetNext.addEventListener('click', () => {
+        state.p3.detIdx++;
+        state.p3.detCurrent = buildDetectiveChallenge(state.p3.detIdx);
+        state.p3.detStatus = null;
+        state.p3.detWrongChoice = null;
+        detInput.value = '';
+        syncUI();
+      });
+
+      btnResetP3B.addEventListener('click', () => {
+        state.p3.detIdx = 0;
+        state.p3.detSolvedCount = 0;
+        state.p3.detSolvedSet.clear();
+        state.p3.detCurrent = buildDetectiveChallenge(0);
+        state.p3.detStatus = null;
+        state.p3.detWrongChoice = null;
+        state.p3.detShowHint = false;
+        detInput.value = '';
+        syncUI();
+      });
+
+      // Toggles acessíveis
+      function bindToggle(el, fn) {
+        el.addEventListener('click', () => { fn(); syncUI(); });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); syncUI(); }
+        });
+      }
+
+      bindToggle(togP1Measures, () => { state.p1.showMeasures = !state.p1.showMeasures; });
+      bindToggle(togP1Snap, () => { state.p1.snap5 = !state.p1.snap5; });
+      bindToggle(togP2Measures, () => { state.p2.showMeasures = !state.p2.showMeasures; });
+      bindToggle(togP2Letters, () => { state.p2.showLetters = !state.p2.showLetters; });
+      bindToggle(togP3AMeasures, () => { state.p3.showMeasures = !state.p3.showMeasures; });
+      bindToggle(togDetHint, () => { state.p3.detShowHint = !state.p3.detShowHint; });
+
+      // =======================================================================
+      // INICIALIZAÇÃO
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        buildMdfPattern();
+        state.p3.detCurrent = buildDetectiveChallenge(0);
+        resizeCanvas();
+        syncUI();
+        requestAnimationFrame(frame);
+      };
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

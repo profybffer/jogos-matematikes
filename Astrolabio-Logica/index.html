@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Astrolábio da Lógica — Labirinto Gravitacional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Configurações base e tema espacial */
+    :root {
+      --bg-deep: #050814;
+      --bg-panel: rgba(13, 19, 38, 0.82);
+      --gold-primary: #e5c158;
+      --gold-dim: rgba(229, 193, 88, 0.3);
+      --cyan-glow: #38bdf8;
+      --emerald-glow: #10b981;
+      --amber-glow: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 18% 25%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(139, 92, 246, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, #0b1229 0%, #050814 100%);
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Fundo de estrelas animadas */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Container principal */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Painéis translúcidos estilo vidro cósmico */
+    .cosmic-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(229, 193, 88, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Botões estilizados */
+    .btn-cosmic {
+      background: linear-gradient(135deg, rgba(30, 41, 75, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      color: #f8fafc;
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .btn-cosmic:hover {
+      border-color: rgba(229, 193, 88, 0.75);
+      box-shadow: 0 0 15px rgba(229, 193, 88, 0.22);
+      transform: translateY(-1px);
+    }
+    .btn-cosmic:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #b48a28);
+      color: #090d1a;
+      font-weight: 700;
+      border: 1px solid #f5d77a;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+      transition: all 0.18s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .btn-gold:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Botões de nível */
+    .level-pill {
+      transition: all 0.2s ease;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .level-pill:hover {
+      border-color: rgba(229, 193, 88, 0.6);
+    }
+    .level-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(56, 189, 248, 0.18));
+      border-color: #e5c158;
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(229, 193, 88, 0.25);
+    }
+    .level-pill.completed::after {
+      content: '✓';
+      margin-left: 4px;
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    /* Canvas do Astrolábio */
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #gameCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Animação sutil de pulso para status do portal */
+    @keyframes pulseEmerald {
+      0%, 100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 22px rgba(16, 185, 129, 0.7); }
+    }
+    .portal-open-badge {
+      animation: pulseEmerald 2s infinite ease-in-out;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      background: rgba(3, 6, 16, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Fundo estrelado animado -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Aplicação Principal -->
+  <div class="app-shell flex-1 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-6 p-3 sm:p-5 max-w-[1400px] w-full mx-auto">
+
+    <!-- COLUNA ESQUERDA/CENTRO: Disco do Astrolábio + Controles de Rotação -->
+    <div class="flex flex-col items-center justify-center w-full lg:w-[58%] xl:w-[60%]">
+      <!-- Cabeçalho compacto visível no mobile -->
+      <div class="flex lg:hidden items-center justify-between w-full max-w-[540px] mb-2 px-1">
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-amber-300 leading-tight">Astrolábio da Lógica</h1>
+          <p class="text-[11px] text-slate-400">Labirinto Gravitacional — Reino da Lógica</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSoundMobile" class="btn-cosmic p-2 rounded-xl text-sm" title="Ativar/Desativar Som" aria-label="Som">🔊</button>
+          <button id="btnGuideMobile" class="btn-cosmic px-3 py-2 rounded-xl text-xs font-semibold text-amber-200">Guia Lógico</button>
+        </div>
+      </div>
+
+      <!-- Container Quadrado Responsivo do Canvas -->
+      <div id="canvasWrapper" class="relative w-full max-w-[560px] lg:max-w-[640px] aspect-square flex items-center justify-center">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+
+      <!-- Controles de Rotação abaixo do disco -->
+      <div class="flex items-center justify-center gap-3 mt-2 w-full max-w-[540px]">
+        <button id="btnRotateLeft" class="btn-cosmic flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium active:scale-95" aria-label="Girar à esquerda">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+          <span>Girar Esq.</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 px-2 text-center">
+          <span>Arraste o disco ou use</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono text-[11px]">←</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono text-[11px]">→</kbd>
+        </div>
+
+        <button id="btnRotateRight" class="btn-cosmic flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium active:scale-95" aria-label="Girar à direita">
+          <span>Girar Dir.</span>
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA: Painel de Controle / HUD -->
+    <aside class="w-full max-w-[540px] lg:max-w-none lg:w-[42%] xl:w-[40%] flex flex-col gap-3.5">
+
+      <!-- Cabeçalho Desktop -->
+      <div class="hidden lg:flex items-start justify-between cosmic-card rounded-2xl p-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+            <h1 class="text-2xl font-bold tracking-tight text-amber-300">Astrolábio da Lógica</h1>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Labirinto Gravitacional — Reino da Lógica</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSound" class="btn-cosmic p-2.5 rounded-xl text-base leading-none" title="Ativar/Desativar Som" aria-label="Som">🔊</button>
+          <button id="btnGuide" class="btn-cosmic px-3.5 py-2.5 rounded-xl text-xs font-semibold text-amber-200">Guia Lógico</button>
+        </div>
+      </div>
+
+      <!-- Seletor de Níveis -->
+      <div class="cosmic-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Setores do Reino</span>
+          <span id="timerDisplay" class="font-mono text-sm font-semibold text-cyan-300 bg-slate-900/80 px-2.5 py-0.5 rounded-lg border border-cyan-500/30">00:00</span>
+        </div>
+        <div id="levelSelector" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Card da Fórmula Lógica Atual -->
+      <div class="cosmic-card rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="levelSubtitle" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">Nível 1 — Conjunção</span>
+            <h2 id="levelTitle" class="text-lg font-bold text-white leading-snug">A Ordem Dupla</h2>
+          </div>
+          <div id="portalStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border transition-all whitespace-nowrap">
+            Portal Bloqueado
+          </div>
+        </div>
+
+        <!-- Display da Fórmula -->
+        <div class="bg-slate-950/75 border border-slate-700/70 rounded-xl p-3.5 text-center relative overflow-hidden">
+          <div class="text-[11px] uppercase tracking-widest text-slate-400 mb-1">Fórmula de Validação</div>
+          <div id="formulaDisplay" class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-amber-200">
+            P ∧ Q
+          </div>
+          <p id="levelHint" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Ative ambos os núcleos para estabilizar o circuito.
+          </p>
+        </div>
+
+        <!-- Badges das Variáveis (P, Q, R) -->
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">Estado dos Núcleos de Proposição</div>
+          <div id="variablesContainer" class="flex flex-wrap gap-2">
+            <!-- Gerado via JS -->
+          </div>
+        </div>
+
+        <!-- Ações Rápidas -->
+        <div class="flex items-center gap-2 pt-1">
+          <button id="btnRestart" class="btn-cosmic flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Reiniciar Nível</span>
+          </button>
+          <button id="btnNewInfinite" class="hidden btn-gold flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span>Novo Circuito</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legenda Compacta -->
+      <div class="cosmic-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_8px_#38bdf8]"></span>
+          <span>Núcleo <strong class="text-cyan-300">V</strong> (Verdadeiro)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b]"></span>
+          <span>Núcleo <strong class="text-amber-300">F</strong> (Falso)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-sm rotate-45 bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+          <span>Portal Aberto</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL: GUIA LÓGICO (Tabela-Verdade) -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="cosmic-card rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-amber-400/40 relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-amber-300">Guia do Reino da Lógica</h2>
+          <p class="text-xs text-slate-400">Tabela-Verdade dos Conectivos Proposicionais</p>
+        </div>
+        <button id="btnCloseGuide" class="btn-cosmic w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200">
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="flex items-center justify-between font-semibold text-amber-200 mb-1">
+            <span>Conjunção (E)</span>
+            <span class="font-display text-base">P ∧ Q</span>
+          </div>
+          <p class="text-slate-300 text-xs">Só é <strong>Verdadeira (V)</strong> quando <strong>ambas</strong> as proposições forem verdadeiras.</p>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="flex items-center justify-between font-semibold text-amber-200 mb-1">
+            <span>Disjunção Inclusiva (OU)</span>
+            <span class="font-display text-base">P ∨ Q</span>
+          </div>
+          <p class="text-slate-300 text-xs">É <strong>Verdadeira (V)</strong> se <strong>pelo menos uma</strong> das proposições for verdadeira.</p>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="flex items-center justify-between font-semibold text-amber-200 mb-1">
+            <span>Negação (NÃO)</span>
+            <span class="font-display text-base">¬P</span>
+          </div>
+          <p class="text-slate-300 text-xs">Inverte o valor lógico: se P é <strong>Falso</strong>, então ¬P é <strong>Verdadeiro</strong> (e vice-versa).</p>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="flex items-center justify-between font-semibold text-amber-200 mb-1">
+            <span>Disjunção Exclusiva (OU EXCLUSIVO)</span>
+            <span class="font-display text-base">P ⊻ Q</span>
+          </div>
+          <p class="text-slate-300 text-xs">É <strong>Verdadeira (V)</strong> quando as proposições têm valores <strong>diferentes</strong> (uma V e a outra F).</p>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="flex items-center justify-between font-semibold text-amber-200 mb-1">
+            <span>Condicional (SE... ENTÃO)</span>
+            <span class="font-display text-base">P → Q</span>
+          </div>
+          <p class="text-slate-300 text-xs">Só é <strong>Falsa (F)</strong> no único caso em que P é <strong>V</strong> e Q é <strong>F</strong>. Nos outros 3 casos, é <strong>Verdadeira (V)</strong>!</p>
+        </div>
+      </div>
+
+      <button id="btnCloseGuideBottom" class="btn-gold w-full mt-5 py-2.5 rounded-xl text-sm">Entendido, voltar ao Astrolábio</button>
+    </div>
+  </div>
+
+  <!-- MODAL: VITÓRIA DO NÍVEL -->
+  <div id="victoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="cosmic-card rounded-2xl max-w-md w-full p-6 border border-emerald-400/50 text-center relative">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-500/20 border border-emerald-400/60 flex items-center justify-center text-2xl shadow-[0_0_24px_rgba(16,185,129,0.4)]">
+        ✦
+      </div>
+      <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Circuito Estabilizado</span>
+      <h2 id="victoryTitle" class="text-2xl font-bold text-white mt-1">Portal Validado!</h2>
+
+      <div class="my-4 bg-slate-950/75 border border-slate-700/70 rounded-xl p-4 text-left space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Tempo de validação:</span>
+          <span id="victoryTime" class="font-mono font-bold text-cyan-300 text-sm">00:18</span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Fórmula:</span>
+          <span id="victoryFormula" class="font-display font-bold text-amber-200 text-base">P ∧ Q</span>
+        </div>
+        <div class="pt-2 border-t border-slate-800 text-xs text-slate-200 leading-relaxed" id="victoryExplanation">
+          Explicação lógica aqui.
+        </div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btnVictoryReplay" class="btn-cosmic flex-1 py-2.5 rounded-xl text-sm font-semibold">Jogar Novamente</button>
+        <button id="btnVictoryNext" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">Próximo Nível →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * ASTROLÁBIO DA LÓGICA — LABIRINTO GRAVITACIONAL (REINO DA LÓGICA)
+     * Arquitetura:
+     * 1. AudioEngine (Web Audio API sintetizada, zero arquivos externos)
+     * 2. PRNG Determinístico (Mulberry32) + Gerador de Labirinto Circular com Braiding
+     * 3. Definição dos 5 Níveis + Gerador do Modo Infinito
+     * 4. Motor Físico com Gravidade Rotacionada e 8 Sub-steps por Frame
+     * 5. Renderizador Canvas High-DPI + Fundo Estrelado
+     * 6. Controles (Mouse/Touch Drag Volante + Teclado + Botões) & HUD
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. MOTOR DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+    // ----------------------------------------------------------------------------
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.lastHitTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      // Som tátil de colisão com a parede ("toc" de precisão proporcional à velocidade)
+      playWallHit(intensity) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastHitTime < 0.055) return; // evita metralhadora ao rolar encostado
+        this.lastHitTime = now;
+
+        const vol = Math.min(0.28, Math.max(0.03, intensity * 0.25));
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        const baseFreq = 160 + Math.min(140, intensity * 120);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.055);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      // Acorde cristalino ao alternar um Núcleo de Proposição (V ou F)
+      playNodeToggle(isTrue) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = isTrue ? [523.25, 659.25, 783.99] : [392.00, 329.63];
+
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.03);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.03);
+          gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.03 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.03);
+          osc.stop(now + idx * 0.03 + 0.38);
+        });
+      }
+
+      // Som de desbloqueio quando a fórmula passa a ser Verdadeira
+      playPortalUnlock() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const t = now + i * 0.055;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.48);
+        });
+      }
+
+      // Som de recusa suave ao tocar no portal bloqueado
+      playPortalLocked() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.14);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+
+      // Fanfarra cósmica ao vencer o nível
+      playVictory() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        chord.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          const t = now + i * 0.08;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.12, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.95);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // ----------------------------------------------------------------------------
+    // 2. PRNG DETERMINÍSTICO (MULBERRY32)
+    // ----------------------------------------------------------------------------
+    function createRNG(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. DEFINIÇÃO DOS NÍVEIS DO REINO DA LÓGICA
+    // ----------------------------------------------------------------------------
+    const LEVELS = [
+      {
+        id: 1,
+        shortName: 'Nível 1',
+        subtitle: 'Nível 1 — Conjunção',
+        title: 'A Ordem Dupla',
+        formulaText: 'P ∧ Q',
+        hint: 'Ative P e Q para que ambos fiquem Verdadeiros (V) e abram o portal.',
+        gridSize: 7,
+        seed: 104729,
+        initialVars: { P: false, Q: false },
+        evaluate: (v) => v.P && v.Q,
+        explain: (v) => `Como P = ${v.P ? 'V' : 'F'} e Q = ${v.Q ? 'V' : 'F'}, a conjunção (P ∧ Q) é Verdadeira, pois exige que ambas as proposições sejam verdadeiras simultaneamente.`
+      },
+      {
+        id: 2,
+        shortName: 'Nível 2',
+        subtitle: 'Nível 2 — Negação',
+        title: 'Filtro de Antimatéria',
+        formulaText: 'P ∧ ¬Q',
+        hint: 'Deixe P Verdadeiro (V) e Q Falso (F) para validar a negação ¬Q.',
+        gridSize: 7,
+        seed: 224737,
+        initialVars: { P: false, Q: true },
+        evaluate: (v) => v.P && !v.Q,
+        explain: (v) => `Com P = V e Q = F, temos ¬Q = V. Assim, P ∧ ¬Q resulta em V ∧ V = Verdadeiro!`
+      },
+      {
+        id: 3,
+        shortName: 'Nível 3',
+        subtitle: 'Nível 3 — Disjunção Exclusiva',
+        title: 'Equilíbrio Binário',
+        formulaText: 'P ⊻ Q',
+        hint: 'Apenas UM dos núcleos pode estar Verdadeiro. Desative P ou Q.',
+        gridSize: 7,
+        seed: 350377,
+        initialVars: { P: true, Q: true },
+        evaluate: (v) => Boolean(v.P) !== Boolean(v.Q),
+        explain: (v) => `Com P = ${v.P ? 'V' : 'F'} e Q = ${v.Q ? 'V' : 'F'}, os valores são opostos. Na disjunção exclusiva (P ⊻ Q), isso torna o circuito Verdadeiro!`
+      },
+      {
+        id: 4,
+        shortName: 'Nível 4',
+        subtitle: 'Nível 4 — Condicional',
+        title: 'A Lei da Implicação',
+        formulaText: 'P → Q',
+        hint: 'P começa em V e Q em F (único caso falso!). Ative Q ou desative P.',
+        gridSize: 7,
+        seed: 479909,
+        initialVars: { P: true, Q: false },
+        evaluate: (v) => !v.P || v.Q,
+        explain: (v) => {
+          if (v.P && v.Q) return `Você ativou Q (V → V = V). Quando a hipótese e a conclusão são verdadeiras, a condicional é válida!`;
+          return `Você desativou P (${v.P ? 'V' : 'F'} → ${v.Q ? 'V' : 'F'} = V). Na lógica, quando o antecedente P é Falso, a implicação P → Q é sempre Verdadeira!`;
+        }
+      },
+      {
+        id: 5,
+        shortName: 'Nível 5',
+        subtitle: 'Nível 5 — Circuito Composto',
+        title: 'O Astrolábio Supremo',
+        formulaText: '(P ∨ Q) ∧ ¬R',
+        hint: 'Desative R (deixe em F) e garanta que P ou Q (ou ambos) esteja em V.',
+        gridSize: 9,
+        seed: 611953,
+        initialVars: { P: false, Q: false, R: true },
+        evaluate: (v) => (v.P || v.Q) && !v.R,
+        explain: (v) => `Como R = F (logo ¬R = V) e (${v.P ? 'V' : 'F'} ∨ ${v.Q ? 'V' : 'F'}) = V, o circuito composto (P ∨ Q) ∧ ¬R foi estabilizado em Verdadeiro!`
+      }
+    ];
+
+    // Gerador de desafios para o Modo Infinito
+    function createInfiniteLevel() {
+      const seed = Math.floor(Math.random() * 900000) + 100000;
+      const rng = createRNG(seed);
+
+      const templates = [
+        {
+          formulaText: 'P ∧ Q',
+          vars: ['P', 'Q'],
+          evaluate: (v) => v.P && v.Q,
+          hint: 'Deixe P e Q em Verdadeiro (V).',
+          gridSize: 7
+        },
+        {
+          formulaText: '¬P ∧ Q',
+          vars: ['P', 'Q'],
+          evaluate: (v) => !v.P && v.Q,
+          hint: 'Deixe P em Falso (F) e Q em Verdadeiro (V).',
+          gridSize: 7
+        },
+        {
+          formulaText: 'P ⊻ Q',
+          vars: ['P', 'Q'],
+          evaluate: (v) => Boolean(v.P) !== Boolean(v.Q),
+          hint: 'Deixe P e Q com valores lógicos opostos.',
+          gridSize: 7
+        },
+        {
+          formulaText: 'P → Q',
+          vars: ['P', 'Q'],
+          evaluate: (v) => !v.P || v.Q,
+          hint: 'Evite o caso V → F. Ative Q ou desative P.',
+          gridSize: 7
+        },
+        {
+          formulaText: '(P ∧ Q) ∨ R',
+          vars: ['P', 'Q', 'R'],
+          evaluate: (v) => (v.P && v.Q) || v.R,
+          hint: 'Ative R, ou ative P e Q juntos.',
+          gridSize: 9
+        },
+        {
+          formulaText: '(P ⊻ Q) ∧ R',
+          vars: ['P', 'Q', 'R'],
+          evaluate: (v) => (Boolean(v.P) !== Boolean(v.Q)) && v.R,
+          hint: 'Deixe R em V e mantenha P e Q com valores diferentes.',
+          gridSize: 9
+        },
+        {
+          formulaText: '¬(P ∧ Q) ∧ R',
+          vars: ['P', 'Q', 'R'],
+          evaluate: (v) => !(v.P && v.Q) && v.R,
+          hint: 'Ative R e garanta que P e Q não estejam ambos em V.',
+          gridSize: 9
+        }
+      ];
+
+      const chosen = templates[Math.floor(rng() * templates.length)];
+
+      // Garante um estado inicial que torne a fórmula FALSA
+      const initialVars = {};
+      let attempts = 0;
+      do {
+        chosen.vars.forEach((k) => {
+          initialVars[k] = rng() > 0.5;
+        });
+        attempts++;
+      } while (chosen.evaluate(initialVars) && attempts < 30);
+
+      // Fallback caso o sorteio demore (ex: P -> Q só tem 1 estado falso)
+      if (chosen.evaluate(initialVars)) {
+        if (chosen.formulaText === 'P → Q') {
+          initialVars.P = true;
+          initialVars.Q = false;
+        } else {
+          chosen.vars.forEach((k) => (initialVars[k] = false));
+        }
+      }
+
+      return {
+        id: 'infinite',
+        shortName: 'Infinito ∞',
+        subtitle: 'Modo Desafio Infinito',
+        title: `Circuito #${String(seed).slice(-4)}`,
+        formulaText: chosen.formulaText,
+        hint: chosen.hint,
+        gridSize: chosen.gridSize,
+        seed: seed,
+        initialVars,
+        evaluate: chosen.evaluate,
+        explain: (v) => {
+          const vals = chosen.vars.map((k) => `${k}=${v[k] ? 'V' : 'F'}`).join(', ');
+          return `Com a configuração (${vals}), a expressão ${chosen.formulaText} foi avaliada como Verdadeira!`;
+        }
+      };
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. GERADOR DE LABIRINTO CIRCULAR DETERMINÍSTICO COM BRAIDING (~18%)
+    // ----------------------------------------------------------------------------
+    // Coordenadas locais normalizadas: o disco útil tem raio R_LOCAL = 100
+    const R_LOCAL = 100;
+
+    function generateCircularMaze(levelConfig) {
+      const rng = createRNG(levelConfig.seed);
+      const N = levelConfig.gridSize;
+      const cellSize = (R_LOCAL * 1.88) / N;
+      const halfGrid = (N * cellSize) / 2;
+
+      // Cria matriz de células
+      const grid = [];
+      const validCells = [];
+
+      for (let r = 0; r < N; r++) {
+        grid[r] = [];
+        for (let c = 0; c < N; c++) {
+          const cx = -halfGrid + (c + 0.5) * cellSize;
+          const cy = -halfGrid + (r + 0.5) * cellSize;
+          const dist = Math.hypot(cx, cy);
+          // Mantém células cujo centro cabe com folga dentro do disco circular
+          const valid = dist <= R_LOCAL - cellSize * 0.42;
+          const cell = {
+            r, c, cx, cy, valid,
+            visited: false,
+            walls: { top: true, right: true, bottom: true, left: true }
+          };
+          grid[r][c] = cell;
+          if (valid) validCells.push(cell);
+        }
+      }
+
+      // DFS Recursive Backtracker a partir da célula central
+      const centerIdx = Math.floor(N / 2);
+      const startDFS = grid[centerIdx][centerIdx];
+      const stack = [startDFS];
+      startDFS.visited = true;
+
+      const dirs = [
+        { dr: -1, dc: 0, wall: 'top', opp: 'bottom' },
+        { dr: 0, dc: 1, wall: 'right', opp: 'left' },
+        { dr: 1, dc: 0, wall: 'bottom', opp: 'top' },
+        { dr: 0, dc: -1, wall: 'left', opp: 'right' }
+      ];
+
+      while (stack.length > 0) {
+        const curr = stack[stack.length - 1];
+        const neighbors = [];
+
+        for (const d of dirs) {
+          const nr = curr.r + d.dr;
+          const nc = curr.c + d.dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            const next = grid[nr][nc];
+            if (next.valid && !next.visited) {
+              neighbors.push({ next, d });
+            }
+          }
+        }
+
+        if (neighbors.length > 0) {
+          const pick = neighbors[Math.floor(rng() * neighbors.length)];
+          curr.walls[pick.d.wall] = false;
+          pick.next.walls[pick.d.opp] = false;
+          pick.next.visited = true;
+          stack.push(pick.next);
+        } else {
+          stack.pop();
+        }
+      }
+
+      // Braiding (~18%): remove algumas paredes internas para criar rotas alternativas
+      for (const cell of validCells) {
+        for (const d of [dirs[1], dirs[2]]) { // apenas right e bottom para não duplicar
+          const nr = cell.r + d.dr;
+          const nc = cell.c + d.dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            const other = grid[nr][nc];
+            if (other.valid && cell.walls[d.wall] && rng() < 0.18) {
+              cell.walls[d.wall] = false;
+              other.walls[d.opp] = false;
+            }
+          }
+        }
+      }
+
+      // Extrai segmentos de parede (apenas paredes internas entre células válidas ou fronteira de célula válida)
+      const segments = [];
+      const halfC = cellSize / 2;
+
+      for (const cell of validCells) {
+        const x1 = cell.cx - halfC;
+        const y1 = cell.cy - halfC;
+        const x2 = cell.cx + halfC;
+        const y2 = cell.cy + halfC;
+
+        // Top
+        if (cell.walls.top) {
+          const hasValidAbove = cell.r > 0 && grid[cell.r - 1][cell.c].valid;
+          if (hasValidAbove) segments.push({ x1, y1, x2, y2: y1 });
+        }
+        // Left
+        if (cell.walls.left) {
+          const hasValidLeft = cell.c > 0 && grid[cell.r][cell.c - 1].valid;
+          if (hasValidLeft) segments.push({ x1, y1, x2: x1, y2 });
+        }
+      }
+
+      // BFS para posicionar Início, Portal (mais distante) e Núcleos de Proposição
+      // Escolhe célula inicial no quadrante superior
+      const topCandidates = validCells.filter((c) => c.r <= 1);
+      const startCell = topCandidates.length > 0
+        ? topCandidates[Math.floor(rng() * topCandidates.length)]
+        : validCells[0];
+
+      // Calcula distância em passos a partir de startCell
+      const distMap = new Map();
+      const queue = [startCell];
+      distMap.set(startCell, 0);
+      let farthestCell = startCell;
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const cd = distMap.get(curr);
+        if (cd > distMap.get(farthestCell)) farthestCell = curr;
+
+        for (const d of dirs) {
+          if (!curr.walls[d.wall]) {
+            const nr = curr.r + d.dr;
+            const nc = curr.c + d.dc;
+            if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+              const next = grid[nr][nc];
+              if (next.valid && !distMap.has(next)) {
+                distMap.set(next, cd + 1);
+                queue.push(next);
+              }
+            }
+          }
+        }
+      }
+
+      // Posiciona os Núcleos de Proposição (P, Q, R) bem espaçados
+      const varNames = Object.keys(levelConfig.initialVars);
+      const occupied = new Set([startCell, farthestCell]);
+      const nodes = [];
+
+      // Ordena células candidatas por distância razoável do início e do portal
+      const candidates = validCells.filter((c) => !occupied.has(c));
+
+      for (const name of varNames) {
+        let bestCell = candidates[0];
+        let bestScore = -Infinity;
+
+        for (const cand of candidates) {
+          if (occupied.has(cand)) continue;
+          let minDistToOccupied = Infinity;
+          for (const occ of occupied) {
+            const d = Math.hypot(cand.cx - occ.cx, cand.cy - occ.cy);
+            if (d < minDistToOccupied) minDistToOccupied = d;
+          }
+          // Adiciona pequena variação determinística
+          const score = minDistToOccupied + rng() * 6;
+          if (score > bestScore) {
+            bestScore = score;
+            bestCell = cand;
+          }
+        }
+
+        occupied.add(bestCell);
+        nodes.push({
+          id: name,
+          x: bestCell.cx,
+          y: bestCell.cy,
+          radius: cellSize * 0.30,
+          value: levelConfig.initialVars[name],
+          cooldown: 0,
+          pulse: 0
+        });
+      }
+
+      return {
+        cellSize,
+        segments,
+        start: { x: startCell.cx, y: startCell.cy },
+        portal: { x: farthestCell.cx, y: farthestCell.cy, radius: cellSize * 0.34 },
+        nodes
+      };
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. ESTADO DO JOGO E FÍSICA GRAVITACIONAL
+    // ----------------------------------------------------------------------------
+    const state = {
+      currentLevelIndex: 0, // 0..4 para fixos, 'infinite' para infinito
+      currentLevel: null,
+      completedLevels: new Set(),
+      maze: null,
+
+      // Rotação do disco (radianos)
+      discAngle: 0,
+      angularVelocity: 0,
+
+      // Esfera de Energia Lógica (coordenadas locais)
+      ball: {
+        x: 0, y: 0,
+        vx: 0, vy: 0,
+        radius: 6.2
+      },
+      trail: [],
+      ripples: [],
+
+      // Lógica e Tempo
+      variables: {},
+      portalOpen: false,
+      portalRejectPulse: 0,
+      elapsedSeconds: 0,
+      isRunning: false,
+      hasWon: false,
+
+      // Controles
+      isDragging: false,
+      lastDragAngle: 0,
+      keys: { left: false, right: false },
+      btnLeftHeld: false,
+      btnRightHeld: false
+    };
+
+    // Parâmetros físicos (ajustados para sensação tátil realista)
+    const PHYSICS = {
+      GRAVITY: 235,           // Aceleração gravitacional em unidades locais / s²
+      SUBSTEPS: 8,            // Sub-passos por frame para colisões ultra firmes
+      FRICTION: 0.992,        // Atrito suave de rolamento por frame
+      RESTITUTION: 0.25,      // Quique leve ao bater na parede
+      WALL_HALF_WIDTH: 2.2,   // Meia espessura das paredes internas
+      BORDER_THICKNESS: 3.0,  // Espessura da borda circular
+      KEY_ROT_SPEED: 2.35     // rad/s ao segurar seta/botão
+    };
+
+    // ----------------------------------------------------------------------------
+    // 6. REFERÊNCIAS DO DOM E INICIALIZAÇÃO DE UI
+    // ----------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    const elLevelSelector = document.getElementById('levelSelector');
+    const elTimer = document.getElementById('timerDisplay');
+    const elLevelSubtitle = document.getElementById('levelSubtitle');
+    const elLevelTitle = document.getElementById('levelTitle');
+    const elFormulaDisplay = document.getElementById('formulaDisplay');
+    const elLevelHint = document.getElementById('levelHint');
+    const elPortalBadge = document.getElementById('portalStatusBadge');
+    const elVarsContainer = document.getElementById('variablesContainer');
+    const elBtnNewInfinite = document.getElementById('btnNewInfinite');
+
+    // Modais
+    const guideModal = document.getElementById('guideModal');
+    const victoryModal = document.getElementById('victoryModal');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function buildLevelSelector() {
+      elLevelSelector.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement('button');
+        const isActive = state.currentLevelIndex === idx;
+        const isDone = state.completedLevels.has(lvl.id);
+        btn.className = `level-pill px-2 py-2 rounded-xl text-xs font-semibold ${isActive ? 'active' : 'text-slate-300'} ${isDone ? 'completed' : ''}`;
+        btn.textContent = lvl.shortName;
+        btn.onclick = () => {
+          sound.init();
+          loadLevel(idx);
+        };
+        elLevelSelector.appendChild(btn);
+      });
+
+      // Botão Modo Infinito
+      const infBtn = document.createElement('button');
+      const isInfActive = state.currentLevelIndex === 'infinite';
+      infBtn.className = `level-pill px-2 py-2 rounded-xl text-xs font-semibold ${isInfActive ? 'active' : 'text-cyan-300'}`;
+      infBtn.textContent = 'Infinito ∞';
+      infBtn.onclick = () => {
+        sound.init();
+        loadLevel('infinite');
+      };
+      elLevelSelector.appendChild(infBtn);
+    }
+
+    function updateLogicHUD(triggerSound = false) {
+      const wasOpen = state.portalOpen;
+      state.portalOpen = state.currentLevel.evaluate(state.variables);
+
+      if (triggerSound && !wasOpen && state.portalOpen) {
+        sound.playPortalUnlock();
+        state.ripples.push({
+          x: state.maze.portal.x,
+          y: state.maze.portal.y,
+          radius: state.maze.portal.radius,
+          maxRadius: state.maze.portal.radius * 3.2,
+          color: '#10b981',
+          alpha: 1
+        });
+      }
+
+      // Badge do Portal
+      if (state.portalOpen) {
+        elPortalBadge.textContent = 'Portal Aberto';
+        elPortalBadge.className = 'px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border border-emerald-400/70 bg-emerald-500/20 text-emerald-300 portal-open-badge whitespace-nowrap';
+      } else {
+        elPortalBadge.textContent = 'Portal Bloqueado';
+        elPortalBadge.className = 'px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border border-amber-500/50 bg-amber-500/15 text-amber-300 whitespace-nowrap';
+      }
+
+      // Badges das variáveis (P, Q, R)
+      elVarsContainer.innerHTML = '';
+      Object.entries(state.variables).forEach(([key, val]) => {
+        const badge = document.createElement('div');
+        badge.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+          val
+            ? 'bg-cyan-500/15 border-cyan-400/60 text-cyan-200 shadow-[0_0_10px_rgba(56,189,248,0.2)]'
+            : 'bg-amber-500/10 border-amber-500/45 text-amber-200'
+        }`;
+        badge.innerHTML = `
+          <span class="font-display text-sm font-bold">${key}</span>
+          <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${val ? 'bg-cyan-400 text-slate-950' : 'bg-amber-500 text-slate-950'}">
+            ${val ? 'V' : 'F'}
+          </span>
+        `;
+        elVarsContainer.appendChild(badge);
+      });
+    }
+
+    function loadLevel(indexOrInfinite) {
+      state.currentLevelIndex = indexOrInfinite;
+      state.currentLevel = indexOrInfinite === 'infinite'
+        ? createInfiniteLevel()
+        : LEVELS[indexOrInfinite];
+
+      state.maze = generateCircularMaze(state.currentLevel);
+      state.variables = { ...state.currentLevel.initialVars };
+
+      // Reseta esfera e disco
+      state.discAngle = 0;
+      state.angularVelocity = 0;
+      state.ball = {
+        x: state.maze.start.x,
+        y: state.maze.start.y,
+        vx: 0,
+        vy: 0,
+        radius: Math.min(6.4, state.maze.cellSize * 0.25)
+      };
+      state.trail = [];
+      state.ripples = [];
+      state.elapsedSeconds = 0;
+      state.hasWon = false;
+      state.isRunning = true;
+      state.portalOpen = false;
+      state.portalRejectPulse = 0;
+
+      // Atualiza textos do HUD
+      elLevelSubtitle.textContent = state.currentLevel.subtitle;
+      elLevelTitle.textContent = state.currentLevel.title;
+      elFormulaDisplay.textContent = state.currentLevel.formulaText;
+      elLevelHint.textContent = state.currentLevel.hint;
+      elTimer.textContent = '00:00';
+
+      // Mostra botão "Novo Circuito" apenas no Modo Infinito
+      if (indexOrInfinite === 'infinite') {
+        elBtnNewInfinite.classList.remove('hidden');
+      } else {
+        elBtnNewInfinite.classList.add('hidden');
+      }
+
+      victoryModal.classList.add('hidden');
+      victoryModal.classList.remove('flex');
+
+      buildLevelSelector();
+      updateLogicHUD(false);
+    }
+
+    function triggerVictory() {
+      state.hasWon = true;
+      state.isRunning = false;
+      sound.playVictory();
+
+      if (state.currentLevel.id !== 'infinite') {
+        state.completedLevels.add(state.currentLevel.id);
+        buildLevelSelector();
+      }
+
+      document.getElementById('victoryTitle').textContent = `${state.currentLevel.title} — Concluído!`;
+      document.getElementById('victoryTime').textContent = formatTime(state.elapsedSeconds);
+      document.getElementById('victoryFormula').textContent = state.currentLevel.formulaText;
+      document.getElementById('victoryExplanation').textContent = state.currentLevel.explain(state.variables);
+
+      const btnNext = document.getElementById('btnVictoryNext');
+      if (state.currentLevelIndex === 'infinite') {
+        btnNext.textContent = 'Novo Circuito ∞';
+      } else if (state.currentLevelIndex < LEVELS.length - 1) {
+        btnNext.textContent = 'Próximo Nível →';
+      } else {
+        btnNext.textContent = 'Modo Infinito ∞';
+      }
+
+      victoryModal.classList.remove('hidden');
+      victoryModal.classList.add('flex');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. MOTOR FÍSICO (SUB-STEPS + COLISÕES CÁPSULA E BORDA CIRCULAR)
+    // ----------------------------------------------------------------------------
+    function stepPhysics(dt) {
+      if (!state.isRunning || state.hasWon) return;
+
+      // Atualiza cronômetro
+      state.elapsedSeconds += dt;
+      elTimer.textContent = formatTime(state.elapsedSeconds);
+
+      // Rotação via teclado ou botões
+      if (state.keys.left || state.btnLeftHeld) {
+        state.discAngle -= PHYSICS.KEY_ROT_SPEED * dt;
+      }
+      if (state.keys.right || state.btnRightHeld) {
+        state.discAngle += PHYSICS.KEY_ROT_SPEED * dt;
+      }
+
+      // Atualiza cooldowns dos nós e efeitos visuais
+      for (const node of state.maze.nodes) {
+        if (node.cooldown > 0) node.cooldown = Math.max(0, node.cooldown - dt);
+        if (node.pulse > 0) node.pulse = Math.max(0, node.pulse - dt * 2.5);
+      }
+      if (state.portalRejectPulse > 0) {
+        state.portalRejectPulse = Math.max(0, state.portalRejectPulse - dt * 2.5);
+      }
+
+      // Atualiza ondas de choque (ripples)
+      for (let i = state.ripples.length - 1; i >= 0; i--) {
+        const rp = state.ripples[i];
+        rp.radius += (rp.maxRadius - rp.radius) * Math.min(1, dt * 6);
+        rp.alpha -= dt * 1.8;
+        if (rp.alpha <= 0) state.ripples.splice(i, 1);
+      }
+
+      // Vetor de gravidade no espaço local do labirinto (truque da gravidade rotacionada)
+      const gx = PHYSICS.GRAVITY * Math.sin(state.discAngle);
+      const gy = PHYSICS.GRAVITY * Math.cos(state.discAngle);
+
+      const subDt = dt / PHYSICS.SUBSTEPS;
+      const b = state.ball;
+      const wallMargin = b.radius + PHYSICS.WALL_HALF_WIDTH;
+      const maxRadialDist = R_LOCAL - PHYSICS.BORDER_THICKNESS - b.radius;
+
+      for (let s = 0; s < PHYSICS.SUBSTEPS; s++) {
+        // Integração semi-implícita de Euler
+        b.vx += gx * subDt;
+        b.vy += gy * subDt;
+
+        b.x += b.vx * subDt;
+        b.y += b.vy * subDt;
+
+        // 1) Colisão com paredes internas (segmentos com pontas arredondadas)
+        for (const seg of state.maze.segments) {
+          const dx = seg.x2 - seg.x1;
+          const dy = seg.y2 - seg.y1;
+          const lenSq = dx * dx + dy * dy;
+          let t = 0;
+          if (lenSq > 0) {
+            t = ((b.x - seg.x1) * dx + (b.y - seg.y1) * dy) / lenSq;
+            t = Math.max(0, Math.min(1, t));
+          }
+          const closestX = seg.x1 + t * dx;
+          const closestY = seg.y1 + t * dy;
+
+          const distX = b.x - closestX;
+          const distY = b.y - closestY;
+          const distSq = distX * distX + distY * distY;
+
+          if (distSq < wallMargin * wallMargin && distSq > 1e-8) {
+            const dist = Math.sqrt(distSq);
+            const nx = distX / dist;
+            const ny = distY / dist;
+            const overlap = wallMargin - dist;
+
+            // Corrige posição
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            // Velocidade normal
+            const vn = b.vx * nx + b.vy * ny;
+            if (vn < 0) {
+              if (-vn > 22) sound.playWallHit(-vn / 140);
+              b.vx -= (1 + PHYSICS.RESTITUTION) * vn * nx;
+              b.vy -= (1 + PHYSICS.RESTITUTION) * vn * ny;
+            }
+          }
+        }
+
+        // 2) Colisão com a borda circular externa do disco
+        const distCenter = Math.hypot(b.x, b.y);
+        if (distCenter > maxRadialDist && distCenter > 1e-6) {
+          const nx = b.x / distCenter;
+          const ny = b.y / distCenter;
+          b.x = nx * maxRadialDist;
+          b.y = ny * maxRadialDist;
+
+          const vn = b.vx * nx + b.vy * ny;
+          if (vn > 0) {
+            if (vn > 22) sound.playWallHit(vn / 140);
+            b.vx -= (1 + PHYSICS.RESTITUTION) * vn * nx;
+            b.vy -= (1 + PHYSICS.RESTITUTION) * vn * ny;
+          }
+        }
+
+        // 3) Interação com Núcleos de Proposição (P, Q, R)
+        for (const node of state.maze.nodes) {
+          if (node.cooldown <= 0) {
+            const dNode = Math.hypot(b.x - node.x, b.y - node.y);
+            if (dNode < b.radius + node.radius * 0.85) {
+              node.value = !node.value;
+              node.cooldown = 1.2;
+              node.pulse = 1.0;
+              state.variables[node.id] = node.value;
+
+              sound.playNodeToggle(node.value);
+              state.ripples.push({
+                x: node.x,
+                y: node.y,
+                radius: node.radius,
+                maxRadius: node.radius * 2.8,
+                color: node.value ? '#38bdf8' : '#f59e0b',
+                alpha: 1
+              });
+
+              updateLogicHUD(true);
+            }
+          }
+        }
+
+        // 4) Interação com o Portal de Saída
+        const p = state.maze.portal;
+        const dPortal = Math.hypot(b.x - p.x, b.y - p.y);
+        if (state.portalOpen) {
+          if (dPortal < p.radius * 0.85) {
+            triggerVictory();
+            return;
+          }
+        } else {
+          // Portal bloqueado: quica suavemente para fora
+          const blockRadius = p.radius + b.radius * 0.75;
+          if (dPortal < blockRadius && dPortal > 1e-6) {
+            const nx = (b.x - p.x) / dPortal;
+            const ny = (b.y - p.y) / dPortal;
+            b.x = p.x + nx * blockRadius;
+            b.y = p.y + ny * blockRadius;
+
+            const vn = b.vx * nx + b.vy * ny;
+            if (vn < 0) {
+              b.vx -= 1.45 * vn * nx;
+              b.vy -= 1.45 * vn * ny;
+              if (state.portalRejectPulse < 0.2) {
+                sound.playPortalLocked();
+                state.portalRejectPulse = 1.0;
+              }
+            }
+          }
+        }
+      }
+
+      // Atrito de rolamento suave
+      b.vx *= PHYSICS.FRICTION;
+      b.vy *= PHYSICS.FRICTION;
+
+      // Atualiza rastro luminoso da esfera
+      state.trail.push({ x: b.x, y: b.y });
+      if (state.trail.length > 18) state.trail.shift();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. RENDERIZAÇÃO DO ASTROLÁBIO NO CANVAS (HIGH-DPI)
+    // ----------------------------------------------------------------------------
+    let canvasSize = 500;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      canvasSize = Math.floor(Math.min(rect.width, rect.height));
+      if (canvasSize < 200) canvasSize = 200;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvasSize * dpr;
+      canvas.height = canvasSize * dpr;
+      canvas.style.width = `${canvasSize}px`;
+      canvas.style.height = `${canvasSize}px`;
+    }
+
+    function renderGame(timeMs) {
+      const t = timeMs * 0.001;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, canvasSize, canvasSize);
+
+      const cx = canvasSize / 2;
+      const cy = canvasSize / 2;
+      const scale = (canvasSize * 0.445) / R_LOCAL; // Margem para o anel externo de latão
+
+      // Halo sutil atrás do astrolábio
+      const outerGlow = ctx.createRadialGradient(cx, cy, R_LOCAL * scale * 0.85, cx, cy, R_LOCAL * scale * 1.15);
+      outerGlow.addColorStop(0, 'rgba(229, 193, 88, 0.14)');
+      outerGlow.addColorStop(0.6, 'rgba(56, 189, 248, 0.05)');
+      outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = outerGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_LOCAL * scale * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Move para o centro e rotaciona pelo ângulo do disco
+      ctx.translate(cx, cy);
+      ctx.rotate(state.discAngle);
+      ctx.scale(scale, scale);
+
+      // 1) Fundo do Disco (azul espacial escuro com leve profundidade)
+      const discBg = ctx.createRadialGradient(0, 0, 10, 0, 0, R_LOCAL);
+      discBg.addColorStop(0, '#0f1b38');
+      discBg.addColorStop(0.75, '#091126');
+      discBg.addColorStop(1, '#050a18');
+      ctx.fillStyle = discBg;
+      ctx.beginPath();
+      ctx.arc(0, 0, R_LOCAL, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Grade astronômica sutil no interior
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+      ctx.lineWidth = 0.6;
+      for (const rRing of [33, 66]) {
+        ctx.beginPath();
+        ctx.arc(0, 0, rRing, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-R_LOCAL, 0); ctx.lineTo(R_LOCAL, 0);
+      ctx.moveTo(0, -R_LOCAL); ctx.lineTo(0, R_LOCAL);
+      ctx.stroke();
+
+      // 2) Anel Externo de Latão Cósmico + Marcações de Astrolábio
+      const brassGrad = ctx.createLinearGradient(-R_LOCAL, -R_LOCAL, R_LOCAL, R_LOCAL);
+      brassGrad.addColorStop(0, '#f5d77a');
+      brassGrad.addColorStop(0.5, '#b88c2c');
+      brassGrad.addColorStop(1, '#f3d16c');
+
+      ctx.strokeStyle = brassGrad;
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, R_LOCAL + 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Marcações de graus (ticks) ao redor do anel
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+      for (let deg = 0; deg < 360; deg += 10) {
+        const rad = (deg * Math.PI) / 180;
+        const isMajor = deg % 30 === 0;
+        const rIn = R_LOCAL + 4.5;
+        const rOut = R_LOCAL + (isMajor ? 8.5 : 6.5);
+        ctx.lineWidth = isMajor ? 1.1 : 0.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(rad) * rIn, Math.sin(rad) * rIn);
+        ctx.lineTo(Math.cos(rad) * rOut, Math.sin(rad) * rOut);
+        ctx.stroke();
+      }
+
+      // 3) Paredes do Labirinto (pontas arredondadas, brilho dourado/ciano)
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Sombra sutil das paredes
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.lineWidth = PHYSICS.WALL_HALF_WIDTH * 2 + 1.4;
+      ctx.beginPath();
+      for (const seg of state.maze.segments) {
+        ctx.moveTo(seg.x1 + 0.8, seg.y1 + 0.8);
+        ctx.lineTo(seg.x2 + 0.8, seg.y2 + 0.8);
+      }
+      ctx.stroke();
+
+      // Corpo dourado das paredes
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = PHYSICS.WALL_HALF_WIDTH * 2;
+      ctx.beginPath();
+      for (const seg of state.maze.segments) {
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+      }
+      ctx.stroke();
+
+      // Filete luminoso central nas paredes
+      ctx.strokeStyle = 'rgba(254, 249, 195, 0.65)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      for (const seg of state.maze.segments) {
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+      }
+      ctx.stroke();
+
+      // 4) Ondas de choque (ripples)
+      for (const rp of state.ripples) {
+        ctx.save();
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = Math.max(0, rp.alpha);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5) Portal de Saída (Triângulo/Losango Energético)
+      const p = state.maze.portal;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const pulseScale = state.portalOpen ? 1 + Math.sin(t * 5) * 0.08 : 1;
+      ctx.scale(pulseScale, pulseScale);
+
+      const portalColor = state.portalOpen ? '#10b981' : (state.portalRejectPulse > 0 ? '#ef4444' : '#f59e0b');
+      const portalGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, p.radius * 1.7);
+      portalGlow.addColorStop(0, state.portalOpen ? 'rgba(16, 185, 129, 0.55)' : 'rgba(245, 158, 11, 0.25)');
+      portalGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = portalGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.radius * 1.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Desenha triângulo/portal rotativo
+      ctx.rotate(state.portalOpen ? t * 1.2 : 0);
+      ctx.fillStyle = state.portalOpen ? 'rgba(16, 185, 129, 0.28)' : 'rgba(245, 158, 11, 0.12)';
+      ctx.strokeStyle = portalColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+        const px = Math.cos(a) * p.radius;
+        const py = Math.sin(a) * p.radius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Anel de bloqueio se fechado
+      if (!state.portalOpen) {
+        ctx.strokeStyle = state.portalRejectPulse > 0 ? '#f87171' : 'rgba(245, 158, 11, 0.55)';
+        ctx.setLineDash([2.5, 2.5]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius * 1.18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      // 6) Núcleos de Proposição (P, Q, R)
+      for (const node of state.maze.nodes) {
+        ctx.save();
+        ctx.translate(node.x, node.y);
+
+        const isV = node.value;
+        const mainColor = isV ? '#38bdf8' : '#f59e0b';
+        const bgColor = isV ? 'rgba(56, 189, 248, 0.22)' : 'rgba(245, 158, 11, 0.18)';
+
+        // Halo
+        const nGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, node.radius * 1.6);
+        nGlow.addColorStop(0, isV ? 'rgba(56, 189, 248, 0.4)' : 'rgba(245, 158, 11, 0.3)');
+        nGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = nGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, node.radius * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Círculo do núcleo
+        const rDraw = node.radius * (1 + node.pulse * 0.18);
+        ctx.fillStyle = bgColor;
+        ctx.strokeStyle = mainColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, rDraw, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Contra-rotaciona o texto para ficar sempre legível na horizontal!
+        ctx.rotate(-state.discAngle);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${Math.max(7.5, node.radius * 0.95)}px "Space Grotesk", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.id, 0, -1.6);
+
+        ctx.fillStyle = isV ? '#7dd3fc' : '#fcd34d';
+        ctx.font = `700 ${Math.max(5.5, node.radius * 0.62)}px "Inter", sans-serif`;
+        ctx.fillText(isV ? 'V' : 'F', 0, node.radius * 0.45);
+
+        ctx.restore();
+      }
+
+      // 7) Rastro da Esfera de Energia Lógica
+      if (state.trail.length > 1) {
+        for (let i = 0; i < state.trail.length; i++) {
+          const pt = state.trail[i];
+          const frac = (i + 1) / state.trail.length;
+          ctx.fillStyle = `rgba(56, 189, 248, ${frac * 0.32})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, state.ball.radius * frac * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 8) Esfera de Energia Lógica
+      const b = state.ball;
+      // Sombra projetada na direção da gravidade local
+      const shX = b.x + Math.sin(state.discAngle) * 1.8;
+      const shY = b.y + Math.cos(state.discAngle) * 1.8;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.beginPath();
+      ctx.arc(shX, shY, b.radius * 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brilho externo da esfera
+      const bGlow = ctx.createRadialGradient(b.x, b.y, b.radius * 0.3, b.x, b.y, b.radius * 2.1);
+      bGlow.addColorStop(0, 'rgba(125, 211, 252, 0.55)');
+      bGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = bGlow;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Corpo esférico 3D
+      const ballGrad = ctx.createRadialGradient(
+        b.x - b.radius * 0.32,
+        b.y - b.radius * 0.32,
+        b.radius * 0.15,
+        b.x, b.y, b.radius
+      );
+      ballGrad.addColorStop(0, '#ffffff');
+      ballGrad.addColorStop(0.35, '#7dd3fc');
+      ballGrad.addColorStop(0.8, '#0284c7');
+      ballGrad.addColorStop(1, '#0c4a6e');
+
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. FUNDO ESTRELADO ANIMADO
+    // ----------------------------------------------------------------------------
+    const starCanvas = document.getElementById('starfield');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function initStars() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      const count = Math.floor((starCanvas.width * starCanvas.height) / 9000);
+      stars = Array.from({ length: Math.min(180, Math.max(60, count)) }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.4 + 0.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 1.2 + 0.4
+      }));
+    }
+
+    function renderStars(timeMs) {
+      const t = timeMs * 0.001;
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        starCtx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fill();
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. CONTROLES (VOLANTE MOUSE/TOUCH + TECLADO + BOTÕES)
+    // ----------------------------------------------------------------------------
+    function getPointerAngle(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return Math.atan2(clientY - cy, clientX - cx);
+    }
+
+    function onDragStart(clientX, clientY) {
+      sound.init();
+      state.isDragging = true;
+      state.lastDragAngle = getPointerAngle(clientX, clientY);
+    }
+
+    function onDragMove(clientX, clientY) {
+      if (!state.isDragging) return;
+      const currentAngle = getPointerAngle(clientX, clientY);
+      let delta = currentAngle - state.lastDragAngle;
+      // Normaliza salto entre -PI e +PI
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      state.discAngle += delta;
+      state.lastDragAngle = currentAngle;
+    }
+
+    function onDragEnd() {
+      state.isDragging = false;
+    }
+
+    // Eventos de Mouse
+    canvas.addEventListener('mousedown', (e) => onDragStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => onDragMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onDragEnd);
+
+    // Eventos de Toque
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        onDragMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchend', onDragEnd);
+    window.addEventListener('touchcancel', onDragEnd);
+
+    // Teclado (Setas ou A/D)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        sound.init();
+        state.keys.left = true;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        sound.init();
+        state.keys.right = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+    });
+
+    // Botões de rotação contínua
+    function bindHoldButton(btn, prop) {
+      const start = (e) => { e.preventDefault(); sound.init(); state[prop] = true; };
+      const stop = () => { state[prop] = false; };
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('touchstart', start, { passive: false });
+      window.addEventListener('mouseup', stop);
+      window.addEventListener('touchend', stop);
+      btn.addEventListener('mouseleave', stop);
+    }
+
+    bindHoldButton(document.getElementById('btnRotateLeft'), 'btnLeftHeld');
+    bindHoldButton(document.getElementById('btnRotateRight'), 'btnRightHeld');
+
+    // Botões de Interface
+    function syncSoundIcons(enabled) {
+      const icon = enabled ? '🔊' : '🔇';
+      document.getElementById('btnSound').textContent = icon;
+      document.getElementById('btnSoundMobile').textContent = icon;
+    }
+
+    ['btnSound', 'btnSoundMobile'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        sound.init();
+        syncSoundIcons(sound.toggle());
+      });
+    });
+
+    function openGuide() {
+      sound.init();
+      guideModal.classList.remove('hidden');
+      guideModal.classList.add('flex');
+    }
+
+    function closeGuide() {
+      guideModal.classList.add('hidden');
+      guideModal.classList.remove('flex');
+    }
+
+    ['btnGuide', 'btnGuideMobile'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', openGuide);
+    });
+    document.getElementById('btnCloseGuide').addEventListener('click', closeGuide);
+    document.getElementById('btnCloseGuideBottom').addEventListener('click', closeGuide);
+
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      sound.init();
+      loadLevel(state.currentLevelIndex);
+    });
+
+    elBtnNewInfinite.addEventListener('click', () => {
+      sound.init();
+      loadLevel('infinite');
+    });
+
+    document.getElementById('btnVictoryReplay').addEventListener('click', () => {
+      sound.init();
+      loadLevel(state.currentLevelIndex);
+    });
+
+    document.getElementById('btnVictoryNext').addEventListener('click', () => {
+      sound.init();
+      if (state.currentLevelIndex === 'infinite') {
+        loadLevel('infinite');
+      } else if (state.currentLevelIndex < LEVELS.length - 1) {
+        loadLevel(state.currentLevelIndex + 1);
+      } else {
+        loadLevel('infinite');
+      }
+    });
+
+    // ----------------------------------------------------------------------------
+    // 11. LOOP PRINCIPAL DE ANIMAÇÃO
+    // ----------------------------------------------------------------------------
+    let lastTime = 0;
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.035, (timestamp - lastTime) / 1000); // limita dt para estabilidade
+      lastTime = timestamp;
+
+      stepPhysics(dt);
+      renderStars(timestamp);
+      renderGame(timestamp);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initStars();
+    });
+
+    window.onload = function () {
+      initStars();
+      resizeCanvas();
+      loadLevel(0);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

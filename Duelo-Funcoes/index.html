@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Duelo das Funções — Arena Cartesiana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cosmic: #060913;
+      --panel-surface: rgba(11, 16, 32, 0.90);
+      --p1-cyan: #38bdf8;
+      --ai-rose: #fb7185;
+      --gold-charge: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-cosmic);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+
+    .cosmic-panel {
+      background: var(--panel-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Pad 3x3 A-I */
+    .pad-cell {
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      touch-action: none;
+    }
+    .pad-cell.player-here {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .pad-cell.traced-atk {
+      border-color: #f43f5e !important;
+      background: rgba(244, 63, 94, 0.34) !important;
+      color: #fff !important;
+      transform: scale(1.06);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.65);
+    }
+    .pad-cell.traced-def {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.34) !important;
+      color: #fff !important;
+      transform: scale(1.06);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
+    }
+
+    /* Botões ATK / DEF */
+    .action-trigger {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      touch-action: none;
+    }
+    .action-trigger.holding-atk {
+      transform: scale(0.95);
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.85), inset 0 0 14px rgba(255, 255, 255, 0.35);
+      filter: brightness(1.18);
+    }
+    .action-trigger.holding-def {
+      transform: scale(0.95);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.85), inset 0 0 14px rgba(255, 255, 255, 0.35);
+      filter: brightness(1.18);
+    }
+
+    /* Brilho dourado quando EN = 100% */
+    @keyframes goldOverdrive {
+      0%, 100% {
+        box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+        filter: brightness(1.05);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(253, 224, 71, 1);
+        filter: brightness(1.25);
+      }
+    }
+    .en-max-glow {
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b) !important;
+      animation: goldOverdrive 1.1s infinite ease-in-out;
+    }
+
+    /* Aviso sutil para girar o celular se estiver em retrato muito estreito */
+    @media (max-width: 520px) and (orientation: portrait) {
+      #portraitBanner {
+        display: flex !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen p-1.5 sm:p-2.5 gap-1.5 select-none">
+
+  <!-- Banner discreto para girar o celular em retrato -->
+  <div id="portraitBanner" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] shrink-0">
+    <span>📱 Gire o celular para a <strong>horizontal</strong> para melhor visão da arena.</span>
+    <button onclick="this.parentElement.style.display='none'" class="px-1.5 py-0.5 rounded bg-amber-500/30 font-bold">✕</button>
+  </div>
+
+  <!-- =========================================================================
+       1. HUD SUPERIOR COMPACTA (JOGADOR 1 | CONTROLES & MODOS | AUTÔMATO IA)
+       ========================================================================= -->
+  <header class="cosmic-panel rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 shrink-0 grid grid-cols-12 items-center gap-2">
+
+    <!-- ESQUERDA: JOGADOR 1 (4 colunas) -->
+    <div class="col-span-4 flex flex-col gap-1">
+      <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+        <div class="flex items-center gap-1.5 truncate">
+          <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] shrink-0"></span>
+          <span class="font-display font-bold text-sky-300 truncate">JOGADOR 1</span>
+          <span id="p1CoordTag" class="hidden sm:inline font-math text-[10px] px-1.5 rounded bg-sky-950/90 border border-sky-500/40 text-sky-200">E(-4,0)</span>
+        </div>
+        <span id="p1HpText" class="font-math font-bold text-emerald-300 shrink-0">100</span>
+      </div>
+      <!-- Barra HP J1 -->
+      <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-sky-500/35 p-[1px]">
+        <div id="p1HpBar" class="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-150" style="width: 100%"></div>
+      </div>
+      <!-- Barra EN J1 -->
+      <div class="flex items-center gap-1.5">
+        <span class="font-math text-[9px] sm:text-[10px] text-slate-400 font-bold">EN</span>
+        <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden border border-amber-500/30">
+          <div id="p1EnBar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-amber-300 transition-all duration-100" style="width: 50%"></div>
+        </div>
+        <span id="p1EnText" class="font-math text-[10px] font-bold text-amber-300 w-7 text-right">50</span>
+      </div>
+    </div>
+
+    <!-- CENTRO: SELETOR DE MODO, AUTÔMATO, GRIMÓRIO E ÁUDIO (4 colunas) -->
+    <div class="col-span-4 flex flex-col items-center justify-center gap-1">
+      <div class="flex flex-wrap items-center justify-center gap-1">
+        <!-- Modo Treino / Duelo -->
+        <div class="flex items-center bg-slate-950/90 p-0.5 rounded-lg border border-slate-700/80">
+          <button id="btnModeTrain" class="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50 transition">
+            TREINO
+          </button>
+          <button id="btnModeDuel" class="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold text-slate-400 hover:text-slate-200 transition">
+            DUELO OFICIAL
+          </button>
+        </div>
+
+        <!-- Grimório (A-I) -->
+        <button id="btnGrimoire" class="px-2 py-0.5 rounded-lg bg-indigo-950/90 border border-indigo-400/50 hover:border-indigo-300 text-[10px] sm:text-[11px] font-bold text-indigo-200 transition">
+          📖 GRIMÓRIO (A–I)
+        </button>
+
+        <!-- Áudio & Reiniciar -->
+        <button id="btnMute" class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-[11px] transition" title="Ativar/Mutar Áudio">
+          🔊
+        </button>
+        <button id="btnReset" class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-[11px] font-bold text-sky-300 transition" title="Reiniciar Arena">
+          ↻
+        </button>
+      </div>
+
+      <!-- Sub-barra: Comportamento do Autômato (no Treino) ou Dificuldade (no Duelo) -->
+      <div id="trainBehaviorBar" class="flex flex-wrap items-center justify-center gap-1">
+        <button data-beh="static" class="beh-pill px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/50">Estático</button>
+        <button data-beh="constant" class="beh-pill px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-slate-900/90 text-slate-400 border border-slate-700">Constante</button>
+        <button data-beh="parabola" class="beh-pill px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-slate-900/90 text-slate-400 border border-slate-700">Parábola</button>
+        <button data-beh="mixed" class="beh-pill px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-slate-900/90 text-slate-400 border border-slate-700">Misto</button>
+      </div>
+
+      <div id="duelDiffBar" class="hidden items-center justify-center gap-1">
+        <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Nível IA:</span>
+        <button data-diff="apprentice" class="diff-pill px-2 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/50">Aprendiz</button>
+        <button data-diff="master" class="diff-pill px-2 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-slate-900/90 text-slate-400 border border-slate-700">Analista</button>
+      </div>
+    </div>
+
+    <!-- DIREITA: AUTÔMATO IA (4 colunas) -->
+    <div class="col-span-4 flex flex-col gap-1">
+      <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+        <span id="aiHpText" class="font-math font-bold text-rose-300 shrink-0">∞</span>
+        <div class="flex items-center gap-1.5 truncate">
+          <span id="aiCoordTag" class="hidden sm:inline font-math text-[10px] px-1.5 rounded bg-rose-950/90 border border-rose-500/40 text-rose-200">E'(4,0)</span>
+          <span id="aiTitleTag" class="font-display font-bold text-rose-400 truncate">AUTÔMATO IA</span>
+          <span class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185] shrink-0"></span>
+        </div>
+      </div>
+      <!-- Barra HP IA -->
+      <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-rose-500/35 p-[1px] flex justify-end">
+        <div id="aiHpBar" class="h-full rounded-full bg-gradient-to-l from-rose-500 to-amber-400 transition-all duration-150" style="width: 100%"></div>
+      </div>
+      <!-- Barra EN IA -->
+      <div class="flex items-center gap-1.5">
+        <span id="aiEnText" class="font-math text-[10px] font-bold text-amber-300 w-7">50</span>
+        <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden border border-amber-500/30 flex justify-end">
+          <div id="aiEnBar" class="h-full bg-gradient-to-l from-rose-400 via-orange-400 to-amber-300 transition-all duration-100" style="width: 50%"></div>
+        </div>
+        <span class="font-math text-[9px] sm:text-[10px] text-slate-400 font-bold">EN</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. ARENA CARTESIANA CENTRAL (CANVAS INTERATIVO)
+       ========================================================================= -->
+  <main id="arenaContainer" class="relative flex-1 min-h-0 w-full cosmic-panel rounded-2xl overflow-hidden">
+    <canvas id="arenaCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+    <!-- Visor flutuante discreto no topo do canvas com a última equação executada -->
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 pointer-events-none px-3 py-0.5 rounded-full bg-slate-950/80 border border-slate-700/70 flex items-center gap-2">
+      <span class="text-[9px] uppercase tracking-widest text-slate-400 font-bold">Curva:</span>
+      <span id="activeEquationBadge" class="font-math text-[11px] sm:text-xs font-bold text-amber-300">f(x) = 0</span>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       3. RODAPÉ ERGONÔMICO: PAD TÁTIL 3x3 (A–I) + BOTÕES GIGANTES ATK / DEF
+       ========================================================================= -->
+  <footer class="cosmic-panel rounded-2xl px-2.5 py-2 sm:px-4 sm:py-2 shrink-0 flex items-center justify-between gap-2 sm:gap-4">
+
+    <!-- CANTO INFERIOR ESQUERDO: PAD TÁTIL 3x3 (A–I) + SVG DE RASTRO -->
+    <div class="flex items-center gap-2.5 sm:gap-4">
+      <div class="relative" id="padWrapper">
+        <!-- Grade 3x3 -->
+        <div id="gridPad" class="grid grid-cols-3 gap-1 sm:gap-1.5 w-[138px] h-[108px] sm:w-[168px] sm:h-[120px] relative z-10">
+          <button data-letter="A" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">A</button>
+          <button data-letter="B" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">B</button>
+          <button data-letter="C" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">C</button>
+
+          <button data-letter="D" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">D</button>
+          <button data-letter="E" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center player-here">E</button>
+          <button data-letter="F" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">F</button>
+
+          <button data-letter="G" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">G</button>
+          <button data-letter="H" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">H</button>
+          <button data-letter="I" class="pad-cell rounded-lg bg-slate-900/95 border border-slate-700 font-display font-bold text-xs sm:text-sm text-slate-200 flex items-center justify-center">I</button>
+        </div>
+
+        <!-- SVG Sobreposto para desenhar a linha luminosa do gesto em tempo real -->
+        <svg id="traceSvg" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible">
+          <polyline id="traceLine" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="" />
+        </svg>
+      </div>
+
+      <!-- Indicador em tempo real da sequência e função engatilhada -->
+      <div class="flex flex-col justify-center min-w-[115px] sm:min-w-[190px] max-w-[230px]">
+        <div class="flex items-center gap-1.5">
+          <span id="stanceBadge" class="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-600">
+            MOVIMENTO LIVRE
+          </span>
+        </div>
+        <div id="traceSeqDisplay" class="font-math text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate">
+          Posição: E (-4, 0)
+        </div>
+        <div id="armedFuncDisplay" class="font-display text-xs sm:text-sm font-bold text-slate-200 truncate">
+          Toque A–I p/ mover
+        </div>
+        <div id="armedEqDisplay" class="font-math text-[10px] sm:text-[11px] text-amber-300 truncate">
+          Segure ATK ou DEF + trace
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTRO (Desktop): Dica rápida de teclado -->
+    <div class="hidden lg:flex flex-col items-center text-center text-[11px] text-slate-400 px-2 border-x border-slate-800/90">
+      <div class="font-semibold text-slate-300 mb-0.5">Controles PC &amp; Mobile</div>
+      <div><kbd class="px-1 py-0.5 rounded bg-slate-800 text-slate-200 font-math text-[10px]">WASD / Setas</kbd> Move ou Traça</div>
+      <div>Segure <kbd class="px-1 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-500/40 font-math text-[10px]">J / Z</kbd> (ATK) ou <kbd class="px-1 py-0.5 rounded bg-emerald-950 text-emerald-200 border border-emerald-500/40 font-math text-[10px]">K / X</kbd> (DEF)</div>
+    </div>
+
+    <!-- CANTO INFERIOR DIREITO: BOTÕES GIGANTES ATK E DEF -->
+    <div class="flex items-center gap-2 sm:gap-3 h-[108px] sm:h-[120px]">
+      <button id="btnAtk" class="action-trigger h-full w-[78px] sm:w-[104px] rounded-2xl bg-gradient-to-b from-rose-600/90 to-rose-950 border-2 border-rose-400/80 flex flex-col items-center justify-center gap-0.5 shadow-[0_6px_20px_rgba(244,63,94,0.35)]">
+        <span class="font-display text-lg sm:text-2xl font-extrabold tracking-wide text-white">ATK</span>
+        <span class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-rose-200">Segure + Trace</span>
+        <span class="font-math text-[9px] text-rose-300/90">[J / Z]</span>
+      </button>
+
+      <button id="btnDef" class="action-trigger h-full w-[78px] sm:w-[104px] rounded-2xl bg-gradient-to-b from-emerald-600/90 to-emerald-950 border-2 border-emerald-400/80 flex flex-col items-center justify-center gap-0.5 shadow-[0_6px_20px_rgba(16,185,129,0.35)]">
+        <span class="font-display text-lg sm:text-2xl font-extrabold tracking-wide text-white">DEF</span>
+        <span class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-emerald-200">Segure + Trace</span>
+        <span class="font-math text-[9px] text-emerald-300/90">[K / X]</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       4. MODAL: GRIMÓRIO DAS FUNÇÕES (A–I)
+       ========================================================================= -->
+  <div id="grimoireModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="cosmic-panel rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-indigo-400/45 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-indigo-300">Grimório Cartesiano — Traçados (A–I)</h2>
+          <p class="text-xs text-slate-400">Segure <strong>ATK</strong> ou <strong>DEF</strong>, deslize pelas letras abaixo e solte para conjurar.</p>
+        </div>
+        <button id="btnCloseGrimoire" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 hover:border-indigo-400 text-slate-200 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-sky-300">Constante <span class="font-math text-amber-300">f(x) = c</span></div>
+            <div class="text-slate-400 text-[11px]">Raio horizontal ou barreira reta na altura atual</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-white">Toque rápido</span><div class="text-[10px] text-amber-400 mt-0.5">10 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-sky-300">Afim (-) Forte <span class="font-math text-amber-300">f(x) = -x + b</span></div>
+            <div class="text-slate-400 text-[11px]">Diagonal descendente acentuada</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">A-E-I</span><div class="text-[10px] text-amber-400 mt-0.5">18 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-sky-300">Afim (+) Forte <span class="font-math text-amber-300">f(x) = x + b</span></div>
+            <div class="text-slate-400 text-[11px]">Diagonal ascendente acentuada</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">G-E-C</span><div class="text-[10px] text-amber-400 mt-0.5">18 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-sky-300">Afim Fraca <span class="font-math text-amber-300">±0.5x + b</span></div>
+            <div class="text-slate-400 text-[11px]">Inclinação suave (-) B-F / D-H · (+) H-F / D-B</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">B-F / H-F</span><div class="text-[10px] text-amber-400 mt-0.5">14 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/35 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-emerald-300">Módulo (+) em V <span class="font-math text-amber-300">|x - h| + k</span></div>
+            <div class="text-slate-400 text-[11px]">Na DEF: <strong>Reflexão Modular</strong> (devolve tiros!)</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300">A-E-C / D-H-F</span><div class="text-[10px] text-amber-400 mt-0.5">22 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/35 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-emerald-300">Módulo (-) em Λ <span class="font-math text-amber-300">-|x - h| + k</span></div>
+            <div class="text-slate-400 text-[11px]">Vértice alto/médio · Também reflete na DEF</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300">D-B-F / G-E-I</span><div class="text-[10px] text-amber-400 mt-0.5">22 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-amber-300">Parábola (+) <span class="font-math text-slate-200">a(x - h)² + k</span></div>
+            <div class="text-slate-400 text-[11px]">Concavidade para cima (Superior e Inferior)</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">A-D-E-F-C / D-G-H-I-F</span><div class="text-[10px] text-amber-400 mt-0.5">28 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-amber-300">Parábola (-) <span class="font-math text-slate-200">-a(x - h)² + k</span></div>
+            <div class="text-slate-400 text-[11px]">Arco invertido por cima das barreiras</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">G-D-E-F-I / D-A-B-C-F</span><div class="text-[10px] text-amber-400 mt-0.5">28 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-purple-300">Seno <span class="font-math text-amber-300">A·sen(Bx) + c</span></div>
+            <div class="text-slate-400 text-[11px]">Onda oscilante senoidal de longo alcance</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-purple-300">G-D-E-H-I-F</span><div class="text-[10px] text-amber-400 mt-0.5">32 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-purple-300">Cosseno <span class="font-math text-amber-300">A·cos(Bx) + c</span></div>
+            <div class="text-slate-400 text-[11px]">Onda oscilante iniciando na crista</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-purple-300">A-D-E-B-C-F</span><div class="text-[10px] text-amber-400 mt-0.5">32 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-teal-300">Raiz Quadrada <span class="font-math text-amber-300">A√(x-x₀)+c</span></div>
+            <div class="text-slate-400 text-[11px]">Sobe rápido e estabiliza no topo</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-teal-300">D-H-E-B-C</span><div class="text-[10px] text-amber-400 mt-0.5">30 EN</div></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-orange-300">Exponencial <span class="font-math text-amber-300">2^(x-x₀)+c</span></div>
+            <div class="text-slate-400 text-[11px]">Começa rasteira e dispara verticalmente no fim</div>
+          </div>
+          <div class="text-right font-math"><span class="px-2 py-0.5 rounded bg-slate-800 text-orange-300">G-H-E-F-C</span><div class="text-[10px] text-amber-400 mt-0.5">35 EN</div></div>
+        </div>
+
+        <div class="sm:col-span-2 p-3 rounded-xl bg-gradient-to-r from-fuchsia-950/80 via-purple-950/80 to-amber-950/60 border border-fuchsia-400/50 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-fuchsia-300">ESPECIAL: Recíproca <span class="font-math text-amber-300">f(x) = 1 / (x - xₐ)</span></div>
+            <div class="text-slate-300 text-[11px]"><strong>ATK:</strong> Assíntota drena HP e rouba EN · <strong>DEF:</strong> Barreira impenetrável que converte tiros em HP!</div>
+          </div>
+          <div class="text-right font-math shrink-0 ml-2"><span class="px-2.5 py-1 rounded bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/60 font-bold">A-D-H-I</span><div class="text-[10px] text-amber-300 font-bold mt-0.5">100 EN</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5. MODAL DE FIM DE DUELO OFICIAL
+       ========================================================================= -->
+  <div id="duelEndModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="cosmic-panel rounded-3xl max-w-md w-full p-6 border border-sky-400/45 text-center">
+      <div id="endBadgeIcon" class="w-14 h-14 mx-auto mb-3 rounded-full bg-sky-500/20 border border-sky-400 flex items-center justify-center text-2xl text-sky-200">
+        ✦
+      </div>
+      <span id="endSub" class="text-xs font-bold uppercase tracking-widest text-sky-300">Arena Cartesiana</span>
+      <h2 id="endHeading" class="font-display text-2xl font-bold text-white mt-1">Vitória do Jogador 1!</h2>
+      <p id="endSummary" class="text-xs text-slate-300 mt-2 mb-5">Equilíbrio matemático atingido com sucesso.</p>
+      <div class="flex gap-3">
+        <button id="btnEndTrain" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-xs sm:text-sm font-bold text-amber-200">Modo Treino</button>
+        <button id="btnEndAgain" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-xs sm:text-sm font-display font-bold text-slate-950">Novo Duelo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * DUELO DAS FUNÇÕES — ARENA CARTESIANA
+     * Arquitetura Completa:
+     * 1. Mapeamento da Grade 3x3 (A–I) para coordenadas cartesianas J1 e IA
+     * 2. Reconhecedor de Traçados Geométricos (com tolerância e inversão horizontal)
+     * 3. Controle Multi-Touch & Desktop ("Segurar ATK/DEF -> Traçar -> Soltar")
+     * 4. Motor de Equações Reais f(x) para Projéteis Ofensivos e Escudos Defensivos
+     * 5. Anulação Simétrica (+E - E = 0), Sobreposição Algébrica (ΔE) e Reflexão |x|
+     * 6. Sintetizador Web Audio API
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. ÁUDIO PROCEDURAL (WEB AUDIO API)
+    // ----------------------------------------------------------------------------
+    class CosmicAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      toggle() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      tone(freq1, freq2, dur = 0.14, type = 'sine', vol = 0.08) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq1, now);
+        if (freq2) osc.frequency.exponentialRampToValueAtTime(freq2, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      }
+      playStep(idx = 0) {
+        this.tone(420 + idx * 55, 480 + idx * 60, 0.06, 'sine', 0.045);
+      }
+      playCast(stance, kind) {
+        if (kind === 'reciprocal') {
+          this.tone(72, 165, 1.4, 'sawtooth', 0.11);
+          this.tone(144, 330, 1.4, 'sine', 0.09);
+          return;
+        }
+        if (stance === 'def') {
+          this.tone(360, 620, 0.18, 'triangle', 0.08);
+        } else {
+          this.tone(540, 240, 0.18, 'sawtooth', 0.075);
+        }
+      }
+      playNullify() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f) => this.tone(f, f * 1.02, 0.36, 'sine', 0.06));
+      }
+      playReflect() {
+        [783.99, 1046.5, 1318.5].forEach((f, i) => {
+          setTimeout(() => this.tone(f, f * 1.1, 0.25, 'sine', 0.09), i * 30);
+        });
+      }
+      playHit() {
+        this.tone(150, 42, 0.16, 'square', 0.09);
+      }
+    }
+    const audio = new CosmicAudio();
+
+    // ----------------------------------------------------------------------------
+    // 2. GRADE 3x3 (A–I) E COORDENADAS CARTESIANAS
+    // ----------------------------------------------------------------------------
+    const AXIS = { X_MIN: -6, X_MAX: 6, Y_MIN: -4, Y_MAX: 4 };
+
+    // Grade do Jogador 1 à esquerda: colunas x ∈ {-5, -4, -3}, linhas y ∈ {+2, 0, -2}
+    const PAD_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+    const P1_GRID = {
+      A: { row: 0, col: 0, x: -5, y:  2 },
+      B: { row: 0, col: 1, x: -4, y:  2 },
+      C: { row: 0, col: 2, x: -3, y:  2 },
+      D: { row: 1, col: 0, x: -5, y:  0 },
+      E: { row: 1, col: 1, x: -4, y:  0 },
+      F: { row: 1, col: 2, x: -3, y:  0 },
+      G: { row: 2, col: 0, x: -5, y: -2 },
+      H: { row: 2, col: 1, x: -4, y: -2 },
+      I: { row: 2, col: 2, x: -3, y: -2 }
+    };
+
+    // Grade da IA espelhada à direita: colunas x ∈ {3, 4, 5}, linhas y ∈ {+2, 0, -2}
+    const AI_GRID = {
+      A: { row: 0, col: 0, x: 3, y:  2 },
+      B: { row: 0, col: 1, x: 4, y:  2 },
+      C: { row: 0, col: 2, x: 5, y:  2 },
+      D: { row: 1, col: 0, x: 3, y:  0 },
+      E: { row: 1, col: 1, x: 4, y:  0 },
+      F: { row: 1, col: 2, x: 5, y:  0 },
+      G: { row: 2, col: 0, x: 3, y: -2 },
+      H: { row: 2, col: 1, x: 4, y: -2 },
+      I: { row: 2, col: 2, x: 5, y: -2 }
+    };
+
+    function letterFromRowCol(r, c) {
+      const rr = Math.max(0, Math.min(2, r));
+      const cc = Math.max(0, Math.min(2, c));
+      return PAD_LETTERS[rr * 3 + cc];
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. BIBLIOTECA DE PADRÕES DO RASCUNHO & RECONHECIMENTO COM TOLERÂNCIA
+    // ----------------------------------------------------------------------------
+    const PATTERN_CATALOG = [
+      {
+        kind: 'linear_neg_strong',
+        name: 'Afim (-) Forte',
+        cost: 18,
+        energy: 18,
+        damage: 14,
+        speed: 8.6,
+        patterns: ['AEI']
+      },
+      {
+        kind: 'linear_pos_strong',
+        name: 'Afim (+) Forte',
+        cost: 18,
+        energy: 18,
+        damage: 14,
+        speed: 8.6,
+        patterns: ['GEC']
+      },
+      {
+        kind: 'linear_neg_weak',
+        name: 'Afim (-) Fraca',
+        cost: 14,
+        energy: 14,
+        damage: 11,
+        speed: 9.2,
+        patterns: ['BF', 'DH', 'AE', 'EI']
+      },
+      {
+        kind: 'linear_pos_weak',
+        name: 'Afim (+) Fraca',
+        cost: 14,
+        energy: 14,
+        damage: 11,
+        speed: 9.2,
+        patterns: ['HF', 'DB', 'GE', 'EC']
+      },
+      {
+        kind: 'mod_pos_mid',
+        name: 'Módulo (+) Meio',
+        cost: 22,
+        energy: 22,
+        damage: 17,
+        speed: 8.0,
+        patterns: ['AEC', 'ADEC', 'AEFC']
+      },
+      {
+        kind: 'mod_pos_low',
+        name: 'Módulo (+) Baixo',
+        cost: 22,
+        energy: 22,
+        damage: 17,
+        speed: 8.0,
+        patterns: ['DHF', 'DGHF', 'DHIF']
+      },
+      {
+        kind: 'mod_neg_high',
+        name: 'Módulo (-) Alto',
+        cost: 22,
+        energy: 22,
+        damage: 17,
+        speed: 8.0,
+        patterns: ['DBF', 'DABF', 'DBCF']
+      },
+      {
+        kind: 'mod_neg_mid',
+        name: 'Módulo (-) Meio',
+        cost: 22,
+        energy: 22,
+        damage: 17,
+        speed: 8.0,
+        patterns: ['GEI', 'GDEI', 'GEFI']
+      },
+      {
+        kind: 'parabola_pos_top',
+        name: 'Parábola (+)',
+        cost: 28,
+        energy: 28,
+        damage: 22,
+        speed: 7.5,
+        patterns: ['ADEFC', 'AGHIC', 'ADHFC', 'ADEBC', 'ADGFC']
+      },
+      {
+        kind: 'parabola_pos_low',
+        name: 'Parábola (+) Inferior',
+        cost: 28,
+        energy: 28,
+        damage: 22,
+        speed: 7.5,
+        patterns: ['DGHIF', 'DGHEF']
+      },
+      {
+        kind: 'parabola_neg_low',
+        name: 'Parábola (-) Invertida',
+        cost: 28,
+        energy: 28,
+        damage: 22,
+        speed: 7.5,
+        patterns: ['GDEFI', 'GABCI', 'GDBFI', 'GDEHI']
+      },
+      {
+        kind: 'parabola_neg_top',
+        name: 'Parábola (-) Superior',
+        cost: 28,
+        energy: 28,
+        damage: 22,
+        speed: 7.5,
+        patterns: ['DABCF', 'DABEF']
+      },
+      {
+        kind: 'sine',
+        name: 'Seno',
+        cost: 32,
+        energy: 32,
+        damage: 25,
+        speed: 7.2,
+        patterns: ['GDEHIF', 'GDEFIH', 'GEHIF', 'GDEHC', 'GDHIF']
+      },
+      {
+        kind: 'cosine',
+        name: 'Cosseno',
+        cost: 32,
+        energy: 32,
+        damage: 25,
+        speed: 7.2,
+        patterns: ['ADEBCF', 'ADEBFC', 'AEBFC', 'ADEBI', 'ADBFC']
+      },
+      {
+        kind: 'sqrt',
+        name: 'Raiz Quadrada',
+        cost: 30,
+        energy: 30,
+        damage: 23,
+        speed: 7.8,
+        patterns: ['DHEBC', 'GHEBC', 'DHEC', 'GHEC', 'DHBC']
+      },
+      {
+        kind: 'exp',
+        name: 'Exponencial',
+        cost: 35,
+        energy: 35,
+        damage: 28,
+        speed: 7.4,
+        patterns: ['GHEFC', 'GHFC', 'GEFC', 'GHIC']
+      },
+      {
+        kind: 'reciprocal',
+        name: 'Especial Recíproca 1/x',
+        cost: 100,
+        energy: 100,
+        damage: 34,
+        speed: 0,
+        patterns: ['ADHI', 'AGHI', 'ADGHI']
+      }
+    ];
+
+    const CONSTANT_SPEC = {
+      kind: 'constant',
+      name: 'Constante',
+      cost: 10,
+      energy: 10,
+      damage: 10,
+      speed: 10.2
+    };
+
+    // Distância de Levenshtein para tolerância a pequenos desvios de traço
+    function levenshtein(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+      for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function recognizeSequence(seqArray) {
+      if (!seqArray || seqArray.length <= 1) {
+        return CONSTANT_SPEC;
+      }
+      const code = seqArray.join('');
+
+      // 1) Busca correspondência exata
+      for (const item of PATTERN_CATALOG) {
+        if (item.patterns.includes(code)) return item;
+      }
+
+      // 2) Busca por aproximação (distância <= 1 para traços de 3+ letras)
+      if (code.length >= 3) {
+        let best = null;
+        let bestDist = 2;
+        for (const item of PATTERN_CATALOG) {
+          for (const pat of item.patterns) {
+            if (Math.abs(pat.length - code.length) > 1) continue;
+            const d = levenshtein(code, pat);
+            if (d < bestDist) {
+              bestDist = d;
+              best = item;
+            }
+          }
+        }
+        if (best) return best;
+      }
+
+      // 3) Fallback geométrico pela tendência início -> fim do traçado
+      const first = P1_GRID[seqArray[0]];
+      const last = P1_GRID[seqArray[seqArray.length - 1]];
+      const dy = last.y - first.y;
+      if (dy > 0) return PATTERN_CATALOG.find((p) => p.kind === 'linear_pos_weak');
+      if (dy < 0) return PATTERN_CATALOG.find((p) => p.kind === 'linear_neg_weak');
+      return CONSTANT_SPEC;
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. CONSTRUTOR DE CURVAS MATEMÁTICAS (EQUAÇÃO + AVALIADOR y = f(x))
+    // ----------------------------------------------------------------------------
+    function buildCurveInstance(spec, caster, stance) {
+      const isP1 = caster.id === 'p1';
+      const dir = isP1 ? 1 : -1;
+      const x0 = caster.x;
+      const y0 = caster.y;
+
+      // Posição horizontal da barreira quando stance === 'def'
+      const shieldCenterX = Number((x0 + dir * 1.15).toFixed(2));
+
+      switch (spec.kind) {
+        case 'constant': {
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 0.7,
+            equation: `f(x) = ${y0}`,
+            evalY: () => y0
+          };
+        }
+
+        case 'linear_neg_strong': {
+          // f(x) = -dir*(x - x0) + y0 -> desce conforme avança
+          const b = Number((y0 + dir * x0).toFixed(1));
+          const bStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.0,
+            equation: `f(x) = -x${bStr}`,
+            evalY: (x) => -dir * (x - x0) + y0
+          };
+        }
+
+        case 'linear_pos_strong': {
+          const b = Number((y0 - dir * x0).toFixed(1));
+          const bStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.0,
+            equation: `f(x) = x${bStr}`,
+            evalY: (x) => dir * (x - x0) + y0
+          };
+        }
+
+        case 'linear_neg_weak': {
+          const b = Number((y0 + 0.5 * dir * x0).toFixed(1));
+          const bStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.1,
+            equation: `f(x) = -0.5x${bStr}`,
+            evalY: (x) => -0.5 * dir * (x - x0) + y0
+          };
+        }
+
+        case 'linear_pos_weak': {
+          const b = Number((y0 - 0.5 * dir * x0).toFixed(1));
+          const bStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.1,
+            equation: `f(x) = 0.5x${bStr}`,
+            evalY: (x) => 0.5 * dir * (x - x0) + y0
+          };
+        }
+
+        case 'mod_pos_mid':
+        case 'mod_pos_low': {
+          const k = spec.kind === 'mod_pos_low' ? -2 : 0;
+          const h = stance === 'def' ? shieldCenterX : Number((x0 + dir * 2.2).toFixed(1));
+          const hStr = h >= 0 ? `- ${Math.abs(h)}` : `+ ${Math.abs(h)}`;
+          const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` - ${Math.abs(k)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            h,
+            k,
+            isReflective: true,
+            shieldCenterX: h,
+            spanX: 1.35,
+            equation: `f(x) = |x ${hStr}|${kStr}`,
+            evalY: (x) => Math.abs(x - h) + k
+          };
+        }
+
+        case 'mod_neg_high':
+        case 'mod_neg_mid': {
+          const k = spec.kind === 'mod_neg_high' ? 2 : 0;
+          const h = stance === 'def' ? shieldCenterX : Number((x0 + dir * 2.2).toFixed(1));
+          const hStr = h >= 0 ? `- ${Math.abs(h)}` : `+ ${Math.abs(h)}`;
+          const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` - ${Math.abs(k)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            h,
+            k,
+            isReflective: true,
+            shieldCenterX: h,
+            spanX: 1.35,
+            equation: `f(x) = -|x ${hStr}|${kStr}`,
+            evalY: (x) => -Math.abs(x - h) + k
+          };
+        }
+
+        case 'parabola_pos_top':
+        case 'parabola_pos_low': {
+          // Concavidade para cima (a > 0): desce ao vértice k e sobe depois
+          const k = spec.kind === 'parabola_pos_low' ? -3.2 : -1.4;
+          const h = stance === 'def' ? shieldCenterX : Number((x0 + dir * 3.8).toFixed(1));
+          const a = 0.24;
+          const hStr = h >= 0 ? `- ${Math.abs(h)}` : `+ ${Math.abs(h)}`;
+          const kStr = k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`;
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            a,
+            h,
+            k,
+            shieldCenterX: h,
+            spanX: 1.45,
+            equation: `f(x) = 0.24(x ${hStr})² ${kStr}`,
+            evalY: (x) => a * Math.pow(x - h, 2) + k
+          };
+        }
+
+        case 'parabola_neg_low':
+        case 'parabola_neg_top': {
+          // Concavidade para baixo (a < 0): sobe ao vértice k e mergulha depois
+          const k = spec.kind === 'parabola_neg_top' ? 3.4 : 2.2;
+          const h = stance === 'def' ? shieldCenterX : Number((x0 + dir * 3.8).toFixed(1));
+          const a = -0.24;
+          const hStr = h >= 0 ? `- ${Math.abs(h)}` : `+ ${Math.abs(h)}`;
+          const kStr = k >= 0 ? `+ ${k}` : `- ${Math.abs(k)}`;
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            a,
+            h,
+            k,
+            shieldCenterX: h,
+            spanX: 1.45,
+            equation: `f(x) = -0.24(x ${hStr})² ${kStr}`,
+            evalY: (x) => a * Math.pow(x - h, 2) + k
+          };
+        }
+
+        case 'sine': {
+          const A = 1.65;
+          const B = 1.45;
+          const c = y0 * 0.5;
+          const cStr = c === 0 ? '' : (c > 0 ? ` + ${c.toFixed(1)}` : ` - ${Math.abs(c).toFixed(1)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.5,
+            equation: `f(x) = 1.6·sen(1.5x)${cStr}`,
+            evalY: (x) => A * Math.sin(B * dir * (x - x0)) + c
+          };
+        }
+
+        case 'cosine': {
+          const A = 1.65;
+          const B = 1.45;
+          const c = y0 * 0.5;
+          const cStr = c === 0 ? '' : (c > 0 ? ` + ${c.toFixed(1)}` : ` - ${Math.abs(c).toFixed(1)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.5,
+            equation: `f(x) = 1.6·cos(1.5x)${cStr}`,
+            evalY: (x) => A * Math.cos(B * dir * (x - x0)) + c
+          };
+        }
+
+        case 'sqrt': {
+          const startX = stance === 'def' ? shieldCenterX - dir * 1.1 : x0;
+          const baseC = Math.max(-2.2, y0 - 1.2);
+          const cStr = baseC === 0 ? '' : (baseC > 0 ? ` + ${baseC.toFixed(1)}` : ` - ${Math.abs(baseC).toFixed(1)}`);
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0: startX,
+            y0,
+            shieldCenterX,
+            spanX: 1.4,
+            equation: `f(x) = 1.3√|x - ${startX.toFixed(1)}|${cStr}`,
+            evalY: (x) => 1.32 * Math.sqrt(Math.max(0, dir * (x - startX))) + baseC
+          };
+        }
+
+        case 'exp': {
+          const baseC = -2.2;
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            shieldCenterX,
+            spanX: 1.35,
+            equation: `f(x) = 2^(0.45·Δx) - 2.2`,
+            evalY: (x) => {
+              const dist = Math.max(0, dir * (x - x0));
+              return Math.min(3.8, Math.pow(2, 0.44 * dist) - 2.4);
+            }
+          };
+        }
+
+        case 'reciprocal':
+        default: {
+          const target = isP1 ? state.ai : state.p1;
+          const xa = stance === 'def'
+            ? shieldCenterX
+            : Number((target.x - dir * 0.45).toFixed(2));
+          const xaStr = xa >= 0 ? `- ${xa.toFixed(1)}` : `+ ${Math.abs(xa).toFixed(1)}`;
+          return {
+            ...spec,
+            owner: caster.id,
+            stance,
+            dir,
+            x0,
+            y0,
+            asymptoteX: xa,
+            shieldCenterX: xa,
+            spanX: 1.4,
+            equation: `f(x) = 1 / (x ${xaStr})`,
+            evalY: (x) => {
+              const denom = x - xa;
+              if (Math.abs(denom) < 0.14) return denom >= 0 ? 4.2 : -4.2;
+              return Math.max(-4.2, Math.min(4.2, 1 / denom));
+            }
+          };
+        }
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. ESTADO DO JOGO
+    // ----------------------------------------------------------------------------
+    const state = {
+      mode: 'training', // 'training' | 'duel'
+      aiBehavior: 'static', // 'static' | 'constant' | 'parabola' | 'mixed'
+      aiDifficulty: 'apprentice', // 'apprentice' | 'master'
+      running: true,
+      hitstop: 0,
+      activeEquation: 'f(x) = 0',
+
+      p1: {
+        id: 'p1',
+        letter: 'E',
+        x: -4,
+        y: 0,
+        renderX: -4,
+        renderY: 0,
+        hp: 100,
+        energy: 60,
+        cooldown: 0,
+        hitFlash: 0
+      },
+
+      ai: {
+        id: 'ai',
+        letter: 'E',
+        x: 4,
+        y: 0,
+        renderX: 4,
+        renderY: 0,
+        hp: 100,
+        energy: 60,
+        cooldown: 0,
+        hitFlash: 0,
+        charge: null,
+        thinkTimer: 0.9,
+        cycleIdx: 0
+      },
+
+      // Estado de canalização ("Segurar -> Traçar -> Soltar")
+      gesture: {
+        active: false,
+        stance: null, // 'atk' | 'def'
+        pointerId: null,
+        source: null, // 'touch' | 'keyboard'
+        letters: [],
+        cursorLetter: 'E',
+        recognized: CONSTANT_SPEC,
+        previewCurve: null
+      },
+
+      projectiles: [],
+      shields: [],
+      singularities: [],
+      shockwaves: [],
+      particles: [],
+      floatingTexts: [],
+      stars: []
+    };
+
+    // ----------------------------------------------------------------------------
+    // 6. REFERÊNCIAS DO DOM E ATUALIZAÇÃO DE INTERFACE
+    // ----------------------------------------------------------------------------
+    const canvas = document.getElementById('arenaCanvas');
+    const ctx = canvas.getContext('2d');
+    const arenaContainer = document.getElementById('arenaContainer');
+
+    const p1HpBar = document.getElementById('p1HpBar');
+    const p1HpText = document.getElementById('p1HpText');
+    const p1EnBar = document.getElementById('p1EnBar');
+    const p1EnText = document.getElementById('p1EnText');
+    const p1CoordTag = document.getElementById('p1CoordTag');
+
+    const aiHpBar = document.getElementById('aiHpBar');
+    const aiHpText = document.getElementById('aiHpText');
+    const aiEnBar = document.getElementById('aiEnBar');
+    const aiEnText = document.getElementById('aiEnText');
+    const aiCoordTag = document.getElementById('aiCoordTag');
+    const aiTitleTag = document.getElementById('aiTitleTag');
+
+    const activeEquationBadge = document.getElementById('activeEquationBadge');
+    const stanceBadge = document.getElementById('stanceBadge');
+    const traceSeqDisplay = document.getElementById('traceSeqDisplay');
+    const armedFuncDisplay = document.getElementById('armedFuncDisplay');
+    const armedEqDisplay = document.getElementById('armedEqDisplay');
+    const traceLine = document.getElementById('traceLine');
+
+    const btnAtk = document.getElementById('btnAtk');
+    const btnDef = document.getElementById('btnDef');
+    const gridPad = document.getElementById('gridPad');
+    const padCells = Array.from(document.querySelectorAll('.pad-cell'));
+
+    function setActiveEquation(eq) {
+      state.activeEquation = eq;
+      activeEquationBadge.textContent = eq;
+    }
+
+    function updateHUD() {
+      const p1 = state.p1;
+      const ai = state.ai;
+      const isTrain = state.mode === 'training';
+
+      const p1Hp = Math.max(0, Math.round(p1.hp));
+      const p1En = Math.min(100, Math.round(p1.energy));
+      p1HpBar.style.width = `${p1Hp}%`;
+      p1HpText.textContent = isTrain ? `${p1Hp} (∞)` : `${p1Hp}`;
+      p1EnBar.style.width = `${p1En}%`;
+      p1EnText.textContent = `${p1En}`;
+      p1CoordTag.textContent = `${p1.letter}(${p1.x},${p1.y})`;
+
+      if (p1En >= 100) p1EnBar.classList.add('en-max-glow');
+      else p1EnBar.classList.remove('en-max-glow');
+
+      const aiHp = Math.max(0, Math.round(ai.hp));
+      const aiEn = Math.min(100, Math.round(ai.energy));
+      aiHpBar.style.width = isTrain ? '100%' : `${aiHp}%`;
+      aiHpText.textContent = isTrain ? '∞' : `${aiHp}`;
+      aiEnBar.style.width = `${aiEn}%`;
+      aiEnText.textContent = `${aiEn}`;
+      aiCoordTag.textContent = `${ai.letter}'(${ai.x},${ai.y})`;
+
+      if (aiEn >= 100) aiEnBar.classList.add('en-max-glow');
+      else aiEnBar.classList.remove('en-max-glow');
+
+      // Atualiza destaque das células do Pad 3x3
+      padCells.forEach((cell) => {
+        const L = cell.dataset.letter;
+        cell.classList.toggle('player-here', L === p1.letter);
+        cell.classList.toggle('traced-atk', state.gesture.active && state.gesture.stance === 'atk' && state.gesture.letters.includes(L));
+        cell.classList.toggle('traced-def', state.gesture.active && state.gesture.stance === 'def' && state.gesture.letters.includes(L));
+      });
+
+      // Atualiza SVG da linha de rastro
+      updateTraceSvg();
+
+      // Atualiza painel de leitura de comando
+      if (state.gesture.active) {
+        const isAtk = state.gesture.stance === 'atk';
+        stanceBadge.textContent = isAtk ? 'CANALIZANDO ATK' : 'CANALIZANDO DEF';
+        stanceBadge.className = isAtk
+          ? 'px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-rose-500/25 text-rose-200 border border-rose-400/60'
+          : 'px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-emerald-500/25 text-emerald-200 border border-emerald-400/60';
+
+        const seqText = state.gesture.letters.length > 0
+          ? state.gesture.letters.join(' → ')
+          : `${p1.letter} (Toque rápido)`;
+        traceSeqDisplay.textContent = seqText;
+
+        const spec = state.gesture.recognized;
+        const canAfford = p1.energy >= spec.cost;
+        armedFuncDisplay.textContent = `${spec.name} (${spec.cost} EN)`;
+        armedFuncDisplay.className = canAfford
+          ? 'font-display text-xs sm:text-sm font-bold text-white truncate'
+          : 'font-display text-xs sm:text-sm font-bold text-rose-400 truncate';
+        armedEqDisplay.textContent = state.gesture.previewCurve ? state.gesture.previewCurve.equation : `f(x) = ${p1.y}`;
+      } else {
+        stanceBadge.textContent = 'MOVIMENTO LIVRE';
+        stanceBadge.className = 'px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-600';
+        traceSeqDisplay.textContent = `Posição: ${p1.letter} (${p1.x}, ${p1.y})`;
+        armedFuncDisplay.textContent = `Constante pronta: f(x) = ${p1.y}`;
+        armedFuncDisplay.className = 'font-display text-xs sm:text-sm font-bold text-slate-200 truncate';
+        armedEqDisplay.textContent = 'Segure ATK ou DEF + trace A–I';
+      }
+    }
+
+    function updateTraceSvg() {
+      if (!state.gesture.active || state.gesture.letters.length === 0) {
+        traceLine.setAttribute('points', '');
+        return;
+      }
+      const padRect = gridPad.getBoundingClientRect();
+      const pts = state.gesture.letters.map((L) => {
+        const el = gridPad.querySelector(`[data-letter="${L}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cx = r.left - padRect.left + r.width / 2;
+        const cy = r.top - padRect.top + r.height / 2;
+        return `${cx.toFixed(1)},${cy.toFixed(1)}`;
+      }).filter(Boolean);
+
+      traceLine.setAttribute('stroke', state.gesture.stance === 'atk' ? '#fb7185' : '#34d399');
+      traceLine.setAttribute('points', pts.join(' '));
+    }
+
+    function spawnFloatingText(x, y, text, color = '#fbbf24', scale = 1.0) {
+      state.floatingTexts.push({ x, y, text, color, scale, alpha: 1.0, vy: 0.58 });
+    }
+
+    function spawnParticles(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 1.2 + Math.random() * 3.1;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          color,
+          size: 2.0 + Math.random() * 2.3,
+          life: 0.45 + Math.random() * 0.2,
+          maxLife: 0.65
+        });
+      }
+    }
+
+    function spawnShockwave(x, y, color, maxR = 1.6) {
+      state.shockwaves.push({ x, y, r: 0.15, maxR, color, alpha: 1.0 });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. MOVIMENTAÇÃO E CANALIZAÇÃO ("SEGURAR -> TRAÇAR -> SOLTAR")
+    // ----------------------------------------------------------------------------
+    function moveFighterToLetter(fighter, letter) {
+      const grid = fighter.id === 'p1' ? P1_GRID : AI_GRID;
+      const cell = grid[letter];
+      if (!cell) return;
+      fighter.letter = letter;
+      fighter.x = cell.x;
+      fighter.y = cell.y;
+      if (fighter.id === 'p1') updateHUD();
+    }
+
+    function refreshGesturePreview() {
+      const spec = recognizeSequence(state.gesture.letters);
+      state.gesture.recognized = spec;
+      state.gesture.previewCurve = buildCurveInstance(spec, state.p1, state.gesture.stance);
+      updateHUD();
+    }
+
+    function beginChanneling(stance, source = 'touch', pointerId = null) {
+      if (!state.running) return;
+
+      // Se apertar o outro botão enquanto já segura o primeiro -> CANCELA sem gastar EN!
+      if (state.gesture.active && state.gesture.stance !== stance) {
+        cancelChanneling();
+        spawnFloatingText(state.p1.x, state.p1.y + 0.85, 'TRAÇADO CANCELADO', '#94a3b8', 0.95);
+        return;
+      }
+
+      if (state.gesture.active) return;
+
+      audio.init();
+      state.gesture.active = true;
+      state.gesture.stance = stance;
+      state.gesture.source = source;
+      state.gesture.pointerId = pointerId;
+      state.gesture.letters = [];
+      state.gesture.cursorLetter = state.p1.letter;
+
+      if (stance === 'atk') btnAtk.classList.add('holding-atk');
+      else btnDef.classList.add('holding-def');
+
+      refreshGesturePreview();
+    }
+
+    function appendTraceLetter(letter) {
+      if (!state.gesture.active || !P1_GRID[letter]) return;
+      const arr = state.gesture.letters;
+      // Evita repetir a mesma letra consecutivamente, mas permite revisitar nós (ex: parábola/onda)
+      if (arr.length === 0 || arr[arr.length - 1] !== letter) {
+        arr.push(letter);
+        state.gesture.cursorLetter = letter;
+        audio.playStep(arr.length);
+        refreshGesturePreview();
+      }
+    }
+
+    function cancelChanneling() {
+      state.gesture.active = false;
+      state.gesture.stance = null;
+      state.gesture.pointerId = null;
+      state.gesture.source = null;
+      state.gesture.letters = [];
+      state.gesture.previewCurve = null;
+      btnAtk.classList.remove('holding-atk');
+      btnDef.classList.remove('holding-def');
+      updateHUD();
+    }
+
+    function releaseChanneling() {
+      if (!state.gesture.active) return;
+      const stance = state.gesture.stance;
+      const curve = state.gesture.previewCurve || buildCurveInstance(CONSTANT_SPEC, state.p1, stance);
+
+      cancelChanneling();
+      executeCurve(state.p1, curve, stance);
+    }
+
+    // Executa efetivamente a curva (Ataque ou Defesa) para J1 ou IA
+    function executeCurve(caster, curve, stance) {
+      if (!state.running) return;
+      const isP1 = caster.id === 'p1';
+
+      if (caster.cooldown > 0) return;
+      if (caster.energy < curve.cost) {
+        if (isP1) {
+          spawnFloatingText(caster.x, caster.y + 0.85, `ENERGIA INSUFICIENTE (${curve.cost} EN)`, '#f43f5e', 0.95);
+        }
+        return;
+      }
+
+      caster.energy = Math.max(0, caster.energy - curve.cost);
+      caster.cooldown = isP1 ? 0.28 : 0.42;
+      setActiveEquation(`${curve.name}: ${curve.equation}`);
+      audio.playCast(stance, curve.kind);
+
+      // CASO ESPECIAL: RECÍPROCA 1 / (x - xa)
+      if (curve.kind === 'reciprocal') {
+        const target = isP1 ? state.ai : state.p1;
+        state.singularities.push({
+          owner: caster.id,
+          targetId: target.id,
+          stance, // 'atk' drena HP/EN | 'def' barreira impenetrável que converte tiros em HP
+          asymptoteX: curve.asymptoteX,
+          equation: curve.equation,
+          timer: 2.8,
+          maxTimer: 2.8
+        });
+        spawnShockwave(curve.asymptoteX, 0, stance === 'atk' ? '#e879f9' : '#34d399', 2.0);
+        spawnFloatingText(
+          curve.asymptoteX,
+          2.6,
+          stance === 'atk' ? 'ASSÍNTOTA 1/x — DRENO!' : 'SINGULARIDADE DEFENSIVA 1/x!',
+          stance === 'atk' ? '#e879f9' : '#34d399',
+          1.1
+        );
+        updateHUD();
+        return;
+      }
+
+      // DEFESA: Barreira curva estacionária por 2.2s
+      if (stance === 'def') {
+        state.shields.push({
+          ...curve,
+          timer: 2.2,
+          maxTimer: 2.2
+        });
+        spawnShockwave(curve.shieldCenterX, curve.evalY(curve.shieldCenterX), curve.isReflective ? '#fbbf24' : '#10b981', 1.1);
+        updateHUD();
+        return;
+      }
+
+      // ATAQUE: Projétil que percorre o plano cartesiano seguindo y = evalY(x)
+      const startX = caster.x + curve.dir * 0.45;
+      const startY = curve.evalY(startX);
+      state.projectiles.push({
+        ...curve,
+        x: startX,
+        y: startY,
+        maxEnergy: curve.energy,
+        trail: [{ x: startX, y: startY }],
+        reflected: false,
+        weakened: false
+      });
+
+      updateHUD();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. EVENTOS MULTI-TOUCH & MOUSE (POINTER EVENTS) + TECLADO + CLIQUE NO CANVAS
+    // ----------------------------------------------------------------------------
+    // Botões ATK e DEF (pointerId independente!)
+    btnAtk.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      beginChanneling('atk', 'touch', e.pointerId);
+    });
+    btnDef.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      beginChanneling('def', 'touch', e.pointerId);
+    });
+
+    // Soltar o dedo/mouse que estava segurando ATK ou DEF dispara a curva
+    window.addEventListener('pointerup', (e) => {
+      if (state.gesture.active && state.gesture.source === 'touch' && e.pointerId === state.gesture.pointerId) {
+        releaseChanneling();
+      }
+    });
+    window.addEventListener('pointercancel', (e) => {
+      if (state.gesture.active && state.gesture.source === 'touch' && e.pointerId === state.gesture.pointerId) {
+        cancelChanneling();
+      }
+    });
+
+    // Pad 3x3 (A–I):
+    // - Se ATK ou DEF está segurado: deslizar pelas letras traça a curva (document.elementFromPoint)
+    // - Se NENHUM botão está segurado: tocar em uma letra move o J1 para aquela coordenada
+    gridPad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      audio.init();
+      const cell = e.target.closest('.pad-cell');
+      if (!cell) return;
+      const letter = cell.dataset.letter;
+
+      if (state.gesture.active) {
+        appendTraceLetter(letter);
+      } else {
+        moveFighterToLetter(state.p1, letter);
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.gesture.active) return;
+      // Não interfere se o movimento for do próprio dedo segurando ATK/DEF
+      if (e.pointerId === state.gesture.pointerId) return;
+
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      if (el) {
+        const cell = el.closest('.pad-cell');
+        if (cell && cell.dataset.letter) {
+          appendTraceLetter(cell.dataset.letter);
+        }
+      }
+    });
+
+    // Clique direto nos 9 nós da grade do Jogador 1 dentro do Canvas
+    canvas.addEventListener('pointerdown', (e) => {
+      audio.init();
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      let closestLetter = null;
+      let minDist = 34; // raio generoso em pixels
+
+      for (const L of PAD_LETTERS) {
+        const node = P1_GRID[L];
+        const sp = toScreen(node.x, node.y);
+        const d = Math.hypot(px - sp.x, py - sp.y);
+        if (d < minDist) {
+          minDist = d;
+          closestLetter = L;
+        }
+      }
+
+      if (closestLetter) {
+        if (state.gesture.active) {
+          appendTraceLetter(closestLetter);
+        } else {
+          moveFighterToLetter(state.p1, closestLetter);
+        }
+      }
+    });
+
+    // Controles de Teclado (WASD / Setas para mover ou traçar; J/Z para ATK; K/X para DEF)
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+
+      if (k === 'j' || k === 'z') {
+        e.preventDefault();
+        beginChanneling('atk', 'keyboard', null);
+        return;
+      }
+      if (k === 'k' || k === 'x') {
+        e.preventDefault();
+        beginChanneling('def', 'keyboard', null);
+        return;
+      }
+      if (k === 'escape') {
+        cancelChanneling();
+        return;
+      }
+
+      let dr = 0, dc = 0;
+      if (k === 'w' || e.key === 'ArrowUp') dr = -1;
+      else if (k === 's' || e.key === 'ArrowDown') dr = 1;
+      else if (k === 'a' || e.key === 'ArrowLeft') dc = -1;
+      else if (k === 'd' || e.key === 'ArrowRight') dc = 1;
+
+      if (dr !== 0 || dc !== 0) {
+        e.preventDefault();
+        audio.init();
+        const refLetter = state.gesture.active ? state.gesture.cursorLetter : state.p1.letter;
+        const curr = P1_GRID[refLetter];
+        const nextLetter = letterFromRowCol(curr.row + dr, curr.col + dc);
+
+        if (state.gesture.active) {
+          if (state.gesture.letters.length === 0) appendTraceLetter(refLetter);
+          appendTraceLetter(nextLetter);
+        } else {
+          moveFighterToLetter(state.p1, nextLetter);
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if ((k === 'j' || k === 'z') && state.gesture.active && state.gesture.source === 'keyboard' && state.gesture.stance === 'atk') {
+        releaseChanneling();
+      }
+      if ((k === 'k' || k === 'x') && state.gesture.active && state.gesture.source === 'keyboard' && state.gesture.stance === 'def') {
+        releaseChanneling();
+      }
+    });
+
+    // ----------------------------------------------------------------------------
+    // 9. INTELIGÊNCIA ARTIFICIAL & AUTÔMATO DE TREINO (COM TELEGRAFIA VISUAL)
+    // ----------------------------------------------------------------------------
+    function aiStartCharge(spec, stance = 'atk', chargeTime = 0.85) {
+      if (state.ai.charge || state.ai.cooldown > 0) return;
+      if (state.ai.energy < spec.cost) return;
+      const curve = buildCurveInstance(spec, state.ai, stance);
+      state.ai.charge = {
+        curve,
+        stance,
+        timer: chargeTime,
+        maxTimer: chargeTime
+      };
+    }
+
+    function updateAI(dt) {
+      const ai = state.ai;
+      const p1 = state.p1;
+
+      if (ai.charge) {
+        ai.charge.timer -= dt;
+        if (ai.charge.timer <= 0) {
+          const { curve, stance } = ai.charge;
+          ai.charge = null;
+          executeCurve(ai, curve, stance);
+        }
+        return;
+      }
+
+      ai.thinkTimer -= dt;
+      if (ai.thinkTimer > 0) return;
+
+      // MODO TREINO
+      if (state.mode === 'training') {
+        const beh = state.aiBehavior;
+        if (beh === 'static') {
+          ai.thinkTimer = 0.5;
+          return;
+        }
+        const cycleLetters = ['B', 'E', 'H'];
+        const nextL = cycleLetters[ai.cycleIdx % cycleLetters.length];
+        ai.cycleIdx++;
+        moveFighterToLetter(ai, nextL);
+
+        if (beh === 'constant') {
+          aiStartCharge(CONSTANT_SPEC, 'atk', 0.85);
+          ai.thinkTimer = 2.1;
+        } else if (beh === 'parabola') {
+          const para = PATTERN_CATALOG.find((p) => p.kind === 'parabola_neg_low');
+          aiStartCharge(para, 'atk', 0.9);
+          ai.thinkTimer = 2.4;
+        } else if (beh === 'mixed') {
+          const pool = [
+            CONSTANT_SPEC,
+            PATTERN_CATALOG.find((p) => p.kind === 'linear_pos_strong'),
+            PATTERN_CATALOG.find((p) => p.kind === 'parabola_neg_low'),
+            PATTERN_CATALOG.find((p) => p.kind === 'sine')
+          ];
+          aiStartCharge(pool[ai.cycleIdx % pool.length], 'atk', 0.85);
+          ai.thinkTimer = 2.2;
+        }
+        return;
+      }
+
+      // DUELO OFICIAL
+      const isMaster = state.aiDifficulty === 'master';
+      ai.thinkTimer = isMaster ? (0.45 + Math.random() * 0.25) : (0.75 + Math.random() * 0.35);
+
+      // 1) Especial 1/x quando EN = 100
+      if (ai.energy >= 100) {
+        const recip = PATTERN_CATALOG.find((p) => p.kind === 'reciprocal');
+        aiStartCharge(recip, Math.random() < 0.75 ? 'atk' : 'def', 0.65);
+        return;
+      }
+
+      // 2) Reage a projéteis do Jogador 1
+      const threat = state.projectiles.find((p) => p.owner === 'p1' && p.dir > 0 && p.x > -2.5 && p.x < ai.x);
+      if (threat && ai.cooldown <= 0) {
+        const predY = threat.evalY(ai.x);
+        const dist = ai.x - threat.x;
+
+        // Tenta Anulação Simétrica (+E - E = 0) se tiver energia equivalente
+        if (dist > 3.0 && ai.energy >= threat.cost && Math.random() < (isMaster ? 0.52 : 0.25)) {
+          const sameSpec = PATTERN_CATALOG.find((p) => p.kind === threat.kind) || CONSTANT_SPEC;
+          const matchingRow = p1.y === 2 ? 'B' : p1.y === -2 ? 'H' : 'E';
+          moveFighterToLetter(ai, matchingRow);
+          aiStartCharge(sameSpec, 'atk', 0.55);
+          return;
+        }
+
+        // Tenta Escudo Modular para refletir
+        if (Math.abs(predY - ai.y) < 1.2 && ai.energy >= 22 && Math.random() < (isMaster ? 0.48 : 0.2)) {
+          const modSpec = PATTERN_CATALOG.find((p) => p.kind === (ai.y < 0 ? 'mod_pos_low' : 'mod_pos_mid'));
+          aiStartCharge(modSpec, 'def', 0.35);
+          return;
+        }
+
+        // Esquiva na grade A'-I'
+        if (Math.abs(predY - ai.y) < 1.2) {
+          const safeLetters = PAD_LETTERS.filter((L) => Math.abs(AI_GRID[L].y - predY) > 1.3);
+          if (safeLetters.length > 0) {
+            moveFighterToLetter(ai, safeLetters[Math.floor(Math.random() * safeLetters.length)]);
+            return;
+          }
+        }
+      }
+
+      // 3) Ataques variados com telegrafia clara (~0.85s)
+      if (ai.cooldown <= 0) {
+        if (Math.random() < 0.35) {
+          const rowL = p1.y === 2 ? 'B' : p1.y === -2 ? 'H' : 'E';
+          moveFighterToLetter(ai, rowL);
+        }
+        const affordable = [CONSTANT_SPEC, ...PATTERN_CATALOG.filter((p) => p.kind !== 'reciprocal' && p.cost <= ai.energy)];
+        const pick = affordable[Math.floor(Math.random() * affordable.length)];
+        aiStartCharge(pick, 'atk', isMaster ? 0.72 : 0.9);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. FÍSICA DE COLISÃO, ANULAÇÃO SIMÉTRICA (+E - E = 0) E ESCUDOS
+    // ----------------------------------------------------------------------------
+    function resolveProjectileNullification() {
+      const removed = new Set();
+
+      for (let i = 0; i < state.projectiles.length; i++) {
+        if (removed.has(i)) continue;
+        const a = state.projectiles[i];
+
+        for (let j = i + 1; j < state.projectiles.length; j++) {
+          if (removed.has(j)) continue;
+          const b = state.projectiles[j];
+          if (a.dir === b.dir) continue;
+
+          if (Math.abs(a.x - b.x) < 0.65 && Math.abs(a.y - b.y) < 0.72) {
+            const mx = (a.x + b.x) * 0.5;
+            const my = (a.y + b.y) * 0.5;
+
+            if (Math.abs(a.energy - b.energy) <= 2) {
+              // ZERO ABSOLUTO: +E - E = 0
+              removed.add(i);
+              removed.add(j);
+              state.p1.energy = Math.min(100, state.p1.energy + 10);
+              state.ai.energy = Math.min(100, state.ai.energy + 10);
+
+              state.hitstop = 0.045;
+              audio.playNullify();
+              spawnShockwave(mx, my, '#38bdf8', 1.7);
+              spawnShockwave(mx, my, '#fbbf24', 1.15);
+              spawnParticles(mx, my, '#ffffff', 22);
+              spawnFloatingText(mx, my + 0.55, '+E - E = 0 ANULAÇÃO!', '#fde047', 1.12);
+              setActiveEquation(`+${a.energy}E + (-${b.energy}E) = 0`);
+              break;
+            } else {
+              // SOBREPOSIÇÃO ALGÉBRICA (ΔE)
+              const strong = a.energy > b.energy ? a : b;
+              const weakIdx = a.energy > b.energy ? j : i;
+              const weakEn = state.projectiles[weakIdx].energy;
+
+              removed.add(weakIdx);
+              const remEn = strong.energy - weakEn;
+              const ratio = remEn / strong.maxEnergy;
+              strong.energy = remEn;
+              strong.damage = Math.max(4, Math.round(strong.damage * ratio));
+              strong.weakened = true;
+
+              audio.playCast('def', 'linear');
+              spawnShockwave(mx, my, '#fbbf24', 1.1);
+              spawnParticles(mx, my, '#fbbf24', 14);
+              spawnFloatingText(mx, my + 0.5, `SOBREPOSIÇÃO (ΔE = ${remEn})`, '#fbbf24', 0.98);
+              if (weakIdx === i) break;
+            }
+          }
+        }
+      }
+
+      if (removed.size > 0) {
+        Array.from(removed).sort((x, y) => y - x).forEach((idx) => state.projectiles.splice(idx, 1));
+      }
+    }
+
+    function checkEndDuel() {
+      if (state.mode !== 'duel' || !state.running) return;
+      if (state.p1.hp <= 0 || state.ai.hp <= 0) {
+        state.running = false;
+        const p1Won = state.ai.hp <= 0;
+        document.getElementById('endBadgeIcon').textContent = p1Won ? '✦' : '❖';
+        document.getElementById('endSub').textContent = p1Won ? 'Domínio Cartesiano' : 'Integridade Esgotada';
+        document.getElementById('endHeading').textContent = p1Won ? 'Vitória do Jogador 1!' : 'Vitória do Autômato IA!';
+        document.getElementById('endSummary').textContent = p1Won
+          ? 'Suas curvas dominaram o plano cartesiano!'
+          : 'Use o Modo Treino para calibrar seus traçados A–I e a Reflexão Modular |x|.';
+        const modal = document.getElementById('duelEndModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function updateSimulation(dt) {
+      if (!state.running) return;
+
+      if (state.hitstop > 0) {
+        state.hitstop = Math.max(0, state.hitstop - dt);
+        return;
+      }
+
+      const isTrain = state.mode === 'training';
+      const regenP1 = isTrain ? 22.0 : 8.5;
+      const regenAI = isTrain ? 16.0 : 8.5;
+
+      [state.p1, state.ai].forEach((f) => {
+        f.renderX += (f.x - f.renderX) * Math.min(1, dt * 18);
+        f.renderY += (f.y - f.renderY) * Math.min(1, dt * 18);
+        f.energy = Math.min(100, f.energy + (f.id === 'p1' ? regenP1 : regenAI) * dt);
+        if (f.cooldown > 0) f.cooldown = Math.max(0, f.cooldown - dt);
+        if (f.hitFlash > 0) f.hitFlash = Math.max(0, f.hitFlash - dt * 3.5);
+      });
+
+      updateAI(dt);
+
+      // Atualiza projéteis ao longo de suas equações f(x)
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const p = state.projectiles[i];
+        p.x += p.dir * p.speed * dt;
+        p.y = p.evalY(p.x);
+
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 28) p.trail.shift();
+
+        if (p.x < AXIS.X_MIN - 0.7 || p.x > AXIS.X_MAX + 0.7 || Math.abs(p.y) > AXIS.Y_MAX + 2.8) {
+          state.projectiles.splice(i, 1);
+        }
+      }
+
+      // Anulação Simétrica (+E - E = 0) entre projéteis opostos
+      resolveProjectileNullification();
+
+      // Testa colisão dos projéteis com Singularidades Defensivas 1/x, Escudos e Lutadores
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const p = state.projectiles[i];
+        const defender = p.owner === 'p1' ? state.ai : state.p1;
+        const attacker = p.owner === 'p1' ? state.p1 : state.ai;
+
+        // 1) Singularidade Defensiva 1/x (converte ataques bloqueados em HP!)
+        const defSing = state.singularities.find(
+          (s) => s.stance === 'def' && s.owner === defender.id && Math.abs(p.x - s.asymptoteX) < 0.45
+        );
+        if (defSing) {
+          const heal = Math.max(4, Math.round(p.damage * 0.6));
+          if (!isTrain) defender.hp = Math.min(100, defender.hp + heal);
+          audio.playReflect();
+          spawnShockwave(p.x, p.y, '#34d399', 1.3);
+          spawnParticles(p.x, p.y, '#34d399', 16);
+          spawnFloatingText(p.x, p.y + 0.65, `ABSORÇÃO 1/x (+${heal} HP)!`, '#34d399', 1.05);
+          state.projectiles.splice(i, 1);
+          continue;
+        }
+
+        // 2) Escudos Defensivos estacionários
+        let intercepted = false;
+        for (let sIdx = state.shields.length - 1; sIdx >= 0; sIdx--) {
+          const sh = state.shields[sIdx];
+          if (sh.owner !== defender.id) continue;
+
+          if (Math.abs(p.x - sh.shieldCenterX) <= sh.spanX) {
+            const shieldY = sh.evalY(p.x);
+            if (Math.abs(p.y - shieldY) < 0.85) {
+              if (sh.isReflective) {
+                // REFLEXÃO MODULAR |x|!
+                p.owner = defender.id;
+                p.dir *= -1;
+                p.energy = Math.round(p.energy * 1.45);
+                p.maxEnergy = Math.max(p.maxEnergy, p.energy);
+                p.damage = Math.round(p.damage * 1.45);
+                p.reflected = true;
+                p.speed *= 1.15;
+
+                // Espelha a função no eixo vertical do escudo
+                const origEval = p.evalY;
+                const mirrorX = sh.shieldCenterX;
+                p.evalY = (x) => origEval(2 * mirrorX - x);
+
+                defender.energy = Math.min(100, defender.energy + 15);
+                state.hitstop = 0.05;
+                audio.playReflect();
+                spawnShockwave(p.x, p.y, '#fbbf24', 1.4);
+                spawnParticles(p.x, p.y, '#fbbf24', 20);
+                spawnFloatingText(p.x, p.y + 0.7, 'REFLEXÃO |x|! (+45%)', '#fbbf24', 1.1);
+                setActiveEquation(`REFLEXÃO MODULAR → ${p.equation}`);
+              } else {
+                // Bloqueio geométrico comum
+                audio.playCast('def', 'block');
+                spawnShockwave(p.x, p.y, '#10b981', 1.0);
+                spawnParticles(p.x, p.y, '#10b981', 14);
+                spawnFloatingText(p.x, p.y + 0.6, `BLOQUEADO (${sh.name})`, '#6ee7b7', 0.95);
+                state.projectiles.splice(i, 1);
+              }
+              intercepted = true;
+              break;
+            }
+          }
+        }
+        if (intercepted) continue;
+
+        // 3) Impacto direto no oponente
+        if (Math.abs(p.x - defender.renderX) < 0.48 && Math.abs(p.y - defender.renderY) < 0.65) {
+          if (!isTrain) defender.hp = Math.max(0, defender.hp - p.damage);
+          defender.hitFlash = 1.0;
+          attacker.energy = Math.min(100, attacker.energy + 10);
+
+          audio.playHit();
+          const col = p.reflected ? '#fbbf24' : (attacker.id === 'p1' ? '#38bdf8' : '#fb7185');
+          spawnParticles(defender.renderX, defender.renderY, col, 18);
+          spawnFloatingText(defender.renderX, defender.renderY + 0.85, `-${p.damage} HP`, col, 1.05);
+          state.projectiles.splice(i, 1);
+          checkEndDuel();
+        }
+      }
+
+      // Atualiza Escudos Defensivos
+      for (let i = state.shields.length - 1; i >= 0; i--) {
+        state.shields[i].timer -= dt;
+        if (state.shields[i].timer <= 0) state.shields.splice(i, 1);
+      }
+
+      // Atualiza Singularidades 1/x
+      for (let i = state.singularities.length - 1; i >= 0; i--) {
+        const s = state.singularities[i];
+        s.timer -= dt;
+
+        if (s.stance === 'atk') {
+          const target = s.targetId === 'p1' ? state.p1 : state.ai;
+          const caster = s.owner === 'p1' ? state.p1 : state.ai;
+          const dmgStep = (34 / s.maxTimer) * dt;
+          const drainStep = (36 / s.maxTimer) * dt;
+
+          if (!isTrain) target.hp = Math.max(0, target.hp - dmgStep);
+          target.energy = Math.max(0, target.energy - drainStep * 0.5);
+          caster.energy = Math.min(100, caster.energy + drainStep);
+          target.hitFlash = 0.35;
+
+          if (Math.random() < 0.7) {
+            const side = Math.random() > 0.5 ? 1 : -1;
+            const dx = 0.22 + Math.random() * 1.1;
+            const px = s.asymptoteX + side * dx;
+            const py = Math.max(-3.8, Math.min(3.8, 1 / (side * dx)));
+            state.particles.push({
+              x: px, y: py,
+              vx: (caster.renderX - px) * 2.5,
+              vy: (caster.renderY - py) * 2.5,
+              color: '#e879f9',
+              size: 2.3,
+              life: 0.38,
+              maxLife: 0.38
+            });
+          }
+          checkEndDuel();
+        }
+
+        if (s.timer <= 0) state.singularities.splice(i, 1);
+      }
+
+      // Ondas de choque, partículas e textos
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+        const sw = state.shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 9);
+        sw.alpha -= dt * 2.0;
+        if (sw.alpha <= 0) state.shockwaves.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.05;
+        if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 11. RENDERIZAÇÃO DO PLANO CARTESIANO (X ∈ [-6, +6], Y ∈ [-4, +4])
+    // ----------------------------------------------------------------------------
+    let cw = 800, ch = 400;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      const rect = arenaContainer.getBoundingClientRect();
+      cw = Math.max(280, Math.floor(rect.width));
+      ch = Math.max(160, Math.floor(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+    }
+
+    function initStars() {
+      state.stars = Array.from({ length: 80 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.5 + Math.random() * 1.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.5 + Math.random() * 1.1
+      }));
+    }
+
+    function toScreen(mx, my) {
+      const padX = Math.max(32, cw * 0.055);
+      const padY = Math.max(26, ch * 0.11);
+      const plotW = cw - padX * 2;
+      const plotH = ch - padY * 2;
+      const sx = padX + ((mx - AXIS.X_MIN) / (AXIS.X_MAX - AXIS.X_MIN)) * plotW;
+      const sy = padY + ((AXIS.Y_MAX - my) / (AXIS.Y_MAX - AXIS.Y_MIN)) * plotH;
+      return { x: sx, y: sy };
+    }
+
+    function drawCurvePreview(curve, stance, color, time) {
+      if (!curve) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -time * 55;
+
+      if (curve.kind === 'reciprocal') {
+        const xa = curve.asymptoteX;
+        const top = toScreen(xa, AXIS.Y_MAX);
+        const bot = toScreen(xa, AXIS.Y_MIN);
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(bot.x, bot.y);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          let first = true;
+          for (let dx = 0.22; dx <= 2.4; dx += 0.08) {
+            const mx = xa + side * dx;
+            const my = curve.evalY(mx);
+            if (Math.abs(my) > AXIS.Y_MAX) continue;
+            const sp = toScreen(mx, my);
+            if (first) { ctx.moveTo(sp.x, sp.y); first = false; }
+            else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+        return;
+      }
+
+      const xStart = stance === 'def'
+        ? curve.shieldCenterX - curve.spanX
+        : curve.x0 + curve.dir * 0.4;
+      const xEnd = stance === 'def'
+        ? curve.shieldCenterX + curve.spanX
+        : (curve.dir > 0 ? AXIS.X_MAX : AXIS.X_MIN);
+
+      const step = (xEnd >= xStart ? 1 : -1) * 0.14;
+      ctx.beginPath();
+      let started = false;
+      for (let mx = xStart; step > 0 ? mx <= xEnd : mx >= xEnd; mx += step) {
+        const my = curve.evalY(mx);
+        if (my < AXIS.Y_MIN - 0.3 || my > AXIS.Y_MAX + 0.3) continue;
+        const sp = toScreen(mx, my);
+        if (!started) { ctx.moveTo(sp.x, sp.y); started = true; }
+        else ctx.lineTo(sp.x, sp.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function render(timeMs) {
+      const t = timeMs * 0.001;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1) Fundo cósmico #060913
+      const bg = ctx.createRadialGradient(cw * 0.5, ch * 0.5, 20, cw * 0.5, ch * 0.5, cw * 0.72);
+      bg.addColorStop(0, '#0d152e');
+      bg.addColorStop(0.65, '#070b18');
+      bg.addColorStop(1, '#060913');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cw, ch);
+
+      for (const s of state.stars) {
+        const a = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.fillStyle = `rgba(226, 232, 240, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2) Grade Cartesiana Iluminada (X ∈ [-6, +6], Y ∈ [-4, +4])
+      const tl = toScreen(AXIS.X_MIN, AXIS.Y_MAX);
+      const br = toScreen(AXIS.X_MAX, AXIS.Y_MIN);
+      const orig = toScreen(0, 0);
+
+      // Subgrades a cada 0.5 unidade
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+      ctx.lineWidth = 1;
+      for (let x = AXIS.X_MIN + 0.5; x < AXIS.X_MAX; x += 1) {
+        const p = toScreen(x, 0);
+        ctx.beginPath(); ctx.moveTo(p.x, tl.y); ctx.lineTo(p.x, br.y); ctx.stroke();
+      }
+      for (let y = AXIS.Y_MIN + 0.5; y < AXIS.Y_MAX; y += 1) {
+        const p = toScreen(0, y);
+        ctx.beginPath(); ctx.moveTo(tl.x, p.y); ctx.lineTo(br.x, p.y); ctx.stroke();
+      }
+
+      // Linhas principais + números
+      for (let x = AXIS.X_MIN; x <= AXIS.X_MAX; x++) {
+        const p = toScreen(x, 0);
+        const isAxis = x === 0;
+        ctx.strokeStyle = isAxis ? 'rgba(56, 189, 248, 0.62)' : 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = isAxis ? 1.8 : 1;
+        ctx.beginPath(); ctx.moveTo(p.x, tl.y); ctx.lineTo(p.x, br.y); ctx.stroke();
+
+        if (x !== 0) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(x), p.x, orig.y + 4);
+        }
+      }
+
+      for (let y = AXIS.Y_MIN; y <= AXIS.Y_MAX; y++) {
+        const p = toScreen(0, y);
+        const isAxis = y === 0;
+        ctx.strokeStyle = isAxis ? 'rgba(56, 189, 248, 0.62)' : 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = isAxis ? 1.8 : 1;
+        ctx.beginPath(); ctx.moveTo(tl.x, p.y); ctx.lineTo(br.x, p.y); ctx.stroke();
+
+        if (y !== 0) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(y > 0 ? `+${y}` : String(y), orig.x - 5, p.y);
+        }
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillText('x', br.x + 11, orig.y);
+      ctx.fillText('y', orig.x, tl.y - 12);
+
+      // 3) Os 9 Nós da Grade 3x3 (A–I) do Jogador 1 e da IA no Canvas
+      PAD_LETTERS.forEach((L) => {
+        const n1 = P1_GRID[L];
+        const s1 = toScreen(n1.x, n1.y);
+        const isHere1 = state.p1.letter === L;
+        const isTraced = state.gesture.active && state.gesture.letters.includes(L);
+
+        ctx.fillStyle = isTraced
+          ? (state.gesture.stance === 'atk' ? 'rgba(244, 63, 94, 0.45)' : 'rgba(16, 185, 129, 0.45)')
+          : isHere1
+            ? 'rgba(56, 189, 248, 0.25)'
+            : 'rgba(15, 23, 42, 0.65)';
+        ctx.strokeStyle = isTraced ? '#fbbf24' : (isHere1 ? '#38bdf8' : 'rgba(56, 189, 248, 0.35)');
+        ctx.lineWidth = isHere1 || isTraced ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.arc(s1.x, s1.y, isHere1 ? 11 : 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isHere1 || isTraced ? '#ffffff' : 'rgba(186, 230, 253, 0.78)';
+        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(L, s1.x, s1.y);
+
+        // Nós da IA à direita
+        const n2 = AI_GRID[L];
+        const s2 = toScreen(n2.x, n2.y);
+        const isHere2 = state.ai.letter === L;
+        ctx.fillStyle = isHere2 ? 'rgba(251, 113, 133, 0.25)' : 'rgba(15, 23, 42, 0.5)';
+        ctx.strokeStyle = isHere2 ? '#fb7185' : 'rgba(251, 113, 133, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(s2.x, s2.y, isHere2 ? 10 : 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // 4) Prévia Pontilhada em Tempo Real (Jogador 1 canalizando & IA telegrafando)
+      if (state.gesture.active && state.gesture.previewCurve) {
+        const col = state.gesture.stance === 'atk' ? 'rgba(56, 189, 248, 0.85)' : 'rgba(52, 211, 153, 0.85)';
+        drawCurvePreview(state.gesture.previewCurve, state.gesture.stance, col, t);
+      }
+      if (state.ai.charge) {
+        drawCurvePreview(state.ai.charge.curve, state.ai.charge.stance, 'rgba(251, 113, 133, 0.85)', t);
+      }
+
+      // 5) Singularidades Recíprocas 1 / (x - xa)
+      for (const s of state.singularities) {
+        const ap = toScreen(s.asymptoteX, 0);
+        const alpha = Math.min(1, s.timer * 1.4);
+        const col = s.stance === 'atk' ? '#e879f9' : '#34d399';
+
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.85 * alpha;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(ap.x, tl.y); ctx.lineTo(ap.x, br.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.8;
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          let started = false;
+          for (let dx = 0.22; dx <= 2.6; dx += 0.07) {
+            const mx = s.asymptoteX + side * dx;
+            if (mx < AXIS.X_MIN || mx > AXIS.X_MAX) continue;
+            const my = 1 / (side * dx);
+            if (Math.abs(my) > AXIS.Y_MAX) continue;
+            const sp = toScreen(mx, my);
+            if (!started) { ctx.moveTo(sp.x, sp.y); started = true; }
+            else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 6) Escudos Defensivos Estacionários
+      for (const sh of state.shields) {
+        const alpha = Math.min(1, sh.timer * 1.5);
+        const col = sh.isReflective ? '#fbbf24' : (sh.owner === 'p1' ? '#10b981' : '#fb7185');
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = sh.isReflective ? 18 : 10;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = sh.isReflective ? 4.2 : 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        let first = true;
+        for (let dx = -sh.spanX; dx <= sh.spanX; dx += 0.06) {
+          const mx = sh.shieldCenterX + dx;
+          const my = sh.evalY(mx);
+          const sp = toScreen(mx, my);
+          if (first) { ctx.moveTo(sp.x, sp.y); first = false; }
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7) Lutadores (J1 e IA)
+      drawFighter(state.p1, '#38bdf8', '#22d3ee', t);
+      drawFighter(state.ai, '#fb7185', '#fbbf24', t);
+
+      // 8) Projéteis Ofensivos
+      for (const p of state.projectiles) {
+        const isP1 = p.owner === 'p1';
+        const col = p.reflected ? '#fbbf24' : (isP1 ? '#38bdf8' : '#fb7185');
+
+        if (p.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = p.weakened ? 2.2 : (p.reflected ? 4.4 : 3.4);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          p.trail.forEach((pt, idx) => {
+            const sp = toScreen(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const head = toScreen(p.x, p.y);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, p.weakened ? 3.8 : 5.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = col;
+        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${p.name} [${p.energy}E]`, head.x, head.y - 11);
+        ctx.restore();
+      }
+
+      // 9) Ondas de Choque, Partículas e Textos Flutuantes
+      for (const sw of state.shockwaves) {
+        const sp = toScreen(sw.x, sw.y);
+        const pxR = sw.r * (cw / (AXIS.X_MAX - AXIS.X_MIN));
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, sw.alpha);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, pxR, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      for (const pt of state.particles) {
+        const sp = toScreen(pt.x, pt.y);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, pt.size, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      for (const ft of state.floatingTexts) {
+        const sp = toScreen(ft.x, ft.y);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = ft.color;
+        ctx.font = `700 ${Math.round(12 * (ft.scale || 1))}px "Space Grotesk", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, sp.x, sp.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawFighter(fighter, mainCol, subCol, t) {
+      const sp = toScreen(fighter.renderX, fighter.renderY);
+      const isP1 = fighter.id === 'p1';
+      const r = Math.max(13, Math.min(cw, ch) * 0.045);
+
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+
+      const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.1);
+      g.addColorStop(0, fighter.hitFlash > 0 ? 'rgba(255,255,255,0.85)' : `${mainCol}44`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.rotate(t * (isP1 ? 1.6 : -1.6));
+      ctx.strokeStyle = subCol;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = fighter.hitFlash > 0 ? '#ffffff' : '#090e1c';
+      ctx.strokeStyle = mainCol;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const sides = isP1 ? 4 : 6;
+      for (let i = 0; i < sides; i++) {
+        const a = (i * Math.PI * 2) / sides;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = subCol;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 12. CONTROLES DE INTERFACE (MODOS, GRIMÓRIO, ÁUDIO, REINÍCIO)
+    // ----------------------------------------------------------------------------
+    function resetArena(mode = state.mode) {
+      state.mode = mode;
+      state.running = true;
+      state.hitstop = 0;
+      cancelChanneling();
+
+      moveFighterToLetter(state.p1, 'E');
+      state.p1.renderX = state.p1.x;
+      state.p1.renderY = state.p1.y;
+      state.p1.hp = 100;
+      state.p1.energy = mode === 'training' ? 70 : 50;
+      state.p1.cooldown = 0;
+      state.p1.hitFlash = 0;
+
+      moveFighterToLetter(state.ai, 'E');
+      state.ai.renderX = state.ai.x;
+      state.ai.renderY = state.ai.y;
+      state.ai.hp = 100;
+      state.ai.energy = mode === 'training' ? 70 : 50;
+      state.ai.cooldown = 0;
+      state.ai.hitFlash = 0;
+      state.ai.charge = null;
+      state.ai.thinkTimer = 0.85;
+      state.ai.cycleIdx = 0;
+
+      state.projectiles = [];
+      state.shields = [];
+      state.singularities = [];
+      state.shockwaves = [];
+      state.particles = [];
+      state.floatingTexts = [];
+
+      const btnTrain = document.getElementById('btnModeTrain');
+      const btnDuel = document.getElementById('btnModeDuel');
+      const trainBar = document.getElementById('trainBehaviorBar');
+      const duelBar = document.getElementById('duelDiffBar');
+
+      if (mode === 'training') {
+        btnTrain.className = 'px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50 transition';
+        btnDuel.className = 'px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold text-slate-400 hover:text-slate-200 transition';
+        trainBar.classList.remove('hidden');
+        trainBar.classList.add('flex');
+        duelBar.classList.add('hidden');
+        duelBar.classList.remove('flex');
+        aiTitleTag.textContent = 'AUTÔMATO TREINO';
+      } else {
+        btnDuel.className = 'px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/50 transition';
+        btnTrain.className = 'px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold text-slate-400 hover:text-slate-200 transition';
+        trainBar.classList.add('hidden');
+        trainBar.classList.remove('flex');
+        duelBar.classList.remove('hidden');
+        duelBar.classList.add('flex');
+        aiTitleTag.textContent = state.aiDifficulty === 'master' ? 'IA ANALISTA' : 'IA APRENDIZ';
+      }
+
+      document.getElementById('duelEndModal').classList.add('hidden');
+      document.getElementById('duelEndModal').classList.remove('flex');
+      setActiveEquation('f(x) = 0');
+      updateHUD();
+    }
+
+    document.getElementById('btnModeTrain').addEventListener('click', () => { audio.init(); resetArena('training'); });
+    document.getElementById('btnModeDuel').addEventListener('click', () => { audio.init(); resetArena('duel'); });
+    document.getElementById('btnReset').addEventListener('click', () => { audio.init(); resetArena(state.mode); });
+    document.getElementById('btnEndTrain').addEventListener('click', () => { audio.init(); resetArena('training'); });
+    document.getElementById('btnEndAgain').addEventListener('click', () => { audio.init(); resetArena('duel'); });
+
+    document.querySelectorAll('.beh-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.init();
+        state.aiBehavior = btn.dataset.beh;
+        state.ai.charge = null;
+        state.ai.thinkTimer = 0.4;
+        document.querySelectorAll('.beh-pill').forEach((b) => {
+          const on = b.dataset.beh === state.aiBehavior;
+          b.className = on
+            ? 'beh-pill px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-400/50'
+            : 'beh-pill px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-slate-900/90 text-slate-400 border border-slate-700';
+        });
+      });
+    });
+
+    document.querySelectorAll('.diff-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.init();
+        state.aiDifficulty = btn.dataset.diff;
+        document.querySelectorAll('.diff-pill').forEach((b) => {
+          const on = b.dataset.diff === state.aiDifficulty;
+          b.className = on
+            ? 'diff-pill px-2 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/50'
+            : 'diff-pill px-2 py-0.2 rounded text-[9px] sm:text-[10px] font-semibold bg-slate-900/90 text-slate-400 border border-slate-700';
+        });
+        resetArena('duel');
+      });
+    });
+
+    const grimoireModal = document.getElementById('grimoireModal');
+    document.getElementById('btnGrimoire').addEventListener('click', () => {
+      audio.init();
+      grimoireModal.classList.remove('hidden');
+      grimoireModal.classList.add('flex');
+    });
+    document.getElementById('btnCloseGrimoire').addEventListener('click', () => {
+      grimoireModal.classList.add('hidden');
+      grimoireModal.classList.remove('flex');
+    });
+
+    const btnMute = document.getElementById('btnMute');
+    btnMute.addEventListener('click', () => {
+      audio.init();
+      btnMute.textContent = audio.toggle() ? '🔇' : '🔊';
+    });
+
+    // ----------------------------------------------------------------------------
+    // 13. LOOP PRINCIPAL
+    // ----------------------------------------------------------------------------
+    let lastTime = 0;
+    function gameLoop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.04, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      updateSimulation(dt);
+      render(ts);
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      updateTraceSvg();
+    });
+
+    window.onload = function () {
+      initStars();
+      resizeCanvas();
+      resetArena('training');
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>
