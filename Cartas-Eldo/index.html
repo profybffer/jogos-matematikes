@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartas de Eldo — Os Quatro Regentes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --suit-logica: #3b82f6;
+      --suit-formas: #f59e0b;
+      --suit-numeros: #10b981;
+      --suit-infinitos: #a855f7;
+      --entropy-color: #e11d48;
+      --gold-accent: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(ellipse at top, #121a3a 0%, #080c1d 55%, #04060f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-title {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Fundo estrelado cósmico */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 10% 15%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(1px 1px at 24% 68%, rgba(147,197,253,0.65), transparent),
+        radial-gradient(2px 2px at 42% 22%, rgba(253,230,138,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 64% 78%, rgba(192,132,252,0.6), transparent),
+        radial-gradient(1px 1px at 80% 14%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(1.5px 1.5px at 91% 52%, rgba(110,231,183,0.55), transparent),
+        radial-gradient(1px 1px at 6% 86%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 51% 46%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 73% 35%, rgba(251,191,36,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 34% 90%, rgba(147,197,253,0.5), transparent);
+      opacity: 0.8;
+    }
+
+    /* Mesa Cósmica com marca d'água de astrolábio */
+    .cosmic-table {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(28, 39, 78, 0.78) 0%, rgba(12, 18, 40, 0.92) 70%, rgba(7, 10, 24, 0.98) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 0 45px rgba(4, 6, 15, 0.9), inset 0 0 60px rgba(59, 130, 246, 0.08);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .astrolabe-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.075;
+      z-index: 0;
+    }
+
+    .cosmic-table.entropy-active {
+      border-color: rgba(244, 63, 94, 0.95);
+      box-shadow: 0 0 38px rgba(225, 29, 72, 0.55), inset 0 0 55px rgba(225, 29, 72, 0.25);
+      animation: entropyPulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes entropyPulse {
+      0%, 100% { box-shadow: 0 0 28px rgba(225, 29, 72, 0.45), inset 0 0 40px rgba(225, 29, 72, 0.18); }
+      50% { box-shadow: 0 0 54px rgba(244, 63, 94, 0.85), inset 0 0 65px rgba(244, 63, 94, 0.35); }
+    }
+
+    /* Cartas */
+    .game-card {
+      position: relative;
+      width: 102px;
+      height: 150px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, #162040 0%, #0b1124 100%);
+      border: 2px solid var(--card-color, #475569);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--card-color, #475569) 28%, transparent);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .game-card {
+        width: 82px;
+        height: 124px;
+        border-radius: 10px;
+      }
+    }
+
+    /* Moldura interna dourada sutil */
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 9px;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .game-card.playable {
+      cursor: pointer;
+    }
+
+    .game-card.playable:hover {
+      transform: translateY(-16px) scale(1.05);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.75), 0 0 24px color-mix(in srgb, var(--card-color, #fff) 75%, transparent);
+      z-index: 25;
+    }
+
+    .game-card.disabled {
+      opacity: 0.36;
+      filter: grayscale(50%);
+      cursor: not-allowed;
+    }
+
+    .game-card.winner-glow {
+      transform: scale(1.08);
+      box-shadow: 0 0 30px 6px rgba(250, 204, 21, 0.85), 0 0 16px var(--card-color, #fff);
+      border-color: #fde047 !important;
+      z-index: 15;
+    }
+
+    /* Imagem full-bleed na carta */
+    .card-art-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 1;
+    }
+
+    /* Gradiente sutil sobre a imagem para garantir legibilidade dos selos */
+    .card-art-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(4, 6, 15, 0.65) 0%,
+        rgba(4, 6, 15, 0.05) 32%,
+        rgba(4, 6, 15, 0.1) 60%,
+        rgba(4, 6, 15, 0.88) 100%
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Animação de entrada na mesa */
+    @keyframes slideInCard {
+      from { opacity: 0; transform: scale(0.72) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .trick-card-enter {
+      animation: slideInCard 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Verso da carta (bots) */
+    .card-back {
+      width: 36px;
+      height: 54px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #17203f 0%, #090e21 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Mini carta revelada para bots */
+    .mini-card {
+      position: relative;
+      width: 48px;
+      height: 68px;
+      border-radius: 7px;
+      background: linear-gradient(155deg, #161f3d 0%, #0d1329 100%);
+      border: 1.5px solid var(--card-color, #64748b);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    }
+
+    /* Indicador de turno ativo */
+    .turn-badge-active {
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+      border-color: #38bdf8 !important;
+    }
+
+    /* Scrollbar sutil para mão no mobile */
+    .hand-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hand-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    .hand-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.55);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <div class="starfield"></div>
+
+  <!-- CABEÇALHO & HUD SUPERIOR -->
+  <header class="relative z-10 w-full max-w-6xl mx-auto px-3 pt-3 pb-2">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/25 to-indigo-600/35 border border-amber-400/45 flex items-center justify-center text-amber-300 shadow-lg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-5 h-5">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 3v18M3 12h18"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-title text-base sm:text-xl font-bold tracking-wide text-amber-100 leading-tight">
+            Cartas de Eldo
+          </h1>
+          <p class="text-[11px] text-slate-400 leading-none">Os Quatro Regentes</p>
+        </div>
+      </div>
+
+      <!-- Controles do Cabeçalho -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnArtwork" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-xs font-semibold text-amber-200 transition flex items-center gap-1.5 shadow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m21 15-5-5L5 21"/>
+          </svg>
+          Carregar Artes
+        </button>
+        <button id="btnRules" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition flex items-center gap-1">
+          <span>?</span> Regras
+        </button>
+        <button id="btnReveal" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition">
+          Revelar Mãos: <span id="revealStatus" class="text-slate-400">OFF</span>
+        </button>
+        <button id="btnSpeed" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition">
+          Ritmo: <span id="speedStatus" class="text-sky-400">Pausado</span>
+        </button>
+        <button id="btnNewRound" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 text-xs font-semibold text-white transition shadow">
+          Nova Rodada
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Status / Placar Glassmorphism -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/70 backdrop-blur-md border border-slate-700/60 rounded-xl p-2.5 shadow-xl">
+      <!-- Placar Nós -->
+      <div class="flex items-center justify-between bg-slate-800/60 rounded-lg px-3 py-1.5 border border-sky-500/30">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Nós (Você + Parceiro)</div>
+          <div class="text-xs text-slate-400">Energia Lógica</div>
+        </div>
+        <div id="scoreUs" class="text-2xl font-extrabold text-sky-400">0</div>
+      </div>
+
+      <!-- Placar Eles -->
+      <div class="flex items-center justify-between bg-slate-800/60 rounded-lg px-3 py-1.5 border border-rose-500/30">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-rose-300 font-semibold">Eles (Oeste + Leste)</div>
+          <div class="text-xs text-slate-400">Energia Lógica</div>
+        </div>
+        <div id="scoreThem" class="text-2xl font-extrabold text-rose-400">0</div>
+      </div>
+
+      <!-- Domínio Ativo (Trunfo) -->
+      <div id="trumpBox" class="flex items-center justify-between bg-slate-800/60 rounded-lg px-3 py-1.5 border border-slate-600/50 transition-colors">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Domínio Ativo (Trunfo)</div>
+          <div id="trumpName" class="text-sm font-bold text-white flex items-center gap-1.5 mt-0.5">—</div>
+        </div>
+        <div id="trumpIcon" class="w-8 h-8 flex items-center justify-center"></div>
+      </div>
+
+      <!-- Vaza & Estado de Entropia -->
+      <div class="flex flex-col justify-center bg-slate-800/60 rounded-lg px-3 py-1.5 border border-slate-600/50">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Progresso</span>
+          <span id="trickCounter" class="text-xs font-bold text-slate-200">Vaza 1/10</span>
+        </div>
+        <div id="entropyBadge" class="mt-1 hidden text-[10px] sm:text-[11px] font-extrabold text-rose-200 bg-rose-600/40 border border-rose-400/80 rounded px-2 py-0.5 text-center animate-pulse">
+          ⚡ ENTROPIA ATIVA: MENOR CARTA VENCE
+        </div>
+        <div id="normalBadge" class="mt-1 text-[11px] font-medium text-emerald-300/90 text-center">
+          Hierarquia Normal (Maior vence)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL DA MESA -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 pb-4 flex flex-col justify-between gap-3">
+
+    <!-- MESA CÓSMICA -->
+    <section id="cosmicTable" class="cosmic-table rounded-2xl p-3 sm:p-4 flex flex-col justify-between min-h-[385px] sm:min-h-[450px]">
+      <!-- Marca d'água de Astrolábio Dourado -->
+      <div class="astrolabe-watermark">
+        <svg viewBox="0 0 300 300" fill="none" stroke="#fbbf24" stroke-width="1.2" class="w-72 h-72 sm:w-96 sm:h-96">
+          <circle cx="150" cy="150" r="140" stroke-dasharray="4 4"/>
+          <circle cx="150" cy="150" r="115"/>
+          <circle cx="150" cy="150" r="82" stroke-dasharray="2 6"/>
+          <circle cx="150" cy="150" r="46"/>
+          <polygon points="150,15 267,218 33,218" opacity="0.6"/>
+          <polygon points="150,285 267,82 33,82" opacity="0.6"/>
+          <line x1="150" y1="5" x2="150" y2="295"/>
+          <line x1="5" y1="150" x2="295" y2="150"/>
+        </svg>
+      </div>
+
+      <!-- NORTE: PARCEIRO IA -->
+      <div class="relative z-10 flex flex-col items-center">
+        <div id="badge-2" class="px-3 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-xs font-semibold text-sky-300 flex items-center gap-2 mb-1.5 transition">
+          <span>Parceiro (Norte)</span>
+          <span id="count-2" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">10</span>
+        </div>
+        <div id="hand-2" class="flex items-center justify-center gap-1 flex-wrap max-w-full"></div>
+      </div>
+
+      <!-- LINHA DO MEIO: OESTE + CENTRO DA VAZA + LESTE -->
+      <div class="relative z-10 grid grid-cols-1 sm:grid-cols-[125px_1fr_125px] items-center gap-3 my-2">
+
+        <!-- OESTE: ADVERSÁRIO 1 -->
+        <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 order-2 sm:order-1">
+          <div id="badge-1" class="px-3 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-xs font-semibold text-rose-300 flex items-center gap-2 transition">
+            <span>Oeste</span>
+            <span id="count-1" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">10</span>
+          </div>
+          <div id="hand-1" class="flex sm:flex-wrap items-center justify-center gap-1 max-w-[205px] sm:max-w-[120px]"></div>
+        </div>
+
+        <!-- CENTRO: VAZA ATUAL + NARRAÇÃO -->
+        <div class="flex flex-col items-center justify-center order-1 sm:order-2">
+          <!-- Faixa de narração -->
+          <div id="narrationBox" class="mb-3 px-4 py-1.5 rounded-full bg-slate-950/90 border border-slate-700/80 text-xs sm:text-sm text-center text-slate-200 font-medium shadow-lg max-w-xl min-h-[34px] flex items-center justify-center">
+            Preparando o baralho de Eldo...
+          </div>
+
+          <!-- Grid 3x3 para as 4 cartas jogadas na vaza -->
+          <div class="grid grid-cols-3 grid-rows-3 items-center justify-items-center gap-1.5 sm:gap-2 w-full max-w-[350px] sm:max-w-[410px] min-h-[220px] sm:min-h-[260px]">
+            <!-- Norte (col 2, row 1) -->
+            <div id="slot-2" class="col-start-2 row-start-1 flex items-center justify-center min-h-[70px]"></div>
+            <!-- Oeste (col 1, row 2) -->
+            <div id="slot-1" class="col-start-1 row-start-2 flex items-center justify-center min-h-[70px]"></div>
+            <!-- Centro indicador de naipe puxado -->
+            <div id="leadSuitIndicator" class="col-start-2 row-start-2 flex flex-col items-center justify-center text-center px-2">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold">Vaza</span>
+            </div>
+            <!-- Leste (col 3, row 2) -->
+            <div id="slot-3" class="col-start-3 row-start-2 flex items-center justify-center min-h-[70px]"></div>
+            <!-- Sul / Você (col 2, row 3) -->
+            <div id="slot-0" class="col-start-2 row-start-3 flex items-center justify-center min-h-[70px]"></div>
+          </div>
+        </div>
+
+        <!-- LESTE: ADVERSÁRIO 2 -->
+        <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 order-3">
+          <div id="badge-3" class="px-3 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-xs font-semibold text-rose-300 flex items-center gap-2 transition">
+            <span>Leste</span>
+            <span id="count-3" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">10</span>
+          </div>
+          <div id="hand-3" class="flex sm:flex-wrap items-center justify-center gap-1 max-w-[205px] sm:max-w-[120px]"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SUL: SUA MÃO -->
+    <section class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-2xl p-3 shadow-xl">
+      <div class="flex items-center justify-between mb-2 px-1">
+        <div id="badge-0" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-xs font-bold text-sky-300 flex items-center gap-2 transition">
+          <span>Você (Sul)</span>
+          <span id="count-0" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-300">10</span>
+        </div>
+        <div id="turnHint" class="text-xs font-semibold text-amber-300">Aguarde sua vez...</div>
+      </div>
+
+      <div id="hand-0" class="hand-scroll flex items-end justify-start sm:justify-center gap-2 overflow-x-auto pt-4 pb-2 px-1 min-h-[168px]">
+        <!-- Cartas do jogador humano renderizadas via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CARREGAR ARTES PERSONALIZADAS -->
+  <div id="modalArtwork" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div>
+          <h2 class="font-title text-lg font-bold text-amber-200">Carregar Artes das Cartas</h2>
+          <p class="text-xs text-slate-400">Selecione imagens do seu computador para as 9 cartas principais. Elas aparecem imediatamente na mesa.</p>
+        </div>
+        <button id="closeArtwork" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="text-[11px] text-slate-400 bg-slate-800/60 border border-slate-700/60 rounded-xl p-2.5 mb-4">
+        <strong class="text-amber-300">Dica para GitHub / pasta local:</strong> Se você colocar uma pasta <code class="text-slate-200">img/</code> ao lado deste arquivo HTML com os nomes <code class="text-slate-200">eldran.jpg</code>, <code class="text-slate-200">artheia.jpg</code>, <code class="text-slate-200">numera.jpg</code>, <code class="text-slate-200">locvs.jpg</code>, <code class="text-slate-200">oraculo.jpg</code>, <code class="text-slate-200">compasso.jpg</code>, <code class="text-slate-200">matriz.jpg</code>, <code class="text-slate-200">espelho.jpg</code> e <code class="text-slate-200">verso.jpg</code>, o jogo carrega tudo automaticamente!
+      </div>
+
+      <div id="artworkGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 mb-5">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+        <button id="btnResetArtwork" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 text-xs font-semibold transition">
+          Restaurar Padrão (SVG)
+        </button>
+        <button id="closeArtworkBtn" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow">
+          Concluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGRAS -->
+  <div id="modalRules" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h2 class="font-title text-lg font-bold text-amber-200">Regras — Cartas de Eldo</h2>
+        <button id="closeRules" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <p><strong class="text-white">Objetivo:</strong> Você e seu Parceiro (Norte) enfrentam Oeste e Leste. O baralho possui 40 cartas distribuídas em 4 Reinos, totalizando <strong class="text-sky-300">120 pontos de Energia Lógica</strong>. Vence a dupla que somar <strong>mais de 60 pontos</strong> ao fim das 10 vazas.</p>
+
+        <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+          <div class="font-bold text-white mb-1.5">Hierarquia e Pontuação (por Reino)</div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+            <li><span class="text-amber-300 font-bold">F10 • 11 pts:</span> Regente (Eldran, Artheia, Númera, Locvs)</li>
+            <li><span class="text-amber-300 font-bold">F9 • 10 pts:</span> Artefato</li>
+            <li><span class="text-sky-300 font-bold">F8 • 4 pts:</span> Pilar</li>
+            <li><span class="text-sky-300 font-bold">F7 • 3 pts:</span> Construto</li>
+            <li><span class="text-sky-300 font-bold">F6 • 2 pts:</span> Centelha</li>
+            <li><span class="text-slate-400 font-bold">F5 a F1 • 0 pt:</span> Fragmentos (6 a 2)</li>
+          </ul>
+        </div>
+
+        <p><strong class="text-white">Seguir o Reino & Domínio Ativo:</strong> Você é obrigado a jogar uma carta do mesmo Reino puxado, se tiver. Se não tiver, pode descartar qualquer carta ou cortar usando o <strong class="text-amber-300">Domínio Ativo (Trunfo)</strong>.</p>
+
+        <div class="bg-rose-950/45 rounded-xl p-3 border border-rose-500/45">
+          <div class="font-bold text-rose-300 mb-1">⚡ Regra Especial 1: Vaza de Entropia</div>
+          <p class="text-xs">Se as 4 cartas baixadas em uma vaza valerem <strong>0 ponto (Fragmentos)</strong>, a mesa entra em <strong>Entropia</strong> na vaza seguinte! Durante essa 1 vaza, a hierarquia se inverte: <strong>a carta de MENOR força vence</strong> (um Fragmento 2 vence um Regente de 11 pontos!).</p>
+        </div>
+
+        <div class="bg-indigo-950/45 rounded-xl p-3 border border-indigo-500/45">
+          <div class="font-bold text-indigo-300 mb-1">✦ Regra Especial 2: Promoção de Domínio</div>
+          <p class="text-xs">Se alguém vencer uma vaza usando um <strong>Regente (11 pts)</strong> cujo Reino <em>não</em> seja o Domínio Ativo atual, pode escolher <strong>Promover</strong> aquele Reino para se tornar o novo Trunfo pelo resto da rodada!</p>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button id="closeRulesBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Entendido!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROMOÇÃO DE DOMÍNIO (HUMANO) -->
+  <div id="modalPromote" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border-2 border-indigo-500/70 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="text-xs uppercase tracking-widest text-indigo-300 font-bold mb-1">Promoção de Domínio</div>
+      <h2 id="promoteTitle" class="font-title text-xl font-bold text-white mb-2">Promover Domínio?</h2>
+      <p id="promoteDesc" class="text-sm text-slate-300 mb-5">Você venceu a vaza com um Regente fora do Domínio Ativo atual. Deseja promovê-lo a novo Trunfo pelo resto da rodada?</p>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button id="btnConfirmPromote" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition shadow-lg">
+          Promover
+        </button>
+        <button id="btnCancelPromote" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition">
+          Manter Atual
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FIM DE RODADA -->
+  <div id="modalGameOver" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div id="gameOverBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2">Resultado</div>
+      <h2 id="gameOverTitle" class="font-title text-2xl font-bold text-white mb-2">Fim da Rodada</h2>
+      <p id="gameOverSubtitle" class="text-sm text-slate-300 mb-5"></p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="bg-slate-800/80 rounded-xl p-3 border border-sky-500/40">
+          <div class="text-xs text-sky-300 font-semibold">Nós (Você + Parceiro)</div>
+          <div id="finalScoreUs" class="text-3xl font-extrabold text-sky-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800/80 rounded-xl p-3 border border-rose-500/40">
+          <div class="text-xs text-rose-300 font-semibold">Eles (Oeste + Leste)</div>
+          <div id="finalScoreThem" class="text-3xl font-extrabold text-rose-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <button id="btnPlayAgain" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition shadow-lg">
+        Jogar Nova Rodada
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CARTAS DE ELDO — OS QUATRO REGENTES
+     * Jogo completo em arquivo único HTML5 (CSS + SVG + JS + Carregador de Artes)
+     * =========================================================================
+     */
+
+    // Definição dos 4 Reinos (Naipes)
+    const SUITS = {
+      logica: {
+        id: 'logica',
+        name: 'Lógica',
+        regent: 'Eldran',
+        color: '#3b82f6',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0Z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0Z"/><path d="M8 21h8"/></svg>`
+      },
+      formas: {
+        id: 'formas',
+        name: 'Formas',
+        regent: 'Artheia',
+        color: '#f59e0b',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="12 3 21 19 3 19 12 3"/><circle cx="12" cy="13.5" r="2.5"/></svg>`
+      },
+      numeros: {
+        id: 'numeros',
+        name: 'Números',
+        regent: 'Númera',
+        color: '#10b981',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 12c0-1.5 1.5-2.5 3-2.5 2 0 3.5 1.8 3.5 4 0 3-2.5 5.5-6 5.5-4 0-7-3.2-7-7.5C5.5 6.5 9 3 13.5 3 18 3 21 6 21 10"/></svg>`
+      },
+      infinitos: {
+        id: 'infinitos',
+        name: 'Infinitos',
+        regent: 'Locvs',
+        color: '#a855f7',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>`
+      }
+    };
+
+    const SUIT_ORDER = ['logica', 'formas', 'numeros', 'infinitos'];
+
+    // Configuração das 9 artes principais (auto-load de img/ + upload manual)
+    const ARTWORK_SLOTS = [
+      { key: 'eldran',   label: 'Eldran (Regente)',            suit: 'logica',    defaultPath: 'img/eldran.jpg' },
+      { key: 'artheia',  label: 'Artheia (Regente)',           suit: 'formas',    defaultPath: 'img/artheia.jpg' },
+      { key: 'numera',   label: 'Númera (Regente)',            suit: 'numeros',   defaultPath: 'img/numera.jpg' },
+      { key: 'locvs',    label: 'Locvs (Regente)',             suit: 'infinitos', defaultPath: 'img/locvs.jpg' },
+      { key: 'oraculo',  label: 'Oráculo da Verdade (Art.)',   suit: 'logica',    defaultPath: 'img/oraculo.jpg' },
+      { key: 'compasso', label: 'Compasso Cósmico (Art.)',     suit: 'formas',    defaultPath: 'img/compasso.jpg' },
+      { key: 'matriz',   label: 'Matriz Primal (Art.)',        suit: 'numeros',   defaultPath: 'img/matriz.jpg' },
+      { key: 'espelho',  label: 'Espelho Modular (Art.)',      suit: 'infinitos', defaultPath: 'img/espelho.jpg' },
+      { key: 'verso',    label: 'Verso do Baralho',            suit: null,        defaultPath: 'img/verso.jpg' }
+    ];
+
+    // Armazena URLs de imagens carregadas (seja da pasta img/ ou por upload do usuário)
+    const artworkUrls = {};
+
+    // Ilustrações SVG ornamentadas de reserva para Regentes, Artefatos e Verso
+    function getOrnateSvgArt(card) {
+      const c = SUITS[card.suit].color;
+      if (card.artKey === 'eldran') {
+        return `<svg viewBox="0 0 80 80" fill="none" class="w-12 h-12 sm:w-14 sm:h-14">
+          <circle cx="40" cy="40" r="34" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+          <path d="M40 12 L48 28 L40 68 L32 28 Z" stroke="#fbbf24" stroke-width="1.5" fill="${c}" fill-opacity="0.25"/>
+          <circle cx="40" cy="28" r="8" stroke="#fbbf24" stroke-width="1.6" fill="#0f172a"/>
+          <text x="40" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="serif" font-weight="bold">φ</text>
+        </svg>`;
+      }
+      if (card.artKey === 'artheia') {
+        return `<svg viewBox="0 0 80 80" fill="none" class="w-12 h-12 sm:w-14 sm:h-14">
+          <polygon points="40,10 68,62 12,62" stroke="${c}" stroke-width="1.8" fill="${c}" fill-opacity="0.18"/>
+          <polygon points="40,70 68,18 12,18" stroke="#fde68a" stroke-width="1.1" opacity="0.7"/>
+          <circle cx="40" cy="40" r="10" stroke="#fbbf24" stroke-width="1.5" fill="#0f172a"/>
+          <polygon points="40,33 46,44 34,44" fill="${c}"/>
+        </svg>`;
+      }
+      if (card.artKey === 'numera') {
+        return `<svg viewBox="0 0 80 80" fill="none" class="w-12 h-12 sm:w-14 sm:h-14">
+          <circle cx="40" cy="40" r="28" stroke="${c}" stroke-width="1.5" fill="${c}" fill-opacity="0.16"/>
+          <path d="M40 40 m0,-4 a4,4 0 1,1 4,4 a8,8 0 1,1 -8,-8 a14,14 0 1,1 14,14" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="3" fill="#6ee7b7"/>
+        </svg>`;
+      }
+      if (card.artKey === 'locvs') {
+        return `<svg viewBox="0 0 80 80" fill="none" class="w-12 h-12 sm:w-14 sm:h-14">
+          <path d="M40 12 L58 26 L54 62 L40 70 L26 62 L22 26 Z" stroke="#cbd5e1" stroke-width="1.6" fill="${c}" fill-opacity="0.22"/>
+          <path d="M52 40c8 0 8 10 0 10-8 0-12-10-24-10-8 0-8 10 0 10 12 0 16-10 24-10Z" stroke="#e9d5ff" stroke-width="2" fill="none"/>
+          <circle cx="33" cy="29" r="2.2" fill="#c084fc"/>
+          <circle cx="47" cy="29" r="2.2" fill="#c084fc"/>
+        </svg>`;
+      }
+      if (card.category === 'Artefato') {
+        return `<svg viewBox="0 0 80 80" fill="none" class="w-11 h-11 sm:w-12 sm:h-12">
+          <rect x="18" y="18" width="44" height="44" rx="8" transform="rotate(45 40 40)" stroke="#fbbf24" stroke-width="1.5" fill="${c}" fill-opacity="0.2"/>
+          <circle cx="40" cy="40" r="14" stroke="${c}" stroke-width="2"/>
+          <circle cx="40" cy="40" r="5" fill="#fbbf24"/>
+        </svg>`;
+      }
+      // Pilares, Construtos, Centelhas e Fragmentos usam o emblema geométrico do Reino
+      return `<div class="w-8 h-8 sm:w-9 sm:h-9 opacity-90" style="color:${c}">${SUITS[card.suit].svg}</div>`;
+    }
+
+    const DEFAULT_BACK_SVG = `
+      <svg viewBox="0 0 40 60" fill="none" class="w-7 h-10 opacity-85">
+        <circle cx="20" cy="30" r="13" stroke="#fbbf24" stroke-width="1.2"/>
+        <circle cx="20" cy="30" r="6" stroke="#fbbf24" stroke-width="1"/>
+        <path d="M20 12v36M7 30h26" stroke="#fbbf24" stroke-width="0.9" opacity="0.7"/>
+        <circle cx="10" cy="12" r="2" fill="#3b82f6"/>
+        <circle cx="30" cy="12" r="2" fill="#f59e0b"/>
+        <circle cx="10" cy="48" r="2" fill="#10b981"/>
+        <circle cx="30" cy="48" r="2" fill="#a855f7"/>
+      </svg>`;
+
+    // Definição exata das 40 cartas (10 por Reino)
+    const CARDS_BY_SUIT = {
+      logica: [
+        { force: 10, points: 11, category: 'Regente',   name: 'Eldran',             artKey: 'eldran' },
+        { force: 9,  points: 10, category: 'Artefato',  name: 'Oráculo da Verdade', artKey: 'oraculo' },
+        { force: 8,  points: 4,  category: 'Pilar',     name: 'Demonstração' },
+        { force: 7,  points: 3,  category: 'Construto', name: 'Implicação →' },
+        { force: 6,  points: 2,  category: 'Centelha',  name: 'Negação ¬' },
+        { force: 5,  points: 0,  category: 'Fragmento', name: 'Fragmento 6' },
+        { force: 4,  points: 0,  category: 'Fragmento', name: 'Fragmento 5' },
+        { force: 3,  points: 0,  category: 'Fragmento', name: 'Fragmento 4' },
+        { force: 2,  points: 0,  category: 'Fragmento', name: 'Fragmento 3' },
+        { force: 1,  points: 0,  category: 'Fragmento', name: 'Fragmento 2' }
+      ],
+      formas: [
+        { force: 10, points: 11, category: 'Regente',   name: 'Artheia',            artKey: 'artheia' },
+        { force: 9,  points: 10, category: 'Artefato',  name: 'Compasso Cósmico',   artKey: 'compasso' },
+        { force: 8,  points: 4,  category: 'Pilar',     name: 'Pitágoras' },
+        { force: 7,  points: 3,  category: 'Construto', name: 'Poliedro' },
+        { force: 6,  points: 2,  category: 'Centelha',  name: 'Ângulo' },
+        { force: 5,  points: 0,  category: 'Fragmento', name: 'Fragmento 6' },
+        { force: 4,  points: 0,  category: 'Fragmento', name: 'Fragmento 5' },
+        { force: 3,  points: 0,  category: 'Fragmento', name: 'Fragmento 4' },
+        { force: 2,  points: 0,  category: 'Fragmento', name: 'Fragmento 3' },
+        { force: 1,  points: 0,  category: 'Fragmento', name: 'Fragmento 2' }
+      ],
+      numeros: [
+        { force: 10, points: 11, category: 'Regente',   name: 'Númera',             artKey: 'numera' },
+        { force: 9,  points: 10, category: 'Artefato',  name: 'Matriz Primal',      artKey: 'matriz' },
+        { force: 8,  points: 4,  category: 'Pilar',     name: 'Equação' },
+        { force: 7,  points: 3,  category: 'Construto', name: 'Função' },
+        { force: 6,  points: 2,  category: 'Centelha',  name: 'Número Primo' },
+        { force: 5,  points: 0,  category: 'Fragmento', name: 'Fragmento 6' },
+        { force: 4,  points: 0,  category: 'Fragmento', name: 'Fragmento 5' },
+        { force: 3,  points: 0,  category: 'Fragmento', name: 'Fragmento 4' },
+        { force: 2,  points: 0,  category: 'Fragmento', name: 'Fragmento 3' },
+        { force: 1,  points: 0,  category: 'Fragmento', name: 'Fragmento 2' }
+      ],
+      infinitos: [
+        { force: 10, points: 11, category: 'Regente',   name: 'Locvs',              artKey: 'locvs' },
+        { force: 9,  points: 10, category: 'Artefato',  name: 'Espelho Modular',    artKey: 'espelho' },
+        { force: 8,  points: 4,  category: 'Pilar',     name: 'Limite' },
+        { force: 7,  points: 3,  category: 'Construto', name: 'Sequência' },
+        { force: 6,  points: 2,  category: 'Centelha',  name: 'Assíntota' },
+        { force: 5,  points: 0,  category: 'Fragmento', name: 'Fragmento 6' },
+        { force: 4,  points: 0,  category: 'Fragmento', name: 'Fragmento 5' },
+        { force: 3,  points: 0,  category: 'Fragmento', name: 'Fragmento 4' },
+        { force: 2,  points: 0,  category: 'Fragmento', name: 'Fragmento 3' },
+        { force: 1,  points: 0,  category: 'Fragmento', name: 'Fragmento 2' }
+      ]
+    };
+
+    const PLAYER_NAMES = ['Você', 'Oeste', 'Parceiro', 'Leste'];
+
+    // Estado global
+    const state = {
+      hands: [[], [], [], []],
+      trumpSuit: 'logica',
+      currentTurn: 0,
+      trickNumber: 1,
+      trickPlays: [],
+      leadSuit: null,
+      scores: { us: 0, them: 0 },
+      entropyActive: false,
+      revealHands: false,
+      fastMode: false,
+      isProcessing: false,
+      roundId: 0
+    };
+
+    // Referências DOM
+    const dom = {
+      scoreUs: document.getElementById('scoreUs'),
+      scoreThem: document.getElementById('scoreThem'),
+      trumpBox: document.getElementById('trumpBox'),
+      trumpName: document.getElementById('trumpName'),
+      trumpIcon: document.getElementById('trumpIcon'),
+      trickCounter: document.getElementById('trickCounter'),
+      entropyBadge: document.getElementById('entropyBadge'),
+      normalBadge: document.getElementById('normalBadge'),
+      cosmicTable: document.getElementById('cosmicTable'),
+      narrationBox: document.getElementById('narrationBox'),
+      leadSuitIndicator: document.getElementById('leadSuitIndicator'),
+      turnHint: document.getElementById('turnHint'),
+      revealStatus: document.getElementById('revealStatus'),
+      speedStatus: document.getElementById('speedStatus'),
+      modalRules: document.getElementById('modalRules'),
+      modalArtwork: document.getElementById('modalArtwork'),
+      artworkGrid: document.getElementById('artworkGrid'),
+      modalPromote: document.getElementById('modalPromote'),
+      promoteTitle: document.getElementById('promoteTitle'),
+      promoteDesc: document.getElementById('promoteDesc'),
+      btnConfirmPromote: document.getElementById('btnConfirmPromote'),
+      btnCancelPromote: document.getElementById('btnCancelPromote'),
+      modalGameOver: document.getElementById('modalGameOver'),
+      gameOverBadge: document.getElementById('gameOverBadge'),
+      gameOverTitle: document.getElementById('gameOverTitle'),
+      gameOverSubtitle: document.getElementById('gameOverSubtitle'),
+      finalScoreUs: document.getElementById('finalScoreUs'),
+      finalScoreThem: document.getElementById('finalScoreThem')
+    };
+
+    // =========================================================================
+    // DETECÇÃO AUTOMÁTICA DE IMAGENS NA PASTA img/ + UPLOAD MANUAL
+    // =========================================================================
+    function preloadLocalFolderArt() {
+      ARTWORK_SLOTS.forEach(slot => {
+        const probe = new Image();
+        probe.onload = () => {
+          if (!artworkUrls[slot.key]) {
+            artworkUrls[slot.key] = slot.defaultPath;
+            renderHands();
+            renderTrickArea();
+            buildArtworkModalGrid();
+          }
+        };
+        probe.onerror = () => {
+          // Arquivo não existe na pasta img/ — mantém o SVG ornamentado silenciosamente
+        };
+        probe.src = slot.defaultPath;
+      });
+    }
+
+    function buildArtworkModalGrid() {
+      dom.artworkGrid.innerHTML = '';
+      ARTWORK_SLOTS.forEach(slot => {
+        const hasImg = Boolean(artworkUrls[slot.key]);
+        const borderCol = slot.suit ? SUITS[slot.suit].color : '#fbbf24';
+
+        const item = document.createElement('div');
+        item.className = 'bg-slate-800/75 rounded-xl p-2.5 border border-slate-700/80 flex items-center gap-2.5';
+        item.innerHTML = `
+          <div class="w-11 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-slate-900 border flex items-center justify-center" style="border-color:${borderCol}88">
+            ${hasImg
+              ? `<img src="${artworkUrls[slot.key]}" class="w-full h-full object-cover" alt="${slot.label}"/>`
+              : `<span class="text-[10px] text-slate-500 font-bold">SVG</span>`
+            }
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold text-slate-100 truncate">${slot.label}</div>
+            <div class="text-[10px] ${hasImg ? 'text-emerald-400' : 'text-slate-400'} mb-1.5">
+              ${hasImg ? 'Arte carregada ✓' : 'Usando SVG padrão'}
+            </div>
+            <label class="inline-block cursor-pointer px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-white transition">
+              Escolher arquivo
+              <input type="file" accept="image/*" class="hidden" data-art-key="${slot.key}" />
+            </label>
+          </div>
+        `;
+
+        const input = item.querySelector('input[type="file"]');
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const objectUrl = URL.createObjectURL(file);
+          artworkUrls[slot.key] = objectUrl;
+          buildArtworkModalGrid();
+          renderHands();
+          renderTrickArea();
+        });
+
+        dom.artworkGrid.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // MOTOR DE JOGO
+    // =========================================================================
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function getBotDelay() {
+      return state.fastMode ? 320 : 950;
+    }
+
+    function getTrickPause() {
+      return state.fastMode ? 900 : 1850;
+    }
+
+    function createShuffledDeck() {
+      const deck = [];
+      let uid = 1;
+      for (const suitKey of SUIT_ORDER) {
+        for (const template of CARDS_BY_SUIT[suitKey]) {
+          deck.push({ id: uid++, suit: suitKey, ...template });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function sortHand(hand) {
+      return hand.sort((a, b) => {
+        const suitDiff = SUIT_ORDER.indexOf(a.suit) - SUIT_ORDER.indexOf(b.suit);
+        if (suitDiff !== 0) return suitDiff;
+        return b.force - a.force;
+      });
+    }
+
+    function getValidCards(playerIndex) {
+      const hand = state.hands[playerIndex];
+      if (!state.leadSuit) return hand;
+      const sameSuit = hand.filter(c => c.suit === state.leadSuit);
+      return sameSuit.length > 0 ? sameSuit : hand;
+    }
+
+    function evaluateWinner(plays, trumpSuit, leadSuit, isEntropy) {
+      const trumps = plays.filter(p => p.card.suit === trumpSuit);
+      const pool = trumps.length > 0 ? trumps : plays.filter(p => p.card.suit === leadSuit);
+
+      return pool.reduce((best, current) => {
+        if (isEntropy) {
+          return current.card.force < best.card.force ? current : best;
+        }
+        return current.card.force > best.card.force ? current : best;
+      });
+    }
+
+    // IA Cooperativa para os 3 Bots
+    function chooseBotCard(playerIndex) {
+      const valid = getValidCards(playerIndex);
+      if (valid.length === 1) return valid[0];
+
+      const partnerIndex = (playerIndex + 2) % 4;
+      const isEntropy = state.entropyActive;
+      const trump = state.trumpSuit;
+
+      // 1. Puxando a vaza
+      if (state.trickPlays.length === 0) {
+        if (isEntropy) {
+          return [...valid].sort((a, b) => a.force - b.force)[0];
+        }
+        const highNonTrump = valid.filter(c => c.suit !== trump && c.force >= 9);
+        if (highNonTrump.length > 0) return highNonTrump[0];
+        const zeros = valid.filter(c => c.points === 0).sort((a, b) => a.force - b.force);
+        if (zeros.length > 0) return zeros[0];
+        return [...valid].sort((a, b) => a.force - b.force)[0];
+      }
+
+      // 2. Respondendo à vaza
+      const currentWinner = evaluateWinner(state.trickPlays, trump, state.leadSuit, isEntropy);
+      const partnerWinning = currentWinner.player === partnerIndex;
+      const pointsOnTable = state.trickPlays.reduce((sum, p) => sum + p.card.points, 0);
+      const isLastToPlay = state.trickPlays.length === 3;
+
+      const winningOptions = valid.filter(card => {
+        const simulated = [...state.trickPlays, { player: playerIndex, card }];
+        return evaluateWinner(simulated, trump, state.leadSuit, isEntropy).player === playerIndex;
+      });
+
+      if (partnerWinning) {
+        const safeLoad = isLastToPlay || (!isEntropy && currentWinner.card.force >= 9) || (isEntropy && currentWinner.card.force <= 2);
+        if (safeLoad) {
+          const nonTrumpPoints = valid.filter(c => c.suit !== trump && c.points > 0).sort((a, b) => b.points - a.points);
+          if (nonTrumpPoints.length > 0) return nonTrumpPoints[0];
+          const anyPoints = valid.filter(c => c.points > 0).sort((a, b) => b.points - a.points);
+          if (anyPoints.length > 0) return anyPoints[0];
+        }
+        return [...valid].sort((a, b) => a.points - b.points || a.force - b.force)[0];
+      } else {
+        if (winningOptions.length > 0) {
+          if (pointsOnTable >= 3 || isLastToPlay || isEntropy) {
+            if (isEntropy) {
+              return winningOptions.sort((a, b) => a.force - b.force)[0];
+            }
+            const nonTrumpWins = winningOptions.filter(c => c.suit !== trump).sort((a, b) => a.force - b.force);
+            if (nonTrumpWins.length > 0) return nonTrumpWins[0];
+            return winningOptions.sort((a, b) => a.force - b.force)[0];
+          }
+        }
+        return [...valid].sort((a, b) => a.points - b.points || a.force - b.force)[0];
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO
+    // =========================================================================
+    function createCardElement(card, options = {}) {
+      const suitInfo = SUITS[card.suit];
+      const div = document.createElement('div');
+      div.className = 'game-card';
+      div.style.setProperty('--card-color', suitInfo.color);
+
+      if (options.playable) div.classList.add('playable');
+      if (options.disabled) div.classList.add('disabled');
+      if (options.enterAnim) div.classList.add('trick-card-enter');
+      if (options.winner) div.classList.add('winner-glow');
+
+      const pointsColor = card.points >= 10 ? 'text-amber-300' : (card.points > 0 ? 'text-sky-200' : 'text-slate-300');
+      const customImg = card.artKey && artworkUrls[card.artKey];
+
+      if (customImg) {
+        // Layout full-bleed com imagem personalizada + selos de alto contraste
+        div.innerHTML = `
+          <img src="${customImg}" alt="${card.name}" class="card-art-img" />
+          <div class="card-art-scrim"></div>
+
+          <div class="relative z-10 flex items-start justify-between p-1.5 leading-none">
+            <div class="flex items-center gap-1 bg-slate-950/85 border border-slate-700/80 rounded-md px-1.5 py-0.5 shadow">
+              <span class="text-sm sm:text-base font-extrabold ${pointsColor}">${card.points}</span>
+              <span class="w-3.5 h-3.5" style="color:${suitInfo.color}">${suitInfo.svg}</span>
+            </div>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-950/85 text-slate-200 border border-slate-700/80">F${card.force}</span>
+          </div>
+
+          <div class="relative z-10 p-1.5 mt-auto">
+            <div class="bg-slate-950/85 border border-slate-700/75 rounded-md px-1 py-0.5 text-center shadow">
+              <div class="text-[10px] sm:text-[11px] font-bold text-white leading-tight truncate">${card.name}</div>
+              <div class="text-[8px] uppercase tracking-wider font-semibold" style="color:${suitInfo.color}">${card.category}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Layout SVG ornamentado padrão
+        div.innerHTML = `
+          <div class="relative z-10 flex items-start justify-between p-1.5 leading-none">
+            <div class="flex items-center gap-1">
+              <span class="text-base sm:text-lg font-extrabold ${pointsColor}">${card.points}</span>
+              <span class="w-3.5 h-3.5 sm:w-4 sm:h-4" style="color:${suitInfo.color}">${suitInfo.svg}</span>
+            </div>
+            <span class="text-[9px] font-bold px-1 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-700/80">F${card.force}</span>
+          </div>
+
+          <div class="relative z-10 flex flex-col items-center justify-center text-center my-auto px-1">
+            <div class="mb-1 flex items-center justify-center">
+              ${getOrnateSvgArt(card)}
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-white leading-tight line-clamp-2">${card.name}</div>
+          </div>
+
+          <div class="relative z-10 mx-1.5 mb-1.5 text-[9px] uppercase tracking-wider text-center font-semibold py-0.5 rounded bg-slate-950/80" style="color:${suitInfo.color}">
+            ${card.category}
+          </div>
+        `;
+      }
+
+      if (options.onClick) {
+        div.addEventListener('click', options.onClick);
+      }
+
+      return div;
+    }
+
+    function createMiniCardElement(card) {
+      const suitInfo = SUITS[card.suit];
+      const div = document.createElement('div');
+      div.className = 'mini-card';
+      div.style.setProperty('--card-color', suitInfo.color);
+      div.title = `${card.name} (${suitInfo.name} | ${card.points} pts | F${card.force})`;
+
+      const customImg = card.artKey && artworkUrls[card.artKey];
+      if (customImg) {
+        div.innerHTML = `
+          <img src="${customImg}" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="${card.name}"/>
+          <div class="relative z-10 flex items-center justify-between px-1 pt-0.5 bg-slate-950/75 leading-none">
+            <span class="font-extrabold text-amber-300">${card.points}</span>
+            <span class="text-[8px] text-slate-300">F${card.force}</span>
+          </div>
+          <div class="relative z-10 text-[8px] text-center truncate text-white bg-slate-950/80 px-0.5">${card.name}</div>
+        `;
+      } else {
+        div.innerHTML = `
+          <div class="flex items-center justify-between px-1 pt-0.5 leading-none">
+            <span class="font-extrabold text-white">${card.points}</span>
+            <span class="text-[8px] text-slate-400">F${card.force}</span>
+          </div>
+          <div class="w-4 h-4 mx-auto" style="color:${suitInfo.color}">${suitInfo.svg}</div>
+          <div class="text-[8px] text-center truncate text-slate-200 px-0.5 pb-0.5">${card.name}</div>
+        `;
+      }
+      return div;
+    }
+
+    function updateHUD() {
+      dom.scoreUs.textContent = state.scores.us;
+      dom.scoreThem.textContent = state.scores.them;
+      dom.trickCounter.textContent = `Vaza ${Math.min(state.trickNumber, 10)}/10`;
+
+      const trumpInfo = SUITS[state.trumpSuit];
+      dom.trumpName.innerHTML = `<span style="color:${trumpInfo.color}">${trumpInfo.name}</span> <span class="text-xs font-normal text-slate-400">(${trumpInfo.regent})</span>`;
+      dom.trumpIcon.innerHTML = trumpInfo.svg;
+      dom.trumpIcon.style.color = trumpInfo.color;
+      dom.trumpBox.style.borderColor = `${trumpInfo.color}88`;
+
+      if (state.entropyActive) {
+        dom.entropyBadge.classList.remove('hidden');
+        dom.normalBadge.classList.add('hidden');
+        dom.cosmicTable.classList.add('entropy-active');
+      } else {
+        dom.entropyBadge.classList.add('hidden');
+        dom.normalBadge.classList.remove('hidden');
+        dom.cosmicTable.classList.remove('entropy-active');
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const badge = document.getElementById(`badge-${i}`);
+        const count = document.getElementById(`count-${i}`);
+        count.textContent = state.hands[i].length;
+        if (state.currentTurn === i && state.trickPlays.length < 4 && state.trickNumber <= 10) {
+          badge.classList.add('turn-badge-active');
+        } else {
+          badge.classList.remove('turn-badge-active');
+        }
+      }
+
+      if (state.leadSuit) {
+        const leadInfo = SUITS[state.leadSuit];
+        dom.leadSuitIndicator.innerHTML = `
+          <div class="w-6 h-6 mb-0.5" style="color:${leadInfo.color}">${leadInfo.svg}</div>
+          <span class="text-[10px] font-bold uppercase tracking-wider" style="color:${leadInfo.color}">${leadInfo.name}</span>
+        `;
+      } else {
+        dom.leadSuitIndicator.innerHTML = `<span class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold">Vaza ${Math.min(state.trickNumber, 10)}</span>`;
+      }
+    }
+
+    function renderHands() {
+      // Mão do Humano
+      const humanContainer = document.getElementById('hand-0');
+      humanContainer.innerHTML = '';
+
+      const isHumanTurn = state.currentTurn === 0 && !state.isProcessing && state.trickPlays.length < 4;
+      const validIds = new Set(getValidCards(0).map(c => c.id));
+
+      dom.turnHint.textContent = isHumanTurn
+        ? (state.leadSuit ? `Sua vez! Siga ${SUITS[state.leadSuit].name} (se tiver).` : 'Sua vez! Puxe qualquer carta.')
+        : (state.trickNumber > 10 ? 'Rodada encerrada.' : `Vez de ${PLAYER_NAMES[state.currentTurn]}...`);
+
+      for (const card of state.hands[0]) {
+        const canPlay = isHumanTurn && validIds.has(card.id);
+        const isDisabled = isHumanTurn && !validIds.has(card.id);
+
+        const el = createCardElement(card, {
+          playable: canPlay,
+          disabled: isDisabled,
+          onClick: canPlay ? () => handleHumanPlay(card) : null
+        });
+        humanContainer.appendChild(el);
+      }
+
+      // Mãos dos Bots
+      const customBack = artworkUrls.verso;
+      for (let p = 1; p <= 3; p++) {
+        const container = document.getElementById(`hand-${p}`);
+        container.innerHTML = '';
+        for (const card of state.hands[p]) {
+          if (state.revealHands) {
+            container.appendChild(createMiniCardElement(card));
+          } else {
+            const back = document.createElement('div');
+            back.className = 'card-back';
+            back.innerHTML = customBack
+              ? `<img src="${customBack}" alt="Verso" />`
+              : DEFAULT_BACK_SVG;
+            container.appendChild(back);
+          }
+        }
+      }
+    }
+
+    function renderTrickArea(winnerPlayer = null) {
+      for (let p = 0; p < 4; p++) {
+        const slot = document.getElementById(`slot-${p}`);
+        slot.innerHTML = '';
+        const play = state.trickPlays.find(tp => tp.player === p);
+        if (play) {
+          const cardEl = createCardElement(play.card, {
+            enterAnim: winnerPlayer === null,
+            winner: winnerPlayer === p
+          });
+          slot.appendChild(cardEl);
+        }
+      }
+    }
+
+    function setNarration(text) {
+      dom.narrationBox.innerHTML = text;
+    }
+
+    // =========================================================================
+    // FLUXO DA PARTIDA
+    // =========================================================================
+    function startNewRound() {
+      state.roundId++;
+      const deck = createShuffledDeck();
+
+      state.hands = [
+        sortHand(deck.slice(0, 10)),
+        deck.slice(10, 20),
+        deck.slice(20, 30),
+        deck.slice(30, 40)
+      ];
+
+      state.trumpSuit = SUIT_ORDER[Math.floor(Math.random() * 4)];
+      state.currentTurn = 0;
+      state.trickNumber = 1;
+      state.trickPlays = [];
+      state.leadSuit = null;
+      state.scores = { us: 0, them: 0 };
+      state.entropyActive = false;
+      state.isProcessing = false;
+
+      dom.modalGameOver.classList.add('hidden');
+      dom.modalGameOver.classList.remove('flex');
+      dom.modalPromote.classList.add('hidden');
+      dom.modalPromote.classList.remove('flex');
+
+      const trumpInfo = SUITS[state.trumpSuit];
+      setNarration(`Domínio Ativo inicial: <strong style="color:${trumpInfo.color}">${trumpInfo.name} (${trumpInfo.regent})</strong>. Sua vez de puxar!`);
+
+      updateHUD();
+      renderHands();
+      renderTrickArea();
+    }
+
+    async function handleHumanPlay(card) {
+      if (state.isProcessing || state.currentTurn !== 0) return;
+      await playCard(0, card);
+    }
+
+    async function playCard(playerIndex, card) {
+      const currentRound = state.roundId;
+      state.isProcessing = true;
+
+      state.hands[playerIndex] = state.hands[playerIndex].filter(c => c.id !== card.id);
+      if (state.trickPlays.length === 0) {
+        state.leadSuit = card.suit;
+      }
+
+      state.trickPlays.push({ player: playerIndex, card });
+
+      const suitInfo = SUITS[card.suit];
+      setNarration(`<strong>${PLAYER_NAMES[playerIndex]}</strong> jogou <span style="color:${suitInfo.color};font-weight:700">${card.name}</span> (${card.points} pts).`);
+
+      renderHands();
+      renderTrickArea();
+      updateHUD();
+
+      if (state.trickPlays.length === 4) {
+        await resolveTrick(currentRound);
+        return;
+      }
+
+      state.currentTurn = (playerIndex + 1) % 4;
+      updateHUD();
+      renderHands();
+
+      if (state.currentTurn === 0) {
+        state.isProcessing = false;
+        renderHands();
+      } else {
+        await sleep(getBotDelay());
+        if (state.roundId !== currentRound) return;
+        const botCard = chooseBotCard(state.currentTurn);
+        await playCard(state.currentTurn, botCard);
+      }
+    }
+
+    function askHumanPromotion(newSuitKey) {
+      return new Promise(resolve => {
+        const newSuit = SUITS[newSuitKey];
+        const oldSuit = SUITS[state.trumpSuit];
+
+        dom.promoteTitle.innerHTML = `Promover <span style="color:${newSuit.color}">${newSuit.name}</span>?`;
+        dom.promoteDesc.innerHTML = `Você venceu a vaza com o Regente <strong>${newSuit.regent}</strong>! Deseja substituir o Domínio Ativo (<strong style="color:${oldSuit.color}">${oldSuit.name}</strong>) por <strong style="color:${newSuit.color}">${newSuit.name}</strong> pelo resto da rodada?`;
+        dom.btnCancelPromote.textContent = `Manter Atual`;
+
+        dom.modalPromote.classList.remove('hidden');
+        dom.modalPromote.classList.add('flex');
+
+        const cleanup = (choice) => {
+          dom.modalPromote.classList.add('hidden');
+          dom.modalPromote.classList.remove('flex');
+          dom.btnConfirmPromote.onclick = null;
+          dom.btnCancelPromote.onclick = null;
+          resolve(choice);
+        };
+
+        dom.btnConfirmPromote.onclick = () => cleanup(true);
+        dom.btnCancelPromote.onclick = () => cleanup(false);
+      });
+    }
+
+    async function resolveTrick(currentRound) {
+      const wasEntropy = state.entropyActive;
+      const winnerPlay = evaluateWinner(state.trickPlays, state.trumpSuit, state.leadSuit, wasEntropy);
+      const winner = winnerPlay.player;
+      const trickPoints = state.trickPlays.reduce((sum, p) => sum + p.card.points, 0);
+
+      const winnerTeamName = (winner === 0 || winner === 2) ? 'Nós' : 'Eles';
+      if (winner === 0 || winner === 2) {
+        state.scores.us += trickPoints;
+      } else {
+        state.scores.them += trickPoints;
+      }
+
+      const allZero = state.trickPlays.every(p => p.card.points === 0);
+
+      renderTrickArea(winner);
+      updateHUD();
+
+      const winSuit = SUITS[winnerPlay.card.suit];
+      let msg = wasEntropy
+        ? `⚡ <strong>Entropia!</strong> ${winnerPlay.card.name} de ${winSuit.name} venceu — <strong>+${trickPoints}</strong> de Energia Lógica para ${winnerTeamName}!`
+        : `<strong>${PLAYER_NAMES[winner]}</strong> venceu com ${winnerPlay.card.name} — <strong>+${trickPoints}</strong> de Energia Lógica para ${winnerTeamName}.`;
+
+      if (allZero && state.trickNumber < 10) {
+        msg += ` <span class="text-rose-400 font-bold">⚡ ENTROPIA ATIVADA na próxima vaza!</span>`;
+      }
+      setNarration(msg);
+
+      await sleep(getTrickPause());
+      if (state.roundId !== currentRound) return;
+
+      // Promoção de Domínio (venceu com Regente 11 pts fora do Trunfo atual)
+      if (winnerPlay.card.points === 11 && winnerPlay.card.suit !== state.trumpSuit && state.trickNumber < 10) {
+        const candidateSuit = winnerPlay.card.suit;
+        let shouldPromote = false;
+
+        if (winner === 0) {
+          shouldPromote = await askHumanPromotion(candidateSuit);
+        } else {
+          const sameSuitCount = state.hands[winner].filter(c => c.suit === candidateSuit).length;
+          shouldPromote = sameSuitCount >= 2;
+        }
+
+        if (state.roundId !== currentRound) return;
+
+        if (shouldPromote) {
+          state.trumpSuit = candidateSuit;
+          const promotedInfo = SUITS[candidateSuit];
+          setNarration(`✦ <strong>Promoção de Domínio!</strong> ${PLAYER_NAMES[winner]} elevou <strong style="color:${promotedInfo.color}">${promotedInfo.name}</strong> como novo Trunfo!`);
+          updateHUD();
+          await sleep(state.fastMode ? 700 : 1400);
+          if (state.roundId !== currentRound) return;
+        }
+      }
+
+      state.entropyActive = allZero && state.trickNumber < 10;
+      state.trickNumber++;
+      state.trickPlays = [];
+      state.leadSuit = null;
+      state.currentTurn = winner;
+
+      renderTrickArea();
+      updateHUD();
+
+      if (state.trickNumber > 10) {
+        showGameOver();
+        return;
+      }
+
+      if (state.entropyActive) {
+        setNarration(`⚡ <strong class="text-rose-400">ENTROPIA ATIVA: MENOR CARTA VENCE!</strong> ${PLAYER_NAMES[winner]} puxa.`);
+      } else {
+        setNarration(`Vaza ${state.trickNumber}/10 — <strong>${PLAYER_NAMES[winner]}</strong> puxa o Reino.`);
+      }
+
+      renderHands();
+
+      if (winner === 0) {
+        state.isProcessing = false;
+        renderHands();
+      } else {
+        await sleep(getBotDelay());
+        if (state.roundId !== currentRound) return;
+        const botCard = chooseBotCard(winner);
+        await playCard(winner, botCard);
+      }
+    }
+
+    function showGameOver() {
+      state.isProcessing = false;
+      dom.finalScoreUs.textContent = state.scores.us;
+      dom.finalScoreThem.textContent = state.scores.them;
+
+      if (state.scores.us > state.scores.them) {
+        dom.gameOverBadge.textContent = 'Vitória em Aleffia';
+        dom.gameOverBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        dom.gameOverTitle.textContent = 'Vocês Venceram a Rodada!';
+        dom.gameOverSubtitle.textContent = 'Sua dupla dominou a Energia Lógica da mesa.';
+      } else if (state.scores.us < state.scores.them) {
+        dom.gameOverBadge.textContent = 'Derrota';
+        dom.gameOverBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        dom.gameOverTitle.textContent = 'Os Adversários Venceram!';
+        dom.gameOverSubtitle.textContent = 'Oeste e Leste acumularam mais Energia Lógica desta vez.';
+      } else {
+        dom.gameOverBadge.textContent = 'Equilíbrio Perfeito';
+        dom.gameOverBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        dom.gameOverTitle.textContent = 'Empate 60 × 60!';
+        dom.gameOverSubtitle.textContent = 'Os Quatro Regentes permaneceram em perfeito equilíbrio.';
+      }
+
+      dom.modalGameOver.classList.remove('hidden');
+      dom.modalGameOver.classList.add('flex');
+    }
+
+    // =========================================================================
+    // EVENTOS DE INTERFACE
+    // =========================================================================
+    document.getElementById('btnRules').addEventListener('click', () => {
+      dom.modalRules.classList.remove('hidden');
+      dom.modalRules.classList.add('flex');
+    });
+
+    const closeRules = () => {
+      dom.modalRules.classList.add('hidden');
+      dom.modalRules.classList.remove('flex');
+    };
+    document.getElementById('closeRules').addEventListener('click', closeRules);
+    document.getElementById('closeRulesBtn').addEventListener('click', closeRules);
+
+    document.getElementById('btnArtwork').addEventListener('click', () => {
+      buildArtworkModalGrid();
+      dom.modalArtwork.classList.remove('hidden');
+      dom.modalArtwork.classList.add('flex');
+    });
+
+    const closeArtwork = () => {
+      dom.modalArtwork.classList.add('hidden');
+      dom.modalArtwork.classList.remove('flex');
+    };
+    document.getElementById('closeArtwork').addEventListener('click', closeArtwork);
+    document.getElementById('closeArtworkBtn').addEventListener('click', closeArtwork);
+
+    document.getElementById('btnResetArtwork').addEventListener('click', () => {
+      for (const key of Object.keys(artworkUrls)) {
+        delete artworkUrls[key];
+      }
+      buildArtworkModalGrid();
+      renderHands();
+      renderTrickArea();
+    });
+
+    document.getElementById('btnReveal').addEventListener('click', () => {
+      state.revealHands = !state.revealHands;
+      dom.revealStatus.textContent = state.revealHands ? 'ON' : 'OFF';
+      dom.revealStatus.className = state.revealHands ? 'text-emerald-400 font-bold' : 'text-slate-400';
+      renderHands();
+    });
+
+    document.getElementById('btnSpeed').addEventListener('click', () => {
+      state.fastMode = !state.fastMode;
+      dom.speedStatus.textContent = state.fastMode ? 'Rápido' : 'Pausado';
+      dom.speedStatus.className = state.fastMode ? 'text-amber-400' : 'text-sky-400';
+    });
+
+    document.getElementById('btnNewRound').addEventListener('click', startNewRound);
+    document.getElementById('btnPlayAgain').addEventListener('click', startNewRound);
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      preloadLocalFolderArt();
+      startNewRound();
+    });
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

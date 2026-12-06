@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galáxia de Teodoro: Pitágoras, Projeções e Trigonometria</title>
+  <style>
+    :root {
+      --bg-deep: #060918;
+      --bg-panel: rgba(13, 20, 44, 0.84);
+      --bg-card: rgba(18, 28, 58, 0.88);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* Cores unificadas do aplicativo */
+      --co: #f43f5e;      /* Cateto Oposto / Seno */
+      --ca: #22d3ee;      /* Cateto Adjacente / Cosseno */
+      --h: #facc15;       /* Hipotenusa / Raio / Raiz Exata */
+      --tg: #10b981;      /* Tangente */
+      --violet: #a855f7;  /* Destaque cósmico */
+
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-display: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-height: 100dvh;
+    }
+
+    /* Painéis translúcidos */
+    .glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Cabeçalho compacto */
+    .header {
+      padding: 0.65rem 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22d3ee, #a855f7 55%, #facc15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2.2vw, 1.32rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0.12rem 0 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Abas das 4 Fases */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(135px, 1fr));
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 23, 50, 0.78);
+      color: var(--text-soft);
+      border-radius: 14px;
+      padding: 0.55rem 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tab-btn:hover {
+      border-color: rgba(148, 163, 184, 0.5);
+      background: rgba(25, 36, 74, 0.88);
+    }
+    .tab-btn:active { transform: scale(0.97); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.28));
+      border-color: rgba(34, 211, 238, 0.82);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.24);
+    }
+
+    .tab-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .tab-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.84rem;
+      line-height: 1.15;
+    }
+    .tab-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .tab-btn.active .tab-sub { color: #e2e8f0; }
+
+    /* =====================================================================
+       BANNER DE DESTAQUE NO TOPO (CRÍTICO PARA FASES 3 E 4)
+       Sempre visível acima da área de trabalho sem precisar rolar!
+       ===================================================================== */
+    .hero-banner {
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 26, 58, 0.96), rgba(30, 22, 66, 0.92));
+      border: 1.5px solid rgba(250, 204, 21, 0.48);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), 0 0 22px rgba(34, 211, 238, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .hero-phrase {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 2.2vw, 1.24rem);
+      font-weight: 800;
+      text-align: center;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .hero-equation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem 0.6rem;
+      font-size: clamp(0.95rem, 2vw, 1.16rem);
+      font-weight: 700;
+      min-height: 54px;
+    }
+
+    /* Grid de 3 cartões compactos no banner da Fase 3 quando "Todos" está ativo */
+    .hero-triple {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+
+    .hero-mini-card {
+      background: rgba(8, 13, 30, 0.78);
+      border-radius: 12px;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      text-align: center;
+    }
+    .hero-mini-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      line-height: 1.2;
+    }
+    .hero-mini-eq {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       FRAÇÃO REAL EMPILHADA (.frac)
+       Numerador em cima, traço horizontal visível, denominador embaixo
+       ===================================================================== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1.12;
+      margin: 0 3px;
+    }
+    .frac-num {
+      display: block;
+      padding: 0 6px 3px 6px;
+      border-bottom: 2px solid #e2e8f0;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .frac-den {
+      display: block;
+      padding: 3px 6px 0 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .frac-word {
+      font-size: 0.78em;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    /* Cores utilitárias unificadas */
+    .c-co { color: var(--co); }
+    .c-ca { color: var(--ca); }
+    .c-h  { color: var(--h); }
+    .c-tg { color: var(--tg); }
+    .c-violet { color: #c084fc; }
+    .c-soft { color: var(--text-soft); }
+    .c-muted { color: var(--text-muted); }
+
+    /* Área de trabalho principal: Canvas + Painel Lateral */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+      gap: 0.65rem;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      padding: 0.65rem;
+      gap: 0.5rem;
+      min-height: 360px;
+    }
+
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 600;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, rgba(22, 34, 72, 0.68) 0%, rgba(5, 8, 22, 0.94) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      touch-action: none;
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-tip {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(6, 9, 24, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Painel de Controles Lateral */
+    .side-panel {
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .phase-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    /* Botões */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 0.55rem 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 0.42rem 0.62rem; font-size: 0.78rem; border-radius: 9px; }
+
+    .btn-ghost {
+      background: rgba(30, 41, 74, 0.75);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(46, 61, 102, 0.9);
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #0284c7, #22d3ee);
+      color: #031525;
+      box-shadow: 0 4px 16px rgba(34, 211, 238, 0.32);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #facc15);
+      color: #1f1300;
+      box-shadow: 0 4px 16px rgba(250, 204, 21, 0.34);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #022c22;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.32);
+    }
+    .btn-violet {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-active-cyan {
+      background: rgba(34, 211, 238, 0.24);
+      border-color: var(--ca);
+      color: #ecfeff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+    }
+    .btn-active-co {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: var(--co);
+      color: #ffe4e6;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.28);
+    }
+    .btn-active-tg {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--tg);
+      color: #d1fae5;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    }
+    .btn-active-violet {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: #c084fc;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ca);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Grids utilitários */
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+    .roots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      color: #a5f3fc;
+    }
+    .badge-gold {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+    }
+    .badge-tg {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    /* Tabela Trigonométrica (Fase 4) */
+    .trig-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4px;
+      font-size: 0.84rem;
+    }
+    .trig-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .trig-cell {
+      background: rgba(10, 16, 36, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 0.38rem 0.2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+      height: 50px;
+      vertical-align: middle;
+    }
+    .trig-cell:hover {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(24, 35, 72, 0.95);
+    }
+    .trig-cell.selected {
+      border: 2px solid var(--h);
+      background: rgba(250, 204, 21, 0.14);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+    .trig-cell.unlocked {
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #ffffff;
+    }
+
+    /* Caixa de Pitágoras */
+    .pyth-box {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      line-height: 1.55;
+      text-align: center;
+      padding: 0.5rem;
+      border-radius: 10px;
+      background: rgba(6, 10, 26, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    /* Animação de pulso e pop */
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.32s ease-out; }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+    }
+    .pulse-gold { animation: pulseGold 1.7s infinite; }
+
+    .hidden { display: none !important; }
+
+    /* Responsividade Mobile / Tablet */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap {
+        min-height: 290px;
+        height: 44vh;
+      }
+      .hero-triple {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 0.45rem; gap: 0.5rem; }
+      .tabs { grid-template-columns: repeat(4, minmax(128px, 1fr)); }
+      .hero-banner { padding: 0.65rem 0.7rem; }
+      .canvas-wrap { min-height: 265px; height: 40vh; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fundo estrelado animado -->
+  <canvas id="starfield"></canvas>
+
+  <div class="app">
+    <!-- Cabeçalho -->
+    <header class="glass header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#060918" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 12 L20 12 L18 6 L12 12 L13 4 L7 6 L12 12 L5 11 L6 17 L12 12" />
+            <circle cx="12" cy="12" r="2" fill="#060918" />
+          </svg>
+        </div>
+        <div>
+          <h1>Galáxia de Teodoro <span class="c-ca">•</span> <span class="c-h">Trigonometria</span></h1>
+          <p>Pitágoras, Raízes Irracionais, Projeções e o Segredo da Tabela Notável</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="globalBadge" class="badge badge-gold">Fase 1 / 4</span>
+        <button id="btnSound" class="btn btn-ghost btn-sm" title="Ativar ou silenciar sons" aria-label="Alternar som">🔊 Som</button>
+      </div>
+    </header>
+
+    <!-- Navegação das 4 Fases -->
+    <nav class="tabs" aria-label="Fases do aplicativo">
+      <button class="tab-btn active" data-phase="1">
+        <span class="tab-num c-ca">1</span>
+        <div>
+          <div class="tab-title">Forja da Galáxia</div>
+          <div class="tab-sub">Espiral até √17</div>
+        </div>
+      </button>
+
+      <button class="tab-btn" data-phase="2">
+        <span class="tab-num c-h">2</span>
+        <div>
+          <div class="tab-title">Compasso Estelar</div>
+          <div class="tab-sub">Reta de 0 a 5</div>
+        </div>
+      </button>
+
+      <button class="tab-btn" data-phase="3">
+        <span class="tab-num c-co">3</span>
+        <div>
+          <div class="tab-title">Projeções Cósmicas</div>
+          <div class="tab-sub">Sen, Cos e Tg</div>
+        </div>
+      </button>
+
+      <button class="tab-btn" data-phase="4">
+        <span class="tab-num c-tg">4</span>
+        <div>
+          <div class="tab-title">Segredo da Tabela</div>
+          <div class="tab-sub">30°, 45° e 60°</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         BANNER DE DESTAQUE NO TOPO (VISÍVEL NAS FASES 3 E 4 SEM ROLAR!)
+         ===================================================================== -->
+    <section id="heroBanner" class="hero-banner hidden" aria-live="polite">
+      <!-- Preenchido dinamicamente pelas Fases 3 e 4 -->
+    </section>
+
+    <!-- Área de Trabalho Principal -->
+    <main class="workspace">
+      <!-- Coluna do Canvas -->
+      <section class="glass stage-panel">
+        <div class="stage-top">
+          <div id="stageTitle" style="font-family: var(--font-display); font-weight: 800; font-size: 0.95rem;">
+            Fase 1 — Construindo a Espiral de Teodoro
+          </div>
+          <div id="stageLegend" class="legend"></div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="mainCanvas"></canvas>
+          <div id="canvasTip" class="canvas-tip">Ajuste o cateto para 90° e forje o próximo triângulo</div>
+        </div>
+      </section>
+
+      <!-- Coluna de Controles -->
+      <aside class="glass side-panel">
+
+        <!-- ================= FASE 1: FORJA DA GALÁXIA ================= -->
+        <div id="controlsPhase1" class="phase-controls">
+          <div class="card">
+            <div class="card-title">
+              <span>Progresso da Espiral</span>
+              <span id="p1ProgressBadge" class="badge">1 / 16 triângulos • √2</span>
+            </div>
+
+            <div class="row-between">
+              <span style="font-size: 0.82rem; color: var(--text-soft);">Ângulo do novo cateto (medida 1):</span>
+              <span id="p1AngleLabel" class="badge badge-gold">62°</span>
+            </div>
+
+            <input type="range" id="p1Slider" min="35" max="145" step="1" value="62" />
+
+            <div class="grid-4">
+              <button class="btn btn-ghost btn-sm" data-delta="-5">-5°</button>
+              <button class="btn btn-ghost btn-sm" data-delta="-1">-1°</button>
+              <button class="btn btn-ghost btn-sm" data-delta="1">+1°</button>
+              <button class="btn btn-ghost btn-sm" data-delta="5">+5°</button>
+            </div>
+
+            <div class="grid-2" style="margin-top: 2px;">
+              <button id="p1SnapBtn" class="btn btn-ghost">📐 Alinhar 90°</button>
+              <button id="p1ForgeBtn" class="btn btn-cyan" disabled>⚡ Forjar Triângulo</button>
+            </div>
+
+            <div class="grid-2">
+              <button id="p1CompleteBtn" class="btn btn-violet btn-sm">✨ Completar até √17</button>
+              <button id="p1ResetBtn" class="btn btn-ghost btn-sm">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <!-- Painel Pitágoras sem Susto -->
+          <div class="card">
+            <div class="card-title">
+              <span>Pitágoras sem Susto</span>
+              <span id="p1ExactTag" class="badge badge-gold hidden">Raiz Exata!</span>
+            </div>
+            <div id="p1PythBox" class="pyth-box">
+              Cateto base <strong>1</strong> + novo cateto <strong>1</strong> em <strong>90°</strong>.<br />
+              Ajuste o ângulo para <span class="c-h">90°</span> e forje <span class="c-ca">√2</span>!
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.38;">
+              Observe os raios <strong class="c-h">dourados</strong>: quando a raiz é exata (<strong class="c-h">√4 = 2</strong>, <strong class="c-h">√9 = 3</strong>, <strong class="c-h">√16 = 4</strong>), o raio brilha em ouro!
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= FASE 2: COMPASSO ESTELAR ================= -->
+        <div id="controlsPhase2" class="phase-controls hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>Modo de Exploração</span>
+              <span id="p2ScoreBadge" class="badge badge-tg hidden">Acertos: 0 / 5</span>
+            </div>
+            <div class="grid-2">
+              <button id="p2ModeFree" class="btn btn-active-cyan btn-sm">🧭 Modo Livre</button>
+              <button id="p2ModeChallenge" class="btn btn-ghost btn-sm">🎯 Modo Desafio (5)</button>
+            </div>
+          </div>
+
+          <!-- Modo Livre -->
+          <div id="p2FreeCard" class="card">
+            <div class="card-title">
+              <span>Escolha a Hipotenusa (ou clique na espiral)</span>
+              <span id="p2SelectedBadge" class="badge badge-gold">√2 ≈ 1,414</span>
+            </div>
+            <div id="p2RootsGrid" class="roots-grid"></div>
+          </div>
+
+          <!-- Modo Desafio -->
+          <div id="p2ChallengeCard" class="card hidden">
+            <div class="card-title">
+              <span id="p2ChallengeNum">Desafio 1 de 5</span>
+              <span id="p2ChallengeRoot" class="badge badge-gold">√7</span>
+            </div>
+            <div id="p2ChallengePrompt" style="font-size: 0.88rem; font-weight: 700; color: #fff;">
+              Entre quais números inteiros mora <span class="c-h">√7</span> na reta numérica?
+            </div>
+            <div id="p2ChallengeOpts" class="grid-2"></div>
+            <div id="p2ChallengeFeedback" style="font-size: 0.8rem; min-height: 22px;"></div>
+            <button id="p2ChallengeNext" class="btn btn-cyan btn-sm hidden">Próximo Desafio →</button>
+          </div>
+
+          <!-- Justificativa Matemática -->
+          <div class="card">
+            <div class="card-title">
+              <span>Justificativa na Reta Numérica</span>
+            </div>
+            <div id="p2JustBox" class="pyth-box" style="font-size: 0.9rem;">
+              <span class="c-h">√1</span> &lt; <strong class="c-ca">√2</strong> &lt; <span class="c-h">√4</span> ⇒ entre <strong>1</strong> e <strong>2</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= FASE 3: PROJEÇÕES CÓSMICAS ================= -->
+        <div id="controlsPhase3" class="phase-controls hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>Ângulo Orbital (θ)</span>
+              <span id="p3AngleBadge" class="badge badge-gold">θ = 30°</span>
+            </div>
+
+            <input type="range" id="p3Slider" min="0" max="80" step="1" value="30" />
+
+            <div class="grid-4">
+              <button class="btn btn-ghost btn-sm p3-preset" data-deg="0">0°</button>
+              <button class="btn btn-ghost btn-sm p3-preset" data-deg="30">30°</button>
+              <button class="btn btn-ghost btn-sm p3-preset" data-deg="45">45°</button>
+              <button class="btn btn-ghost btn-sm p3-preset" data-deg="60">60°</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Foco Visual das Projeções</span>
+            </div>
+            <div class="grid-4">
+              <button class="btn btn-ghost btn-sm p3-focus" data-focus="all">Todos</button>
+              <button class="btn btn-ghost btn-sm p3-focus" data-focus="sen">Seno</button>
+              <button class="btn btn-ghost btn-sm p3-focus" data-focus="cos">Cosseno</button>
+              <button class="btn btn-ghost btn-sm p3-focus" data-focus="tg">Tangente</button>
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-soft); line-height: 1.4;">
+              • <strong class="c-co">Seno</strong>: sombra vertical (CO) no eixo Y.<br />
+              • <strong class="c-ca">Cosseno</strong>: sombra horizontal (CA) no eixo X.<br />
+              • <strong class="c-tg">Tangente</strong>: altura do prolongamento do raio na parede <strong>x = 1</strong>.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Prova por Semelhança</span>
+            </div>
+            <button id="p3SimBtn" class="btn btn-violet btn-sm">
+              🔭 Mostrar Semelhança (Raio = 1 vs Raio = 2)
+            </button>
+            <div id="p3SimInfo" class="pyth-box hidden" style="font-size: 0.82rem; text-align: left;"></div>
+          </div>
+        </div>
+
+        <!-- ================= FASE 4: O SEGREDO DA TABELA ================= -->
+        <div id="controlsPhase4" class="phase-controls hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>Ângulo e Razão Trigonométrica</span>
+              <span id="p4TriTag" class="badge badge-gold">Triângulo 3 da Espiral</span>
+            </div>
+
+            <div class="grid-3">
+              <button class="btn btn-ghost btn-sm p4-ang" data-ang="30">30°</button>
+              <button class="btn btn-ghost btn-sm p4-ang" data-ang="45">45°</button>
+              <button class="btn btn-ghost btn-sm p4-ang" data-ang="60">60°</button>
+            </div>
+
+            <div class="grid-3">
+              <button class="btn btn-ghost btn-sm p4-rat" data-rat="sen">Seno</button>
+              <button class="btn btn-ghost btn-sm p4-rat" data-rat="cos">Cosseno</button>
+              <button class="btn btn-ghost btn-sm p4-rat" data-rat="tg">Tangente</button>
+            </div>
+
+            <div class="grid-3" style="text-align: center; margin-top: 2px;">
+              <div style="background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.45); border-radius: 9px; padding: 0.35rem;">
+                <div style="font-size: 0.66rem; font-weight: 800;" class="c-co">CO (Oposto)</div>
+                <div id="p4SideCO" style="font-weight: 800; font-size: 0.95rem;">1</div>
+              </div>
+              <div style="background: rgba(34,211,238,0.14); border: 1px solid rgba(34,211,238,0.45); border-radius: 9px; padding: 0.35rem;">
+                <div style="font-size: 0.66rem; font-weight: 800;" class="c-ca">CA (Adjac.)</div>
+                <div id="p4SideCA" style="font-weight: 800; font-size: 0.95rem;">√3</div>
+              </div>
+              <div style="background: rgba(250,204,21,0.14); border: 1px solid rgba(250,204,21,0.45); border-radius: 9px; padding: 0.35rem;">
+                <div style="font-size: 0.66rem; font-weight: 800;" class="c-h">H (Hipoten.)</div>
+                <div id="p4SideH" style="font-weight: 800; font-size: 0.95rem;">2</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Tabela dos Ângulos Notáveis</span>
+              <span id="p4UnlockBadge" class="badge badge-tg">1 / 9</span>
+            </div>
+            <table class="trig-table" aria-label="Tabela dos ângulos notáveis">
+              <thead>
+                <tr>
+                  <th>Razão</th>
+                  <th>30°</th>
+                  <th>45°</th>
+                  <th>60°</th>
+                </tr>
+              </thead>
+              <tbody id="p4TableBody"></tbody>
+            </table>
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center;">
+              Clique em qualquer célula da tabela para inspecionar e destravar!
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      /* =====================================================================
+         1. UTILITÁRIOS MATEMÁTICOS E HTML DE FRAÇÃO REAL EMPILHADA
+         ===================================================================== */
+      function fracHTML(numHtml, denHtml) {
+        return `<span class="frac"><span class="frac-num">${numHtml}</span><span class="frac-den">${denHtml}</span></span>`;
+      }
+
+      function fmtBR(val, digits = 3) {
+        return Number(val).toFixed(digits).replace('.', ',');
+      }
+
+      function isPerfectSquare(n) {
+        const r = Math.round(Math.sqrt(n));
+        return r * r === n;
+      }
+
+      /* =====================================================================
+         2. SOM SINTÉTICO LEVE (Web Audio API — zero arquivos externos)
+         ===================================================================== */
+      const Sound = (() => {
+        let ctx = null;
+        let on = true;
+
+        function ensure() {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+
+        function tone(freq, dur = 0.12, type = 'sine', vol = 0.06, delay = 0) {
+          if (!on) return;
+          try {
+            const c = ensure();
+            if (!c) return;
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+            g.gain.setValueAtTime(0.0001, c.currentTime + delay);
+            g.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(c.currentTime + delay);
+            osc.stop(c.currentTime + delay + dur + 0.02);
+          } catch (_) {}
+        }
+
+        return {
+          toggle() { on = !on; return on; },
+          click() { tone(520, 0.07, 'triangle', 0.05); },
+          snap() { tone(660, 0.09, 'sine', 0.06); },
+          forge() {
+            tone(440, 0.11, 'triangle', 0.07, 0);
+            tone(660, 0.15, 'triangle', 0.07, 0.08);
+          },
+          gold() {
+            tone(523.25, 0.13, 'triangle', 0.08, 0);
+            tone(659.25, 0.13, 'triangle', 0.08, 0.08);
+            tone(783.99, 0.16, 'triangle', 0.08, 0.16);
+            tone(1046.5, 0.28, 'sine', 0.08, 0.24);
+          },
+          wrong() {
+            tone(220, 0.14, 'sawtooth', 0.04, 0);
+            tone(175, 0.18, 'sawtooth', 0.04, 0.1);
+          }
+        };
+      })();
+
+      /* =====================================================================
+         3. FUNDO ESTRELADO CÓSMICO
+         ===================================================================== */
+      (() => {
+        const sf = document.getElementById('starfield');
+        const sctx = sf.getContext('2d');
+        let stars = [];
+
+        function initStars() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          sf.width = window.innerWidth * dpr;
+          sf.height = window.innerHeight * dpr;
+          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const count = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 13000));
+          stars = Array.from({ length: count }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 1.45 + 0.35,
+            p: Math.random() * Math.PI * 2,
+            sp: Math.random() * 0.012 + 0.004,
+            c: Math.random() < 0.2 ? '#22d3ee' : (Math.random() < 0.15 ? '#facc15' : '#e2e8f0')
+          }));
+        }
+
+        function loopStars() {
+          sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          for (const s of stars) {
+            s.p += s.sp;
+            sctx.globalAlpha = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(s.p));
+            sctx.fillStyle = s.c;
+            sctx.beginPath();
+            sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            sctx.fill();
+          }
+          sctx.globalAlpha = 1;
+          requestAnimationFrame(loopStars);
+        }
+
+        window.addEventListener('resize', initStars);
+        initStars();
+        requestAnimationFrame(loopStars);
+      })();
+
+      /* =====================================================================
+         4. PRÉ-CÁLCULO DA ESPIRAL DE TEODORO (√1 até √17)
+         ===================================================================== */
+      const SPIRAL_PTS = [];
+      (() => {
+        let theta = 0;
+        SPIRAL_PTS.push({ n: 1, r: 1, theta: 0, x: 1, y: 0 });
+        for (let k = 1; k <= 16; k++) {
+          theta += Math.atan2(1, Math.sqrt(k));
+          const r = Math.sqrt(k + 1);
+          SPIRAL_PTS.push({
+            n: k + 1,
+            r,
+            theta,
+            x: r * Math.cos(theta),
+            y: r * Math.sin(theta)
+          });
+        }
+      })();
+
+      /* =====================================================================
+         5. DADOS DA FASE 4 (TABELA NOTÁVEL: 30°, 45°, 60°)
+         ===================================================================== */
+      const TRIG_TABLE = {
+        30: {
+          triLabel: 'Triângulo 3 da Espiral (catetos 1, √3 e hipotenusa 2)',
+          co: '1', ca: '√3', h: '2',
+          sen: { num: '1', den: '2', needsRat: false, finalHtml: fracHTML('1', '2') },
+          cos: { num: '√3', den: '2', needsRat: false, finalHtml: fracHTML('√3', '2') },
+          tg:  { num: '1', den: '√3', needsRat: true, ratFactor: '√3', finalHtml: fracHTML('√3', '3') }
+        },
+        45: {
+          triLabel: 'Triângulo 1 da Espiral (catetos 1, 1 e hipotenusa √2)',
+          co: '1', ca: '1', h: '√2',
+          sen: { num: '1', den: '√2', needsRat: true, ratFactor: '√2', finalHtml: fracHTML('√2', '2') },
+          cos: { num: '1', den: '√2', needsRat: true, ratFactor: '√2', finalHtml: fracHTML('√2', '2') },
+          tg:  { num: '1', den: '1', needsRat: false, simplifyTo: '1', finalHtml: '<strong>1</strong>' }
+        },
+        60: {
+          triLabel: 'Triângulo 3 da Espiral (catetos √3, 1 e hipotenusa 2)',
+          co: '√3', ca: '1', h: '2',
+          sen: { num: '√3', den: '2', needsRat: false, finalHtml: fracHTML('√3', '2') },
+          cos: { num: '1', den: '2', needsRat: false, finalHtml: fracHTML('1', '2') },
+          tg:  { num: '√3', den: '1', needsRat: false, simplifyTo: '√3', finalHtml: '<strong>√3</strong>' }
+        }
+      };
+
+      const CHALLENGE_ROOTS = [3, 7, 11, 14, 17];
+
+      /* =====================================================================
+         6. ESTADO GLOBAL DO APLICATIVO
+         ===================================================================== */
+      const state = {
+        phase: 1,
+        // Fase 1
+        p1: {
+          count: 1, // 1 = já tem o 1º triângulo (√2) construído? Começamos com 0 (apenas base 1) para o aluno forjar √2!
+          angleDeg: 62,
+          lastForgedN: null
+        },
+        // Fase 2
+        p2: {
+          mode: 'free', // 'free' | 'challenge'
+          selectedN: 2,
+          animProgress: 1,
+          challengeIdx: 0,
+          challengeScore: 0,
+          challengeAnswered: false,
+          hitPoints: [] // pontos da espiral no canvas para clique direto
+        },
+        // Fase 3
+        p3: {
+          deg: 30,
+          focus: 'sen', // 'all' | 'sen' | 'cos' | 'tg' (inicia em 'sen' para destaque imediato!)
+          showSimilarity: false,
+          dragging: false,
+          originX: 0,
+          originY: 0,
+          unitPx: 140
+        },
+        // Fase 4
+        p4: {
+          ang: 30,
+          rat: 'sen',
+          rationalized: {}, // ex: { '30-tg': true }
+          unlocked: { '30-sen': true }
+        }
+      };
+
+      // Começa com 0 triângulos na Fase 1 (base 1 pronta para forjar √2)
+      state.p1.count = 0;
+
+      /* =====================================================================
+         7. REFERÊNCIAS DO DOM E CANVAS RESPONSIVO
+         ===================================================================== */
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+
+      const el = {
+        globalBadge: document.getElementById('globalBadge'),
+        btnSound: document.getElementById('btnSound'),
+        heroBanner: document.getElementById('heroBanner'),
+        stageTitle: document.getElementById('stageTitle'),
+        stageLegend: document.getElementById('stageLegend'),
+        canvasTip: document.getElementById('canvasTip'),
+        controlsPhase1: document.getElementById('controlsPhase1'),
+        controlsPhase2: document.getElementById('controlsPhase2'),
+        controlsPhase3: document.getElementById('controlsPhase3'),
+        controlsPhase4: document.getElementById('controlsPhase4'),
+
+        // Fase 1
+        p1ProgressBadge: document.getElementById('p1ProgressBadge'),
+        p1AngleLabel: document.getElementById('p1AngleLabel'),
+        p1Slider: document.getElementById('p1Slider'),
+        p1SnapBtn: document.getElementById('p1SnapBtn'),
+        p1ForgeBtn: document.getElementById('p1ForgeBtn'),
+        p1CompleteBtn: document.getElementById('p1CompleteBtn'),
+        p1ResetBtn: document.getElementById('p1ResetBtn'),
+        p1ExactTag: document.getElementById('p1ExactTag'),
+        p1PythBox: document.getElementById('p1PythBox'),
+
+        // Fase 2
+        p2ScoreBadge: document.getElementById('p2ScoreBadge'),
+        p2ModeFree: document.getElementById('p2ModeFree'),
+        p2ModeChallenge: document.getElementById('p2ModeChallenge'),
+        p2FreeCard: document.getElementById('p2FreeCard'),
+        p2SelectedBadge: document.getElementById('p2SelectedBadge'),
+        p2RootsGrid: document.getElementById('p2RootsGrid'),
+        p2ChallengeCard: document.getElementById('p2ChallengeCard'),
+        p2ChallengeNum: document.getElementById('p2ChallengeNum'),
+        p2ChallengeRoot: document.getElementById('p2ChallengeRoot'),
+        p2ChallengePrompt: document.getElementById('p2ChallengePrompt'),
+        p2ChallengeOpts: document.getElementById('p2ChallengeOpts'),
+        p2ChallengeFeedback: document.getElementById('p2ChallengeFeedback'),
+        p2ChallengeNext: document.getElementById('p2ChallengeNext'),
+        p2JustBox: document.getElementById('p2JustBox'),
+
+        // Fase 3
+        p3AngleBadge: document.getElementById('p3AngleBadge'),
+        p3Slider: document.getElementById('p3Slider'),
+        p3SimBtn: document.getElementById('p3SimBtn'),
+        p3SimInfo: document.getElementById('p3SimInfo'),
+
+        // Fase 4
+        p4TriTag: document.getElementById('p4TriTag'),
+        p4SideCO: document.getElementById('p4SideCO'),
+        p4SideCA: document.getElementById('p4SideCA'),
+        p4SideH: document.getElementById('p4SideH'),
+        p4UnlockBadge: document.getElementById('p4UnlockBadge'),
+        p4TableBody: document.getElementById('p4TableBody')
+      };
+
+      let cw = 600;
+      let ch = 360;
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        cw = Math.round(rect.width);
+        ch = Math.round(rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(canvasWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      /* =====================================================================
+         8. TROCA DE FASES
+         ===================================================================== */
+      function setPhase(phaseNum) {
+        state.phase = phaseNum;
+        el.globalBadge.textContent = `Fase ${phaseNum} / 4`;
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.phase) === phaseNum);
+        });
+
+        el.controlsPhase1.classList.toggle('hidden', phaseNum !== 1);
+        el.controlsPhase2.classList.toggle('hidden', phaseNum !== 2);
+        el.controlsPhase3.classList.toggle('hidden', phaseNum !== 3);
+        el.controlsPhase4.classList.toggle('hidden', phaseNum !== 4);
+
+        // Banner de destaque sempre visível no topo nas Fases 3 e 4!
+        el.heroBanner.classList.toggle('hidden', phaseNum !== 3 && phaseNum !== 4);
+
+        if (phaseNum === 1) {
+          el.stageTitle.textContent = 'Fase 1 — Forja da Galáxia (Espiral de Teodoro)';
+          el.stageLegend.innerHTML = `
+            <span class="legend-item"><span class="dot" style="background:var(--ca)"></span>Irracional</span>
+            <span class="legend-item"><span class="dot" style="background:var(--h)"></span>Raiz Exata</span>
+            <span class="legend-item"><span class="dot" style="background:var(--co)"></span>Novo Cateto (1)</span>
+          `;
+          el.canvasTip.textContent = 'Alinhe o novo cateto em 90° e clique em Forjar Triângulo';
+          updatePhase1UI();
+        } else if (phaseNum === 2) {
+          el.stageTitle.textContent = 'Fase 2 — Compasso Estelar na Reta Numérica';
+          el.stageLegend.innerHTML = `
+            <span class="legend-item"><span class="dot" style="background:var(--ca)"></span>Hipotenusa</span>
+            <span class="legend-item"><span class="dot" style="background:var(--h)"></span>Arco do Compasso</span>
+          `;
+          el.canvasTip.textContent = 'Clique nos botões ou diretamente nas pontas da espiral para tombar o compasso';
+          updatePhase2UI();
+        } else if (phaseNum === 3) {
+          el.stageTitle.textContent = 'Fase 3 — Projeções Cósmicas no 1º Quadrante';
+          el.stageLegend.innerHTML = `
+            <span class="legend-item"><span class="dot" style="background:var(--co)"></span>CO / Seno</span>
+            <span class="legend-item"><span class="dot" style="background:var(--ca)"></span>CA / Cosseno</span>
+            <span class="legend-item"><span class="dot" style="background:var(--h)"></span>H (Raio)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--tg)"></span>Tangente</span>
+          `;
+          el.canvasTip.textContent = 'Arraste o ponto orbital P ou use o controle de ângulo';
+          updatePhase3UI();
+        } else if (phaseNum === 4) {
+          el.stageTitle.textContent = 'Fase 4 — Triângulos da Espiral e Tabela Notável';
+          el.stageLegend.innerHTML = `
+            <span class="legend-item"><span class="dot" style="background:var(--co)"></span>Cateto Oposto (CO)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--ca)"></span>Cateto Adjacente (CA)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--h)"></span>Hipotenusa (H)</span>
+          `;
+          el.canvasTip.textContent = 'Compare os lados coloridos com a fração no banner superior';
+          updatePhase4UI();
+        }
+
+        // Garante redimensionamento imediato do canvas após o layout atualizar
+        requestAnimationFrame(() => resizeCanvas());
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          setPhase(Number(btn.dataset.phase));
+        });
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        const on = Sound.toggle();
+        el.btnSound.textContent = on ? '🔊 Som' : '🔇 Mudo';
+      });
+
+      /* =====================================================================
+         9. LÓGICA DA FASE 1 — FORJA DA GALÁXIA
+         ===================================================================== */
+      function setP1Angle(val) {
+        let deg = Math.max(35, Math.min(145, Math.round(val)));
+        // Snap magnético próximo de 90°
+        if (Math.abs(deg - 90) <= 2 && state.p1.angleDeg !== 90) {
+          deg = 90;
+          Sound.snap();
+        }
+        state.p1.angleDeg = deg;
+        updatePhase1UI();
+      }
+
+      function forgeNextTriangle() {
+        if (state.p1.count >= 16) return;
+        if (state.p1.angleDeg !== 90) return;
+
+        state.p1.count += 1;
+        const newN = state.p1.count + 1; // hipotenusa √(count + 1)
+        state.p1.lastForgedN = newN;
+
+        if (isPerfectSquare(newN)) {
+          Sound.gold();
+        } else {
+          Sound.forge();
+        }
+
+        // Próximo ângulo começa levemente desalinhado para o aluno ajustar
+        if (state.p1.count < 16) {
+          state.p1.angleDeg = (state.p1.count % 2 === 0) ? 68 : 114;
+        }
+        updatePhase1UI();
+      }
+
+      function updatePhase1UI() {
+        const c = state.p1.count;
+        const nextN = Math.min(17, c + 2);
+        const done = c >= 16;
+
+        el.p1ProgressBadge.textContent = done
+          ? '16 / 16 • Completa (√17)!'
+          : `${c} / 16 triângulos • Próx: √${nextN}`;
+
+        el.p1Slider.value = state.p1.angleDeg;
+        el.p1Slider.disabled = done;
+
+        const is90 = state.p1.angleDeg === 90;
+        el.p1AngleLabel.textContent = is90 ? '90° ✓' : `${state.p1.angleDeg}°`;
+        el.p1AngleLabel.className = is90 ? 'badge badge-tg' : 'badge badge-gold';
+
+        el.p1ForgeBtn.disabled = done || !is90;
+        el.p1SnapBtn.disabled = done;
+        el.p1CompleteBtn.disabled = done;
+
+        if (state.p1.lastForgedN === null) {
+          el.p1ExactTag.classList.add('hidden');
+          el.p1PythBox.innerHTML = `
+            Cateto base <strong>1</strong> + novo cateto <strong class="c-co">1</strong>.<br/>
+            Alinhe em <strong class="c-h">90°</strong> para forjar <strong class="c-ca">√2</strong>!
+          `;
+        } else {
+          const n = state.p1.lastForgedN; // ex: 2, 3, ..., 17
+          const prev = n - 1;
+          const exact = isPerfectSquare(n);
+          el.p1ExactTag.classList.toggle('hidden', !exact);
+          const prevStr = prev === 1 ? '1' : `√${prev}`;
+          const exactStr = exact ? ` = <strong class="c-h">${Math.round(Math.sqrt(n))}</strong> ⭐` : '';
+          el.p1PythBox.innerHTML = `
+            (<span class="c-ca">${prevStr}</span>)² + <span class="c-co">1</span>² = <strong>${prev}</strong> + <strong>1</strong> = <strong>${n}</strong><br/>
+            ⇒ Hipotenusa = <strong class="${exact ? 'c-h' : 'c-ca'}">√${n}</strong>${exactStr}
+          `;
+        }
+      }
+
+      el.p1Slider.addEventListener('input', (e) => setP1Angle(Number(e.target.value)));
+      document.querySelectorAll('#controlsPhase1 [data-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.p1.count >= 16) return;
+          Sound.click();
+          const d = Number(btn.dataset.delta);
+          let next = Math.max(35, Math.min(145, state.p1.angleDeg + d));
+          state.p1.angleDeg = next;
+          if (next === 90) Sound.snap();
+          updatePhase1UI();
+        });
+      });
+
+      el.p1SnapBtn.addEventListener('click', () => {
+        if (state.p1.count >= 16) return;
+        state.p1.angleDeg = 90;
+        Sound.snap();
+        updatePhase1UI();
+      });
+
+      el.p1ForgeBtn.addEventListener('click', forgeNextTriangle);
+
+      el.p1CompleteBtn.addEventListener('click', () => {
+        state.p1.count = 16;
+        state.p1.lastForgedN = 17;
+        state.p1.angleDeg = 90;
+        Sound.gold();
+        updatePhase1UI();
+      });
+
+      el.p1ResetBtn.addEventListener('click', () => {
+        Sound.click();
+        state.p1.count = 0;
+        state.p1.lastForgedN = null;
+        state.p1.angleDeg = 62;
+        updatePhase1UI();
+      });
+
+      /* =====================================================================
+         10. LÓGICA DA FASE 2 — COMPASSO ESTELAR
+         ===================================================================== */
+      function buildP2RootsGrid() {
+        el.p2RootsGrid.innerHTML = '';
+        for (let n = 2; n <= 17; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const exact = isPerfectSquare(n);
+          btn.className = 'btn btn-ghost btn-sm';
+          btn.dataset.root = String(n);
+          btn.innerHTML = exact ? `<span class="c-h">√${n}</span>` : `√${n}`;
+          btn.addEventListener('click', () => {
+            Sound.click();
+            selectP2Root(n);
+          });
+          el.p2RootsGrid.appendChild(btn);
+        }
+      }
+
+      function selectP2Root(n) {
+        state.p2.selectedN = n;
+        state.p2.animProgress = 0;
+        updatePhase2UI();
+      }
+
+      function getJustificationHTML(n) {
+        const val = Math.sqrt(n);
+        if (isPerfectSquare(n)) {
+          const r = Math.round(val);
+          return `<strong class="c-h">√${n} = ${r}</strong> (Raiz exata! Cai exatamente sobre o inteiro <strong>${r}</strong>)`;
+        }
+        const low = Math.floor(val);
+        const high = low + 1;
+        return `<span class="c-h">√${low * low}</span> &lt; <strong class="c-ca">√${n}</strong> &lt; <span class="c-h">√${high * high}</span> ⇒ entre <strong>${low}</strong> e <strong>${high}</strong> <span class="c-muted">(≈ ${fmtBR(val, 2)})</span>`;
+      }
+
+      function renderP2Challenge() {
+        const idx = state.p2.challengeIdx;
+        if (idx >= CHALLENGE_ROOTS.length) {
+          el.p2ChallengeNum.textContent = 'Concluído!';
+          el.p2ChallengeRoot.textContent = '⭐';
+          el.p2ChallengePrompt.innerHTML = `Parabéns! Você acertou <strong class="c-tg">${state.p2.challengeScore} de ${CHALLENGE_ROOTS.length}</strong> raízes!`;
+          el.p2ChallengeOpts.innerHTML = '';
+          el.p2ChallengeFeedback.innerHTML = '';
+          el.p2ChallengeNext.textContent = '↺ Jogar Desafio Novamente';
+          el.p2ChallengeNext.classList.remove('hidden');
+          return;
+        }
+
+        const n = CHALLENGE_ROOTS[idx];
+        const low = Math.floor(Math.sqrt(n));
+        el.p2ChallengeNum.textContent = `Desafio ${idx + 1} de ${CHALLENGE_ROOTS.length}`;
+        el.p2ChallengeRoot.textContent = `√${n}`;
+        el.p2ChallengePrompt.innerHTML = `Entre quais inteiros consecutivos mora <strong class="c-h">√${n}</strong>?`;
+
+        el.p2ChallengeOpts.innerHTML = '';
+        const intervals = [[1, 2], [2, 3], [3, 4], [4, 5]];
+        intervals.forEach(([a, b]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-ghost btn-sm';
+          btn.textContent = `Entre ${a} e ${b}`;
+          btn.disabled = state.p2.challengeAnswered;
+          btn.addEventListener('click', () => {
+            if (state.p2.challengeAnswered) return;
+            state.p2.challengeAnswered = true;
+            state.p2.selectedN = n;
+            state.p2.animProgress = 0;
+
+            const right = (a === low);
+            if (right) {
+              state.p2.challengeScore++;
+              Sound.gold();
+              btn.className = 'btn btn-emerald btn-sm';
+              el.p2ChallengeFeedback.innerHTML = `<span class="c-tg"><strong>✅ Perfeito!</strong> Veja o compasso caindo entre ${a} e ${b}!</span>`;
+            } else {
+              Sound.wrong();
+              btn.className = 'btn btn-active-co btn-sm';
+              el.p2ChallengeFeedback.innerHTML = `<span class="c-co"><strong>❌ Quase!</strong> Como √${low * low} &lt; √${n} &lt; √${(low + 1) * (low + 1)}, fica entre ${low} e ${low + 1}.</span>`;
+            }
+
+            el.p2ChallengeOpts.querySelectorAll('button').forEach((ob) => { ob.disabled = true; });
+            el.p2ScoreBadge.textContent = `Acertos: ${state.p2.challengeScore} / ${CHALLENGE_ROOTS.length}`;
+            el.p2ChallengeNext.textContent = idx === CHALLENGE_ROOTS.length - 1 ? 'Ver Resultado ⭐' : 'Próximo Desafio →';
+            el.p2ChallengeNext.classList.remove('hidden');
+            el.p2JustBox.innerHTML = getJustificationHTML(n);
+          });
+          el.p2ChallengeOpts.appendChild(btn);
+        });
+
+        if (!state.p2.challengeAnswered) {
+          el.p2ChallengeFeedback.innerHTML = '<span class="c-muted">Escolha um intervalo para soltar o compasso luminoso.</span>';
+          el.p2ChallengeNext.classList.add('hidden');
+        }
+      }
+
+      function updatePhase2UI() {
+        const isChallenge = state.p2.mode === 'challenge';
+        el.p2ModeFree.className = isChallenge ? 'btn btn-ghost btn-sm' : 'btn btn-active-cyan btn-sm';
+        el.p2ModeChallenge.className = isChallenge ? 'btn btn-active-violet btn-sm' : 'btn btn-ghost btn-sm';
+        el.p2FreeCard.classList.toggle('hidden', isChallenge);
+        el.p2ChallengeCard.classList.toggle('hidden', !isChallenge);
+        el.p2ScoreBadge.classList.toggle('hidden', !isChallenge);
+
+        const n = state.p2.selectedN;
+        el.p2SelectedBadge.textContent = `√${n} ≈ ${fmtBR(Math.sqrt(n), 3)}`;
+
+        el.p2RootsGrid.querySelectorAll('button').forEach((b) => {
+          const bn = Number(b.dataset.root);
+          b.className = bn === n ? 'btn btn-active-cyan btn-sm' : 'btn btn-ghost btn-sm';
+        });
+
+        if (isChallenge) {
+          el.p2ScoreBadge.textContent = `Acertos: ${state.p2.challengeScore} / ${CHALLENGE_ROOTS.length}`;
+          renderP2Challenge();
+          if (!state.p2.challengeAnswered && state.p2.challengeIdx < CHALLENGE_ROOTS.length) {
+            el.p2JustBox.innerHTML = '<span class="c-muted">Responda acima para revelar a posição exata na reta numérica!</span>';
+          } else {
+            el.p2JustBox.innerHTML = getJustificationHTML(n);
+          }
+        } else {
+          el.p2JustBox.innerHTML = getJustificationHTML(n);
+        }
+      }
+
+      el.p2ModeFree.addEventListener('click', () => {
+        Sound.click();
+        state.p2.mode = 'free';
+        state.p2.animProgress = 0;
+        updatePhase2UI();
+      });
+
+      el.p2ModeChallenge.addEventListener('click', () => {
+        Sound.click();
+        state.p2.mode = 'challenge';
+        state.p2.challengeIdx = 0;
+        state.p2.challengeScore = 0;
+        state.p2.challengeAnswered = false;
+        state.p2.selectedN = CHALLENGE_ROOTS[0];
+        state.p2.animProgress = 0;
+        updatePhase2UI();
+      });
+
+      el.p2ChallengeNext.addEventListener('click', () => {
+        Sound.click();
+        if (state.p2.challengeIdx >= CHALLENGE_ROOTS.length) {
+          state.p2.challengeIdx = 0;
+          state.p2.challengeScore = 0;
+          state.p2.challengeAnswered = false;
+          state.p2.selectedN = CHALLENGE_ROOTS[0];
+        } else {
+          state.p2.challengeIdx++;
+          state.p2.challengeAnswered = false;
+          if (state.p2.challengeIdx < CHALLENGE_ROOTS.length) {
+            state.p2.selectedN = CHALLENGE_ROOTS[state.p2.challengeIdx];
+          }
+        }
+        state.p2.animProgress = 0;
+        updatePhase2UI();
+      });
+
+      /* =====================================================================
+         11. LÓGICA DA FASE 3 — PROJEÇÕES CÓSMICAS + BANNER DE DESTAQUE NO TOPO
+         ===================================================================== */
+      function updatePhase3UI() {
+        const deg = state.p3.deg;
+        const rad = (deg * Math.PI) / 180;
+        const s = Math.sin(rad);
+        const c = Math.cos(rad);
+        const t = Math.tan(rad);
+        const f = state.p3.focus;
+        const sim = state.p3.showSimilarity;
+
+        el.p3AngleBadge.textContent = `θ = ${deg}°`;
+        el.p3Slider.value = deg;
+
+        document.querySelectorAll('.p3-preset').forEach((btn) => {
+          btn.className = Number(btn.dataset.deg) === deg
+            ? 'btn btn-active-cyan btn-sm p3-preset'
+            : 'btn btn-ghost btn-sm p3-preset';
+        });
+
+        document.querySelectorAll('.p3-focus').forEach((btn) => {
+          const bf = btn.dataset.focus;
+          if (bf === f) {
+            const cls = bf === 'sen' ? 'btn-active-co' : (bf === 'cos' ? 'btn-active-cyan' : (bf === 'tg' ? 'btn-active-tg' : 'btn-active-violet'));
+            btn.className = `btn ${cls} btn-sm p3-focus`;
+          } else {
+            btn.className = 'btn btn-ghost btn-sm p3-focus';
+          }
+        });
+
+        el.p3SimBtn.textContent = sim
+          ? '🔭 Ocultar Semelhança (Voltar para Raio = 1)'
+          : '🔭 Mostrar Semelhança (Raio = 1 vs Raio = 2)';
+        el.p3SimInfo.classList.toggle('hidden', !sim);
+
+        if (sim) {
+          el.p3SimInfo.innerHTML = `
+            <div style="margin-bottom:4px;"><strong class="c-violet">Por que a razão não muda?</strong></div>
+            <div>• <strong class="c-co">Seno:</strong> ${fracHTML(fmtBR(s, 3), '1')} = ${fracHTML(fmtBR(2 * s, 3), '2')} = <strong class="c-co">${fmtBR(s, 3)}</strong></div>
+            <div>• <strong class="c-ca">Cosseno:</strong> ${fracHTML(fmtBR(c, 3), '1')} = ${fracHTML(fmtBR(2 * c, 3), '2')} = <strong class="c-ca">${fmtBR(c, 3)}</strong></div>
+            <div>• <strong class="c-tg">Tangente:</strong> ${fracHTML(fmtBR(s, 3), fmtBR(c, 3))} = ${fracHTML(fmtBR(2 * s, 3), fmtBR(2 * c, 3))} = <strong class="c-tg">${fmtBR(t, 3)}</strong></div>
+          `;
+        }
+
+        // Atualiza o BANNER DE DESTAQUE NO TOPO (somente se estivermos na Fase 3)
+        if (state.phase !== 3) return;
+
+        const wCO = `<span class="frac-word c-co">Cateto Oposto</span>`;
+        const wCA = `<span class="frac-word c-ca">Cateto Adjacente</span>`;
+        const wH  = `<span class="frac-word c-h">Hipotenusa</span>`;
+
+        const rMult = sim ? 2 : 1;
+        const coNum = fmtBR(s * rMult, 3);
+        const caNum = fmtBR(c * rMult, 3);
+        const hNum  = String(rMult);
+
+        if (f === 'sen') {
+          el.heroBanner.innerHTML = `
+            <div class="hero-phrase">
+              <span class="c-co">Seno de ${deg}°</span> é <span class="c-co">Cateto Oposto</span> pela <span class="c-h">Hipotenusa</span>
+            </div>
+            <div class="hero-equation">
+              <span class="c-co">sen(${deg}°)</span>
+              <span>=</span>
+              ${fracHTML(wCO, wH)}
+              <span>=</span>
+              ${fracHTML(`<span class="c-co">${coNum}</span>`, `<span class="c-h">${hNum}</span>`)}
+              <span>=</span>
+              <span class="c-co" style="font-size:1.25em;">${fmtBR(s, 3)}</span>
+            </div>
+          `;
+        } else if (f === 'cos') {
+          el.heroBanner.innerHTML = `
+            <div class="hero-phrase">
+              <span class="c-ca">Cosseno de ${deg}°</span> é <span class="c-ca">Cateto Adjacente</span> pela <span class="c-h">Hipotenusa</span>
+            </div>
+            <div class="hero-equation">
+              <span class="c-ca">cos(${deg}°)</span>
+              <span>=</span>
+              ${fracHTML(wCA, wH)}
+              <span>=</span>
+              ${fracHTML(`<span class="c-ca">${caNum}</span>`, `<span class="c-h">${hNum}</span>`)}
+              <span>=</span>
+              <span class="c-ca" style="font-size:1.25em;">${fmtBR(c, 3)}</span>
+            </div>
+          `;
+        } else if (f === 'tg') {
+          el.heroBanner.innerHTML = `
+            <div class="hero-phrase">
+              <span class="c-tg">Tangente de ${deg}°</span> é <span class="c-co">Cateto Oposto</span> pelo <span class="c-ca">Cateto Adjacente</span>
+            </div>
+            <div class="hero-equation">
+              <span class="c-tg">tg(${deg}°)</span>
+              <span>=</span>
+              ${fracHTML(wCO, wCA)}
+              <span>=</span>
+              ${fracHTML(`<span class="c-co">${coNum}</span>`, `<span class="c-ca">${caNum}</span>`)}
+              <span>=</span>
+              <span class="c-tg" style="font-size:1.25em;">${fmtBR(t, 3)}</span>
+            </div>
+          `;
+        } else {
+          // Modo "Todos": 3 cartões compactos lado a lado no banner superior
+          el.heroBanner.innerHTML = `
+            <div class="hero-triple">
+              <div class="hero-mini-card" style="border-color: rgba(244,63,94,0.5);">
+                <div class="hero-mini-title"><span class="c-co">Seno de ${deg}°</span>: CO pela Hipotenusa</div>
+                <div class="hero-mini-eq">
+                  <span class="c-co">sen(${deg}°)</span> = ${fracHTML('<span class="c-co frac-word">CO</span>', '<span class="c-h frac-word">H</span>')} = ${fracHTML(`<span class="c-co">${coNum}</span>`, `<span class="c-h">${hNum}</span>`)} = <strong class="c-co">${fmtBR(s, 3)}</strong>
+                </div>
+              </div>
+              <div class="hero-mini-card" style="border-color: rgba(34,211,238,0.5);">
+                <div class="hero-mini-title"><span class="c-ca">Cosseno de ${deg}°</span>: CA pela Hipotenusa</div>
+                <div class="hero-mini-eq">
+                  <span class="c-ca">cos(${deg}°)</span> = ${fracHTML('<span class="c-ca frac-word">CA</span>', '<span class="c-h frac-word">H</span>')} = ${fracHTML(`<span class="c-ca">${caNum}</span>`, `<span class="c-h">${hNum}</span>`)} = <strong class="c-ca">${fmtBR(c, 3)}</strong>
+                </div>
+              </div>
+              <div class="hero-mini-card" style="border-color: rgba(16,185,129,0.5);">
+                <div class="hero-mini-title"><span class="c-tg">Tangente de ${deg}°</span>: CO pelo CA</div>
+                <div class="hero-mini-eq">
+                  <span class="c-tg">tg(${deg}°)</span> = ${fracHTML('<span class="c-co frac-word">CO</span>', '<span class="c-ca frac-word">CA</span>')} = ${fracHTML(`<span class="c-co">${coNum}</span>`, `<span class="c-ca">${caNum}</span>`)} = <strong class="c-tg">${fmtBR(t, 3)}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      el.p3Slider.addEventListener('input', (e) => {
+        state.p3.deg = Number(e.target.value);
+        updatePhase3UI();
+      });
+
+      document.querySelectorAll('.p3-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          state.p3.deg = Number(btn.dataset.deg);
+          updatePhase3UI();
+        });
+      });
+
+      document.querySelectorAll('.p3-focus').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          state.p3.focus = btn.dataset.focus;
+          updatePhase3UI();
+        });
+      });
+
+      el.p3SimBtn.addEventListener('click', () => {
+        Sound.click();
+        state.p3.showSimilarity = !state.p3.showSimilarity;
+        updatePhase3UI();
+      });
+
+      /* =====================================================================
+         12. LÓGICA DA FASE 4 — SEGREDO DA TABELA + BANNER NO TOPO
+         ===================================================================== */
+      function selectPhase4(ang, rat) {
+        state.p4.ang = ang;
+        state.p4.rat = rat;
+        const key = `${ang}-${rat}`;
+        const item = TRIG_TABLE[ang][rat];
+        if (!item.needsRat) {
+          state.p4.unlocked[key] = true;
+        }
+        updatePhase4UI();
+      }
+
+      function buildP4Table() {
+        const rows = [
+          { key: 'sen', label: 'sen', cls: 'c-co' },
+          { key: 'cos', label: 'cos', cls: 'c-ca' },
+          { key: 'tg',  label: 'tg',  cls: 'c-tg' }
+        ];
+        const angles = [30, 45, 60];
+        el.p4TableBody.innerHTML = '';
+
+        rows.forEach((r) => {
+          const tr = document.createElement('tr');
+          const th = document.createElement('th');
+          th.className = r.cls;
+          th.textContent = r.label;
+          tr.appendChild(th);
+
+          angles.forEach((ang) => {
+            const td = document.createElement('td');
+            const k = `${ang}-${r.key}`;
+            const unlocked = Boolean(state.p4.unlocked[k]);
+            const selected = (state.p4.ang === ang && state.p4.rat === r.key);
+            td.className = `trig-cell${unlocked ? ' unlocked' : ''}${selected ? ' selected' : ''}`;
+            td.innerHTML = unlocked ? TRIG_TABLE[ang][r.key].finalHtml : '<span class="c-muted">?</span>';
+            td.addEventListener('click', () => {
+              Sound.click();
+              selectPhase4(ang, r.key);
+            });
+            tr.appendChild(td);
+          });
+          el.p4TableBody.appendChild(tr);
+        });
+      }
+
+      function updatePhase4UI() {
+        const ang = state.p4.ang;
+        const rat = state.p4.rat;
+        const data = TRIG_TABLE[ang];
+        const info = data[rat];
+        const key = `${ang}-${rat}`;
+        const isRatDone = !info.needsRat || Boolean(state.p4.rationalized[key]);
+
+        if (isRatDone) {
+          state.p4.unlocked[key] = true;
+        }
+
+        el.p4TriTag.textContent = ang === 45 ? 'Triângulo 1 da Espiral' : 'Triângulo 3 da Espiral';
+        el.p4SideCO.textContent = data.co;
+        el.p4SideCA.textContent = data.ca;
+        el.p4SideH.textContent = data.h;
+
+        document.querySelectorAll('.p4-ang').forEach((btn) => {
+          btn.className = Number(btn.dataset.ang) === ang
+            ? 'btn btn-active-cyan btn-sm p4-ang'
+            : 'btn btn-ghost btn-sm p4-ang';
+        });
+
+        document.querySelectorAll('.p4-rat').forEach((btn) => {
+          const br = btn.dataset.rat;
+          if (br === rat) {
+            const cls = br === 'sen' ? 'btn-active-co' : (br === 'cos' ? 'btn-active-cyan' : 'btn-active-tg');
+            btn.className = `btn ${cls} btn-sm p4-rat`;
+          } else {
+            btn.className = 'btn btn-ghost btn-sm p4-rat';
+          }
+        });
+
+        const unlockedCount = Object.keys(state.p4.unlocked).length;
+        el.p4UnlockBadge.textContent = `${unlockedCount} / 9`;
+        buildP4Table();
+
+        // Atualiza o BANNER DE DESTAQUE NO TOPO (Fase 4)
+        if (state.phase !== 4) return;
+
+        const wCO = `<span class="frac-word c-co">Cateto Oposto</span>`;
+        const wCA = `<span class="frac-word c-ca">Cateto Adjacente</span>`;
+        const wH  = `<span class="frac-word c-h">Hipotenusa</span>`;
+
+        let phraseHtml = '';
+        let defFrac = '';
+        let numColor = 'c-co';
+        let denColor = 'c-h';
+        let ratLabel = '';
+
+        if (rat === 'sen') {
+          phraseHtml = `<span class="c-co">Seno de ${ang}°</span> é <span class="c-co">Cateto Oposto</span> pela <span class="c-h">Hipotenusa</span>`;
+          defFrac = fracHTML(wCO, wH);
+          numColor = 'c-co';
+          denColor = 'c-h';
+          ratLabel = `sen(${ang}°)`;
+        } else if (rat === 'cos') {
+          phraseHtml = `<span class="c-ca">Cosseno de ${ang}°</span> é <span class="c-ca">Cateto Adjacente</span> pela <span class="c-h">Hipotenusa</span>`;
+          defFrac = fracHTML(wCA, wH);
+          numColor = 'c-ca';
+          denColor = 'c-h';
+          ratLabel = `cos(${ang}°)`;
+        } else {
+          phraseHtml = `<span class="c-tg">Tangente de ${ang}°</span> é <span class="c-co">Cateto Oposto</span> pelo <span class="c-ca">Cateto Adjacente</span>`;
+          defFrac = fracHTML(wCO, wCA);
+          numColor = 'c-co';
+          denColor = 'c-ca';
+          ratLabel = `tg(${ang}°)`;
+        }
+
+        const rawFrac = fracHTML(
+          `<span class="${numColor}">${info.num}</span>`,
+          `<span class="${denColor}">${info.den}</span>`
+        );
+
+        let eqTail = '';
+        let actionHtml = '';
+
+        if (info.needsRat && !state.p4.rationalized[key]) {
+          eqTail = `<span>=</span> ${rawFrac}`;
+          actionHtml = `
+            <div style="display:flex; justify-content:center; margin-top:2px;">
+              <button id="p4RatBtn" class="btn btn-gold btn-sm pulse-gold">
+                ✨ Racionalizar Denominador (× ${info.ratFactor} / ${info.ratFactor})
+              </button>
+            </div>
+          `;
+        } else if (info.needsRat && state.p4.rationalized[key]) {
+          eqTail = `
+            <span>=</span> ${rawFrac}
+            <span class="c-h">×</span>
+            <span class="c-h anim-pop">${fracHTML(info.ratFactor, info.ratFactor)}</span>
+            <span>=</span>
+            <span class="c-tg anim-pop" style="font-size:1.18em;">${info.finalHtml}</span>
+          `;
+        } else if (info.simplifyTo) {
+          eqTail = `
+            <span>=</span> ${rawFrac}
+            <span>=</span>
+            <span class="c-tg" style="font-size:1.18em;">${info.finalHtml}</span>
+          `;
+        } else {
+          eqTail = `<span>=</span> <span class="c-tg" style="font-size:1.15em;">${rawFrac}</span>`;
+        }
+
+        const ratColor = rat === 'sen' ? 'c-co' : (rat === 'cos' ? 'c-ca' : 'c-tg');
+        el.heroBanner.innerHTML = `
+          <div class="hero-phrase">${phraseHtml}</div>
+          <div class="hero-equation">
+            <span class="${ratColor}">${ratLabel}</span>
+            <span>=</span>
+            ${defFrac}
+            ${eqTail}
+          </div>
+          ${actionHtml}
+        `;
+
+        const ratBtn = document.getElementById('p4RatBtn');
+        if (ratBtn) {
+          ratBtn.addEventListener('click', () => {
+            Sound.gold();
+            state.p4.rationalized[key] = true;
+            state.p4.unlocked[key] = true;
+            updatePhase4UI();
+          });
+        }
+      }
+
+      document.querySelectorAll('.p4-ang').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          selectPhase4(Number(btn.dataset.ang), state.p4.rat);
+        });
+      });
+
+      document.querySelectorAll('.p4-rat').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          selectPhase4(state.p4.ang, btn.dataset.rat);
+        });
+      });
+
+      /* =====================================================================
+         13. INTERAÇÕES DIRETAS NO CANVAS (CLIQUE NA FASE 2, ARRASTO NA FASE 3)
+         ===================================================================== */
+      function getCanvasPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top
+        };
+      }
+
+      function updateP3AngleFromPointer(pos) {
+        const dx = pos.x - state.p3.originX;
+        const dy = state.p3.originY - pos.y; // y matemático cresce para cima
+        let deg = Math.round((Math.atan2(Math.max(0, dy), Math.max(0.001, dx)) * 180) / Math.PI);
+        deg = Math.max(0, Math.min(80, deg));
+        // Snap suave nos ângulos notáveis (30°, 45°, 60°)
+        for (const target of [30, 45, 60]) {
+          if (Math.abs(deg - target) <= 2) {
+            deg = target;
+            break;
+          }
+        }
+        if (deg !== state.p3.deg) {
+          state.p3.deg = deg;
+          updatePhase3UI();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pos = getCanvasPos(e);
+        if (state.phase === 3) {
+          state.p3.dragging = true;
+          canvas.setPointerCapture(e.pointerId);
+          updateP3AngleFromPointer(pos);
+        } else if (state.phase === 2 && state.p2.mode === 'free') {
+          let bestN = null;
+          let bestDist = 26;
+          for (const hp of state.p2.hitPoints) {
+            const d = Math.hypot(pos.x - hp.x, pos.y - hp.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestN = hp.n;
+            }
+          }
+          if (bestN !== null) {
+            Sound.click();
+            selectP2Root(bestN);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.phase === 3 && state.p3.dragging) {
+          updateP3AngleFromPointer(getCanvasPos(e));
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => { state.p3.dragging = false; });
+      canvas.addEventListener('pointercancel', () => { state.p3.dragging = false; });
+
+      /* =====================================================================
+         14. FUNÇÕES AUXILIARES DE DESENHO NO CANVAS 2D
+         ===================================================================== */
+      function drawPill(x, y, text, textColor, bgColor, borderColor, fontSize = 12) {
+        ctx.save();
+        ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        const w = Math.max(26, ctx.measureText(text).width + 14);
+        const h = fontSize + 10;
+        const rx = x - w / 2;
+        const ry = y - h / 2;
+        const r = 7;
+
+        ctx.beginPath();
+        ctx.moveTo(rx + r, ry);
+        ctx.arcTo(rx + w, ry, rx + w, ry + h, r);
+        ctx.arcTo(rx + w, ry + h, rx, ry + h, r);
+        ctx.arcTo(rx, ry + h, rx, ry, r);
+        ctx.arcTo(rx, ry, rx + w, ry, r);
+        ctx.closePath();
+
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawRightSquare(p90, pA, pB, size) {
+        const uLen = Math.hypot(pA.x - p90.x, pA.y - p90.y) || 1;
+        const vLen = Math.hypot(pB.x - p90.x, pB.y - p90.y) || 1;
+        const ux = (pA.x - p90.x) / uLen;
+        const uy = (pA.y - p90.y) / uLen;
+        const vx = (pB.x - p90.x) / vLen;
+        const vy = (pB.y - p90.y) / vLen;
+
+        const q1 = { x: p90.x + ux * size, y: p90.y + uy * size };
+        const q2 = { x: p90.x + (ux + vx) * size, y: p90.y + (uy + vy) * size };
+        const q3 = { x: p90.x + vx * size, y: p90.y + vy * size };
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(p90.x, p90.y);
+        ctx.lineTo(q1.x, q1.y);
+        ctx.lineTo(q2.x, q2.y);
+        ctx.lineTo(q3.x, q3.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(q1.x, q1.y);
+        ctx.lineTo(q2.x, q2.y);
+        ctx.lineTo(q3.x, q3.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         15. RENDERIZAÇÃO DA FASE 1 — ESPIRAL DE TEODORO
+         ===================================================================== */
+      function drawPhase1(time) {
+        const count = state.p1.count;
+        const maxR = Math.max(2.6, Math.sqrt(Math.min(17, count + 2)) + 0.65);
+        const scale = Math.min(cw, ch) / (maxR * 2.15);
+        const cx = cw * 0.5;
+        const cy = ch * 0.52;
+
+        const toS = (pt) => ({ x: cx + pt.x * scale, y: cy - pt.y * scale });
+
+        // Desenha os triângulos já forjados
+        for (let k = 0; k < count; k++) {
+          const pA = toS(SPIRAL_PTS[k]);
+          const pB = toS(SPIRAL_PTS[k + 1]);
+          const n = k + 2;
+          const exact = isPerfectSquare(n);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.closePath();
+          ctx.fillStyle = exact
+            ? 'rgba(250, 204, 21, 0.22)'
+            : `hsla(${195 + k * 9}, 85%, 56%, 0.16)`;
+          ctx.fill();
+
+          // Cateto externo (medida 1)
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+
+          // Hipotenusa √n
+          ctx.strokeStyle = exact ? '#facc15' : '#22d3ee';
+          ctx.lineWidth = exact ? 3.2 : 2;
+          if (exact) {
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 12;
+          }
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Rótulo da raiz no vértice externo (mostra sempre as últimas e as exatas)
+          if (exact || count <= 8 || k === count - 1 || k % 2 === 0) {
+            const dx = pB.x - cx;
+            const dy = pB.y - cy;
+            const d = Math.hypot(dx, dy) || 1;
+            const lx = pB.x + (dx / d) * 18;
+            const ly = pB.y + (dy / d) * 18;
+            const txt = exact ? `√${n}=${Math.round(Math.sqrt(n))}` : `√${n}`;
+            drawPill(lx, ly, txt, exact ? '#fef08a' : '#cffafe', 'rgba(6,9,24,0.86)', exact ? '#facc15' : 'rgba(34,211,238,0.5)', 10);
+          }
+        }
+
+        // Segmento base inicial (medida 1)
+        const p0 = toS(SPIRAL_PTS[0]);
+        ctx.save();
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(p0.x, p0.y);
+        ctx.stroke();
+        ctx.restore();
+        if (count === 0) {
+          drawPill((cx + p0.x) / 2, cy + 18, 'Base = 1', '#f8fafc', 'rgba(6,9,24,0.85)', '#94a3b8', 11);
+        }
+
+        // Novo cateto sendo ajustado (se count < 16)
+        if (count < 16) {
+          const lastPt = SPIRAL_PTS[count];
+          const pLast = toS(lastPt);
+          const is90 = state.p1.angleDeg === 90;
+
+          // Direção do vetor pLast -> Origem no plano matemático é (lastPt.theta + π)
+          // Girar no sentido horário a partir desse vetor (ou seja, ângulo interno = userAngleDeg)
+          // leva à direção: lastPt.theta + π - userAngleRad
+          const rad = (state.p1.angleDeg * Math.PI) / 180;
+          const dir = lastPt.theta + Math.PI - rad;
+          const tipMath = { x: lastPt.x + Math.cos(dir), y: lastPt.y + Math.sin(dir) };
+          const pTip = toS(tipMath);
+
+          const pulse = 0.5 + 0.5 * Math.sin(time * 0.008);
+
+          // Guia tracejada de 90° perfeito
+          const idealDir = lastPt.theta + Math.PI / 2;
+          const pIdeal = toS({ x: lastPt.x + Math.cos(idealDir), y: lastPt.y + Math.sin(idealDir) });
+          ctx.save();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.36)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(pLast.x, pLast.y);
+          ctx.lineTo(pIdeal.x, pIdeal.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Cateto ajustável de medida 1
+          ctx.strokeStyle = is90 ? '#10b981' : '#f43f5e';
+          ctx.lineWidth = 3.6;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = is90 ? '#10b981' : '#f43f5e';
+          ctx.shadowBlur = 10 + pulse * 6;
+          ctx.beginPath();
+          ctx.moveTo(pLast.x, pLast.y);
+          ctx.lineTo(pTip.x, pTip.y);
+          ctx.stroke();
+
+          // Se está em 90°, mostra a hipotenusa fantasma pronta para forjar!
+          if (is90) {
+            drawRightSquare(pLast, { x: cx, y: cy }, pTip, Math.min(14, scale * 0.28));
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(pTip.x, pTip.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Ponta luminosa
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(pTip.x, pTip.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          drawPill((pLast.x + pTip.x) / 2 + 12, (pLast.y + pTip.y) / 2 - 12, '1', '#ffe4e6', 'rgba(76,5,25,0.9)', is90 ? '#10b981' : '#f43f5e', 11);
+        }
+
+        // Centro O da galáxia
+        ctx.save();
+        ctx.fillStyle = '#facc15';
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         16. RENDERIZAÇÃO DA FASE 2 — COMPASSO ESTELAR NA RETA NUMÉRICA
+         ===================================================================== */
+      function drawPhase2() {
+        const showCompass = (state.p2.mode === 'free') || state.p2.challengeAnswered;
+        if (showCompass && state.p2.animProgress < 1) {
+          state.p2.animProgress = Math.min(1, state.p2.animProgress + 0.032);
+        }
+
+        const n = state.p2.selectedN;
+        const rootVal = Math.sqrt(n);
+
+        // Parte superior: Espiral completa até √17
+        const topH = ch * 0.62;
+        const cx = cw * 0.5;
+        const cy = topH * 0.53;
+        const spiralScale = Math.min(cw * 0.44, topH * 0.46) / 4.45;
+        const toS = (pt) => ({ x: cx + pt.x * spiralScale, y: cy - pt.y * spiralScale });
+
+        state.p2.hitPoints = [];
+
+        for (let k = 0; k < 16; k++) {
+          const pA = toS(SPIRAL_PTS[k]);
+          const pB = toS(SPIRAL_PTS[k + 1]);
+          const rn = k + 2;
+          const isSel = rn === n;
+          const exact = isPerfectSquare(rn);
+
+          state.p2.hitPoints.push({ n: rn, x: pB.x, y: pB.y });
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.closePath();
+          ctx.fillStyle = isSel
+            ? 'rgba(34, 211, 238, 0.34)'
+            : (exact ? 'rgba(250, 204, 21, 0.14)' : 'rgba(148, 163, 184, 0.08)');
+          ctx.fill();
+
+          ctx.strokeStyle = isSel ? '#22d3ee' : (exact ? 'rgba(250,204,21,0.6)' : 'rgba(148,163,184,0.32)');
+          ctx.lineWidth = isSel ? 3.2 : 1.3;
+          if (isSel) {
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = 14;
+          }
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(203,213,225,0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+          ctx.restore();
+
+          if (isSel) {
+            const dx = pB.x - cx;
+            const dy = pB.y - cy;
+            const d = Math.hypot(dx, dy) || 1;
+            drawPill(pB.x + (dx / d) * 16, pB.y + (dy / d) * 16, `√${rn}`, '#ecfeff', 'rgba(8,47,73,0.95)', '#22d3ee', 11);
+          }
+        }
+
+        // Parte inferior: Reta numérica horizontal de 0 a 5
+        const lineY = ch * 0.84;
+        const padX = Math.max(32, cw * 0.08);
+        const lineW = cw - padX * 2;
+        const unitX = lineW / 5;
+
+        ctx.save();
+        // Eixo principal
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(padX - 10, lineY);
+        ctx.lineTo(padX + lineW + 14, lineY);
+        ctx.stroke();
+
+        // Setinha direita
+        ctx.beginPath();
+        ctx.moveTo(padX + lineW + 14, lineY);
+        ctx.lineTo(padX + lineW + 6, lineY - 5);
+        ctx.lineTo(padX + lineW + 6, lineY + 5);
+        ctx.closePath();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+
+        // Marcas inteiras 0 a 5
+        for (let i = 0; i <= 5; i++) {
+          const x = padX + i * unitX;
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, lineY - 8);
+          ctx.lineTo(x, lineY + 8);
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(i), x, lineY + 23);
+
+          if (i >= 1 && i <= 4) {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
+            ctx.font = '600 10px system-ui, sans-serif';
+            ctx.fillText(`√${i * i}`, x, lineY + 36);
+          }
+        }
+        ctx.restore();
+
+        // Animação do Compasso Luminoso tombando o segmento de comprimento √n até a reta numérica
+        if (showCompass) {
+          const t = 1 - Math.pow(1 - state.p2.animProgress, 3); // easeOutCubic
+          const rPx = rootVal * unitX;
+          const startAng = -Math.PI * 0.22; // ângulo inicial elevado
+          const curAng = startAng * (1 - t); // tomba suavemente até 0 (sobre a reta)
+
+          ctx.save();
+          // Arco tracejado do compasso centrado em 0 (padX, lineY)
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.arc(padX, lineY, rPx, startAng, curAng, false);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Braço móvel do compasso
+          const tipX = padX + rPx * Math.cos(curAng);
+          const tipY = lineY + rPx * Math.sin(curAng);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3.2;
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(padX, lineY);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+
+          // Ponto luminoso na ponta do compasso
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (t > 0.85) {
+            const labelX = padX + rPx;
+            drawPill(labelX, lineY - 24, `√${n} ≈ ${fmtBR(rootVal, 2)}`, '#ecfeff', 'rgba(8,47,73,0.96)', '#22d3ee', 11);
+          }
+        }
+      }
+
+      /* =====================================================================
+         17. RENDERIZAÇÃO DA FASE 3 — PROJEÇÕES CÓSMICAS (1º QUADRANTE)
+         ===================================================================== */
+      function drawPhase3(time) {
+        const deg = state.p3.deg;
+        const rad = (deg * Math.PI) / 180;
+        const s = Math.sin(rad);
+        const c = Math.cos(rad);
+        const t = Math.tan(rad);
+        const f = state.p3.focus;
+        const sim = state.p3.showSimilarity;
+
+        const showSen = (f === 'all' || f === 'sen');
+        const showCos = (f === 'all' || f === 'cos');
+        const showTg  = (f === 'all' || f === 'tg');
+
+        // Define escala confortável (quando Semelhança = true, cabe Raio = 2!)
+        const padLeft = 58;
+        const padRight = 56;
+        const padTop = 34;
+        const padBot = 46;
+        const maxWorldX = sim ? 2.25 : 1.48;
+        const maxWorldY = sim ? 2.25 : 1.78;
+
+        const unit = Math.min((cw - padLeft - padRight) / maxWorldX, (ch - padTop - padBot) / maxWorldY);
+        const ox = padLeft;
+        const oy = ch - padBot;
+
+        state.p3.originX = ox;
+        state.p3.originY = oy;
+        state.p3.unitPx = unit;
+
+        const toS = (wx, wy) => ({ x: ox + wx * unit, y: oy - wy * unit });
+        const pulse = 0.5 + 0.5 * Math.sin(time * 0.008);
+
+        // Eixos X e Y
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.48)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(ox - 10, oy);
+        ctx.lineTo(cw - 16, oy);
+        ctx.moveTo(ox, oy + 10);
+        ctx.lineTo(ox, 16);
+        ctx.stroke();
+
+        // Rótulos dos eixos
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 11px system-ui, sans-serif';
+        ctx.fillText('Eixo X (Cosseno)', cw - 112, oy + 20);
+        ctx.fillText('Eixo Y (Seno)', ox + 8, 22);
+
+        // Arco do 1º quadrante (Raio = 1)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ox, oy, unit, -Math.PI / 2, 0);
+        ctx.stroke();
+
+        // Marcações 1 no eixo X e no eixo Y
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText('1', ox + unit, oy + 16);
+        ctx.textAlign = 'right';
+        ctx.fillText('1', ox - 10, oy - unit + 4);
+        ctx.restore();
+
+        // Modo Semelhança: segundo arco (Raio = 2) e triângulo ampliado
+        if (sim) {
+          const P2 = toS(2 * c, 2 * s);
+          const P2X = toS(2 * c, 0);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.arc(ox, oy, 2 * unit, -Math.PI / 2, 0);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Triângulo semelhante maior (R = 2)
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(P2X.x, P2X.y);
+          ctx.lineTo(P2.x, P2.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Ponto P2
+          ctx.fillStyle = '#c084fc';
+          ctx.beginPath();
+          ctx.arc(P2.x, P2.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          drawPill(P2.x + 22, P2.y - 12, 'R = 2', '#f3e8ff', 'rgba(59,7,100,0.92)', '#c084fc', 10);
+        }
+
+        const P  = toS(c, s);
+        const PX = toS(c, 0);
+        const PY = toS(0, s);
+        const wallBot = toS(1, 0);
+        const wallTop = toS(1, maxWorldY);
+
+        // Parede da Tangente (x = 1)
+        ctx.save();
+        ctx.strokeStyle = showTg ? 'rgba(16, 185, 129, 0.62)' : 'rgba(16, 185, 129, 0.2)';
+        ctx.lineWidth = showTg ? 2 : 1.2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(wallBot.x, oy + 8);
+        ctx.lineTo(wallTop.x, Math.max(24, wallTop.y));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (showTg) {
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Parede x = 1', wallBot.x, Math.max(16, wallTop.y - 6));
+        }
+        ctx.restore();
+
+        // Triângulo retângulo interno suave
+        if (deg > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(PX.x, PX.y);
+          ctx.lineTo(P.x, P.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
+          ctx.fill();
+          ctx.restore();
+          drawRightSquare(PX, { x: ox, y: oy }, P, 10);
+        }
+
+        // 1) Tangente (Verde Esmeralda #10b981)
+        if (showTg && deg > 0) {
+          const clampedT = Math.min(t, maxWorldY - 0.04);
+          const T = toS(1, clampedT);
+          const overflow = t > maxWorldY - 0.04;
+
+          ctx.save();
+          // Prolongamento do raio de P até T
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(P.x, P.y);
+          ctx.lineTo(T.x, T.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Segmento da tangente sobre x = 1
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = f === 'tg' ? 5.2 + pulse : 4;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = '#10b981';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(wallBot.x, oy);
+          ctx.lineTo(T.x, T.y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#a7f3d0';
+          ctx.beginPath();
+          ctx.arc(T.x, T.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const tgTxt = overflow ? `tg ↑ ${fmtBR(t, 2)}` : `tg = ${fmtBR(t, 2)}`;
+          drawPill(Math.min(cw - 42, T.x + 38), (oy + T.y) / 2, tgTxt, '#d1fae5', 'rgba(6,78,59,0.95)', '#10b981', 11);
+        }
+
+        // 2) Cosseno / Cateto Adjacente (Ciano #22d3ee)
+        if (showCos) {
+          ctx.save();
+          if (deg > 0) {
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(P.x, P.y);
+            ctx.lineTo(PX.x, PX.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = f === 'cos' ? 5.2 + pulse : 4.2;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(PX.x, PX.y);
+          ctx.stroke();
+          ctx.restore();
+
+          drawPill((ox + PX.x) / 2, oy + 20, `CA = ${fmtBR(c, 2)}`, '#cffafe', 'rgba(8,47,73,0.95)', '#22d3ee', 11);
+        }
+
+        // 3) Seno / Cateto Oposto (Rosa #f43f5e)
+        if (showSen) {
+          ctx.save();
+          if (deg > 0) {
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(P.x, P.y);
+            ctx.lineTo(PY.x, PY.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = f === 'sen' ? 5.2 + pulse : 4.2;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = '#f43f5e';
+          ctx.shadowBlur = 12;
+          // Projeção no eixo Y
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(PY.x, PY.y);
+          ctx.stroke();
+          // Cateto oposto vertical no triângulo
+          ctx.lineWidth = f === 'sen' ? 4.2 : 3;
+          ctx.beginPath();
+          ctx.moveTo(PX.x, PX.y);
+          ctx.lineTo(P.x, P.y);
+          ctx.stroke();
+          ctx.restore();
+
+          if (deg >= 8) {
+            drawPill(ox - 29, (oy + PY.y) / 2, `CO=${fmtBR(s, 2)}`, '#ffe4e6', 'rgba(76,5,25,0.95)', '#f43f5e', 10);
+          }
+        }
+
+        // 4) Raio / Hipotenusa H = 1 (Dourado #facc15) + Arco do ângulo θ
+        ctx.save();
+        if (deg > 0) {
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.arc(ox, oy, 28, -rad, 0);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 28, -rad, 0);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3.2;
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(P.x, P.y);
+        ctx.stroke();
+
+        // Ponto orbital arrastável P
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 13 + pulse * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        drawPill((ox + P.x) / 2 - 12, (oy + P.y) / 2 - 14, 'H = 1', '#fef9c3', 'rgba(66,32,6,0.94)', '#facc15', 10);
+      }
+
+      /* =====================================================================
+         18. RENDERIZAÇÃO DA FASE 4 — TRIÂNGULOS DA ESPIRAL (30°, 45°, 60°)
+         ===================================================================== */
+      function drawPhase4(time) {
+        const ang = state.p4.ang;
+        const rat = state.p4.rat;
+        const data = TRIG_TABLE[ang];
+        const pulse = 0.5 + 0.5 * Math.sin(time * 0.008);
+
+        // Dimensões do triângulo retângulo de destaque:
+        // Vértice de 90° à direita-baixo (p90), ângulo escolhido à esquerda-baixo (pAng), outro vértice acima de p90 (pTop)
+        const caLen = ang === 30 ? Math.sqrt(3) : 1;
+        const coLen = ang === 60 ? Math.sqrt(3) : 1;
+
+        const maxW = cw * 0.58;
+        const maxH = ch * 0.58;
+        const s = Math.min(maxW / caLen, maxH / coLen);
+
+        const triW = caLen * s;
+        const triH = coLen * s;
+        const startX = (cw - triW) / 2;
+        const baseY = (ch + triH) / 2 + 6;
+
+        const pAng = { x: startX, y: baseY };
+        const p90  = { x: startX + triW, y: baseY };
+        const pTop = { x: startX + triW, y: baseY - triH };
+
+        // Preenchimento do triângulo
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pAng.x, pAng.y);
+        ctx.lineTo(p90.x, p90.y);
+        ctx.lineTo(pTop.x, pTop.y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.11)';
+        ctx.fill();
+        ctx.restore();
+
+        // Quadradinho de 90°
+        drawRightSquare(p90, pAng, pTop, 16);
+
+        // Arco do ângulo escolhido (30°, 45° ou 60°)
+        const angRad = Math.atan2(p90.y - pTop.y, p90.x - pAng.x);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pAng.x, pAng.y);
+        ctx.arc(pAng.x, pAng.y, 38, -angRad, 0);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.26)';
+        ctx.fill();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(pAng.x, pAng.y, 38, -angRad, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '800 14px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${ang}°`, pAng.x + 44, pAng.y - 10);
+        ctx.restore();
+
+        const useCO = (rat === 'sen' || rat === 'tg');
+        const useCA = (rat === 'cos' || rat === 'tg');
+        const useH  = (rat === 'sen' || rat === 'cos');
+
+        function drawSide(a, b, color, active, label, ox, oy) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = active ? 1 : 0.36;
+          ctx.lineWidth = active ? 5.2 + pulse * 1.4 : 2.6;
+          ctx.lineCap = 'round';
+          if (active) {
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 16;
+          }
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.restore();
+
+          drawPill(
+            (a.x + b.x) / 2 + ox,
+            (a.y + b.y) / 2 + oy,
+            label,
+            active ? '#ffffff' : '#cbd5e1',
+            'rgba(6, 9, 24, 0.94)',
+            color,
+            active ? 12 : 11
+          );
+        }
+
+        // Lado CO (vertical à direita, rosa #f43f5e)
+        drawSide(p90, pTop, '#f43f5e', useCO, `CO = ${data.co}`, 42, 0);
+        // Lado CA (base horizontal, ciano #22d3ee)
+        drawSide(pAng, p90, '#22d3ee', useCA, `CA = ${data.ca}`, 0, 24);
+        // Lado H (hipotenusa inclinada, dourado #facc15)
+        drawSide(pAng, pTop, '#facc15', useH, `H = ${data.h}`, -34, -22);
+
+        // Título discreto da origem na espiral
+        ctx.save();
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.78)';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(data.triLabel, cw / 2, 22);
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         19. LOOP PRINCIPAL DE ANIMAÇÃO
+         ===================================================================== */
+      function renderLoop(time) {
+        ctx.clearRect(0, 0, cw, ch);
+        try {
+          if (state.phase === 1) drawPhase1(time);
+          else if (state.phase === 2) drawPhase2();
+          else if (state.phase === 3) drawPhase3(time);
+          else if (state.phase === 4) drawPhase4(time);
+        } catch (err) {
+          console.error('Erro na renderização:', err);
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      /* =====================================================================
+         20. INICIALIZAÇÃO IMEDIATA
+         ===================================================================== */
+      buildP2RootsGrid();
+      resizeCanvas();
+      setPhase(1);
+      requestAnimationFrame(renderLoop);
+    });
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

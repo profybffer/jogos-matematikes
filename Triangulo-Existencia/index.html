@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Condição de Existência de Triângulos — Desigualdade Triangular</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO & PINOS DE LATÃO
+       ========================================================================= */
+    :root {
+      --bg-desk: #f4efe6;
+      --bg-desk-2: #e9dfd0;
+      --mdf-frame: #d1bfa3;
+      --panel-bg: rgba(252, 249, 244, 0.98);
+      --card-bg: #f8f3ea;
+      --card-border: #dfd2bc;
+
+      --text-main: #2a2118;
+      --text-muted: #5a4b3c;
+      --text-soft: #7b6a58;
+
+      /* Cores principais da bancada */
+      --amber: #c47a18;
+      --amber-dark: #8e560d;
+      --amber-soft: #fff7e6;
+      --amber-border: #f2cf8b;
+
+      --wine: #8b2635;
+      --wine-dark: #691b27;
+      --wine-soft: #fdf1f3;
+      --wine-border: #ebb9c2;
+
+      --teal: #1b6b7a;
+      --teal-dark: #124c57;
+      --teal-soft: #edf8fa;
+      --teal-border: #aedae3;
+
+      --emerald: #1e824c;
+      --emerald-dark: #145e36;
+      --emerald-soft: #ebf9f1;
+      --emerald-border: #8fd9b0;
+
+      --coral: #dc2626;
+      --coral-dark: #991b1b;
+      --coral-soft: #fef2f2;
+      --coral-border: #fca5a5;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 12px 30px rgba(42, 33, 24, 0.14), 0 3px 8px rgba(42, 33, 24, 0.08);
+      --shadow-panel: 0 8px 24px rgba(42, 33, 24, 0.09);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 22% 16%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL EM 100dvh (SEM SCROLL NA PÁGINA)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 12px rgba(42, 33, 24, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--amber) 0%, var(--wine) 60%, var(--teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(139, 38, 53, 0.24);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* 3 Abas Principais */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #eee6d8;
+      border: 1px solid var(--mdf-frame);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.42rem 0.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2):not(.active-p3) {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #d88b22 0%, var(--amber) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(196, 122, 24, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #248496 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(27, 107, 122, 0.28);
+    }
+
+    .phase-tab.active-p3 {
+      background: linear-gradient(135deg, #279c5d 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(30, 130, 76, 0.28);
+    }
+
+    /* Área de Trabalho: Canvas + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 53%;
+      min-height: 210px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-desk);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo de Status no Topo do Canvas */
+    .status-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: rgba(42, 33, 24, 0.92);
+      box-shadow: 0 6px 18px rgba(42, 33, 24, 0.22);
+      pointer-events: none;
+      z-index: 12;
+      max-width: 94%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.2s ease, opacity 0.18s ease;
+    }
+
+    .status-banner.ok { background: rgba(30, 130, 76, 0.96); }
+    .status-banner.deg { background: rgba(196, 122, 24, 0.96); }
+    .status-banner.fail { background: rgba(220, 38, 38, 0.96); }
+    .status-banner.info { background: rgba(27, 107, 122, 0.95); }
+    .status-banner.hidden { opacity: 0; }
+
+    /* Painel Lateral / Inferior */
+    .control-panel {
+      flex: 1 1 47%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(168, 147, 118, 0.42); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.65rem 0.85rem;
+        gap: 0.6rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.48rem 0.9rem;
+      }
+
+      .brand-title { font-size: 1.02rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.81rem;
+        padding: 0.45rem 0.84rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.8rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 364px;
+        width: 364px;
+        max-height: 100%;
+        padding: 0.88rem;
+        gap: 0.6rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 388px;
+        width: 388px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .section-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.2rem;
+    }
+
+    /* Quadro da Desigualdade Triangular (Fase 1) */
+    .ineq-card {
+      background: #ffffff;
+      border: 1.8px solid var(--mdf-frame);
+      border-radius: var(--radius-md);
+      padding: 0.54rem 0.66rem;
+      box-shadow: 0 2px 8px rgba(42, 33, 24, 0.05);
+    }
+
+    .ineq-card.state-ok { border-color: var(--emerald); background: #f7fdf9; }
+    .ineq-card.state-deg { border-color: var(--amber); background: #fffbf2; }
+    .ineq-card.state-fail { border-color: var(--coral); background: #fff8f8; }
+
+    .ineq-header {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 0.36rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .ineq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.26rem;
+    }
+
+    .ineq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.28rem 0.48rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f6f1e8;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .ineq-row.pass {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-dark);
+    }
+
+    .ineq-row.fail {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      color: var(--coral-dark);
+    }
+
+    .ineq-sym {
+      opacity: 0.85;
+      font-size: 0.73rem;
+    }
+
+    .ineq-num {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .ineq-icon {
+      font-family: system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 0.9rem;
+      width: 18px;
+      text-align: right;
+    }
+
+    /* Quadro da Desigualdade Dupla (Fase 2) */
+    .double-ineq-card {
+      background: #ffffff;
+      border: 2px solid var(--teal);
+      border-radius: var(--radius-md);
+      padding: 0.58rem 0.7rem;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(27, 107, 122, 0.08);
+    }
+
+    .double-formula {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--teal-border);
+    }
+
+    .double-sub {
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.36rem;
+    }
+
+    .double-ints {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 8px;
+      padding: 0.3rem 0.45rem;
+      margin-top: 0.38rem;
+    }
+
+    /* Controles de Vareta (- [slider] +) */
+    .rods-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.36rem;
+    }
+
+    .rod-control {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 0.4rem 0.56rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .rod-control.highlight-fix {
+      border: 2px solid var(--wine);
+      background: var(--wine-soft);
+      box-shadow: 0 0 0 3px rgba(139, 38, 53, 0.12);
+    }
+
+    .rod-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .rod-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-step {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #cbb99e;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-step:hover:not(:disabled) { background: #f2ebe0; }
+    .btn-step:active:not(:disabled) { transform: scale(0.94); }
+    .btn-step:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    input[type="range"] {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+    }
+
+    input[type="range"].accent-amber { accent-color: var(--amber); }
+    input[type="range"].accent-wine { accent-color: var(--wine); }
+    input[type="range"].accent-teal { accent-color: var(--teal); }
+    input[type="range"].accent-emerald { accent-color: var(--emerald); }
+
+    /* Chips de Exemplos Rápidos */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.32rem;
+    }
+
+    .preset-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chip-btn {
+      border: 1.5px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 0.4rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      text-align: center;
+      line-height: 1.22;
+    }
+
+    .chip-btn:hover { background: #f6f0e5; border-color: #b7a180; }
+    .chip-btn:active { transform: scale(0.97); }
+    .chip-btn.tone-fail:hover { border-color: var(--coral); color: var(--coral-dark); }
+    .chip-btn.tone-deg:hover { border-color: var(--amber); color: var(--amber-dark); }
+    .chip-btn.tone-ok:hover { border-color: var(--emerald); color: var(--emerald-dark); }
+
+    /* Botões Principais */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.56rem 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #d88b22 0%, var(--amber) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(196, 122, 24, 0.26);
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #279c5d 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(30, 130, 76, 0.26);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #248496 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(27, 107, 122, 0.26);
+    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #a63244 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(139, 38, 53, 0.26);
+    }
+    .btn-wine:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--mdf-frame);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f5efe5; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 0.62rem;
+      border-radius: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #f0e8da; }
+    .toggle-row.is-on-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-dark); }
+    .toggle-row.is-on-teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-dark); }
+
+    .switch-track {
+      width: 36px;
+      height: 19px;
+      border-radius: 999px;
+      background: #cbbba3;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-amber .switch-track { background: var(--amber); }
+    .toggle-row.is-on-teal .switch-track { background: var(--teal); }
+
+    .switch-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-amber .switch-thumb,
+    .toggle-row.is-on-teal .switch-thumb {
+      transform: translateX(17px);
+    }
+
+    /* Fase 3: Cartões e Opções de Resposta */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.7rem;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+    }
+
+    .info-card.tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .info-card.tone-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+    .info-card.tone-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+
+    .info-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.77rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .badge-wine { background: var(--wine-soft); color: var(--wine-dark); border: 1px solid var(--wine-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+
+    .quiz-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.36rem;
+    }
+
+    .quiz-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.36rem;
+    }
+
+    .quiz-btn {
+      border: 1.8px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 0.56rem 0.5rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+
+    .quiz-btn:hover:not(:disabled) {
+      background: #f6f0e5;
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .quiz-btn:active:not(:disabled) { transform: scale(0.97); }
+
+    .quiz-btn.correct {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .quiz-btn.wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      color: var(--coral-dark);
+    }
+
+    .feedback-ineq {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-top: 0.3rem;
+      padding: 0.28rem 0.46rem;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-main);
+      display: inline-block;
+    }
+
+    .hint-box {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: var(--card-bg);
+      border: 1px dashed #cbb99e;
+      border-radius: 10px;
+      padding: 0.42rem 0.58rem;
+      line-height: 1.35;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.48rem 0.58rem; font-size: 0.76rem; }
+      .ineq-row { font-size: 0.72rem; padding: 0.22rem 0.38rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="19" x2="20" y2="19" />
+            <line x1="4" y1="19" x2="11" y2="6" />
+            <line x1="20" y1="19" x2="11" y2="6" />
+            <circle cx="4" cy="19" r="2" fill="#fde68a" stroke="none" />
+            <circle cx="20" cy="19" r="2" fill="#fde68a" stroke="none" />
+            <circle cx="11" cy="6" r="2" fill="#fde68a" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Condição de Existência de Triângulos</h1>
+          <p class="brand-sub">Desigualdade Triangular · Bancada de Varetas em MDF</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Fases do laboratório">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          1. Bancada das Varetas
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          2. Zona do 3º Lado
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          3. Oficina de Testes
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="workspace">
+      <!-- PALCO CANVAS -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="boardCanvas" aria-label="Bancada Interativa de Varetas em MDF"></canvas>
+        <div id="statusBanner" class="status-banner ok" role="status" aria-live="polite">
+          TRIÂNGULO EXISTE
+        </div>
+      </main>
+
+      <!-- PAINEL LATERAL / INFERIOR -->
+      <aside class="control-panel">
+        <!-- ==================== FASE 1: BANCADA DAS VARETAS ==================== -->
+        <div id="paneP1" class="phase-pane">
+          <!-- QUADRO DA DESIGUALDADE TRIANGULAR (SEMPRE VISÍVEL) -->
+          <div id="p1IneqCard" class="ineq-card state-ok">
+            <div class="ineq-header">
+              <span>Desigualdade Triangular</span>
+              <span style="font-size:0.66rem; font-weight:700; color:var(--text-soft);">Cada lado &lt; soma dos outros dois</span>
+            </div>
+            <div class="ineq-list">
+              <div id="ineqRowA" class="ineq-row pass">
+                <span class="ineq-sym" style="color:var(--amber-dark);">a &lt; b + c</span>
+                <span id="ineqTextA" class="ineq-num">8 &lt; 6 + 5 (8 &lt; 11)</span>
+                <span id="ineqIconA" class="ineq-icon">&#10003;</span>
+              </div>
+              <div id="ineqRowB" class="ineq-row pass">
+                <span class="ineq-sym" style="color:var(--wine-dark);">b &lt; a + c</span>
+                <span id="ineqTextB" class="ineq-num">6 &lt; 8 + 5 (6 &lt; 13)</span>
+                <span id="ineqIconB" class="ineq-icon">&#10003;</span>
+              </div>
+              <div id="ineqRowC" class="ineq-row pass">
+                <span class="ineq-sym" style="color:var(--teal-dark);">c &lt; a + b</span>
+                <span id="ineqTextC" class="ineq-num">5 &lt; 8 + 6 (5 &lt; 14)</span>
+                <span id="ineqIconC" class="ineq-icon">&#10003;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão Principal + Resetar -->
+          <div class="btn-row">
+            <button id="btnP1Close" type="button" class="btn btn-amber" style="flex:1.45;">
+              &#9654; Tentar Fechar
+            </button>
+            <button id="btnP1Open" type="button" class="btn btn-secondary" style="flex:0.85;">
+              Abrir Varetas
+            </button>
+          </div>
+
+          <!-- Controles das 3 Varetas (1 a 12) -->
+          <div class="rods-group">
+            <div class="rod-control">
+              <div class="rod-head">
+                <span><span class="rod-dot" style="background:var(--amber);"></span>Base <strong>a</strong></span>
+                <span id="valP1A" class="badge-pill badge-amber">8 u</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p1-a-dec" aria-label="Diminuir base a">&minus;</button>
+                <input id="sliderP1A" type="range" class="accent-amber" min="1" max="12" step="1" value="8" />
+                <button type="button" class="btn-step" data-step="p1-a-inc" aria-label="Aumentar base a">+</button>
+              </div>
+            </div>
+
+            <div class="rod-control">
+              <div class="rod-head">
+                <span><span class="rod-dot" style="background:var(--wine);"></span>Vareta esquerda <strong>b</strong></span>
+                <span id="valP1B" class="badge-pill badge-wine">6 u</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p1-b-dec" aria-label="Diminuir vareta b">&minus;</button>
+                <input id="sliderP1B" type="range" class="accent-wine" min="1" max="12" step="1" value="6" />
+                <button type="button" class="btn-step" data-step="p1-b-inc" aria-label="Aumentar vareta b">+</button>
+              </div>
+            </div>
+
+            <div class="rod-control">
+              <div class="rod-head">
+                <span><span class="rod-dot" style="background:var(--teal);"></span>Vareta direita <strong>c</strong></span>
+                <span id="valP1C" class="badge-pill badge-teal">5 u</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p1-c-dec" aria-label="Diminuir vareta c">&minus;</button>
+                <input id="sliderP1C" type="range" class="accent-teal" min="1" max="12" step="1" value="5" />
+                <button type="button" class="btn-step" data-step="p1-c-inc" aria-label="Aumentar vareta c">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Exemplos Rápidos -->
+          <div>
+            <div class="section-label">Exemplos Rápidos</div>
+            <div class="preset-grid" id="p1Presets">
+              <button type="button" class="chip-btn tone-fail" data-a="9" data-b="3" data-c="4">Não alcança<br>(9, 3, 4)</button>
+              <button type="button" class="chip-btn tone-deg" data-a="9" data-b="4" data-c="5">Achata na base<br>(9, 4, 5)</button>
+              <button type="button" class="chip-btn tone-ok" data-a="8" data-b="6" data-c="5">Fecha triângulo<br>(8, 6, 5)</button>
+            </div>
+          </div>
+
+          <!-- Interruptores Visuais -->
+          <div class="toggle-list">
+            <div id="togP1Arcs" class="toggle-row is-on-teal" role="switch" aria-checked="true" tabindex="0">
+              <span>Arcos de Compasso</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP1Gap" class="toggle-row is-on-amber" role="switch" aria-checked="true" tabindex="0">
+              <span>Mostrar Vão / Achatamento</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <div class="hint-box desktop-only">
+            <strong>Na mão:</strong> arraste as pontas livres das varetas <strong>b</strong> e <strong>c</strong> para girá-las, ou clique em <em>Tentar Fechar</em>.
+          </div>
+        </div>
+
+        <!-- ==================== FASE 2: ZONA DO 3º LADO ==================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <!-- QUADRO DA DESIGUALDADE DUPLA (FIXO E EM DESTAQUE) -->
+          <div class="double-ineq-card">
+            <div class="double-formula">|b &minus; c| &lt; x &lt; b + c</div>
+            <div id="p2SubText" class="double-sub">|8 &minus; 5| &lt; x &lt; 8 + 5 &rarr; 3 &lt; x &lt; 13</div>
+            <div id="p2IntsText" class="double-ints">Inteiros possíveis: 4 até 12 (menor = 4, maior = 12)</div>
+          </div>
+
+          <!-- Controles de b, c e x -->
+          <div class="rods-group">
+            <div class="rod-control">
+              <div class="rod-head">
+                <span><span class="rod-dot" style="background:var(--amber);"></span>3º Lado <strong>x</strong> (arrastável na reta)</span>
+                <span id="valP2X" class="badge-pill badge-emerald">x = 7</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p2-x-dec" aria-label="Diminuir x">&minus;</button>
+                <input id="sliderP2X" type="range" class="accent-emerald" min="1" max="20" step="0.5" value="7" />
+                <button type="button" class="btn-step" data-step="p2-x-inc" aria-label="Aumentar x">+</button>
+              </div>
+            </div>
+
+            <div class="rod-control">
+              <div class="rod-head">
+                <span><span class="rod-dot" style="background:var(--wine);"></span>Lado fixo <strong>b</strong></span>
+                <span id="valP2B" class="badge-pill badge-wine">8 u</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p2-b-dec" aria-label="Diminuir b">&minus;</button>
+                <input id="sliderP2B" type="range" class="accent-wine" min="2" max="10" step="1" value="8" />
+                <button type="button" class="btn-step" data-step="p2-b-inc" aria-label="Aumentar b">+</button>
+              </div>
+            </div>
+
+            <div class="rod-control">
+              <div class="rod-head">
+                <span><span class="rod-dot" style="background:var(--teal);"></span>Lado fixo <strong>c</strong></span>
+                <span id="valP2C" class="badge-pill badge-teal">5 u</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p2-c-dec" aria-label="Diminuir c">&minus;</button>
+                <input id="sliderP2C" type="range" class="accent-teal" min="2" max="10" step="1" value="5" />
+                <button type="button" class="btn-step" data-step="p2-c-inc" aria-label="Aumentar c">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botões dos 2 Extremos Críticos -->
+          <div>
+            <div class="section-label">Testar Extremos Críticos (Bolinhas Abertas)</div>
+            <div class="preset-grid cols-2">
+              <button id="btnP2MinLim" type="button" class="chip-btn tone-deg">
+                Ver Limite Mínimo<br>(|b &minus; c|)
+              </button>
+              <button id="btnP2MaxLim" type="button" class="chip-btn tone-deg">
+                Ver Limite Máximo<br>(b + c)
+              </button>
+            </div>
+          </div>
+
+          <button id="btnResetP2" type="button" class="btn btn-secondary">
+            &#8634; Resetar Fase 2 (b = 8, c = 5)
+          </button>
+
+          <div class="hint-box desktop-only">
+            <strong>Bolinhas abertas:</strong> os extremos <strong>|b &minus; c|</strong> e <strong>b + c</strong> achatam o triângulo (área zero) e por isso ficam fora do intervalo válido!
+          </div>
+        </div>
+
+        <!-- ==================== FASE 3: OFICINA DE TESTES ==================== -->
+        <div id="paneP3" class="phase-pane hidden">
+          <!-- Cabeçalho do Desafio + Placar -->
+          <div class="info-card tone-emerald">
+            <div class="info-title">
+              <span id="p3Title">Desafio 1 de 6</span>
+              <div style="display:flex; gap:0.28rem;">
+                <span id="p3ScoreBadge" class="badge-pill badge-emerald">Acertos: 0</span>
+                <span id="p3StreakBadge" class="badge-pill badge-amber">Seq: 0</span>
+              </div>
+            </div>
+            <p id="p3Prompt" class="info-text"></p>
+          </div>
+
+          <!-- Tipo 1: Fecha ou Não Fecha? -->
+          <div id="p3BoxClassify" class="quiz-grid-3">
+            <button type="button" class="quiz-btn" data-ans="exists">&#10003; Fecha triângulo (&lt;)</button>
+            <button type="button" class="quiz-btn" data-ans="degenerate">&#9473; Achata na base (=)</button>
+            <button type="button" class="quiz-btn" data-ans="impossible">&#10007; Não alcança (&gt;)</button>
+          </div>
+
+          <!-- Tipo 2: Limite do 3º Lado (4 escolhas rápidas) -->
+          <div id="p3BoxLimit" class="hidden">
+            <div class="section-label">Escolha a resposta</div>
+            <div id="p3LimitGrid" class="quiz-grid-4"></div>
+          </div>
+
+          <!-- Tipo 3: Conserte o Triângulo -->
+          <div id="p3BoxFix" class="phase-pane hidden">
+            <div class="rod-control highlight-fix">
+              <div class="rod-head">
+                <span id="p3FixLabel"><span class="rod-dot" style="background:var(--wine);"></span>Ajuste a vareta <strong>b</strong></span>
+                <span id="valP3Fix" class="badge-pill badge-wine">3 u</span>
+              </div>
+              <div class="step-row">
+                <button type="button" class="btn-step" data-step="p3-fix-dec" aria-label="Diminuir vareta">&minus;</button>
+                <input id="sliderP3Fix" type="range" class="accent-wine" min="1" max="15" step="1" value="3" />
+                <button type="button" class="btn-step" data-step="p3-fix-inc" aria-label="Aumentar vareta">+</button>
+              </div>
+            </div>
+            <button id="btnP3TestFix" type="button" class="btn btn-amber">
+              &#9654; Testar Encaixe
+            </button>
+          </div>
+
+          <!-- Cartão de Feedback / Dica -->
+          <div id="p3FeedbackCard" class="info-card hidden">
+            <div id="p3FeedbackTitle" class="info-title"></div>
+            <p id="p3FeedbackText" class="info-text"></p>
+            <div id="p3FeedbackIneq" class="feedback-ineq hidden"></div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP3Hint" type="button" class="btn btn-amber" style="flex:0.9;">
+              &#128161; Dica
+            </button>
+            <button id="btnP3Next" type="button" class="btn btn-emerald" style="flex:1.25;">
+              Próximo Desafio &rarr;
+            </button>
+          </div>
+
+          <button id="btnResetP3" type="button" class="btn btn-secondary">
+            &#8634; Reiniciar Testes
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CONDIÇÃO DE EXISTÊNCIA DE TRIÂNGULOS — DESIGUALDADE TRIANGULAR
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (60fps, Retina/HiDPI) + Pointer Events unificados.
+     * - Fase 1: Bancada das Varetas (3 casos + arcos de compasso + quadro vivo
+     *   das 3 desigualdades triangulares).
+     * - Fase 2: Zona do 3º Lado (reta numérica interativa com bolinhas abertas
+     *   e quadro da desigualdade dupla |b - c| < x < b + c).
+     * - Fase 3: Oficina de Testes (6 desafios progressivos + infinito nos 3
+     *   formatos: Fecha ou Não Fecha, Limite do 3º Lado e Conserte o Triângulo).
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      const stageWrap = document.getElementById('stageWrap');
+      const canvas = document.getElementById('boardCanvas');
+      const ctx = canvas.getContext('2d');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const tabP1 = document.getElementById('tabP1');
+      const tabP2 = document.getElementById('tabP2');
+      const tabP3 = document.getElementById('tabP3');
+      const paneP1 = document.getElementById('paneP1');
+      const paneP2 = document.getElementById('paneP2');
+      const paneP3 = document.getElementById('paneP3');
+
+      // Fase 1
+      const p1IneqCard = document.getElementById('p1IneqCard');
+      const ineqRowA = document.getElementById('ineqRowA');
+      const ineqRowB = document.getElementById('ineqRowB');
+      const ineqRowC = document.getElementById('ineqRowC');
+      const ineqTextA = document.getElementById('ineqTextA');
+      const ineqTextB = document.getElementById('ineqTextB');
+      const ineqTextC = document.getElementById('ineqTextC');
+      const ineqIconA = document.getElementById('ineqIconA');
+      const ineqIconB = document.getElementById('ineqIconB');
+      const ineqIconC = document.getElementById('ineqIconC');
+      const btnP1Close = document.getElementById('btnP1Close');
+      const btnP1Open = document.getElementById('btnP1Open');
+      const valP1A = document.getElementById('valP1A');
+      const valP1B = document.getElementById('valP1B');
+      const valP1C = document.getElementById('valP1C');
+      const sliderP1A = document.getElementById('sliderP1A');
+      const sliderP1B = document.getElementById('sliderP1B');
+      const sliderP1C = document.getElementById('sliderP1C');
+      const p1Presets = document.getElementById('p1Presets');
+      const togP1Arcs = document.getElementById('togP1Arcs');
+      const togP1Gap = document.getElementById('togP1Gap');
+
+      // Fase 2
+      const p2SubText = document.getElementById('p2SubText');
+      const p2IntsText = document.getElementById('p2IntsText');
+      const valP2X = document.getElementById('valP2X');
+      const valP2B = document.getElementById('valP2B');
+      const valP2C = document.getElementById('valP2C');
+      const sliderP2X = document.getElementById('sliderP2X');
+      const sliderP2B = document.getElementById('sliderP2B');
+      const sliderP2C = document.getElementById('sliderP2C');
+      const btnP2MinLim = document.getElementById('btnP2MinLim');
+      const btnP2MaxLim = document.getElementById('btnP2MaxLim');
+      const btnResetP2 = document.getElementById('btnResetP2');
+
+      // Fase 3
+      const p3Title = document.getElementById('p3Title');
+      const p3ScoreBadge = document.getElementById('p3ScoreBadge');
+      const p3StreakBadge = document.getElementById('p3StreakBadge');
+      const p3Prompt = document.getElementById('p3Prompt');
+      const p3BoxClassify = document.getElementById('p3BoxClassify');
+      const p3BoxLimit = document.getElementById('p3BoxLimit');
+      const p3LimitGrid = document.getElementById('p3LimitGrid');
+      const p3BoxFix = document.getElementById('p3BoxFix');
+      const p3FixLabel = document.getElementById('p3FixLabel');
+      const valP3Fix = document.getElementById('valP3Fix');
+      const sliderP3Fix = document.getElementById('sliderP3Fix');
+      const btnP3TestFix = document.getElementById('btnP3TestFix');
+      const p3FeedbackCard = document.getElementById('p3FeedbackCard');
+      const p3FeedbackTitle = document.getElementById('p3FeedbackTitle');
+      const p3FeedbackText = document.getElementById('p3FeedbackText');
+      const p3FeedbackIneq = document.getElementById('p3FeedbackIneq');
+      const btnP3Hint = document.getElementById('btnP3Hint');
+      const btnP3Next = document.getElementById('btnP3Next');
+      const btnResetP3 = document.getElementById('btnResetP3');
+
+      // =======================================================================
+      // CORES E TEXTURA DE MDF OFFSCREEN
+      // =======================================================================
+      const COL_A = '#c47a18';   // Âmbar (Base a / x)
+      const COL_B = '#8b2635';   // Vinho (Vareta b)
+      const COL_C = '#1b6b7a';   // Azul-petróleo (Vareta c)
+      const COL_OK = '#1e824c';  // Verde-esmeralda
+      const COL_ERR = '#dc2626'; // Vermelho-coral
+      const TWO_PI = Math.PI * 2;
+
+      let mdfPattern = null;
+      function buildMdfPattern() {
+        const off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#f4efe6';
+        octx.fillRect(0, 0, 140, 140);
+
+        octx.strokeStyle = 'rgba(176, 152, 118, 0.14)';
+        octx.lineWidth = 1;
+        for (let y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2, 95, y - 2, 140, y + 1);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(155, 130, 96, 0.12)';
+        for (let i = 0; i < 42; i++) {
+          octx.fillRect((i * 43 + 11) % 140, (i * 67 + 19) % 140, 1.3, 1.3);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL
+      // =======================================================================
+      const state = {
+        phase: 1, // 1, 2 ou 3
+        w: 640,
+        h: 500,
+        dpr: 1,
+
+        // Fase 1 · Bancada das Varetas
+        p1: {
+          a: 8,
+          b: 6,
+          c: 5,
+          angB: -Math.PI * 0.68, // radianos no canvas (Y para baixo -> negativo é acima)
+          angC: -Math.PI * 0.32,
+          anim: null,            // { fromB, fromC, toB, toC, start, duration }
+          showArcs: true,
+          showGap: true
+        },
+
+        // Fase 2 · Zona do 3º Lado
+        p2: {
+          b: 8,
+          c: 5,
+          x: 7
+        },
+
+        // Fase 3 · Oficina de Testes
+        p3: {
+          idx: 0,
+          score: 0,
+          streak: 0,
+          chal: null,
+          answered: false,
+          userAns: null,
+          correct: false,
+          showHint: false,
+          // Animação de tentativa de fechar varetas na Fase 3
+          angB: -Math.PI * 0.72,
+          angC: -Math.PI * 0.28,
+          anim: null,
+          fixVal: 3,
+          fixTested: false
+        },
+
+        // Interação Pointer Events
+        drag: null,
+        hoverId: null,
+        hit: {
+          tipB: null,
+          tipC: null,
+          P1: null,
+          P2: null,
+          unit: 30,
+          numLine: null // { x0, x1, y, maxVal }
+        }
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS MATEMÁTICOS E ANÁLISE DA DESIGUALDADE TRIANGULAR
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function fmtNum(v) {
+        const r = Math.round(v * 10) / 10;
+        return Number.isInteger(r) ? String(r) : r.toFixed(1).replace('.', ',');
+      }
+
+      function shortestAngleDiff(from, to) {
+        let d = ((to - from + Math.PI) % TWO_PI + TWO_PI) % TWO_PI - Math.PI;
+        if (d <= -Math.PI) d += TWO_PI;
+        return d;
+      }
+
+      /**
+       * Analisa 3 comprimentos (a, b, c) retornando:
+       * - status: 'exists' | 'degenerate' | 'impossible'
+       * - okA, okB, okC: se cada uma das 3 desigualdades é estritamente satisfeita
+       * - targetAngB, targetAngC: ângulos finais para a animação "Tentar Fechar"
+       * - ix, iy: coordenadas locais (em unidades, a partir de P1=(0,0) e P2=(a,0)) do encontro superior
+       * - reason: 'sum' (b+c <= a), 'bLarge' (b >= a+c), 'cLarge' (c >= a+b), ou 'ok'
+       */
+      function analyzeTriangle(a, b, c) {
+        const eps = 1e-6;
+        const okA = a < b + c - eps;
+        const okB = b < a + c - eps;
+        const okC = c < a + b - eps;
+
+        const eqA = Math.abs(a - (b + c)) < eps;
+        const eqB = Math.abs(b - (a + c)) < eps;
+        const eqC = Math.abs(c - (a + b)) < eps;
+
+        if (okA && okB && okC) {
+          const dx = (a * a + b * b - c * c) / (2 * a);
+          const h = Math.sqrt(Math.max(0, b * b - dx * dx));
+          // No canvas, Y cresce para baixo, então vértice superior tem y = -h
+          const angB = Math.atan2(-h, dx);
+          const angC = Math.atan2(-h, dx - a);
+          return {
+            status: 'exists',
+            reason: 'ok',
+            okA, okB, okC,
+            dx, h,
+            targetAngB: angB,
+            targetAngC: angC,
+            gap: 0
+          };
+        }
+
+        const isDeg = (eqA || eqB || eqC) && !(a > b + c + eps || b > a + c + eps || c > a + b + eps);
+        const status = isDeg ? 'degenerate' : 'impossible';
+
+        if (!okA) {
+          // Base a >= b + c: b aponta para direita (0), c aponta para esquerda (PI)
+          return {
+            status,
+            reason: 'sum',
+            okA, okB, okC,
+            targetAngB: 0,
+            targetAngC: Math.PI,
+            gap: a - (b + c)
+          };
+        }
+        if (!okB) {
+          // Vareta b >= a + c: ambas apontam para a direita (0)
+          return {
+            status,
+            reason: 'bLarge',
+            okA, okB, okC,
+            targetAngB: 0,
+            targetAngC: 0,
+            gap: b - (a + c)
+          };
+        }
+        // Vareta c >= a + b: ambas apontam para a esquerda (PI)
+        return {
+          status,
+          reason: 'cLarge',
+          okA, okB, okC,
+          targetAngB: Math.PI,
+          targetAngC: Math.PI,
+          gap: c - (a + b)
+        };
+      }
+
+      // =======================================================================
+      // DESAFIOS DA FASE 3 (6 PROGRESSIVOS + GERAÇÃO INFINITA)
+      // =======================================================================
+      const FIXED_CHALLENGES = [
+        {
+          id: 1,
+          type: 'classify',
+          a: 10, b: 4, c: 5,
+          prompt: 'Com varetas de medidas 10, 4 e 5, o triângulo fecha, achata na base ou não alcança?',
+          hint: 'Compare o maior lado (10) com a soma dos outros dois (4 + 5).'
+        },
+        {
+          id: 2,
+          type: 'limit',
+          b: 8, c: 5,
+          ask: 'min',
+          prompt: 'Dois lados de um triângulo medem 8 e 5. Qual é o MENOR valor inteiro possível para o 3º lado?',
+          hint: 'Use |b − c| < x < b + c. Lembre-se de que o valor exato da diferença |8 − 5| não serve!'
+        },
+        {
+          id: 3,
+          type: 'fix',
+          a: 10, b: 3, c: 5,
+          fixTarget: 'b',
+          prompt: 'As varetas 10, 3 e 5 não fecham! Aumente apenas a vareta b (vinho) até o triângulo fechar e clique em Testar Encaixe.',
+          hint: 'Precisamos que b + 5 seja MAIOR que 10 (estritamente maior, não basta igualar!).'
+        },
+        {
+          id: 4,
+          type: 'classify',
+          a: 12, b: 5, c: 7,
+          prompt: 'Atenção à pegadinha clássica: com medidas 12, 5 e 7, o que acontece ao tentar fechar?',
+          hint: 'Some 5 + 7 e compare com 12. Se der exatamente igual, as varetas conseguem levantar?'
+        },
+        {
+          id: 5,
+          type: 'limit',
+          b: 9, c: 4,
+          ask: 'max',
+          prompt: 'Dois lados medem 9 e 4. Qual é o MAIOR valor inteiro possível para o 3º lado?',
+          hint: 'Pela desigualdade dupla, x deve ser estritamente menor que 9 + 4.'
+        },
+        {
+          id: 6,
+          type: 'classify',
+          a: 9, b: 6, c: 7,
+          prompt: 'Com varetas de 9, 6 e 7 unidades, o triângulo fecha, achata ou não alcança?',
+          hint: 'Verifique se o maior lado (9) é estritamente menor que 6 + 7.'
+        }
+      ];
+
+      function buildRandomChallenge(idx) {
+        const modType = idx % 3;
+        if (modType === 0) {
+          // Classify
+          const pick = Math.floor(Math.random() * 3);
+          let a, b, c;
+          if (pick === 0) {
+            // Exists
+            a = 6 + Math.floor(Math.random() * 6);
+            b = 4 + Math.floor(Math.random() * 6);
+            const minC = Math.abs(a - b) + 1;
+            const maxC = Math.min(12, a + b - 1);
+            c = minC + Math.floor(Math.random() * Math.max(1, maxC - minC + 1));
+          } else if (pick === 1) {
+            // Degenerate
+            b = 3 + Math.floor(Math.random() * 5);
+            c = 3 + Math.floor(Math.random() * 5);
+            a = b + c;
+          } else {
+            // Impossible
+            b = 2 + Math.floor(Math.random() * 4);
+            c = 2 + Math.floor(Math.random() * 4);
+            a = Math.min(12, b + c + 1 + Math.floor(Math.random() * 2));
+          }
+          return {
+            id: idx + 1,
+            type: 'classify',
+            a, b, c,
+            prompt: `Com varetas de medidas ${a}, ${b} e ${c}, o triângulo fecha, achata na base ou não alcança?`,
+            hint: `Compare o maior lado com a soma dos outros dois.`
+          };
+        }
+        if (modType === 1) {
+          // Limit
+          const b = 5 + Math.floor(Math.random() * 6);
+          const c = 2 + Math.floor(Math.random() * 6);
+          const ask = Math.random() < 0.5 ? 'min' : 'max';
+          return {
+            id: idx + 1,
+            type: 'limit',
+            b, c, ask,
+            prompt: `Dois lados medem ${b} e ${c}. Qual é o ${ask === 'min' ? 'MENOR' : 'MAIOR'} valor inteiro possível para o 3º lado?`,
+            hint: `Use |${b} − ${c}| < x < ${b} + ${c} e lembre-se de que os extremos não entram.`
+          };
+        }
+        // Fix
+        const c = 3 + Math.floor(Math.random() * 4);
+        const a = Math.min(12, c + 5 + Math.floor(Math.random() * 3));
+        const b = Math.max(2, a - c - 2);
+        return {
+          id: idx + 1,
+          type: 'fix',
+          a, b, c,
+          fixTarget: 'b',
+          prompt: `As varetas ${a}, ${b} e ${c} não fecham! Ajuste apenas a vareta b (vinho) até fechar e clique em Testar Encaixe.`,
+          hint: `Para fechar, b + ${c} precisa ser estritamente maior que ${a}.`
+        };
+      }
+
+      function buildLimitChoices(b, c, ask) {
+        const minInt = Math.abs(b - c) + 1;
+        const maxInt = b + c - 1;
+        const answer = ask === 'min' ? minInt : maxInt;
+        const set = new Set([answer]);
+        const cands = ask === 'min'
+          ? [Math.abs(b - c), minInt + 1, Math.max(1, minInt - 2), b + c]
+          : [b + c, maxInt - 1, b + c + 1, Math.abs(b - c) + 1];
+        for (const v of cands) {
+          if (set.size >= 4) break;
+          if (v >= 1) set.add(v);
+        }
+        let extra = answer + 2;
+        while (set.size < 4) {
+          set.add(extra++);
+        }
+        return { answer, choices: Array.from(set).sort((x, y) => x - y) };
+      }
+
+      function loadChallenge(idx) {
+        const p3 = state.p3;
+        p3.idx = idx;
+        p3.answered = false;
+        p3.userAns = null;
+        p3.correct = false;
+        p3.showHint = false;
+        p3.anim = null;
+        p3.fixTested = false;
+        p3.angB = -Math.PI * 0.72;
+        p3.angC = -Math.PI * 0.28;
+
+        const base = idx < FIXED_CHALLENGES.length ? { ...FIXED_CHALLENGES[idx] } : buildRandomChallenge(idx);
+        if (base.type === 'limit') {
+          const { answer, choices } = buildLimitChoices(base.b, base.c, base.ask);
+          base.answer = answer;
+          base.choices = choices;
+        } else if (base.type === 'fix') {
+          p3.fixVal = base.b;
+        }
+        p3.chal = base;
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO TÁTIL (MDF, VARETAS COM ENTALHES E PINOS DE LATÃO)
+      // =======================================================================
+      function drawMdfBoard() {
+        const { w, h } = state;
+        ctx.fillStyle = mdfPattern || '#f4efe6';
+        ctx.fillRect(0, 0, w, h);
+
+        const grad = ctx.createRadialGradient(w * 0.42, h * 0.28, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        grad.addColorStop(1, 'rgba(176, 152, 118, 0.16)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+      }
+
+      // Pino de latão metálico (eixo das varetas)
+      function drawBrassPin(x, y, r = 6.2) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + 1.2, y + 1.8, r * 1.1, 0, TWO_PI);
+        ctx.fillStyle = 'rgba(42, 33, 24, 0.26)';
+        ctx.fill();
+
+        const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 1, x, y, r);
+        g.addColorStop(0, '#fef3c7');
+        g.addColorStop(0.55, '#d99b26');
+        g.addColorStop(1, '#7c5310');
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TWO_PI);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = '#6b450c';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Fenda/brilho central do pino
+        ctx.beginPath();
+        ctx.arc(x - r * 0.22, y - r * 0.22, r * 0.26, 0, TWO_PI);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Alça de ponta livre arrastável
+      function drawFreeTipHandle(x, y, color, active = false) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, active ? 18 : 14.5, 0, TWO_PI);
+        ctx.fillStyle = `${color}${active ? '32' : '20'}`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y, active ? 10 : 8.5, 0, TWO_PI);
+        ctx.fillStyle = active ? color : '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, TWO_PI);
+        ctx.fillStyle = active ? '#ffffff' : color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Vareta tátil de madeira/acrílico com volume, entalhes de 1 unidade e rótulo
+      function drawWoodenRod(x1, y1, x2, y2, units, color, label, opts = {}) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ang = Math.atan2(dy, dx);
+        const thick = opts.thick || 16;
+        const halfT = thick / 2;
+
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(ang);
+
+        // Sombra projetada na bancada MDF
+        ctx.shadowColor = 'rgba(42, 33, 24, 0.22)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 3.5;
+
+        // Corpo arredondado da vareta
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(-halfT * 0.72, -halfT, len + halfT * 1.44, thick, halfT);
+        } else {
+          ctx.rect(-halfT * 0.72, -halfT, len + halfT * 1.44, thick);
+        }
+        const grad = ctx.createLinearGradient(0, -halfT, 0, halfT);
+        grad.addColorStop(0, color);
+        grad.addColorStop(0.35, color);
+        grad.addColorStop(1, '#1e1610');
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+
+        // Brilho superior para volume tátil
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(-halfT * 0.45, -halfT + 1.5, len + halfT * 0.9, thick * 0.36, halfT * 0.35);
+        } else {
+          ctx.rect(0, -halfT + 1.5, len, thick * 0.36);
+        }
+        ctx.fill();
+
+        // Sombra inferior sutil
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.fillRect(0, halfT * 0.45, len, halfT * 0.52);
+
+        // Marcações unitárias (entalhes brancos a cada 1 unidade)
+        const wholeUnits = Math.floor(units);
+        if (units >= 1) {
+          ctx.strokeStyle = 'rgba(255, 253, 248, 0.78)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 1; i < units; i++) {
+            const tx = (i / units) * len;
+            ctx.moveTo(tx, -halfT + 2.5);
+            ctx.lineTo(tx, halfT - 2.5);
+          }
+          ctx.stroke();
+
+          // Meia-unidade se aplicável (ex: 6.5)
+          if (Math.abs(units - wholeUnits) > 0.1) {
+            const tx = (wholeUnits / units) * len;
+            ctx.beginPath();
+            ctx.moveTo(tx, -halfT + 2.5);
+            ctx.lineTo(tx, halfT - 2.5);
+            ctx.stroke();
+          }
+        }
+
+        // Borda fina escura
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(-halfT * 0.72, -halfT, len + halfT * 1.44, thick, halfT);
+        } else {
+          ctx.rect(-halfT * 0.72, -halfT, len + halfT * 1.44, thick);
+        }
+        ctx.strokeStyle = 'rgba(30, 22, 16, 0.42)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Etiqueta de medida em pílula de alto contraste deslocada lateralmente
+        if (label) {
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const side = opts.labelSide !== undefined ? opts.labelSide : -1;
+          const nx = -Math.sin(ang) * side;
+          const ny = Math.cos(ang) * side;
+          const off = halfT + 15;
+          drawPill(clamp(mx + nx * off, 36, state.w - 36), clamp(my + ny * off, 24, state.h - 24), label, color);
+        }
+      }
+
+      function drawPill(x, y, text, borderColor, bg = 'rgba(255, 253, 249, 0.96)', fg = null) {
+        ctx.save();
+        ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+        const tw = ctx.measureText(text).width;
+        const pw = tw + 14;
+        const ph = 22;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 11);
+        else ctx.rect(x - pw / 2, y - ph / 2, pw, ph);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = fg || borderColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // CÁLCULO DE ESCALA SEGURA PARA A BANCADA (CABE EM QUALQUER TELA)
+      // =======================================================================
+      function computeBenchLayout(a, b, c, bottomReserve = 42) {
+        const topReserve = 52;
+        const sidePad = 36;
+        const availW = Math.max(120, state.w - sidePad * 2);
+        const availH = Math.max(110, state.h - topReserve - bottomReserve);
+
+        // Largura lógica máxima considerando varetas abertas ou esticadas
+        const maxSpanX = Math.max(a + 2.5, b + c + 1.5, a + Math.max(b, c) * 0.75);
+        const maxSpanY = Math.max(b, c, 5.5) * 1.25;
+        const unit = clamp(Math.min(availW / maxSpanX, availH / maxSpanY), 14, 46);
+
+        const basePx = a * unit;
+        const baseY = state.h - bottomReserve - Math.max(24, availH * 0.14);
+        const P1 = { x: (state.w - basePx) / 2, y: baseY };
+        const P2 = { x: P1.x + basePx, y: baseY };
+
+        return { unit, P1, P2 };
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 1: BANCADA DAS VARETAS
+      // =======================================================================
+      function renderPhase1(now) {
+        const p1 = state.p1;
+
+        // Atualiza animação suave "Tentar Fechar"
+        if (p1.anim) {
+          const t = clamp((now - p1.anim.start) / p1.anim.duration, 0, 1);
+          const k = easeInOutCubic(t);
+          p1.angB = p1.anim.fromB + shortestAngleDiff(p1.anim.fromB, p1.anim.toB) * k;
+          p1.angC = p1.anim.fromC + shortestAngleDiff(p1.anim.fromC, p1.anim.toC) * k;
+          if (t >= 1) {
+            p1.angB = p1.anim.toB;
+            p1.angC = p1.anim.toC;
+            p1.anim = null;
+          }
+        }
+
+        const info = analyzeTriangle(p1.a, p1.b, p1.c);
+        const { unit, P1, P2 } = computeBenchLayout(p1.a, p1.b, p1.c, 48);
+
+        const tipB = {
+          x: P1.x + Math.cos(p1.angB) * p1.b * unit,
+          y: P1.y + Math.sin(p1.angB) * p1.b * unit
+        };
+        const tipC = {
+          x: P2.x + Math.cos(p1.angC) * p1.c * unit,
+          y: P2.y + Math.sin(p1.angC) * p1.c * unit
+        };
+
+        state.hit.P1 = P1;
+        state.hit.P2 = P2;
+        state.hit.unit = unit;
+        state.hit.tipB = tipB;
+        state.hit.tipC = tipC;
+
+        const tipsDist = Math.hypot(tipB.x - tipC.x, tipB.y - tipC.y);
+        const isClosedTri = info.status === 'exists' && tipsDist < 6;
+
+        // 1. Arcos de Compasso (círculos tracejados centrados em P1 e P2)
+        if (p1.showArcs) {
+          ctx.save();
+          ctx.setLineDash([7, 5]);
+          ctx.lineWidth = 2;
+
+          // Arco de raio b em P1
+          ctx.strokeStyle = 'rgba(139, 38, 53, 0.45)';
+          ctx.beginPath();
+          ctx.arc(P1.x, P1.y, p1.b * unit, 0, TWO_PI);
+          ctx.stroke();
+
+          // Arco de raio c em P2
+          ctx.strokeStyle = 'rgba(27, 107, 122, 0.45)';
+          ctx.beginPath();
+          ctx.arc(P2.x, P2.y, p1.c * unit, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Pontos de interseção / tangência dos arcos
+          if (info.status === 'exists') {
+            const ix = P1.x + info.dx * unit;
+            const iyTop = P1.y - info.h * unit;
+            ctx.beginPath();
+            ctx.arc(ix, iyTop, 7, 0, TWO_PI);
+            ctx.fillStyle = 'rgba(30, 130, 76, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = COL_OK;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          } else if (info.status === 'degenerate') {
+            let tx = P1.x + p1.b * unit;
+            if (info.reason === 'cLarge') tx = P1.x - p1.b * unit;
+            ctx.beginPath();
+            ctx.arc(tx, P1.y, 7.5, 0, TWO_PI);
+            ctx.fillStyle = 'rgba(196, 122, 24, 0.26)';
+            ctx.fill();
+            ctx.strokeStyle = COL_A;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Preenchimento verde-esmeralda quando o triângulo fecha
+        if (isClosedTri) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(P1.x, P1.y);
+          ctx.lineTo(P2.x, P2.y);
+          ctx.lineTo((tipB.x + tipC.x) / 2, (tipB.y + tipC.y) / 2);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(30, 130, 76, 0.16)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Vareta Base a (fixa)
+        drawWoodenRod(P1.x, P1.y, P2.x, P2.y, p1.a, COL_A, `a = ${p1.a}`, { labelSide: 1, thick: 17 });
+
+        // 4. Varetas articuladas b e c
+        drawWoodenRod(P1.x, P1.y, tipB.x, tipB.y, p1.b, COL_B, `b = ${p1.b}`, { labelSide: -1, thick: 15 });
+        drawWoodenRod(P2.x, P2.y, tipC.x, tipC.y, p1.c, COL_C, `c = ${p1.c}`, { labelSide: 1, thick: 15 });
+
+        // 5. Destaque de Vão / Achatamento
+        if (p1.showGap && info.status !== 'exists') {
+          if (info.status === 'impossible' && info.reason === 'sum') {
+            const xLeft = P1.x + p1.b * unit;
+            const xRight = P2.x - p1.c * unit;
+            const gy = P1.y - 22;
+            ctx.save();
+            ctx.strokeStyle = COL_ERR;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(xLeft, gy);
+            ctx.lineTo(xRight, gy);
+            ctx.moveTo(xLeft, gy - 6); ctx.lineTo(xLeft, gy + 6);
+            ctx.moveTo(xRight, gy - 6); ctx.lineTo(xRight, gy + 6);
+            ctx.stroke();
+            ctx.restore();
+            drawPill((xLeft + xRight) / 2, gy - 18, `Vão: falta ${fmtNum(info.gap)} u`, COL_ERR, '#fef2f2', '#991b1b');
+          } else if (info.status === 'impossible' && (info.reason === 'bLarge' || info.reason === 'cLarge')) {
+            const bigLabel = info.reason === 'bLarge' ? `b passa ${fmtNum(info.gap)} u além de a + c` : `c passa ${fmtNum(info.gap)} u além de a + b`;
+            drawPill(state.w / 2, P1.y - 44, bigLabel, COL_ERR, '#fef2f2', '#991b1b');
+          } else if (info.status === 'degenerate') {
+            drawPill(state.w / 2, P1.y - 36, 'Área = 0 · Degenerado (achata na linha)', COL_A, '#fff7e6', '#8e560d');
+          }
+        }
+
+        // 6. Pinos de latão fixos P1 e P2 + pontas livres (ou pino travado no topo)
+        drawBrassPin(P1.x, P1.y, 6.5);
+        drawBrassPin(P2.x, P2.y, 6.5);
+
+        if (isClosedTri) {
+          drawBrassPin((tipB.x + tipC.x) / 2, (tipB.y + tipC.y) / 2, 7.2);
+        } else {
+          drawFreeTipHandle(tipB.x, tipB.y, COL_B, (state.drag && state.drag.type === 'tipB') || state.hoverId === 'tipB');
+          drawFreeTipHandle(tipC.x, tipC.y, COL_C, (state.drag && state.drag.type === 'tipC') || state.hoverId === 'tipC');
+        }
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 2: ZONA DO 3º LADO + RETA NUMÉRICA INTERATIVA
+      // =======================================================================
+      function drawNumberLine(b, c, xVal, interactive) {
+        const minLim = Math.abs(b - c);
+        const maxLim = b + c;
+        const maxScale = Math.max(20, maxLim + 2);
+
+        const padX = Math.max(28, state.w * 0.065);
+        const x0 = padX;
+        const x1 = state.w - padX;
+        const y = state.h - 46;
+        const spanW = x1 - x0;
+        const valToX = (v) => x0 + (v / maxScale) * spanW;
+
+        if (interactive) {
+          state.hit.numLine = { x0, x1, y, maxVal: maxScale };
+        }
+
+        ctx.save();
+        // Fundo sutil de régua para a reta numérica
+        ctx.fillStyle = 'rgba(255, 253, 249, 0.88)';
+        ctx.strokeStyle = 'rgba(168, 147, 118, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0 - 14, y - 34, spanW + 28, 66, 12);
+        else ctx.rect(x0 - 14, y - 34, spanW + 28, 66);
+        ctx.fill();
+        ctx.stroke();
+
+        // Linha base da reta numérica
+        ctx.strokeStyle = '#94836e';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x1, y);
+        ctx.stroke();
+
+        // Faixa válida (|b - c|, b + c) em verde-esmeralda
+        const gx0 = valToX(minLim);
+        const gx1 = valToX(maxLim);
+        ctx.strokeStyle = COL_OK;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(gx0, y);
+        ctx.lineTo(gx1, y);
+        ctx.stroke();
+
+        // Marcações inteiras e rótulos
+        const step = state.w < 420 ? 2 : 1;
+        ctx.font = '700 10.5px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let v = 0; v <= maxScale; v++) {
+          const sx = valToX(v);
+          const isLim = v === minLim || v === maxLim;
+          ctx.strokeStyle = isLim ? COL_OK : '#8c7a64';
+          ctx.lineWidth = isLim ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sx, y - (isLim ? 8 : 5));
+          ctx.lineTo(sx, y + (isLim ? 8 : 5));
+          ctx.stroke();
+
+          if (v % step === 0 || isLim) {
+            ctx.fillStyle = isLim ? '#145e36' : '#645443';
+            ctx.fillText(String(v), sx, y + 11);
+          }
+        }
+
+        // Bolinhas ABERTAS (círculos vazados) nos extremos |b - c| e b + c
+        for (const [limV, tag] of [[minLim, '|b−c|'], [maxLim, 'b+c']]) {
+          const sx = valToX(limV);
+          ctx.beginPath();
+          ctx.arc(sx, y, 6.5, 0, TWO_PI);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = COL_OK;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          ctx.font = '800 10px ui-monospace, monospace';
+          ctx.fillStyle = '#145e36';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(tag, sx, y - 10);
+        }
+
+        // Pino arrastável do valor atual x
+        if (xVal !== null) {
+          const px = valToX(clamp(xVal, 0, maxScale));
+          const isValid = xVal > minLim + 1e-6 && xVal < maxLim - 1e-6;
+          const isLim = Math.abs(xVal - minLim) < 1e-6 || Math.abs(xVal - maxLim) < 1e-6;
+          const pinCol = isValid ? COL_OK : (isLim ? COL_A : COL_ERR);
+
+          ctx.beginPath();
+          ctx.arc(px, y, 11, 0, TWO_PI);
+          ctx.fillStyle = pinCol;
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          drawPill(px, y - 24, `x = ${fmtNum(xVal)}`, pinCol, '#ffffff', pinCol);
+        }
+
+        ctx.restore();
+      }
+
+      function renderPhase2() {
+        const { b, c, x } = state.p2;
+        const info = analyzeTriangle(x, b, c);
+        const { unit, P1, P2 } = computeBenchLayout(x, b, c, 118);
+
+        // 1. Arcos sutis de referência
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(139, 38, 53, 0.28)';
+        ctx.beginPath();
+        ctx.arc(P1.x, P1.y, b * unit, -Math.PI, 0);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(27, 107, 122, 0.28)';
+        ctx.beginPath();
+        ctx.arc(P2.x, P2.y, c * unit, -Math.PI, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2. Desenha as varetas conforme o caso atual
+        if (info.status === 'exists') {
+          const top = { x: P1.x + info.dx * unit, y: P1.y - info.h * unit };
+
+          // Triângulo firme preenchido em verde-esmeralda
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(P1.x, P1.y);
+          ctx.lineTo(P2.x, P2.y);
+          ctx.lineTo(top.x, top.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(30, 130, 76, 0.16)';
+          ctx.fill();
+          ctx.restore();
+
+          drawWoodenRod(P1.x, P1.y, P2.x, P2.y, x, COL_A, `x = ${fmtNum(x)}`, { labelSide: 1, thick: 16 });
+          drawWoodenRod(P1.x, P1.y, top.x, top.y, b, COL_B, `b = ${b}`, { labelSide: -1, thick: 14 });
+          drawWoodenRod(P2.x, P2.y, top.x, top.y, c, COL_C, `c = ${c}`, { labelSide: 1, thick: 14 });
+
+          drawBrassPin(P1.x, P1.y, 6);
+          drawBrassPin(P2.x, P2.y, 6);
+          drawBrassPin(top.x, top.y, 6.5);
+        } else {
+          const tipB = {
+            x: P1.x + Math.cos(info.targetAngB) * b * unit,
+            y: P1.y + Math.sin(info.targetAngB) * b * unit
+          };
+          const tipC = {
+            x: P2.x + Math.cos(info.targetAngC) * c * unit,
+            y: P2.y + Math.sin(info.targetAngC) * c * unit
+          };
+
+          // Base x
+          drawWoodenRod(P1.x, P1.y, P2.x, P2.y, x, COL_A, `x = ${fmtNum(x)}`, { labelSide: 1, thick: 16 });
+
+          // Varetas b e c ligeiramente deslocadas na vertical para o aluno enxergar a dobra/esticamento sem sobrepor tudo
+          const offB = info.reason === 'bLarge' ? -15 : -13;
+          const offC = info.reason === 'cLarge' ? -15 : -13;
+          drawWoodenRod(P1.x, P1.y + offB, tipB.x, tipB.y + offB, b, COL_B, `b = ${b}`, { labelSide: -1, thick: 13 });
+          drawWoodenRod(P2.x, P2.y + offC, tipC.x, tipC.y + offC, c, COL_C, `c = ${c}`, { labelSide: -1, thick: 13 });
+
+          drawBrassPin(P1.x, P1.y, 6);
+          drawBrassPin(P2.x, P2.y, 6);
+
+          // Mensagem física explicativa acima das varetas
+          if (info.status === 'degenerate') {
+            const msg = info.reason === 'sum'
+              ? `x = b + c = ${b + c} · Esticou no limite (achata!)`
+              : `x = |b − c| = ${Math.abs(b - c)} · Dobrou no limite (achata!)`;
+            drawPill(state.w / 2, P1.y - 54, msg, COL_A, '#fff7e6', '#8e560d');
+          } else if (info.reason === 'sum') {
+            drawPill(state.w / 2, P1.y - 54, `x > b + c · Falta ${fmtNum(info.gap)} u para alcançar!`, COL_ERR, '#fef2f2', '#991b1b');
+          } else {
+            drawPill(state.w / 2, P1.y - 54, `x < |b − c| · Sobra ${fmtNum(info.gap)} u na vareta maior!`, COL_ERR, '#fef2f2', '#991b1b');
+          }
+        }
+
+        // 3. Reta Numérica Interativa na parte inferior
+        drawNumberLine(b, c, x, true);
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 3: OFICINA DE TESTES
+      // =======================================================================
+      function renderPhase3(now) {
+        const p3 = state.p3;
+        if (!p3.chal) loadChallenge(0);
+        const ch = p3.chal;
+
+        // Atualiza animação de tentativa de fechar
+        if (p3.anim) {
+          const t = clamp((now - p3.anim.start) / p3.anim.duration, 0, 1);
+          const k = easeInOutCubic(t);
+          p3.angB = p3.anim.fromB + shortestAngleDiff(p3.anim.fromB, p3.anim.toB) * k;
+          p3.angC = p3.anim.fromC + shortestAngleDiff(p3.anim.fromC, p3.anim.toC) * k;
+          if (t >= 1) {
+            p3.angB = p3.anim.toB;
+            p3.angC = p3.anim.toC;
+            p3.anim = null;
+          }
+        }
+
+        if (ch.type === 'limit') {
+          // Mostra o triângulo construído com a resposta após responder (ou varetas b e c abertas antes)
+          const showX = p3.answered ? ch.answer : Math.round((Math.abs(ch.b - ch.c) + ch.b + ch.c) / 2);
+          const { unit, P1, P2 } = computeBenchLayout(showX, ch.b, ch.c, 114);
+          const info = analyzeTriangle(showX, ch.b, ch.c);
+
+          if (p3.answered && info.status === 'exists') {
+            const top = { x: P1.x + info.dx * unit, y: P1.y - info.h * unit };
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(P1.x, P1.y); ctx.lineTo(P2.x, P2.y); ctx.lineTo(top.x, top.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(30, 130, 76, 0.16)';
+            ctx.fill();
+            ctx.restore();
+
+            drawWoodenRod(P1.x, P1.y, P2.x, P2.y, showX, COL_A, `x = ${showX}`, { labelSide: 1, thick: 16 });
+            drawWoodenRod(P1.x, P1.y, top.x, top.y, ch.b, COL_B, `b = ${ch.b}`, { labelSide: -1, thick: 14 });
+            drawWoodenRod(P2.x, P2.y, top.x, top.y, ch.c, COL_C, `c = ${ch.c}`, { labelSide: 1, thick: 14 });
+            drawBrassPin(P1.x, P1.y, 6);
+            drawBrassPin(P2.x, P2.y, 6);
+            drawBrassPin(top.x, top.y, 6.5);
+          } else {
+            // Base "?" tracejada + varetas b e c abertas
+            ctx.save();
+            ctx.strokeStyle = COL_A;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(P1.x, P1.y);
+            ctx.lineTo(P2.x, P2.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+            drawPill((P1.x + P2.x) / 2, P1.y + 22, 'x = ?', COL_A);
+
+            const tipB = { x: P1.x + Math.cos(-Math.PI * 0.65) * ch.b * unit, y: P1.y + Math.sin(-Math.PI * 0.65) * ch.b * unit };
+            const tipC = { x: P2.x + Math.cos(-Math.PI * 0.35) * ch.c * unit, y: P2.y + Math.sin(-Math.PI * 0.35) * ch.c * unit };
+            drawWoodenRod(P1.x, P1.y, tipB.x, tipB.y, ch.b, COL_B, `b = ${ch.b}`, { labelSide: -1, thick: 14 });
+            drawWoodenRod(P2.x, P2.y, tipC.x, tipC.y, ch.c, COL_C, `c = ${ch.c}`, { labelSide: 1, thick: 14 });
+            drawBrassPin(P1.x, P1.y, 6);
+            drawBrassPin(P2.x, P2.y, 6);
+          }
+
+          drawNumberLine(ch.b, ch.c, p3.answered ? ch.answer : null, false);
+          return;
+        }
+
+        // Tipos 'classify' e 'fix': bancada de varetas com animação
+        const a = ch.a;
+        const b = ch.type === 'fix' ? p3.fixVal : ch.b;
+        const c = ch.c;
+        const info = analyzeTriangle(a, b, c);
+        const { unit, P1, P2 } = computeBenchLayout(a, b, c, 46);
+
+        const tipB = { x: P1.x + Math.cos(p3.angB) * b * unit, y: P1.y + Math.sin(p3.angB) * b * unit };
+        const tipC = { x: P2.x + Math.cos(p3.angC) * c * unit, y: P2.y + Math.sin(p3.angC) * c * unit };
+        const closed = info.status === 'exists' && Math.hypot(tipB.x - tipC.x, tipB.y - tipC.y) < 6;
+
+        // Arcos sutis após responder ou testar
+        if (p3.answered || p3.fixTested) {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(139, 38, 53, 0.36)';
+          ctx.beginPath(); ctx.arc(P1.x, P1.y, b * unit, 0, TWO_PI); ctx.stroke();
+          ctx.strokeStyle = 'rgba(27, 107, 122, 0.36)';
+          ctx.beginPath(); ctx.arc(P2.x, P2.y, c * unit, 0, TWO_PI); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        if (closed) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(P1.x, P1.y); ctx.lineTo(P2.x, P2.y);
+          ctx.lineTo((tipB.x + tipC.x) / 2, (tipB.y + tipC.y) / 2);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(30, 130, 76, 0.16)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawWoodenRod(P1.x, P1.y, P2.x, P2.y, a, COL_A, `a = ${a}`, { labelSide: 1, thick: 17 });
+        drawWoodenRod(P1.x, P1.y, tipB.x, tipB.y, b, COL_B, `b = ${b}`, { labelSide: -1, thick: 15 });
+        drawWoodenRod(P2.x, P2.y, tipC.x, tipC.y, c, COL_C, `c = ${c}`, { labelSide: 1, thick: 15 });
+
+        drawBrassPin(P1.x, P1.y, 6.5);
+        drawBrassPin(P2.x, P2.y, 6.5);
+        if (closed) drawBrassPin((tipB.x + tipC.x) / 2, (tipB.y + tipC.y) / 2, 7);
+      }
+
+      // =======================================================================
+      // ATUALIZAÇÃO DO SELO DE STATUS NO TOPO DO CANVAS
+      // =======================================================================
+      function updateStatusBanner() {
+        if (state.phase === 1) {
+          const info = analyzeTriangle(state.p1.a, state.p1.b, state.p1.c);
+          if (info.status === 'exists') {
+            statusBanner.className = 'status-banner ok';
+            statusBanner.textContent = 'TRIÂNGULO EXISTE';
+          } else if (info.status === 'degenerate') {
+            statusBanner.className = 'status-banner deg';
+            statusBanner.textContent = 'DEGENERADO (ACHATA NA BASE)';
+          } else {
+            statusBanner.className = 'status-banner fail';
+            statusBanner.textContent = 'NÃO FECHA (FALTA COMPRIMENTO)';
+          }
+          return;
+        }
+
+        if (state.phase === 2) {
+          const { b, c, x } = state.p2;
+          const info = analyzeTriangle(x, b, c);
+          if (info.status === 'exists') {
+            statusBanner.className = 'status-banner ok';
+            statusBanner.textContent = `x = ${fmtNum(x)} ESTÁ NA ZONA VÁLIDA (${Math.abs(b - c)} < x < ${b + c})`;
+          } else if (info.status === 'degenerate') {
+            statusBanner.className = 'status-banner deg';
+            statusBanner.textContent = `EXTREMO x = ${fmtNum(x)} · DEGENERADO (BOLINHA ABERTA)`;
+          } else {
+            statusBanner.className = 'status-banner fail';
+            statusBanner.textContent = `x = ${fmtNum(x)} FORA DA ZONA POSSÍVEL`;
+          }
+          return;
+        }
+
+        // Fase 3
+        const p3 = state.p3;
+        if (!p3.answered) {
+          statusBanner.className = 'status-banner info';
+          statusBanner.textContent = p3.chal && p3.chal.type === 'fix'
+            ? 'AJUSTE A VARETA E TESTE O ENCAIXE'
+            : 'ANALISE AS MEDIDAS E RESPONDA';
+        } else if (p3.correct) {
+          statusBanner.className = 'status-banner ok';
+          statusBanner.textContent = 'CORRETO! DESIGUALDADE CONFIRMADA';
+        } else {
+          statusBanner.className = 'status-banner fail';
+          statusBanner.textContent = 'OBSERVE A PROVA NAS VARETAS';
+        }
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI DO PAINEL
+      // =======================================================================
+      function setToggleEl(el, isOn, cls) {
+        el.classList.remove('is-on-amber', 'is-on-teal');
+        if (isOn) el.classList.add(cls);
+        el.setAttribute('aria-checked', String(isOn));
+      }
+
+      function formatIneqLine(lhs, r1, r2) {
+        const sum = r1 + r2;
+        const rel = lhs < sum ? '<' : (lhs === sum ? '=' : '>');
+        const ok = lhs < sum;
+        return {
+          text: `${lhs} < ${r1} + ${r2} (${lhs} ${rel} ${sum})`,
+          ok
+        };
+      }
+
+      function syncUI() {
+        const p = state.phase;
+
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.className = 'phase-tab' + (p === 3 ? ' active-p3' : '');
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+        paneP3.classList.toggle('hidden', p !== 3);
+
+        // --- FASE 1 ---
+        if (p === 1) {
+          const { a, b, c, showArcs, showGap } = state.p1;
+          const info = analyzeTriangle(a, b, c);
+
+          p1IneqCard.className = 'ineq-card ' + (info.status === 'exists' ? 'state-ok' : (info.status === 'degenerate' ? 'state-deg' : 'state-fail'));
+
+          const lA = formatIneqLine(a, b, c);
+          const lB = formatIneqLine(b, a, c);
+          const lC = formatIneqLine(c, a, b);
+
+          ineqRowA.className = 'ineq-row ' + (lA.ok ? 'pass' : 'fail');
+          ineqTextA.textContent = lA.text;
+          ineqIconA.innerHTML = lA.ok ? '&#10003;' : '&#10007;';
+
+          ineqRowB.className = 'ineq-row ' + (lB.ok ? 'pass' : 'fail');
+          ineqTextB.textContent = lB.text;
+          ineqIconB.innerHTML = lB.ok ? '&#10003;' : '&#10007;';
+
+          ineqRowC.className = 'ineq-row ' + (lC.ok ? 'pass' : 'fail');
+          ineqTextC.textContent = lC.text;
+          ineqIconC.innerHTML = lC.ok ? '&#10003;' : '&#10007;';
+
+          valP1A.textContent = `${a} u`;
+          valP1B.textContent = `${b} u`;
+          valP1C.textContent = `${c} u`;
+          sliderP1A.value = String(a);
+          sliderP1B.value = String(b);
+          sliderP1C.value = String(c);
+
+          setToggleEl(togP1Arcs, showArcs, 'is-on-teal');
+          setToggleEl(togP1Gap, showGap, 'is-on-amber');
+        }
+
+        // --- FASE 2 ---
+        if (p === 2) {
+          const { b, c, x } = state.p2;
+          const minLim = Math.abs(b - c);
+          const maxLim = b + c;
+          const minInt = minLim + 1;
+          const maxInt = maxLim - 1;
+
+          p2SubText.textContent = `|${b} − ${c}| < x < ${b} + ${c}  →  ${minLim} < x < ${maxLim}`;
+          p2IntsText.textContent = minInt <= maxInt
+            ? `Inteiros possíveis: ${minInt} até ${maxInt} (menor = ${minInt}, maior = ${maxInt})`
+            : 'Nenhum inteiro disponível';
+
+          valP2X.textContent = `x = ${fmtNum(x)}`;
+          valP2B.textContent = `${b} u`;
+          valP2C.textContent = `${c} u`;
+          sliderP2X.value = String(x);
+          sliderP2B.value = String(b);
+          sliderP2C.value = String(c);
+        }
+
+        // --- FASE 3 ---
+        if (p === 3) {
+          const p3 = state.p3;
+          if (!p3.chal) loadChallenge(0);
+          const ch = p3.chal;
+
+          p3Title.textContent = p3.idx < FIXED_CHALLENGES.length
+            ? `Desafio ${p3.idx + 1} de ${FIXED_CHALLENGES.length}`
+            : `Desafio Extra #${p3.idx + 1}`;
+          p3ScoreBadge.textContent = `Acertos: ${p3.score}`;
+          p3StreakBadge.textContent = `Seq: ${p3.streak}`;
+          p3Prompt.textContent = ch.prompt;
+
+          p3BoxClassify.classList.toggle('hidden', ch.type !== 'classify');
+          p3BoxLimit.classList.toggle('hidden', ch.type !== 'limit');
+          p3BoxFix.classList.toggle('hidden', ch.type !== 'fix');
+
+          if (ch.type === 'classify') {
+            const realStatus = analyzeTriangle(ch.a, ch.b, ch.c).status;
+            p3BoxClassify.querySelectorAll('.quiz-btn').forEach(btn => {
+              const ans = btn.dataset.ans;
+              btn.classList.remove('correct', 'wrong');
+              btn.disabled = p3.answered;
+              if (p3.answered) {
+                if (ans === realStatus) btn.classList.add('correct');
+                else if (ans === p3.userAns) btn.classList.add('wrong');
+              }
+            });
+          } else if (ch.type === 'limit') {
+            p3LimitGrid.innerHTML = '';
+            for (const val of ch.choices) {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'quiz-btn';
+              b.textContent = String(val);
+              b.disabled = p3.answered;
+              if (p3.answered) {
+                if (val === ch.answer) b.classList.add('correct');
+                else if (val === p3.userAns) b.classList.add('wrong');
+              }
+              b.addEventListener('click', () => handleLimitAnswer(val));
+              p3LimitGrid.appendChild(b);
+            }
+          } else if (ch.type === 'fix') {
+            p3FixLabel.innerHTML = `<span class="rod-dot" style="background:var(--wine);"></span>Ajuste a vareta <strong>b</strong> (base a = ${ch.a}, c = ${ch.c})`;
+            valP3Fix.textContent = `${p3.fixVal} u`;
+            sliderP3Fix.value = String(p3.fixVal);
+            btnP3TestFix.disabled = p3.answered && p3.correct;
+          }
+
+          // Feedback / Dica
+          if (p3.answered || p3.fixTested) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card ' + (p3.correct ? 'tone-emerald' : 'tone-coral');
+            p3FeedbackTitle.textContent = p3.correct ? '✓ Acertou!' : '✗ Ainda não fechou!';
+
+            if (ch.type === 'classify') {
+              const info = analyzeTriangle(ch.a, ch.b, ch.c);
+              const maxSide = Math.max(ch.a, ch.b, ch.c);
+              const otherSum = ch.a + ch.b + ch.c - maxSide;
+              const rel = maxSide < otherSum ? '<' : (maxSide === otherSum ? '=' : '>');
+              p3FeedbackText.textContent = info.status === 'exists'
+                ? 'Como cada lado é estritamente menor que a soma dos outros dois, as varetas fecham!'
+                : (info.status === 'degenerate'
+                    ? 'A soma dos dois lados menores é IGUAL ao maior lado: as varetas achatam sobre a base!'
+                    : 'A soma dos dois lados menores é MENOR que o maior lado: sobra um vão no meio!');
+              p3FeedbackIneq.textContent = `${maxSide} ${rel} ${otherSum} (${info.status === 'exists' ? '✓ Válido' : '✗ Inválido'})`;
+              p3FeedbackIneq.classList.remove('hidden');
+            } else if (ch.type === 'limit') {
+              const diff = Math.abs(ch.b - ch.c);
+              const sum = ch.b + ch.c;
+              p3FeedbackText.textContent = ch.ask === 'min'
+                ? `Como x deve ser maior que ${diff}, o menor valor inteiro possível é ${ch.answer}.`
+                : `Como x deve ser menor que ${sum}, o maior valor inteiro possível é ${ch.answer}.`;
+              p3FeedbackIneq.textContent = `|${ch.b} − ${ch.c}| < x < ${ch.b} + ${ch.c}  ⇒  ${diff} < x < ${sum}`;
+              p3FeedbackIneq.classList.remove('hidden');
+            } else if (ch.type === 'fix') {
+              const info = analyzeTriangle(ch.a, p3.fixVal, ch.c);
+              const diff = Math.abs(ch.a - ch.c);
+              const sum = ch.a + ch.c;
+              p3FeedbackText.textContent = info.status === 'exists'
+                ? `Perfeito! Com b = ${p3.fixVal}, todas as desigualdades são satisfeitas e o triângulo travou.`
+                : `Com b = ${p3.fixVal}, ainda não fecha. Ajuste b para ficar entre ${diff} e ${sum}!`;
+              p3FeedbackIneq.textContent = `${diff} < b < ${sum}  (atual: b = ${p3.fixVal})`;
+              p3FeedbackIneq.classList.remove('hidden');
+            }
+          } else if (p3.showHint) {
+            p3FeedbackCard.classList.remove('hidden');
+            p3FeedbackCard.className = 'info-card tone-amber';
+            p3FeedbackTitle.textContent = '💡 Dica';
+            p3FeedbackText.textContent = ch.hint;
+            p3FeedbackIneq.classList.add('hidden');
+          } else {
+            p3FeedbackCard.classList.add('hidden');
+          }
+        }
+
+        updateStatusBanner();
+      }
+
+      // =======================================================================
+      // AÇÕES DA FASE 1 E FASE 3 (ANIMAÇÕES E RESPOSTAS)
+      // =======================================================================
+      function triggerP1CloseAnim() {
+        const p1 = state.p1;
+        const info = analyzeTriangle(p1.a, p1.b, p1.c);
+        p1.anim = {
+          fromB: p1.angB,
+          fromC: p1.angC,
+          toB: info.targetAngB,
+          toC: info.targetAngC,
+          start: performance.now(),
+          duration: 680
+        };
+      }
+
+      function triggerP3Anim(a, b, c) {
+        const p3 = state.p3;
+        const info = analyzeTriangle(a, b, c);
+        p3.anim = {
+          fromB: p3.angB,
+          fromC: p3.angC,
+          toB: info.targetAngB,
+          toC: info.targetAngC,
+          start: performance.now(),
+          duration: 680
+        };
+      }
+
+      function handleClassifyAnswer(ans) {
+        const p3 = state.p3;
+        if (p3.answered || !p3.chal) return;
+        const ch = p3.chal;
+        const realStatus = analyzeTriangle(ch.a, ch.b, ch.c).status;
+
+        p3.answered = true;
+        p3.userAns = ans;
+        p3.correct = ans === realStatus;
+        if (p3.correct) {
+          p3.score++;
+          p3.streak++;
+        } else {
+          p3.streak = 0;
+        }
+        triggerP3Anim(ch.a, ch.b, ch.c);
+        syncUI();
+      }
+
+      function handleLimitAnswer(val) {
+        const p3 = state.p3;
+        if (p3.answered || !p3.chal) return;
+        p3.answered = true;
+        p3.userAns = val;
+        p3.correct = val === p3.chal.answer;
+        if (p3.correct) {
+          p3.score++;
+          p3.streak++;
+        } else {
+          p3.streak = 0;
+        }
+        syncUI();
+      }
+
+      function handleFixTest() {
+        const p3 = state.p3;
+        if (!p3.chal) return;
+        const ch = p3.chal;
+        const info = analyzeTriangle(ch.a, p3.fixVal, ch.c);
+
+        p3.fixTested = true;
+        triggerP3Anim(ch.a, p3.fixVal, ch.c);
+
+        if (info.status === 'exists') {
+          if (!p3.answered) {
+            p3.score++;
+            p3.streak++;
+          }
+          p3.answered = true;
+          p3.correct = true;
+        } else {
+          p3.correct = false;
+          p3.streak = 0;
+        }
+        syncUI();
+      }
+
+      // =======================================================================
+      // POINTER EVENTS NO CANVAS (ARRASTAR PONTAS NA FASE 1 E RETA NA FASE 2)
+      // =======================================================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function updateXFromNumberLine(sx) {
+        const nl = state.hit.numLine;
+        if (!nl) return;
+        const frac = clamp((sx - nl.x0) / (nl.x1 - nl.x0), 0, 1);
+        const raw = frac * nl.maxVal;
+        const snapped = clamp(Math.round(raw * 2) / 2, 1, 20);
+        if (snapped !== state.p2.x) {
+          state.p2.x = snapped;
+          syncUI();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.drag) return;
+        const pt = getPointerPos(e);
+
+        if (state.phase === 1 && state.hit.tipB && state.hit.tipC) {
+          const dB = Math.hypot(pt.x - state.hit.tipB.x, pt.y - state.hit.tipB.y);
+          const dC = Math.hypot(pt.x - state.hit.tipC.x, pt.y - state.hit.tipC.y);
+          if (dB <= 30 && dB <= dC) {
+            state.p1.anim = null;
+            state.drag = { type: 'tipB', pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+          if (dC <= 30) {
+            state.p1.anim = null;
+            state.drag = { type: 'tipC', pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+
+        if (state.phase === 2 && state.hit.numLine) {
+          const nl = state.hit.numLine;
+          if (pt.x >= nl.x0 - 16 && pt.x <= nl.x1 + 16 && Math.abs(pt.y - nl.y) <= 32) {
+            state.drag = { type: 'numLine', pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            updateXFromNumberLine(pt.x);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPointerPos(e);
+
+        if (!state.drag) {
+          let cur = 'default';
+          let hover = null;
+          if (state.phase === 1 && state.hit.tipB && state.hit.tipC) {
+            if (Math.hypot(pt.x - state.hit.tipB.x, pt.y - state.hit.tipB.y) <= 30) { cur = 'grab'; hover = 'tipB'; }
+            else if (Math.hypot(pt.x - state.hit.tipC.x, pt.y - state.hit.tipC.y) <= 30) { cur = 'grab'; hover = 'tipC'; }
+          } else if (state.phase === 2 && state.hit.numLine) {
+            const nl = state.hit.numLine;
+            if (pt.x >= nl.x0 - 16 && pt.x <= nl.x1 + 16 && Math.abs(pt.y - nl.y) <= 32) cur = 'ew-resize';
+          }
+          state.hoverId = hover;
+          canvas.style.cursor = cur;
+          return;
+        }
+
+        if (e.pointerId !== state.drag.pointerId) return;
+
+        if (state.drag.type === 'tipB' && state.hit.P1) {
+          let ang = Math.atan2(pt.y - state.hit.P1.y, pt.x - state.hit.P1.x);
+          const info = analyzeTriangle(state.p1.a, state.p1.b, state.p1.c);
+          // Imã suave no ponto de fechamento superior
+          if (info.status === 'exists' && Math.abs(shortestAngleDiff(ang, info.targetAngB)) < 0.1) {
+            ang = info.targetAngB;
+          }
+          state.p1.angB = ang;
+          return;
+        }
+
+        if (state.drag.type === 'tipC' && state.hit.P2) {
+          let ang = Math.atan2(pt.y - state.hit.P2.y, pt.x - state.hit.P2.x);
+          const info = analyzeTriangle(state.p1.a, state.p1.b, state.p1.c);
+          if (info.status === 'exists' && Math.abs(shortestAngleDiff(ang, info.targetAngC)) < 0.1) {
+            ang = info.targetAngC;
+          }
+          state.p1.angC = ang;
+          return;
+        }
+
+        if (state.drag.type === 'numLine') {
+          updateXFromNumberLine(pt.x);
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+        canvas.style.cursor = 'default';
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // LOOP PRINCIPAL 60FPS
+      // =======================================================================
+      function frame(now) {
+        drawMdfBoard();
+
+        if (state.phase === 1) renderPhase1(now);
+        else if (state.phase === 2) renderPhase2();
+        else renderPhase3(now);
+
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // EVENTOS DE ABAS, CONTROLES E INTERRUPTORES
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        state.p1.anim = null;
+        state.p3.anim = null;
+        if (next === 3 && !state.p3.chal) loadChallenge(0);
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', () => switchPhase(1));
+      tabP2.addEventListener('click', () => switchPhase(2));
+      tabP3.addEventListener('click', () => switchPhase(3));
+
+      // Fase 1
+      btnP1Close.addEventListener('click', triggerP1CloseAnim);
+      btnP1Open.addEventListener('click', () => {
+        state.p1.anim = {
+          fromB: state.p1.angB,
+          fromC: state.p1.angC,
+          toB: -Math.PI * 0.72,
+          toC: -Math.PI * 0.28,
+          start: performance.now(),
+          duration: 450
+        };
+      });
+
+      function updateP1Side(key, val) {
+        state.p1[key] = clamp(val, 1, 12);
+        state.p1.anim = null;
+        syncUI();
+      }
+
+      sliderP1A.addEventListener('input', () => updateP1Side('a', Number(sliderP1A.value)));
+      sliderP1B.addEventListener('input', () => updateP1Side('b', Number(sliderP1B.value)));
+      sliderP1C.addEventListener('input', () => updateP1Side('c', Number(sliderP1C.value)));
+
+      p1Presets.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        state.p1.a = Number(btn.dataset.a);
+        state.p1.b = Number(btn.dataset.b);
+        state.p1.c = Number(btn.dataset.c);
+        state.p1.angB = -Math.PI * 0.72;
+        state.p1.angC = -Math.PI * 0.28;
+        syncUI();
+        triggerP1CloseAnim();
+      });
+
+      // Fase 2
+      sliderP2X.addEventListener('input', () => { state.p2.x = Number(sliderP2X.value); syncUI(); });
+      sliderP2B.addEventListener('input', () => { state.p2.b = Number(sliderP2B.value); syncUI(); });
+      sliderP2C.addEventListener('input', () => { state.p2.c = Number(sliderP2C.value); syncUI(); });
+
+      btnP2MinLim.addEventListener('click', () => {
+        state.p2.x = Math.max(1, Math.abs(state.p2.b - state.p2.c));
+        syncUI();
+      });
+
+      btnP2MaxLim.addEventListener('click', () => {
+        state.p2.x = Math.min(20, state.p2.b + state.p2.c);
+        syncUI();
+      });
+
+      btnResetP2.addEventListener('click', () => {
+        state.p2.b = 8;
+        state.p2.c = 5;
+        state.p2.x = 7;
+        syncUI();
+      });
+
+      // Fase 3
+      p3BoxClassify.addEventListener('click', (e) => {
+        const btn = e.target.closest('.quiz-btn');
+        if (!btn) return;
+        handleClassifyAnswer(btn.dataset.ans);
+      });
+
+      sliderP3Fix.addEventListener('input', () => {
+        state.p3.fixVal = Number(sliderP3Fix.value);
+        state.p3.fixTested = false;
+        state.p3.anim = null;
+        state.p3.angB = -Math.PI * 0.72;
+        state.p3.angC = -Math.PI * 0.28;
+        syncUI();
+      });
+
+      btnP3TestFix.addEventListener('click', handleFixTest);
+
+      btnP3Hint.addEventListener('click', () => {
+        state.p3.showHint = !state.p3.showHint;
+        syncUI();
+      });
+
+      btnP3Next.addEventListener('click', () => {
+        if (!state.p3.answered) state.p3.streak = 0;
+        loadChallenge(state.p3.idx + 1);
+        syncUI();
+      });
+
+      btnResetP3.addEventListener('click', () => {
+        state.p3.score = 0;
+        state.p3.streak = 0;
+        loadChallenge(0);
+        syncUI();
+      });
+
+      // Botões - / + unificados
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-step');
+        if (!btn) return;
+        const st = btn.dataset.step;
+        if (st === 'p1-a-dec') updateP1Side('a', state.p1.a - 1);
+        else if (st === 'p1-a-inc') updateP1Side('a', state.p1.a + 1);
+        else if (st === 'p1-b-dec') updateP1Side('b', state.p1.b - 1);
+        else if (st === 'p1-b-inc') updateP1Side('b', state.p1.b + 1);
+        else if (st === 'p1-c-dec') updateP1Side('c', state.p1.c - 1);
+        else if (st === 'p1-c-inc') updateP1Side('c', state.p1.c + 1);
+        else if (st === 'p2-x-dec') { state.p2.x = clamp(state.p2.x - 0.5, 1, 20); syncUI(); }
+        else if (st === 'p2-x-inc') { state.p2.x = clamp(state.p2.x + 0.5, 1, 20); syncUI(); }
+        else if (st === 'p2-b-dec') { state.p2.b = clamp(state.p2.b - 1, 2, 10); syncUI(); }
+        else if (st === 'p2-b-inc') { state.p2.b = clamp(state.p2.b + 1, 2, 10); syncUI(); }
+        else if (st === 'p2-c-dec') { state.p2.c = clamp(state.p2.c - 1, 2, 10); syncUI(); }
+        else if (st === 'p2-c-inc') { state.p2.c = clamp(state.p2.c + 1, 2, 10); syncUI(); }
+        else if (st === 'p3-fix-dec') {
+          state.p3.fixVal = clamp(state.p3.fixVal - 1, 1, 15);
+          state.p3.fixTested = false;
+          state.p3.angB = -Math.PI * 0.72;
+          state.p3.angC = -Math.PI * 0.28;
+          syncUI();
+        } else if (st === 'p3-fix-inc') {
+          state.p3.fixVal = clamp(state.p3.fixVal + 1, 1, 15);
+          state.p3.fixTested = false;
+          state.p3.angB = -Math.PI * 0.72;
+          state.p3.angC = -Math.PI * 0.28;
+          syncUI();
+        }
+      });
+
+      // Interruptores acessíveis
+      function bindToggle(el, fn) {
+        el.addEventListener('click', () => { fn(); syncUI(); });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); syncUI(); }
+        });
+      }
+
+      bindToggle(togP1Arcs, () => { state.p1.showArcs = !state.p1.showArcs; });
+      bindToggle(togP1Gap, () => { state.p1.showGap = !state.p1.showGap; });
+
+      // =======================================================================
+      // INICIALIZAÇÃO
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        buildMdfPattern();
+        loadChallenge(0);
+        resizeCanvas();
+        syncUI();
+        triggerP1CloseAnim();
+        requestAnimationFrame(frame);
+      };
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

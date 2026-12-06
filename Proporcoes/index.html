@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observatório das Proporções — Diretas, Inversas, Constante k e Composta</title>
+  <style>
+    /* ==========================================================================
+       OBSERVATÓRIO DAS PROPORÇÕES — CSS PURO (100% OFFLINE E ULTRALEVE)
+       Visual cósmico combinando com o Oráculo de Artheia.
+       Sem bibliotecas externas, sem fontes externas, sem animações pesadas.
+       ========================================================================== */
+
+    :root {
+      --bg-cosmos: #070b1a;
+      --bg-surface: #10172b;
+      --bg-surface-alt: #16203a;
+      --bg-deep: #0a1022;
+      --gold: #e5c158;
+      --gold-soft: rgba(229, 193, 88, 0.32);
+      --gold-faint: rgba(229, 193, 88, 0.12);
+      --celestial: #38bdf8;
+      --celestial-soft: rgba(56, 189, 248, 0.3);
+      --celestial-faint: rgba(56, 189, 248, 0.12);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --warning: #fbbf24;
+      --text-main: #f4f1e8;
+      --text-muted: #c0cae0;
+      --text-dim: #8a97b5;
+      --border-subtle: rgba(244, 241, 232, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-math: "Cambria Math", "STIX Two Math", "DejaVu Sans", Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    /* Modo Projeção: amplia toda a escala tipográfica para sala de aula */
+    html.projection-mode {
+      font-size: 20px;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background-color: var(--bg-cosmos);
+      /* Estrelas estáticas em CSS puro — zero custo de CPU */
+      background-image:
+        radial-gradient(1.2px 1.2px at 10% 15%, rgba(244, 241, 232, 0.6) 50%, transparent 100%),
+        radial-gradient(1px 1px at 24% 68%, rgba(124, 196, 250, 0.5) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 42% 10%, rgba(230, 185, 92, 0.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 64% 30%, rgba(244, 241, 232, 0.45) 50%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 82% 18%, rgba(124, 196, 250, 0.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 90% 62%, rgba(244, 241, 232, 0.45) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 18% 86%, rgba(230, 185, 92, 0.4) 50%, transparent 100%),
+        radial-gradient(1px 1px at 56% 84%, rgba(244, 241, 232, 0.4) 50%, transparent 100%),
+        radial-gradient(ellipse at 50% 0%, rgba(26, 42, 82, 0.5) 0%, transparent 65%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      padding: 1rem 1rem 2.5rem;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO E BARRA SUPERIOR
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-md);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-mini svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 3vw, 1.65rem);
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-titles h1 span {
+      color: var(--gold);
+    }
+
+    .brand-titles p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      background: var(--bg-deep);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .score-pill strong {
+      color: var(--gold);
+      font-family: var(--font-math);
+      font-size: 1.05rem;
+    }
+
+    .reset-score-btn {
+      margin-left: 0.25rem;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .reset-score-btn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: var(--gold-faint);
+    }
+
+    /* ==========================================================================
+       NAVEGAÇÃO POR ABAS (4 FASES)
+       ========================================================================== */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      min-height: 54px;
+      padding: 0.7rem 0.6rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .tab-btn .tab-num {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--celestial);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--celestial);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--gold-faint);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .tab-btn.active .tab-num {
+      color: var(--gold);
+    }
+
+    /* ==========================================================================
+       PAINÉIS E BOTÕES GERAIS
+       ========================================================================== */
+    .phase-panel {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.1rem, 3vw, 1.85rem);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .phase-panel.active {
+      display: block;
+    }
+
+    .phase-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .phase-header h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 3vw, 1.6rem);
+      color: var(--gold);
+    }
+
+    .phase-progress {
+      font-size: 0.88rem;
+      color: var(--celestial);
+      font-family: var(--font-math);
+      background: var(--celestial-faint);
+      border: 1px solid var(--celestial-soft);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .phase-intro {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #070b18;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: #f0c973;
+    }
+
+    .btn-celestial {
+      background: var(--bg-surface-alt);
+      color: var(--celestial);
+      border-color: var(--celestial-soft);
+    }
+
+    .btn-celestial:hover:not(:disabled) {
+      background: #1d2b4f;
+      border-color: var(--celestial);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-outline.active-toggle {
+      background: var(--gold-faint);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Caixas de feedback */
+    .feedback-box {
+      margin-top: 1.1rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-bg);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .feedback-box.err {
+      background: var(--danger-bg);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      font-size: 1.02rem;
+    }
+
+    .feedback-box.ok .feedback-title {
+      color: var(--success);
+    }
+
+    .feedback-box.err .feedback-title {
+      color: var(--danger);
+    }
+
+    .feedback-body {
+      color: var(--text-main);
+      font-size: 0.96rem;
+    }
+
+    .math-tag {
+      font-family: var(--font-math);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       FASE 1: SOBE-SOBE, GANGORRA OU ARMADILHA?
+       ========================================================================== */
+    .situation-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--celestial-soft);
+      border-radius: var(--radius-md);
+      padding: 1.4rem 1.25rem;
+      text-align: center;
+      margin-bottom: 1.15rem;
+    }
+
+    .situation-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--celestial);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .situation-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.18rem, 2.8vw, 1.5rem);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .choice-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .choice-card-btn {
+      padding: 1rem 0.85rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-card-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #1d294a;
+    }
+
+    .choice-card-btn .choice-icon {
+      font-size: 1.45rem;
+    }
+
+    .choice-card-btn .choice-main {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+
+    .choice-card-btn .choice-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .choice-card-btn.selected-ok {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .choice-card-btn.selected-err {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* ==========================================================================
+       FASE 2: CAÇADOR DA CONSTANTE k
+       ========================================================================== */
+    .k-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0 1rem;
+      background: var(--bg-deep);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.65rem 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-math);
+      font-size: 1.05rem;
+    }
+
+    .data-table th {
+      background: var(--bg-surface-alt);
+      color: var(--celestial);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .unknown-cell {
+      color: var(--gold);
+      font-weight: 700;
+      background: var(--gold-faint);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.85rem;
+      background: var(--bg-deep);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .radio-pill {
+      flex: 1 1 130px;
+      padding: 0.55rem 0.75rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .radio-pill.active {
+      border-color: var(--gold);
+      background: var(--gold-faint);
+      color: var(--gold);
+    }
+
+    .num-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.85rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-math);
+      font-size: 1.08rem;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--gold);
+    }
+
+    .viz-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--celestial-soft);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .viz-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--celestial);
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .viz-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 170px;
+      padding: 0.5rem 0.25rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 0.5rem;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      flex: 1;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 44px;
+      background: linear-gradient(180deg, var(--gold), #9c7424);
+      border-radius: 6px 6px 0 0;
+      min-height: 12px;
+    }
+
+    .bar-fill.unknown-bar {
+      background: linear-gradient(180deg, var(--celestial), #2d6ca2);
+      border: 1px dashed var(--text-main);
+    }
+
+    .bar-val {
+      font-family: var(--font-math);
+      font-size: 0.82rem;
+      color: var(--gold);
+    }
+
+    .bar-x {
+      font-family: var(--font-math);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .area-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      min-height: 175px;
+    }
+
+    .area-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .area-pair-btn {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-family: var(--font-math);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .area-pair-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-faint);
+    }
+
+    .viz-caption {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.6rem;
+    }
+
+    /* ==========================================================================
+       FASE 3: ENGRENAGENS CELESTES
+       ========================================================================== */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .mode-btn {
+      min-height: 46px;
+      padding: 0.6rem 0.9rem;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--celestial);
+      color: var(--text-main);
+    }
+
+    .mode-btn.active {
+      background: var(--gold-faint);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .lab-panel {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: none;
+    }
+
+    .lab-panel.visible {
+      display: block;
+    }
+
+    .lab-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .lab-control-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+
+    .lab-control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .lab-control-header strong {
+      font-family: var(--font-math);
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .step-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .lab-range {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .lab-readout {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .readout-box {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--celestial-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .readout-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .readout-value {
+      font-family: var(--font-math);
+      font-size: 1.12rem;
+      color: var(--gold);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .gears-stage {
+      background: var(--bg-deep);
+      border: 1px solid var(--celestial-soft);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      overflow: hidden;
+    }
+
+    .gears-svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    .gear-group {
+      transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    .gears-info-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      width: 100%;
+      margin-top: 0.9rem;
+    }
+
+    .gear-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem;
+      text-align: center;
+    }
+
+    .gear-stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .gear-stat-val {
+      font-family: var(--font-math);
+      font-size: 1.15rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .gear-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.85rem;
+      background: var(--bg-deep);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .gear-controls .field-group {
+      flex: 1 1 200px;
+    }
+
+    .formula-banner {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--gold-faint);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-family: var(--font-math);
+      font-size: 1.05rem;
+      color: var(--gold);
+      display: none;
+    }
+
+    .formula-banner.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       FASE 4: MESA DE ALAVANCAS (COMPOSTA)
+       ========================================================================== */
+    .mission-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .mission-chip {
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mission-chip.active {
+      border-color: var(--gold);
+      background: var(--gold-faint);
+      color: var(--gold);
+    }
+
+    .mission-brief {
+      background: var(--bg-deep);
+      border: 1px solid var(--celestial-soft);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .mission-brief p {
+      color: var(--text-main);
+      font-size: 1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .current-result-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--gold-soft);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+    }
+
+    .current-result-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .current-result-value {
+      font-family: var(--font-math);
+      font-size: clamp(1.35rem, 3.2vw, 1.8rem);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .levers-list {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .lever-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .lever-card.active-lever {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold-soft);
+    }
+
+    .lever-card.done-lever {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(74, 222, 128, 0.05);
+    }
+
+    .lever-card.locked-lever {
+      opacity: 0.55;
+    }
+
+    .lever-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .lever-name {
+      font-weight: 700;
+      color: var(--celestial);
+      font-size: 1rem;
+    }
+
+    .lever-change {
+      font-family: var(--font-math);
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .lever-question {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .lever-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .lever-opt-btn {
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lever-opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .lever-status {
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .lever-status.ok {
+      color: var(--success);
+    }
+
+    .lever-status.err {
+      color: var(--danger);
+    }
+
+    /* Resumo Cabo de Guerra da Fração */
+    .tug-summary {
+      margin-top: 1.15rem;
+      padding: 1.15rem;
+      background: var(--gold-faint);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      display: none;
+    }
+
+    .tug-summary.visible {
+      display: block;
+    }
+
+    .tug-summary h3 {
+      font-family: var(--font-serif);
+      color: var(--gold);
+      margin-bottom: 0.65rem;
+      font-size: 1.15rem;
+    }
+
+    .fraction-display {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      background: var(--bg-deep);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-math);
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .frac-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .frac-num {
+      padding: 0.15rem 0.6rem;
+      border-bottom: 2px solid var(--gold);
+      color: var(--celestial);
+    }
+
+    .frac-den {
+      padding: 0.15rem 0.6rem;
+      color: var(--text-muted);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.75rem;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDADE
+       ========================================================================== */
+    @media (max-width: 760px) {
+      .tabs-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .choice-grid-3,
+      .k-layout,
+      .gears-info-bar,
+      .lab-sliders-grid,
+      .lab-readout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 0.65rem 0.55rem 2rem;
+      }
+
+      .topbar {
+        padding: 0.7rem;
+      }
+
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .mode-switcher {
+        grid-template-columns: 1fr;
+      }
+
+      .actions-row .btn,
+      .gear-controls .btn {
+        width: 100%;
+      }
+
+      .lever-options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CABEÇALHO -->
+    <header class="topbar">
+      <div class="brand-mini">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" stroke="#e6b95c" stroke-width="1.6" stroke-opacity="0.85" />
+          <circle cx="32" cy="32" r="18" stroke="#7cc4fa" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="12" y1="32" x2="52" y2="32" stroke="#e6b95c" stroke-width="1.4" />
+          <circle cx="22" cy="32" r="3.5" fill="#7cc4fa" />
+          <circle cx="42" cy="32" r="3.5" fill="#e6b95c" />
+          <circle cx="32" cy="32" r="3" fill="#f4f1e8" />
+        </svg>
+        <div class="brand-titles">
+          <h1>Observatório das <span>Proporções</span></h1>
+          <p>Grandezas Diretas, Inversas, Constante k e Composta</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="score-pill" aria-live="polite">
+          <span>Acertos:</span>
+          <strong id="scoreValue">0</strong>
+          <button type="button" id="resetScoreBtn" class="reset-score-btn" title="Zerar placar" aria-label="Zerar placar">↺</button>
+        </div>
+        <button type="button" id="projectionBtn" class="btn btn-outline">
+          📽️ Modo Projeção
+        </button>
+      </div>
+    </header>
+
+    <!-- ABAS DAS 4 FASES -->
+    <nav class="tabs-nav" role="tablist" aria-label="Fases do Observatório">
+      <button type="button" class="tab-btn active" data-tab="fase1" role="tab" aria-selected="true">
+        <span class="tab-num">Fase 1</span>
+        <span>Sobe-Sobe, Gangorra ou Armadilha?</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="fase2" role="tab" aria-selected="false">
+        <span class="tab-num">Fase 2</span>
+        <span>Caçador da Constante k</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="fase3" role="tab" aria-selected="false">
+        <span class="tab-num">Fase 3</span>
+        <span>Engrenagens Celestes</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="fase4" role="tab" aria-selected="false">
+        <span class="tab-num">Fase 4</span>
+        <span>Mesa de Alavancas</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         FASE 1: SOBE-SOBE, GANGORRA OU ARMADILHA?
+         ====================================================================== -->
+    <section id="fase1" class="phase-panel active" role="tabpanel">
+      <div class="phase-header">
+        <h2>Fase 1: Sobe-Sobe, Gangorra ou Armadilha?</h2>
+        <span id="f1Progress" class="phase-progress">Situação 1 / 10</span>
+      </div>
+      <p class="phase-intro">
+        Leia a situação e faça o teste mental do <strong>“e se eu dobrar?”</strong>. Classifique se a relação é Direta, Inversa ou uma Armadilha.
+      </p>
+
+      <div class="situation-card">
+        <span class="situation-label">Situação para Análise</span>
+        <p id="f1Situation" class="situation-text"></p>
+      </div>
+
+      <div class="choice-grid-3" id="f1Choices">
+        <button type="button" class="choice-card-btn" data-type="direta">
+          <span class="choice-icon">⬆️⬆️</span>
+          <span class="choice-main">Direta (Sobe-Sobe)</span>
+          <span class="choice-sub">Dobrou um, dobra o outro</span>
+        </button>
+        <button type="button" class="choice-card-btn" data-type="inversa">
+          <span class="choice-icon">⚖️</span>
+          <span class="choice-main">Inversa (Gangorra)</span>
+          <span class="choice-sub">Dobrou um, cai pela metade</span>
+        </button>
+        <button type="button" class="choice-card-btn" data-type="armadilha">
+          <span class="choice-icon">⚠️</span>
+          <span class="choice-main">Armadilha</span>
+          <span class="choice-sub">Não é proporcional</span>
+        </button>
+      </div>
+
+      <div id="f1Feedback" class="feedback-box" aria-live="polite">
+        <div id="f1FeedbackTitle" class="feedback-title"></div>
+        <div id="f1FeedbackBody" class="feedback-body"></div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="f1NextBtn" class="btn btn-gold" disabled>Próxima Situação &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FASE 2: CAÇADOR DA CONSTANTE k
+         ====================================================================== -->
+    <section id="fase2" class="phase-panel" role="tabpanel">
+      <div class="phase-header">
+        <h2>Fase 2: Caçador da Constante k</h2>
+        <span id="f2Progress" class="phase-progress">Desafio 1 / 6</span>
+      </div>
+      <p id="f2Story" class="phase-intro"></p>
+
+      <div class="k-layout">
+        <div>
+          <table class="data-table" id="f2Table" aria-label="Tabela de valores x e y"></table>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label>1. Qual é o tipo de proporcionalidade?</label>
+              <div class="radio-row" id="f2TypeGroup">
+                <button type="button" class="radio-pill" data-ktype="direta">Direta (k = y / x)</button>
+                <button type="button" class="radio-pill" data-ktype="inversa">Inversa (k = x · y)</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="f2KInput">2. Qual é o valor da constante <strong>k</strong>?</label>
+              <input type="number" step="any" id="f2KInput" class="num-input" placeholder="Digite o valor de k...">
+            </div>
+
+            <div class="field-group">
+              <label id="f2TargetLabel" for="f2TargetInput">3. Calcule o valor desconhecido:</label>
+              <input type="number" step="any" id="f2TargetInput" class="num-input" placeholder="Digite o valor calculado...">
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" id="f2CheckBtn" class="btn btn-gold">Verificar</button>
+            <button type="button" id="f2NextBtn" class="btn btn-celestial">Próximo Desafio &rarr;</button>
+          </div>
+
+          <div id="f2Feedback" class="feedback-box" aria-live="polite">
+            <div id="f2FeedbackTitle" class="feedback-title"></div>
+            <div id="f2FeedbackBody" class="feedback-body"></div>
+          </div>
+        </div>
+
+        <div class="viz-box" id="f2VizBox"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FASE 3: ENGRENAGENS CELESTES
+         ====================================================================== -->
+    <section id="fase3" class="phase-panel" role="tabpanel">
+      <div class="phase-header">
+        <h2>Fase 3: Engrenagens Celestes</h2>
+        <span id="f3Progress" class="phase-progress">Desafio 1 / 5</span>
+      </div>
+      <p id="f3Intro" class="phase-intro">
+        Engrenagens acopladas são o retrato perfeito da <strong>proporcionalidade inversa</strong>: menos dentes significam mais voltas! Preveja quantas voltas a Engrenagem B dará e gire o mecanismo.
+      </p>
+
+      <div class="mode-switcher" role="tablist" aria-label="Modo das Engrenagens">
+        <button type="button" id="f3ModeDesafiosBtn" class="mode-btn active" data-f3mode="desafios">🎯 Modo Desafios (5)</button>
+        <button type="button" id="f3ModeLivreBtn" class="mode-btn" data-f3mode="livre">🧪 Modo Livre (Laboratório)</button>
+      </div>
+
+      <div class="gears-stage">
+        <svg id="gearsSvg" class="gears-svg" viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Duas engrenagens acopladas">
+          <g id="gearAGroup" class="gear-group"></g>
+          <g id="gearBGroup" class="gear-group"></g>
+        </svg>
+
+        <div class="gears-info-bar">
+          <div class="gear-stat">
+            <span class="gear-stat-label">Engrenagem A (Dourada)</span>
+            <span id="f3TeethA" class="gear-stat-val">24 dentes</span>
+          </div>
+          <div class="gear-stat">
+            <span class="gear-stat-label">Engrenagem B (Celeste)</span>
+            <span id="f3TeethB" class="gear-stat-val">12 dentes</span>
+          </div>
+          <div class="gear-stat">
+            <span class="gear-stat-label">Voltas da Engrenagem A</span>
+            <span id="f3TurnsA" class="gear-stat-val">2 voltas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles do Modo Desafios -->
+      <div id="f3ChallengeControls" class="gear-controls">
+        <div class="field-group">
+          <label for="f3GuessInput">Sua previsão: quantas voltas a <strong>Engrenagem B</strong> dará?</label>
+          <input type="number" step="any" id="f3GuessInput" class="num-input" placeholder="Ex: 4">
+        </div>
+        <button type="button" id="f3SpinBtn" class="btn btn-gold">⚙️ Testar e Girar</button>
+        <button type="button" id="f3NextBtn" class="btn btn-celestial">Próximo Desafio &rarr;</button>
+      </div>
+
+      <!-- Controles do Modo Livre (Laboratório) -->
+      <div id="f3LabPanel" class="lab-panel">
+        <div class="lab-sliders-grid">
+          <div class="lab-control-card">
+            <div class="lab-control-header">
+              <span>Dentes de A</span>
+              <strong id="labTeethAVal">24</strong>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="labTeethA" data-delta="-1" aria-label="Diminuir dentes de A">−</button>
+              <input type="range" id="labTeethA" class="lab-range" min="6" max="36" value="24">
+              <button type="button" class="step-btn" data-target="labTeethA" data-delta="1" aria-label="Aumentar dentes de A">+</button>
+            </div>
+          </div>
+
+          <div class="lab-control-card">
+            <div class="lab-control-header">
+              <span>Dentes de B</span>
+              <strong id="labTeethBVal">12</strong>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="labTeethB" data-delta="-1" aria-label="Diminuir dentes de B">−</button>
+              <input type="range" id="labTeethB" class="lab-range" min="6" max="36" value="12">
+              <button type="button" class="step-btn" data-target="labTeethB" data-delta="1" aria-label="Aumentar dentes de B">+</button>
+            </div>
+          </div>
+
+          <div class="lab-control-card">
+            <div class="lab-control-header">
+              <span>Voltas de A</span>
+              <strong id="labTurnsAVal">2</strong>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="labTurnsA" data-delta="-1" aria-label="Diminuir voltas de A">−</button>
+              <input type="range" id="labTurnsA" class="lab-range" min="1" max="12" value="2">
+              <button type="button" class="step-btn" data-target="labTurnsA" data-delta="1" aria-label="Aumentar voltas de A">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-readout">
+          <div class="readout-box">
+            <span class="readout-label">Voltas exatas da Engrenagem B</span>
+            <span id="labTurnsBOut" class="readout-value">4 voltas</span>
+          </div>
+          <div class="readout-box">
+            <span class="readout-label">Constante k (dentes no encontro)</span>
+            <span id="labKOut" class="readout-value">k = 24 × 2 = 48</span>
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top: 0;">
+          <button type="button" id="labSpinBtn" class="btn btn-gold">⚙️ Girar Engrenagens</button>
+          <button type="button" id="labResetBtn" class="btn btn-outline">↺ Resetar</button>
+        </div>
+      </div>
+
+      <div id="f3FormulaBanner" class="formula-banner"></div>
+
+      <div id="f3Feedback" class="feedback-box" aria-live="polite">
+        <div id="f3FeedbackTitle" class="feedback-title"></div>
+        <div id="f3FeedbackBody" class="feedback-body"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FASE 4: MESA DE ALAVANCAS (PROPORCIONALIDADE COMPOSTA)
+         ====================================================================== -->
+    <section id="fase4" class="phase-panel" role="tabpanel">
+      <div class="phase-header">
+        <h2>Fase 4: Mesa de Alavancas (Composta)</h2>
+        <span id="f4Progress" class="phase-progress">Missão 1 / 7</span>
+      </div>
+          <div class="gear-stat">
+            <span class="gear-stat-label">Engrenagem B (Celeste)</span>
+            <span id="f3TeethB" class="gear-stat-val">12 dentes</span>
+          </div>
+          <div class="gear-stat">
+            <span class="gear-stat-label">Voltas da Engrenagem A</span>
+            <span id="f3TurnsA" class="gear-stat-val">2 voltas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gear-controls">
+        <div class="field-group">
+          <label for="f3GuessInput">Sua previsão: quantas voltas a <strong>Engrenagem B</strong> dará?</label>
+          <input type="number" step="any" id="f3GuessInput" class="num-input" placeholder="Ex: 4">
+        </div>
+        <button type="button" id="f3SpinBtn" class="btn btn-gold">⚙️ Girar Engrenagens</button>
+        <button type="button" id="f3NextBtn" class="btn btn-celestial">Próximo Desafio &rarr;</button>
+      </div>
+
+      <div id="f3FormulaBanner" class="formula-banner"></div>
+
+      <div id="f3Feedback" class="feedback-box" aria-live="polite">
+        <div id="f3FeedbackTitle" class="feedback-title"></div>
+        <div id="f3FeedbackBody" class="feedback-body"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FASE 4: MESA DE ALAVANCAS (PROPORCIONALIDADE COMPOSTA)
+         ====================================================================== -->
+    <section id="fase4" class="phase-panel" role="tabpanel">
+      <div class="phase-header">
+        <h2>Fase 4: Mesa de Alavancas (Composta)</h2>
+        <span id="f4Progress" class="phase-progress">Missão 1 / 4</span>
+      </div>
+      <p class="phase-intro">
+        Na proporcionalidade composta, não olhamos para tudo ao mesmo tempo: mexemos em <strong>uma alavanca de cada vez</strong>, congelando as outras grandezas.
+      </p>
+
+      <div class="mission-selector" id="f4MissionSelector"></div>
+
+      <div class="mission-brief">
+        <p id="f4MissionText"></p>
+      </div>
+
+      <div class="current-result-banner">
+        <span class="current-result-label">Resultado atual (atualiza a cada alavanca):</span>
+        <span id="f4CurrentVal" class="current-result-value">12 dias</span>
+      </div>
+
+      <div id="f4LeversList" class="levers-list"></div>
+
+      <div id="f4TugSummary" class="tug-summary" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      Observatório das Proporções &middot; 100% Offline &middot; Feito para sala de aula e projeção
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ESTADO GLOBAL E PLACAR
+       ========================================================================== */
+    let totalScore = 0;
+    const scoreValueEl = document.getElementById("scoreValue");
+    const resetScoreBtn = document.getElementById("resetScoreBtn");
+
+    function addScore(points = 1) {
+      totalScore += points;
+      scoreValueEl.textContent = String(totalScore);
+    }
+
+    resetScoreBtn.addEventListener("click", () => {
+      totalScore = 0;
+      scoreValueEl.textContent = "0";
+    });
+
+    // Modo Projeção
+    const projectionBtn = document.getElementById("projectionBtn");
+    projectionBtn.addEventListener("click", () => {
+      const isOn = document.documentElement.classList.toggle("projection-mode");
+      projectionBtn.classList.toggle("active-toggle", isOn);
+      projectionBtn.textContent = isOn ? "📽️ Projeção: ATIVA" : "📽️ Modo Projeção";
+    });
+
+    // Navegação entre as 4 abas
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const phasePanels = document.querySelectorAll(".phase-panel");
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        tabButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        phasePanels.forEach((panel) => {
+          panel.classList.toggle("active", panel.id === target);
+        });
+      });
+    });
+
+    /* ==========================================================================
+       FASE 1: SOBE-SOBE, GANGORRA OU ARMADILHA? (10 SITUAÇÕES)
+       ========================================================================== */
+    const F1_QUESTIONS = [
+      {
+        text: "A quantidade de laranjas espremidas e a quantidade de litros de suco produzidos.",
+        answer: "direta",
+        explanation: "Teste do dobrar: se você dobrar o número de laranjas, o volume de suco também dobra. As duas grandezas crescem no mesmo ritmo (Direta)."
+      },
+      {
+        text: "A velocidade média de uma nave espacial e o tempo necessário para completar a mesma viagem.",
+        answer: "inversa",
+        explanation: "Teste do dobrar: se a nave dobrar a velocidade, o tempo de viagem cai pela metade. Enquanto uma sobe, a outra desce na mesma proporção (Inversa)."
+      },
+      {
+        text: "A idade de uma pessoa e a sua altura.",
+        answer: "armadilha",
+        explanation: "Armadilha clássica! Uma criança de 10 anos tem cerca de 1,40 m; aos 20 anos ela NÃO tem 2,80 m. As duas aumentam juntas na infância, mas não têm razão constante."
+      },
+      {
+        text: "4 músicos tocam uma música inteira em 3 minutos. Quanto tempo levam 8 músicos para tocar a mesma música?",
+        answer: "armadilha",
+        explanation: "Armadilha famosa! A música continua tendo 3 minutos, não importa se 4 ou 8 músicos tocam juntos. Dobrar o número de músicos não reduz a duração da canção."
+      },
+      {
+        text: "O número de operários (com mesmo ritmo) e o número de dias para construir um mesmo muro.",
+        answer: "inversa",
+        explanation: "Teste do dobrar: se você dobrar a equipe de operários, o muro fica pronto na metade do tempo. Produto constante (Inversa)."
+      },
+      {
+        text: "A medida do lado de um quadrado e a sua área.",
+        answer: "armadilha",
+        explanation: "Armadilha geométrica! Se o lado dobra (ex: de 2 cm para 4 cm), a área NÃO dobra — ela quadruplica (de 4 cm² para 16 cm²). A relação é quadrática, não proporcional."
+      },
+      {
+        text: "A quantidade de cadernos idênticos comprados e o valor total pago no caixa (sem descontos).",
+        answer: "direta",
+        explanation: "Teste do dobrar: dobrou a quantidade de cadernos, dobrou o valor pago. A razão preço/quantidade é constante (Direta)."
+      },
+      {
+        text: "O número de torneiras iguais abertas ao mesmo tempo e o tempo para encher o mesmo reservatório.",
+        answer: "inversa",
+        explanation: "Teste do dobrar: com o dobro de torneiras iguais jorrando água, o reservatório enche na metade do tempo (Inversa)."
+      },
+      {
+        text: "A medida do lado de um quadrado e o seu perímetro (contorno).",
+        answer: "direta",
+        explanation: "Atenção à diferença com a área! O perímetro é 4 × lado. Se o lado dobra, o contorno também dobra exatamente (Direta)."
+      },
+      {
+        text: "O número de pessoas dividindo igualmente a conta fixa de uma pizza e o valor que cada pessoa paga.",
+        answer: "inversa",
+        explanation: "Teste do dobrar: se o número de pessoas dobrar para pagar a mesma pizza, o valor por pessoa cai exatamente pela metade (Inversa)."
+      }
+    ];
+
+    let f1Index = 0;
+    let f1Answered = false;
+
+    const f1ProgressEl = document.getElementById("f1Progress");
+    const f1SituationEl = document.getElementById("f1Situation");
+    const f1ChoiceBtns = document.querySelectorAll("#f1Choices .choice-card-btn");
+    const f1FeedbackEl = document.getElementById("f1Feedback");
+    const f1FeedbackTitleEl = document.getElementById("f1FeedbackTitle");
+    const f1FeedbackBodyEl = document.getElementById("f1FeedbackBody");
+    const f1NextBtn = document.getElementById("f1NextBtn");
+
+    function renderF1() {
+      const q = F1_QUESTIONS[f1Index];
+      f1Answered = false;
+      f1ProgressEl.textContent = `Situação ${f1Index + 1} / ${F1_QUESTIONS.length}`;
+      f1SituationEl.textContent = q.text;
+      f1FeedbackEl.className = "feedback-box";
+      f1NextBtn.disabled = true;
+      f1NextBtn.textContent = f1Index === F1_QUESTIONS.length - 1 ? "Recomeçar Fase 1 ↺" : "Próxima Situação →";
+
+      f1ChoiceBtns.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("selected-ok", "selected-err");
+      });
+    }
+
+    f1ChoiceBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (f1Answered) return;
+        f1Answered = true;
+        const chosen = btn.getAttribute("data-type");
+        const q = F1_QUESTIONS[f1Index];
+        const isCorrect = chosen === q.answer;
+
+        f1ChoiceBtns.forEach((b) => {
+          b.disabled = true;
+          if (b.getAttribute("data-type") === q.answer) {
+            b.classList.add("selected-ok");
+          }
+        });
+
+        if (isCorrect) {
+          addScore(1);
+          f1FeedbackEl.className = "feedback-box visible ok";
+          f1FeedbackTitleEl.textContent = "Excelente leitura!";
+        } else {
+          btn.classList.add("selected-err");
+          f1FeedbackEl.className = "feedback-box visible err";
+          f1FeedbackTitleEl.textContent = "Quase lá — observe o teste do dobrar:";
+        }
+
+        f1FeedbackBodyEl.textContent = q.explanation;
+        f1NextBtn.disabled = false;
+      });
+    });
+
+    f1NextBtn.addEventListener("click", () => {
+      f1Index = (f1Index + 1) % F1_QUESTIONS.length;
+      renderF1();
+    });
+
+    /* ==========================================================================
+       FASE 2: CAÇADOR DA CONSTANTE k (6 DESAFIOS)
+       ========================================================================== */
+    const F2_CHALLENGES = [
+      {
+        story: "Cristais de Energia: cada cristal (x) fornece uma quantidade fixa de carga (y).",
+        xLabel: "Cristais (x)",
+        yLabel: "Carga (y)",
+        type: "direta",
+        k: 6,
+        pairs: [
+          { x: 2, y: 12 },
+          { x: 5, y: 30 },
+          { x: 8, y: null, answer: 48, ask: "y" }
+        ]
+      },
+      {
+        story: "Transporte de Suprimentos: precisamos mover uma carga fixa. Quanto mais drones (x), menos viagens (y) cada um faz.",
+        xLabel: "Drones (x)",
+        yLabel: "Viagens (y)",
+        type: "inversa",
+        k: 24,
+        pairs: [
+          { x: 2, y: 12 },
+          { x: 4, y: 6 },
+          { x: 6, y: null, answer: 4, ask: "y" }
+        ]
+      },
+      {
+        story: "Mapas Estelares: cada folha de pergaminho (x) custa o mesmo valor em moedas (y).",
+        xLabel: "Folhas (x)",
+        yLabel: "Moedas (y)",
+        type: "direta",
+        k: 15,
+        pairs: [
+          { x: 1, y: 15 },
+          { x: 3, y: 45 },
+          { x: null, y: 90, answer: 6, ask: "x" }
+        ]
+      },
+      {
+        story: "Viagem até a Lua de Artheia: a distância é fixa. Aumentando a velocidade (x), o tempo (y) diminui.",
+        xLabel: "Velocidade (x)",
+        yLabel: "Horas (y)",
+        type: "inversa",
+        k: 120,
+        pairs: [
+          { x: 20, y: 6 },
+          { x: 30, y: 4 },
+          { x: 40, y: null, answer: 3, ask: "y" }
+        ]
+      },
+      {
+        story: "Poções de Clareza: o número de frascos (x) e a quantidade de gotas de essência (y).",
+        xLabel: "Frascos (x)",
+        yLabel: "Gotas (y)",
+        type: "direta",
+        k: 8,
+        pairs: [
+          { x: 3, y: 24 },
+          { x: 5, y: 40 },
+          { x: 9, y: null, answer: 72, ask: "y" }
+        ]
+      },
+      {
+        story: "Construção de uma Ponte: o trabalho total é fixo. Mais construtores (x) reduzem os dias (y).",
+        xLabel: "Construtores (x)",
+        yLabel: "Dias (y)",
+        type: "inversa",
+        k: 36,
+        pairs: [
+          { x: 3, y: 12 },
+          { x: 6, y: 6 },
+          { x: null, y: 4, answer: 9, ask: "x" }
+        ]
+      }
+    ];
+
+    let f2Index = 0;
+    let f2SelectedType = null;
+    let f2SolvedCurrent = false;
+    let f2AreaActiveIdx = 0;
+
+    const f2ProgressEl = document.getElementById("f2Progress");
+    const f2StoryEl = document.getElementById("f2Story");
+    const f2TableEl = document.getElementById("f2Table");
+    const f2TypeBtns = document.querySelectorAll("#f2TypeGroup .radio-pill");
+    const f2KInput = document.getElementById("f2KInput");
+    const f2TargetLabel = document.getElementById("f2TargetLabel");
+    const f2TargetInput = document.getElementById("f2TargetInput");
+    const f2CheckBtn = document.getElementById("f2CheckBtn");
+    const f2NextBtn = document.getElementById("f2NextBtn");
+    const f2FeedbackEl = document.getElementById("f2Feedback");
+    const f2FeedbackTitleEl = document.getElementById("f2FeedbackTitle");
+    const f2FeedbackBodyEl = document.getElementById("f2FeedbackBody");
+    const f2VizBox = document.getElementById("f2VizBox");
+
+    function renderF2Viz(ch, showSolution) {
+      if (ch.type === "direta") {
+        const maxVal = Math.max(...ch.pairs.map((p) => (p.y !== null ? p.y : p.answer)));
+        const barsHtml = ch.pairs
+          .map((p) => {
+            const xVal = p.x !== null ? p.x : (showSolution ? p.answer : "?");
+            const yVal = p.y !== null ? p.y : (showSolution ? p.answer : "?");
+            const isUnknown = p.x === null || p.y === null;
+            const numericY = p.y !== null ? p.y : (showSolution ? p.answer : maxVal * 0.65);
+            const heightPct = Math.max(16, Math.round((numericY / maxVal) * 100));
+            return `
+              <div class="bar-col">
+                <span class="bar-val">y=${yVal}</span>
+                <div class="bar-fill ${isUnknown && !showSolution ? "unknown-bar" : ""}" style="height: ${heightPct}%;"></div>
+                <span class="bar-x">x=${xVal}</span>
+              </div>
+            `;
+          })
+          .join("");
+
+        f2VizBox.innerHTML = `
+          <div class="viz-title">Visualização: Razão Constante (y / x)</div>
+          <div class="viz-bars">${barsHtml}</div>
+          <p class="viz-caption">Na proporcionalidade direta, as barras crescem na mesma inclinação: <strong>y / x = k</strong> permanece sempre igual.</p>
+        `;
+      } else {
+        const knownPairs = ch.pairs.filter((p) => p.x !== null && p.y !== null);
+        const allPairs = showSolution
+          ? ch.pairs.map((p) => ({
+              x: p.x !== null ? p.x : p.answer,
+              y: p.y !== null ? p.y : p.answer
+            }))
+          : knownPairs;
+
+        if (f2AreaActiveIdx >= allPairs.length) f2AreaActiveIdx = 0;
+        const currentPair = allPairs[f2AreaActiveIdx];
+
+        // Escala proporcional do retângulo dentro de 220x130px
+        const maxX = Math.max(...allPairs.map((p) => p.x));
+        const maxY = Math.max(...allPairs.map((p) => p.y));
+        const rectW = Math.max(36, Math.round((currentPair.x / maxX) * 180));
+        const rectH = Math.max(28, Math.round((currentPair.y / maxY) * 110));
+
+        const pairBtnsHtml = allPairs
+          .map(
+            (p, idx) => `
+            <button type="button" class="area-pair-btn ${idx === f2AreaActiveIdx ? "active" : ""}" data-pair-idx="${idx}">
+              x=${p.x}, y=${p.y}
+            </button>
+          `
+          )
+          .join("");
+
+        f2VizBox.innerHTML = `
+          <div class="viz-title">Visualização: Área Fixa (x · y = k)</div>
+          <div class="area-stage">
+            <div class="area-tabs">${pairBtnsHtml}</div>
+            <svg width="240" height="140" viewBox="0 0 240 140" aria-label="Retângulo de área constante">
+              <rect x="${(240 - rectW) / 2}" y="${(140 - rectH) / 2}" width="${rectW}" height="${rectH}"
+                rx="6" fill="rgba(230, 185, 92, 0.22)" stroke="#e6b95c" stroke-width="2" />
+              <text x="120" y="74" text-anchor="middle" fill="#f4f1e8" font-family="Cambria Math, monospace" font-size="14" font-weight="bold">
+                Área = ${currentPair.x * currentPair.y}
+              </text>
+              <text x="120" y="${(140 - rectH) / 2 - 6}" text-anchor="middle" fill="#7cc4fa" font-size="12" font-family="Cambria Math, monospace">
+                x = ${currentPair.x}
+              </text>
+              <text x="${(240 - rectW) / 2 - 8}" y="74" text-anchor="end" fill="#7cc4fa" font-size="12" font-family="Cambria Math, monospace">
+                y = ${currentPair.y}
+              </text>
+            </svg>
+          </div>
+          <p class="viz-caption">Clique nos pares acima: o retângulo muda de formato, mas a <strong>área total (k = x · y)</strong> não muda.</p>
+        `;
+
+        f2VizBox.querySelectorAll(".area-pair-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            f2AreaActiveIdx = Number(b.getAttribute("data-pair-idx"));
+            renderF2Viz(ch, showSolution);
+          });
+        });
+      }
+    }
+
+    function renderF2() {
+      const ch = F2_CHALLENGES[f2Index];
+      f2SelectedType = null;
+      f2SolvedCurrent = false;
+      f2AreaActiveIdx = 0;
+
+      f2ProgressEl.textContent = `Desafio ${f2Index + 1} / ${F2_CHALLENGES.length}`;
+      f2StoryEl.textContent = ch.story;
+      f2KInput.value = "";
+      f2TargetInput.value = "";
+      f2FeedbackEl.className = "feedback-box";
+
+      f2TypeBtns.forEach((b) => b.classList.remove("active"));
+
+      const unknownPair = ch.pairs.find((p) => p.x === null || p.y === null);
+      if (unknownPair.ask === "y") {
+        f2TargetLabel.innerHTML = `3. Usando <strong>k</strong>, qual é o valor de <strong>y</strong> quando <strong>x = ${unknownPair.x}</strong>?`;
+      } else {
+        f2TargetLabel.innerHTML = `3. Usando <strong>k</strong>, qual é o valor de <strong>x</strong> quando <strong>y = ${unknownPair.y}</strong>?`;
+      }
+
+      const rowsHtml = ch.pairs
+        .map((p) => {
+          const xCell = p.x === null ? `<td class="unknown-cell">?</td>` : `<td>${p.x}</td>`;
+          const yCell = p.y === null ? `<td class="unknown-cell">?</td>` : `<td>${p.y}</td>`;
+          return `<tr>${xCell}${yCell}</tr>`;
+        })
+        .join("");
+
+      f2TableEl.innerHTML = `
+        <thead>
+          <tr><th>${ch.xLabel}</th><th>${ch.yLabel}</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      `;
+
+      renderF2Viz(ch, false);
+    }
+
+    f2TypeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        f2SelectedType = btn.getAttribute("data-ktype");
+        f2TypeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    f2CheckBtn.addEventListener("click", () => {
+      const ch = F2_CHALLENGES[f2Index];
+      const unknownPair = ch.pairs.find((p) => p.x === null || p.y === null);
+      const userK = Number(f2KInput.value);
+      const userTarget = Number(f2TargetInput.value);
+
+      if (!f2SelectedType || f2KInput.value.trim() === "" || f2TargetInput.value.trim() === "") {
+        f2FeedbackEl.className = "feedback-box visible err";
+        f2FeedbackTitleEl.textContent = "Falta preencher um campo";
+        f2FeedbackBodyEl.textContent = "Escolha se é Direta ou Inversa, digite o valor de k e calcule o valor desconhecido.";
+        return;
+      }
+
+      const typeOk = f2SelectedType === ch.type;
+      const kOk = Math.abs(userK - ch.k) < 0.01;
+      const targetOk = Math.abs(userTarget - unknownPair.answer) < 0.01;
+
+      if (typeOk && kOk && targetOk) {
+        if (!f2SolvedCurrent) {
+          addScore(1);
+          f2SolvedCurrent = true;
+        }
+        f2FeedbackEl.className = "feedback-box visible ok";
+        f2FeedbackTitleEl.textContent = "Perfeito! Constante k capturada!";
+        const formulaDesc = ch.type === "direta"
+          ? `Como é Direta, k = y / x = ${ch.k}. Assim, o valor desconhecido é ${unknownPair.answer}.`
+          : `Como é Inversa, k = x · y = ${ch.k}. Assim, o valor desconhecido é ${unknownPair.answer}.`;
+        f2FeedbackBodyEl.textContent = formulaDesc;
+        renderF2Viz(ch, true);
+      } else {
+        f2FeedbackEl.className = "feedback-box visible err";
+        f2FeedbackTitleEl.textContent = "Revise os detalhes:";
+        const tips = [];
+        if (!typeOk) {
+          tips.push(ch.type === "direta"
+            ? "• Quando x aumenta, y também aumenta na mesma razão (Direta: k = y / x)."
+            : "• Quando x aumenta, y diminui mantendo o produto fixo (Inversa: k = x · y).");
+        }
+        if (!kOk) {
+          tips.push(ch.type === "direta"
+            ? "• Calcule k dividindo um y pelo seu x correspondente."
+            : "• Calcule k multiplicando um x pelo seu y correspondente.");
+        }
+        if (!targetOk) {
+          tips.push("• Confira a conta final usando o valor de k encontrado.");
+        }
+        f2FeedbackBodyEl.innerHTML = tips.join("<br>");
+      }
+    });
+
+    f2NextBtn.addEventListener("click", () => {
+      f2Index = (f2Index + 1) % F2_CHALLENGES.length;
+      renderF2();
+    });
+
+    /* ==========================================================================
+       FASE 3: ENGRENAGENS CELESTES (SVG INLINE LEVE — DESAFIOS + MODO LIVRE)
+       ========================================================================== */
+    const F3_CHALLENGES = [
+      { teethA: 24, teethB: 12, turnsA: 2 },
+      { teethA: 18, teethB: 6, turnsA: 1 },
+      { teethA: 20, teethB: 10, turnsA: 3 },
+      { teethA: 24, teethB: 8, turnsA: 2 },
+      { teethA: 12, teethB: 24, turnsA: 4 }
+    ];
+
+    let f3Mode = "desafios"; // "desafios" | "livre"
+    let f3Index = 0;
+    let f3AngleA = 0;
+    let f3AngleB = 0;
+    let f3SolvedCurrent = false;
+
+    const f3ProgressEl = document.getElementById("f3Progress");
+    const f3IntroEl = document.getElementById("f3Intro");
+    const f3ModeBtns = document.querySelectorAll(".mode-btn");
+    const f3ChallengeControls = document.getElementById("f3ChallengeControls");
+    const f3LabPanel = document.getElementById("f3LabPanel");
+    const f3TeethAEl = document.getElementById("f3TeethA");
+    const f3TeethBEl = document.getElementById("f3TeethB");
+    const f3TurnsAEl = document.getElementById("f3TurnsA");
+    const f3GuessInput = document.getElementById("f3GuessInput");
+    const f3SpinBtn = document.getElementById("f3SpinBtn");
+    const f3NextBtn = document.getElementById("f3NextBtn");
+    const f3FormulaBanner = document.getElementById("f3FormulaBanner");
+    const f3FeedbackEl = document.getElementById("f3Feedback");
+    const f3FeedbackTitleEl = document.getElementById("f3FeedbackTitle");
+    const f3FeedbackBodyEl = document.getElementById("f3FeedbackBody");
+    const gearAGroup = document.getElementById("gearAGroup");
+    const gearBGroup = document.getElementById("gearBGroup");
+
+    // Elementos do Modo Livre (Laboratório)
+    const labTeethAInput = document.getElementById("labTeethA");
+    const labTeethBInput = document.getElementById("labTeethB");
+    const labTurnsAInput = document.getElementById("labTurnsA");
+    const labTeethAVal = document.getElementById("labTeethAVal");
+    const labTeethBVal = document.getElementById("labTeethBVal");
+    const labTurnsAVal = document.getElementById("labTurnsAVal");
+    const labTurnsBOut = document.getElementById("labTurnsBOut");
+    const labKOut = document.getElementById("labKOut");
+    const labSpinBtn = document.getElementById("labSpinBtn");
+    const labResetBtn = document.getElementById("labResetBtn");
+    const labStepBtns = document.querySelectorAll(".step-btn");
+
+    function gcd(a, b) {
+      let x = Math.abs(Math.round(a));
+      let y = Math.abs(Math.round(b));
+      while (y !== 0) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x || 1;
+    }
+
+    function formatTurnsBDisplay(num, den) {
+      const d = gcd(num, den);
+      const sn = num / d;
+      const sd = den / d;
+      if (sd === 1) {
+        return `${sn} ${sn === 1 ? "volta" : "voltas"}`;
+      }
+      const dec = (sn / sd).toFixed(2).replace(".", ",");
+      return `${sn}/${sd} (≈ ${dec} voltas)`;
+    }
+
+    /**
+     * Gera o caminho SVG de uma engrenagem simples e leve.
+     */
+    function buildGearPath(teeth, outerR, innerR) {
+      let d = "";
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.25;
+        const a2 = a0 + step * 0.5;
+        const a3 = a0 + step * 0.75;
+
+        const p0x = Math.cos(a0) * innerR;
+        const p0y = Math.sin(a0) * innerR;
+        const p1x = Math.cos(a1) * outerR;
+        const p1y = Math.sin(a1) * outerR;
+        const p2x = Math.cos(a2) * outerR;
+        const p2y = Math.sin(a2) * outerR;
+        const p3x = Math.cos(a3) * innerR;
+        const p3y = Math.sin(a3) * innerR;
+
+        d += (i === 0 ? `M ${p0x.toFixed(1)} ${p0y.toFixed(1)} ` : `L ${p0x.toFixed(1)} ${p0y.toFixed(1)} `);
+        d += `L ${p1x.toFixed(1)} ${p1y.toFixed(1)} L ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${p3x.toFixed(1)} ${p3y.toFixed(1)} `;
+      }
+      return d + "Z";
+    }
+
+    function drawGears(teethA, teethB) {
+      // Escala adaptativa para caber no viewBox 520x230 de 6 a 36 dentes
+      const maxTeeth = Math.max(teethA, teethB);
+      const scaleH = 92 / maxTeeth;
+      const scaleW = 220 / (teethA + teethB);
+      const scale = Math.min(3.6, scaleH, scaleW);
+      const toothDepth = Math.max(3.5, Math.min(6, scale * 1.8));
+
+      const rA = teethA * scale;
+      const rB = teethB * scale;
+      const cy = 115;
+      const totalWidth = rA * 2 + rB * 2 + toothDepth;
+      const startX = (520 - totalWidth) / 2;
+      const cxA = startX + rA;
+      const cxB = cxA + rA + rB + toothDepth * 0.65;
+
+      gearAGroup.style.transition = "none";
+      gearBGroup.style.transition = "none";
+      f3AngleA = 0;
+      f3AngleB = 0;
+      gearAGroup.style.transformOrigin = `${cxA}px ${cy}px`;
+      gearBGroup.style.transformOrigin = `${cxB}px ${cy}px`;
+      gearAGroup.style.transform = "rotate(0deg)";
+      gearBGroup.style.transform = "rotate(0deg)";
+
+      const pathA = buildGearPath(teethA, rA + toothDepth, rA - toothDepth * 0.85);
+      const pathB = buildGearPath(teethB, rB + toothDepth, rB - toothDepth * 0.85);
+
+      gearAGroup.innerHTML = `
+        <g transform="translate(${cxA}, ${cy})">
+          <path d="${pathA}" fill="rgba(229, 193, 88, 0.22)" stroke="#e5c158" stroke-width="2" />
+          <circle cx="0" cy="0" r="${Math.max(10, rA * 0.24)}" fill="#070b1a" stroke="#e5c158" stroke-width="2" />
+          <line x1="0" y1="0" x2="0" y2="-${Math.max(12, rA - toothDepth - 2)}" stroke="#e5c158" stroke-width="3" stroke-linecap="round" />
+          <text x="0" y="5" text-anchor="middle" fill="#e5c158" font-size="13" font-weight="bold">A</text>
+        </g>
+      `;
+
+      gearBGroup.innerHTML = `
+        <g transform="translate(${cxB}, ${cy})">
+          <path d="${pathB}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="0" cy="0" r="${Math.max(10, rB * 0.24)}" fill="#070b1a" stroke="#38bdf8" stroke-width="2" />
+          <line x1="0" y1="0" x2="0" y2="-${Math.max(12, rB - toothDepth - 2)}" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+          <text x="0" y="5" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">B</text>
+        </g>
+      `;
+
+      // Reativa a transição suave no próximo frame
+      requestAnimationFrame(() => {
+        gearAGroup.style.transition = "transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1)";
+        gearBGroup.style.transition = "transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1)";
+      });
+    }
+
+    function updateLabState(redraw = true) {
+      const teethA = Number(labTeethAInput.value);
+      const teethB = Number(labTeethBInput.value);
+      const turnsA = Number(labTurnsAInput.value);
+      const k = teethA * turnsA;
+
+      labTeethAVal.textContent = String(teethA);
+      labTeethBVal.textContent = String(teethB);
+      labTurnsAVal.textContent = String(turnsA);
+
+      f3TeethAEl.textContent = `${teethA} dentes`;
+      f3TeethBEl.textContent = `${teethB} dentes`;
+      f3TurnsAEl.textContent = `${turnsA} ${turnsA === 1 ? "volta" : "voltas"}`;
+
+      const turnsBLabel = formatTurnsBDisplay(k, teethB);
+      labTurnsBOut.textContent = turnsBLabel;
+      labKOut.textContent = `k = ${teethA} × ${turnsA} = ${k}`;
+
+      f3FormulaBanner.textContent = `Dentes_A × Voltas_A = Dentes_B × Voltas_B = k   →   ${teethA} × ${turnsA} = ${teethB} × ${turnsBLabel.split(" ")[0]} = ${k}`;
+      f3FormulaBanner.className = "formula-banner visible";
+
+      if (redraw) {
+        drawGears(teethA, teethB);
+      }
+    }
+
+    function setF3Mode(mode) {
+      f3Mode = mode;
+      f3ModeBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-f3mode") === mode));
+
+      if (mode === "desafios") {
+        f3ChallengeControls.style.display = "flex";
+        f3LabPanel.classList.remove("visible");
+        f3IntroEl.innerHTML = 'Engrenagens acopladas são o retrato perfeito da <strong>proporcionalidade inversa</strong>: menos dentes significam mais voltas! Preveja quantas voltas a Engrenagem B dará e gire o mecanismo.';
+        renderF3();
+      } else {
+        f3ChallengeControls.style.display = "none";
+        f3LabPanel.classList.add("visible");
+        f3FeedbackEl.className = "feedback-box";
+        f3ProgressEl.textContent = "Modo Laboratório";
+        f3IntroEl.innerHTML = 'Explore livremente! Ajuste o número de dentes de A e B e as voltas de A para observar como a <strong>constante k</strong> governa o giro em tempo real.';
+        updateLabState(true);
+      }
+    }
+
+    f3ModeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setF3Mode(btn.getAttribute("data-f3mode"));
+      });
+    });
+
+    [labTeethAInput, labTeethBInput, labTurnsAInput].forEach((inp) => {
+      inp.addEventListener("input", () => updateLabState(true));
+    });
+
+    labStepBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        const delta = Number(btn.getAttribute("data-delta"));
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const next = Math.min(max, Math.max(min, Number(input.value) + delta));
+        input.value = String(next);
+        updateLabState(true);
+      });
+    });
+
+    labSpinBtn.addEventListener("click", () => {
+      const teethA = Number(labTeethAInput.value);
+      const teethB = Number(labTeethBInput.value);
+      const turnsA = Number(labTurnsAInput.value);
+      const exactTurnsB = (teethA * turnsA) / teethB;
+
+      f3AngleA += turnsA * 360;
+      f3AngleB -= exactTurnsB * 360;
+      gearAGroup.style.transform = `rotate(${f3AngleA}deg)`;
+      gearBGroup.style.transform = `rotate(${f3AngleB}deg)`;
+    });
+
+    labResetBtn.addEventListener("click", () => {
+      labTeethAInput.value = "24";
+      labTeethBInput.value = "12";
+      labTurnsAInput.value = "2";
+      updateLabState(true);
+    });
+
+    function renderF3() {
+      const ch = F3_CHALLENGES[f3Index];
+      f3SolvedCurrent = false;
+      f3ProgressEl.textContent = `Desafio ${f3Index + 1} / ${F3_CHALLENGES.length}`;
+      f3TeethAEl.textContent = `${ch.teethA} dentes`;
+      f3TeethBEl.textContent = `${ch.teethB} dentes`;
+      f3TurnsAEl.textContent = `${ch.turnsA} ${ch.turnsA === 1 ? "volta" : "voltas"}`;
+      f3GuessInput.value = "";
+      f3FormulaBanner.className = "formula-banner";
+      f3FeedbackEl.className = "feedback-box";
+      drawGears(ch.teethA, ch.teethB);
+    }
+
+    f3SpinBtn.addEventListener("click", () => {
+      const ch = F3_CHALLENGES[f3Index];
+      if (f3GuessInput.value.trim() === "") {
+        f3FeedbackEl.className = "feedback-box visible err";
+        f3FeedbackTitleEl.textContent = "Faça sua previsão primeiro";
+        f3FeedbackBodyEl.textContent = "Digite quantas voltas você acha que a Engrenagem B dará antes de girar.";
+        return;
+      }
+
+      const guess = Number(f3GuessInput.value);
+      const exactTurnsB = (ch.teethA * ch.turnsA) / ch.teethB;
+      const k = ch.teethA * ch.turnsA;
+
+      // Gira em sentidos opostos proporcionalmente
+      f3AngleA += ch.turnsA * 360;
+      f3AngleB -= exactTurnsB * 360;
+      gearAGroup.style.transform = `rotate(${f3AngleA}deg)`;
+      gearBGroup.style.transform = `rotate(${f3AngleB}deg)`;
+
+      f3FormulaBanner.textContent = `Dentes_A × Voltas_A = Dentes_B × Voltas_B = k   →   ${ch.teethA} × ${ch.turnsA} = ${ch.teethB} × ${exactTurnsB} = ${k}`;
+      f3FormulaBanner.className = "formula-banner visible";
+
+      if (Math.abs(guess - exactTurnsB) < 0.01) {
+        if (!f3SolvedCurrent) {
+          addScore(1);
+          f3SolvedCurrent = true;
+        }
+        f3FeedbackEl.className = "feedback-box visible ok";
+        f3FeedbackTitleEl.textContent = `Na mosca! A Engrenagem B deu ${exactTurnsB} voltas.`;
+        f3FeedbackBodyEl.textContent = `Cada dente da Engrenagem A empurra um dente da Engrenagem B. Como passaram ${k} dentes no total, a Engrenagem B completa ${k} ÷ ${ch.teethB} = ${exactTurnsB} voltas.`;
+      } else {
+        f3FeedbackEl.className = "feedback-box visible err";
+        f3FeedbackTitleEl.textContent = `Observe o giro: a Engrenagem B deu ${exactTurnsB} voltas.`;
+        f3FeedbackBodyEl.textContent = `Multiplique os dentes de A pelas voltas de A (${ch.teethA} × ${ch.turnsA} = ${k} dentes). Depois divida pelos ${ch.teethB} dentes de B: ${k} ÷ ${ch.teethB} = ${exactTurnsB} voltas.`;
+      }
+    });
+
+    f3NextBtn.addEventListener("click", () => {
+      f3Index = (f3Index + 1) % F3_CHALLENGES.length;
+      renderF3();
+    });
+
+    /* ==========================================================================
+       FASE 4: MESA DE ALAVANCAS (7 MISSÕES DE PROPORCIONALIDADE COMPOSTA)
+       ========================================================================== */
+    const F4_MISSIONS = [
+      {
+        title: "1. Muro",
+        brief: "Base: 4 operários trabalhando 6 h/dia erguem 1 muro em 12 dias. Quantos dias levarão 8 operários trabalhando 3 h/dia para erguer 2 muros?",
+        initialValue: 12,
+        unit: "dias",
+        levers: [
+          {
+            name: "Alavanca 1: Operários",
+            change: "4 → 8 (dobrou)",
+            question: "Com o dobro de operários (mantendo h/dia e muros fixos), o número de dias:",
+            correctOp: "div2",
+            factorTop: null,
+            factorBottom: 2,
+            explain: "Mais operários = menos dias (Inversa). Os dias caem pela metade: ÷ 2."
+          },
+          {
+            name: "Alavanca 2: Horas por dia",
+            change: "6 h/dia → 3 h/dia (metade)",
+            question: "Trabalhando metade das horas por dia, o número de dias necessários:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Menos horas por dia = mais dias (Inversa). Os dias dobram: × 2."
+          },
+          {
+            name: "Alavanca 3: Muros",
+            change: "1 → 2 (dobrou)",
+            question: "Para erguer o dobro de muros, o número de dias:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais muros = mais dias (Direta). Os dias dobram: × 2."
+          }
+        ]
+      },
+      {
+        title: "2. Poções",
+        brief: "Base: 3 alquimistas em 4 horas com 1 caldeirão preparam 12 poções. Quantas poções farão 6 alquimistas em 2 horas com 3 caldeirões?",
+        initialValue: 12,
+        unit: "poções",
+        levers: [
+          {
+            name: "Alavanca 1: Alquimistas",
+            change: "3 → 6 (dobrou)",
+            question: "Dobrando o número de alquimistas trabalhando, a produção de poções:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais alquimistas = mais poções (Direta). A produção dobra: × 2."
+          },
+          {
+            name: "Alavanca 2: Horas",
+            change: "4 h → 2 h (metade)",
+            question: "Reduzindo o tempo de preparo pela metade, a produção de poções:",
+            correctOp: "div2",
+            factorTop: null,
+            factorBottom: 2,
+            explain: "Menos tempo = menos poções (Direta). A produção cai pela metade: ÷ 2."
+          },
+          {
+            name: "Alavanca 3: Caldeirões",
+            change: "1 → 3 (triplicou)",
+            question: "Triplicando a quantidade de caldeirões ativos, a produção de poções:",
+            correctOp: "mul3",
+            factorTop: 3,
+            factorBottom: null,
+            explain: "Mais caldeirões = mais poções (Direta). A produção triplica: × 3."
+          }
+        ]
+      },
+      {
+        title: "3. Biblioteca",
+        brief: "Base: 5 impressoras operando 4 h/dia concluem 1 lote em 12 dias. Quantos dias levarão 10 impressoras operando 2 h/dia para concluir 3 lotes?",
+        initialValue: 12,
+        unit: "dias",
+        levers: [
+          {
+            name: "Alavanca 1: Impressoras",
+            change: "5 → 10 (dobrou)",
+            question: "Dobrando o número de impressoras iguais, o número de dias:",
+            correctOp: "div2",
+            factorTop: null,
+            factorBottom: 2,
+            explain: "Mais impressoras = menos dias (Inversa). Os dias caem pela metade: ÷ 2."
+          },
+          {
+            name: "Alavanca 2: Horas por dia",
+            change: "4 h/dia → 2 h/dia (metade)",
+            question: "Reduzindo pela metade as horas de operação diária, o número de dias:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Menos horas por dia = mais dias (Inversa). Os dias dobram: × 2."
+          },
+          {
+            name: "Alavanca 3: Lotes",
+            change: "1 → 3 (triplicou)",
+            question: "Para concluir o triplo de lotes, o número de dias:",
+            correctOp: "mul3",
+            factorTop: 3,
+            factorBottom: null,
+            explain: "Mais lotes = mais dias (Direta). Os dias triplicam: × 3."
+          }
+        ]
+      },
+      {
+        title: "4. Estação Orbital",
+        brief: "Base: 4 módulos em 3 dias de 1 turno carregam 24 baterias. Quantas baterias carregarão 8 módulos em 6 dias com 2 turnos?",
+        initialValue: 24,
+        unit: "baterias",
+        levers: [
+          {
+            name: "Alavanca 1: Módulos",
+            change: "4 → 8 (dobrou)",
+            question: "Dobrando a quantidade de módulos solares, o total de baterias carregadas:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais módulos = mais baterias (Direta). O total dobra: × 2."
+          },
+          {
+            name: "Alavanca 2: Dias",
+            change: "3 → 6 (dobrou)",
+            question: "Dobrando o número de dias de carga, o total de baterias:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais dias = mais baterias (Direta). O total dobra: × 2."
+          },
+          {
+            name: "Alavanca 3: Turnos",
+            change: "1 → 2 (dobrou)",
+            question: "Dobrando a quantidade de turnos por dia, o total de baterias:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais turnos = mais baterias (Direta). O total dobra: × 2."
+          }
+        ]
+      },
+      {
+        title: "5. Estufa Lunar",
+        brief: "Base: 6 robôs trabalhando 5 h/dia colhem 1 estufa em 18 dias. Quantos dias levarão 3 robôs trabalhando 10 h/dia para colher 2 estufas?",
+        initialValue: 18,
+        unit: "dias",
+        levers: [
+          {
+            name: "Alavanca 1: Robôs",
+            change: "6 → 3 (metade)",
+            question: "Com metade dos robôs na colheita, o número de dias necessários:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Menos robôs = mais dias (Inversa). Os dias dobram: × 2."
+          },
+          {
+            name: "Alavanca 2: Horas por dia",
+            change: "5 h/dia → 10 h/dia (dobrou)",
+            question: "Dobrando a jornada diária dos robôs, o número de dias necessários:",
+            correctOp: "div2",
+            factorTop: null,
+            factorBottom: 2,
+            explain: "Mais horas por dia = menos dias (Inversa). Os dias caem pela metade: ÷ 2."
+          },
+          {
+            name: "Alavanca 3: Estufas",
+            change: "1 → 2 (dobrou)",
+            question: "Para colher o dobro de estufas, o número de dias necessários:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais estufas = mais dias (Direta). Os dias dobram: × 2."
+          }
+        ]
+      },
+      {
+        title: "6. Gráfica",
+        brief: "Base: 4 prensas operando 6 h/dia produzem 100 livros em 10 dias. Quantos dias levarão 8 prensas operando 3 h/dia para produzir 300 livros?",
+        initialValue: 10,
+        unit: "dias",
+        levers: [
+          {
+            name: "Alavanca 1: Prensas",
+            change: "4 → 8 (dobrou)",
+            question: "Dobrando o número de prensas ativas, o número de dias:",
+            correctOp: "div2",
+            factorTop: null,
+            factorBottom: 2,
+            explain: "Mais prensas = menos dias (Inversa). Os dias caem pela metade: ÷ 2."
+          },
+          {
+            name: "Alavanca 2: Horas por dia",
+            change: "6 h/dia → 3 h/dia (metade)",
+            question: "Reduzindo pela metade o expediente diário, o número de dias:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Menos horas por dia = mais dias (Inversa). Os dias dobram: × 2."
+          },
+          {
+            name: "Alavanca 3: Livros",
+            change: "100 → 300 (triplicou)",
+            question: "Triplicando a encomenda de livros, o número de dias:",
+            correctOp: "mul3",
+            factorTop: 3,
+            factorBottom: null,
+            explain: "Mais livros = mais dias (Direta). Os dias triplicam: × 3."
+          }
+        ]
+      },
+      {
+        title: "7. Caravana",
+        brief: "Base: 10 exploradores em 4 dias fazendo 2 refeições/dia consomem 80 rações. Quantas rações consumirão 5 exploradores em 12 dias fazendo 4 refeições/dia?",
+        initialValue: 80,
+        unit: "rações",
+        levers: [
+          {
+            name: "Alavanca 1: Exploradores",
+            change: "10 → 5 (metade)",
+            question: "Reduzindo o grupo de exploradores pela metade, o consumo de rações:",
+            correctOp: "div2",
+            factorTop: null,
+            factorBottom: 2,
+            explain: "Menos exploradores = menos rações (Direta). O consumo cai pela metade: ÷ 2."
+          },
+          {
+            name: "Alavanca 2: Dias",
+            change: "4 → 12 (triplicou)",
+            question: "Triplicando a duração da expedição, o consumo de rações:",
+            correctOp: "mul3",
+            factorTop: 3,
+            factorBottom: null,
+            explain: "Mais dias = mais rações (Direta). O consumo triplica: × 3."
+          },
+          {
+            name: "Alavanca 3: Refeições por dia",
+            change: "2 → 4 (dobrou)",
+            question: "Dobrando o número de refeições por dia, o consumo de rações:",
+            correctOp: "mul2",
+            factorTop: 2,
+            factorBottom: null,
+            explain: "Mais refeições por dia = mais rações (Direta). O consumo dobra: × 2."
+          }
+        ]
+      }
+    ];
+
+    const LEVER_OPTIONS = [
+      { id: "mul2", label: "Dobra (×2)", apply: (v) => v * 2 },
+      { id: "div2", label: "Cai pela metade (÷2)", apply: (v) => v / 2 },
+      { id: "mul3", label: "Triplica (×3)", apply: (v) => v * 3 },
+      { id: "div3", label: "Cai para um terço (÷3)", apply: (v) => v / 3 }
+    ];
+
+    let f4MissionIdx = 0;
+    let f4CurrentStep = 0;
+    let f4CurrentValue = 0;
+    let f4LeverFeedbacks = [];
+
+    const f4ProgressEl = document.getElementById("f4Progress");
+    const f4MissionSelector = document.getElementById("f4MissionSelector");
+    const f4MissionText = document.getElementById("f4MissionText");
+    const f4CurrentValEl = document.getElementById("f4CurrentVal");
+    const f4LeversList = document.getElementById("f4LeversList");
+    const f4TugSummary = document.getElementById("f4TugSummary");
+
+    function formatNumberBr(num) {
+      if (Number.isInteger(num)) return String(num);
+      return num.toFixed(2).replace(".", ",");
+    }
+
+    function loadF4Mission(idx) {
+      f4MissionIdx = idx;
+      f4CurrentStep = 0;
+      f4CurrentValue = F4_MISSIONS[idx].initialValue;
+      f4LeverFeedbacks = F4_MISSIONS[idx].levers.map(() => null);
+      renderF4();
+    }
+
+    function renderF4() {
+      const m = F4_MISSIONS[f4MissionIdx];
+      f4ProgressEl.textContent = `Missão ${f4MissionIdx + 1} / ${F4_MISSIONS.length}`;
+      f4MissionText.textContent = m.brief;
+      f4CurrentValEl.textContent = `${formatNumberBr(f4CurrentValue)} ${m.unit}`;
+
+      // Chips de seleção de missão
+      f4MissionSelector.innerHTML = F4_MISSIONS.map(
+        (item, i) => `
+          <button type="button" class="mission-chip ${i === f4MissionIdx ? "active" : ""}" data-m-idx="${i}">
+            ${item.title}
+          </button>
+        `
+      ).join("");
+
+      f4MissionSelector.querySelectorAll(".mission-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadF4Mission(Number(btn.getAttribute("data-m-idx")));
+        });
+      });
+
+      // Lista de alavancas
+      f4LeversList.innerHTML = m.levers
+        .map((lv, i) => {
+          const isDone = i < f4CurrentStep;
+          const isActive = i === f4CurrentStep;
+          const isLocked = i > f4CurrentStep;
+          const cardClass = isDone ? "done-lever" : isActive ? "active-lever" : "locked-lever";
+          const fb = f4LeverFeedbacks[i];
+
+          const optionsHtml = isActive
+            ? `<div class="lever-options">
+                ${LEVER_OPTIONS.map(
+                  (opt) => `<button type="button" class="lever-opt-btn" data-lever-idx="${i}" data-op="${opt.id}">${opt.label}</button>`
+                ).join("")}
+              </div>`
+            : "";
+
+          const statusHtml = fb
+            ? `<div class="lever-status ${fb.ok ? "ok" : "err"}">${fb.msg}</div>`
+            : isLocked
+              ? `<div class="lever-status" style="color: var(--text-dim);">🔒 Conclua a alavanca anterior para destravar.</div>`
+              : "";
+
+          return `
+            <div class="lever-card ${cardClass}">
+              <div class="lever-top">
+                <span class="lever-name">${lv.name}</span>
+                <span class="lever-change">${lv.change}</span>
+              </div>
+              <p class="lever-question">${lv.question}</p>
+              ${optionsHtml}
+              ${statusHtml}
+            </div>
+          `;
+        })
+        .join("");
+
+      f4LeversList.querySelectorAll(".lever-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lvIdx = Number(btn.getAttribute("data-lever-idx"));
+          const opId = btn.getAttribute("data-op");
+          const lv = m.levers[lvIdx];
+
+          if (opId === lv.correctOp) {
+            const chosenOpt = LEVER_OPTIONS.find((o) => o.id === opId);
+            const prevVal = f4CurrentValue;
+            f4CurrentValue = chosenOpt.apply(f4CurrentValue);
+            f4LeverFeedbacks[lvIdx] = {
+              ok: true,
+              msg: `✓ ${lv.explain} (${formatNumberBr(prevVal)} → ${formatNumberBr(f4CurrentValue)} ${m.unit})`
+            };
+            f4CurrentStep++;
+            addScore(1);
+            renderF4();
+          } else {
+            f4LeverFeedbacks[lvIdx] = {
+              ok: false,
+              msg: "✗ Tente novamente: pense se essa mudança ajuda a diminuir ou faz aumentar o resultado."
+            };
+            renderF4();
+          }
+        });
+      });
+
+      // Resumo final: Cabo de Guerra da Fração
+      if (f4CurrentStep === m.levers.length) {
+        const tops = [m.initialValue];
+        const bottoms = [];
+        m.levers.forEach((lv) => {
+          if (lv.factorTop) tops.push(lv.factorTop);
+          if (lv.factorBottom) bottoms.push(lv.factorBottom);
+        });
+
+        const topStr = tops.join(" × ");
+        const bottomStr = bottoms.length > 0 ? bottoms.join(" × ") : "1";
+
+        f4TugSummary.innerHTML = `
+          <h3>Missão Concluída — Cabo de Guerra da Fração</h3>
+          <div class="fraction-display">
+            <span>x =</span>
+            <div class="frac-stack">
+              <span class="frac-num">${topStr}</span>
+              <span class="frac-den">${bottomStr}</span>
+            </div>
+            <span>= <strong style="color: var(--gold);">${formatNumberBr(f4CurrentValue)} ${m.unit}</strong></span>
+          </div>
+          <p style="font-size: 0.94rem; color: var(--text-main);">
+            Quem <strong>aumentou</strong> o resultado entrou multiplicando em cima; quem <strong>diminuiu</strong> entrou dividindo embaixo. Tudo em um único passo limpo!
+          </p>
+        `;
+        f4TugSummary.className = "tug-summary visible";
+      } else {
+        f4TugSummary.className = "tug-summary";
+      }
+    }
+
+    /* ==========================================================================
+       INICIALIZAÇÃO DAS 4 FASES
+       ========================================================================== */
+    renderF1();
+    renderF2();
+    renderF3();
+    loadF4Mission(0);
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

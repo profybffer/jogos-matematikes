@@ -5,4 +5,4 @@ Cada jogo fica na sua pasta (`Pasta/index.html`); a página inicial (`index.html
 
 © Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala.
 
-Observação: Travessia e Câmara das Formas carregam estilos de um serviço externo (Tailwind) e fontes do Google; precisam de internet na primeira abertura.
+Observação: vários jogos (Travessia, Câmara das Formas, Tribunal do Saber, Torneio do Saber, Estação de Auditoria, Cartas de Eldo, Os Desafios de Locvs, entre outros) carregam estilos de um serviço externo (Tailwind) e fontes do Google; precisam de internet na primeira abertura.

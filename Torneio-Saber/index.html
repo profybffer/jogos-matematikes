@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneio do Saber — Quem Sou Eu?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-urgent {
+      animation: pulseUrgent 0.7s infinite;
+    }
+    /* Evita seleção acidental ao tocar rapidamente no celular do minion */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="dark bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- CABEÇALHO DO TORNEIO -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur-md sticky top-0 z-30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-display font-black text-lg sm:text-xl shadow-md">
+          🎴
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-lg tracking-wide text-amber-400">
+              QUEM SOU EU?
+            </h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              TORNEIO DO SABER • ARENA CONCEITUAL
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Duelo de Clãs • Nomes, Critérios, Medidas e Leitura de Consulta</p>
+        </div>
+      </div>
+
+      <!-- Controles Globais -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleDualView()" id="dualViewBtn" title="Alternar Visão Única / Visão Dupla dos Dois Oponentes"
+          class="hidden md:flex px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-semibold items-center gap-1.5 transition active:scale-95">
+          <span>🖥️</span>
+          <span id="dualViewLabel">Visão Dupla: OFF</span>
+        </button>
+        <button onclick="toggleSound()" id="soundBtn" title="Alternar Som (Toque para ativar áudio)"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm transition active:scale-95">
+          🔊
+        </button>
+        <button onclick="testAlarmSound()" title="Testar Alarme do Cronômetro"
+          class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-amber-300 transition active:scale-95">
+          🔔 Testar Alarme
+        </button>
+        <button onclick="openClansModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>🛡️</span>
+          <span>6 Clãs (Ativar/Editar)</span>
+        </button>
+        <button onclick="openEditorModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>📜</span>
+          <span class="hidden sm:inline">Fichas do Regente</span>
+          <span class="sm:hidden">Fichas</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DE SELEÇÃO DE FASE E BARALHO -->
+    <div class="bg-slate-950/90 border-t border-slate-800/80 px-3 sm:px-6 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- Seletor de Fase (Termo vs Significado) -->
+        <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
+          <button id="phaseTermBtn" onclick="setGamePhase('term')"
+            class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow">
+            🎯 Fase 1: Descobrir o Nome
+          </button>
+          <button id="phaseMeaningBtn" onclick="setGamePhase('meaning')"
+            class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+            📖 Fase 2: Consulta de Significado
+          </button>
+        </div>
+
+        <!-- Filtro por Tema Conceitual -->
+        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-end">
+          <select id="deckFilterSelect" onchange="changeDeckFilter()"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:border-amber-500 focus:outline-none">
+            <option value="ALL">🌐 Todos os Temas (22 Conceitos)</option>
+            <option value="CIRC">⭕ Circunferência & Elementos (6)</option>
+            <option value="MED">📐 Grandezas, Medidas & Proporção (9)</option>
+            <option value="ALG">⚖️ Álgebra, Lógica & Incerteza (7)</option>
+          </select>
+
+          <span id="deckCounterBadge" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-amber-400 font-bold">
+            1 / 22
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE NOTIFICAÇÃO -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-[92%] max-w-md">
+    <div id="toastCard" class="px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md flex items-center gap-3">
+      <span id="toastIcon" class="text-xl">🏆</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-xs sm:text-sm"></p>
+        <p id="toastMsg" class="text-xs opacity-90"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARENA PRINCIPAL (OTIMIZADA PARA O MINION EM PÉ COM CELULAR E PROJETOR) -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- COLUNA PRINCIPAL: CARTA DO ORADOR + CRONÔMETRO (8 cols no desktop) -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+
+      <!-- PAINEL DO CONFRONTO ATUAL E CRONÔMETRO DE 30s -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-3 sm:p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <!-- Seletor Rápido dos Clãs em Duelo -->
+          <div class="flex items-center gap-1.5 sm:gap-2 text-xs">
+            <div class="flex flex-col">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Inquisidor (Orador)</span>
+              <select id="challengerSelect" class="mt-0.5 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-bold text-xs focus:outline-none"></select>
+            </div>
+            <span class="text-slate-500 font-black mt-3">VS</span>
+            <div class="flex flex-col">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Desafiado (Responde)</span>
+              <select id="defenderSelect" class="mt-0.5 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sky-300 font-bold text-xs focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Cronômetro de 30 Segundos do Minion -->
+          <div class="flex items-center gap-2 ml-auto">
+            <div id="timerBox" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 transition-colors">
+              <span class="text-base">⏱️</span>
+              <span id="timerValue" class="font-mono font-black text-xl sm:text-2xl text-amber-400">30s</span>
+            </div>
+            <button id="timerToggleBtn" onclick="toggleTimer()"
+              class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition active:scale-95">
+              ▶ Iniciar
+            </button>
+            <button onclick="resetTimer(30)" title="Reiniciar 30 segundos"
+              class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition active:scale-95">
+              ↺
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra Visual de Tempo -->
+        <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden mt-2.5">
+          <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- CARTA DE DESAFIO DO MINION -->
+      <div id="challengeCard" class="rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/40 p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+        
+        <!-- Topo da Ficha -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span id="cardCategoryBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+              CIRCUNFERÊNCIA & ELEMENTOS
+            </span>
+            <span id="cardNumberLabel" class="font-mono text-xs text-slate-400 font-bold">
+              FICHA #01
+            </span>
+          </div>
+
+          <!-- Indicador de Pontuação Valendo Agora -->
+          <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
+            <span class="text-[11px] text-emerald-200 font-semibold">Valendo:</span>
+            <span id="currentPointsBadge" class="font-mono font-black text-sm sm:text-base text-emerald-400">100 PTS</span>
+          </div>
+        </div>
+
+        <!-- MODO FASE 1: DESCOBRIR O TERMO (Pistas progressivas + Resposta oculta) -->
+        <div id="phaseTermContainer" class="mt-4 space-y-3">
+          <p class="text-xs text-slate-400">
+            🎙️ <strong class="text-slate-200">Instrução ao Inquisidor:</strong> Leia a Dica 1 em voz alta. Só libere a próxima dica se o Clã Desafiado não souber ou o tempo acabar.
+          </p>
+
+          <!-- Pistas 1, 2 e 3 -->
+          <div id="cluesList" class="space-y-2.5">
+            <!-- Gerado via JS -->
+          </div>
+
+          <!-- Cofre da Resposta (Anti-espiada no celular do Minion) -->
+          <div class="pt-3 mt-3 border-t border-slate-800/90">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">🔒 Gabarito do Inquisidor:</span>
+              <button id="toggleAnswerBtn" onclick="toggleAnswerReveal()"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+                <span>👁️</span>
+                <span id="toggleAnswerBtnText">Mostrar Resposta</span>
+              </button>
+            </div>
+
+            <div id="answerSecretBox" class="hidden mt-2.5 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-center animate-pop">
+              <span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold block">Nome Oficial</span>
+              <p id="secretTermText" class="font-display font-black text-xl sm:text-2xl text-amber-300 tracking-wide mt-0.5">
+                CIRCUNFERÊNCIA
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODO FASE 2: CONSULTA DE FRASES-RESPOSTA E LEITURA OBRIGATÓRIA -->
+        <div id="phaseMeaningContainer" class="hidden mt-4 space-y-4">
+          <div class="p-3 rounded-xl bg-sky-950/40 border border-sky-500/30 text-xs text-slate-300 leading-relaxed">
+            📜 <strong class="text-sky-300">Protocolo da Fase 2:</strong> O Clã Desafiado consulta as frases abaixo, <strong class="text-white">seleciona uma</strong> e faz a <strong class="text-amber-300">leitura obrigatória em voz alta</strong>. Após ouvir a leitura, o Inquisidor julga se acertou ou errou.
+          </div>
+
+          <!-- Termo Alvo Anunciado -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-sky-950/90 via-slate-900 to-indigo-950/90 border border-sky-500/40 text-center">
+            <span class="text-[11px] uppercase tracking-widest text-sky-300 font-bold">Conceito em Julgamento</span>
+            <h2 id="meaningTargetTerm" class="font-display font-black text-2xl sm:text-3xl text-white mt-1 tracking-wide">
+              CIRCUNFERÊNCIA
+            </h2>
+          </div>
+
+          <!-- Tela de Consulta de Frases Candidatas -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">🔎 Tela de Consulta (Escolha e Leia em Voz Alta):</span>
+              <button onclick="reshuffleMeaningOptions()"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">
+                🔀 Embaralhar Frases
+              </button>
+            </div>
+            <div id="meaningOptionsList" class="space-y-2">
+              <!-- Opções embaralhadas geradas via JS -->
+            </div>
+          </div>
+
+          <!-- Caixa de Leitura Obrigatória & Veredito do Inquisidor -->
+          <div id="readingStageBox" class="hidden p-4 rounded-2xl bg-slate-900 border-2 border-amber-400/70 space-y-3 animate-pop">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
+                🗣️ Leitura Obrigatória em Voz Alta
+              </span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">
+                Leia antes do veredito
+              </span>
+            </div>
+
+            <blockquote id="selectedPhraseQuote" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm sm:text-base text-white font-medium leading-relaxed">
+              "..."
+            </blockquote>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-xs text-slate-400 font-semibold">⚖️ Veredito do Inquisidor após a leitura:</span>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button id="p2CorrectBtn" onclick="confirmVerdict('p2Correct')"
+                  class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow transition active:scale-95">
+                  <span>✅</span>
+                  <span id="p2CorrectLabel">Acertou (+100 pts)</span>
+                </button>
+                <button id="p2WrongBtn" onclick="confirmVerdict('p2Wrong')"
+                  class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow transition active:scale-95">
+                  <span>❌</span>
+                  <span id="p2WrongLabel">Errou (Rebote +30)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTÕES DE DECISÃO DA RODADA (FASE 1) E NAVEGAÇÃO -->
+        <div class="mt-5 pt-4 border-t border-slate-800 space-y-2.5">
+          <div id="phase1DecisionButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="p1CorrectBtn" onclick="confirmVerdict('p1Correct')"
+              class="py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-95">
+              <span>✅</span>
+              <span id="awardBtnLabel">Acertou! (+100 pts p/ Desafiado)</span>
+            </button>
+
+            <button id="p1ReboundBtn" onclick="confirmVerdict('p1Rebound')"
+              class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-rose-500/40 text-rose-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+              <span>🛡️</span>
+              <span id="reboundBtnLabel">Esgotou / Rebote (+30 pts p/ Inquisidor)</span>
+            </button>
+          </div>
+
+          <!-- Navegação entre cartas -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button onclick="prevCard()"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold transition">
+              ← Anterior
+            </button>
+            <button onclick="drawRandomCard()"
+              class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+              <span>🎲</span>
+              <span>Sortear Próxima Ficha</span>
+            </button>
+            <button onclick="nextCard()"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold transition">
+              Próxima →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA LATERAL: PLACAR DOS CLÃS & HISTÓRICO DA ARENA (4 cols no desktop) -->
+    <aside class="lg:col-span-4 space-y-4">
+      
+      <!-- Placar ao Vivo dos Clãs -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 shadow-xl">
+        <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+          <h3 class="font-display font-bold text-sm text-amber-400 flex items-center gap-1.5">
+            <span>🏆</span>
+            <span>PLACAR DOS CLÃS</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <button id="undoActionBtn" onclick="undoLastScoreAction()" class="hidden px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-bold text-amber-300 transition active:scale-95">
+              ↩️ Desfazer
+            </button>
+            <button onclick="openClansModal()" class="text-[11px] text-slate-400 hover:text-amber-300 underline">
+              Editar Clãs
+            </button>
+          </div>
+        </div>
+
+        <div id="scoreboardList" class="mt-3 space-y-2">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Resumo Rápido das Regras do Torneio -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-4 text-xs text-slate-400 space-y-2">
+        <h4 class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">⚖️ Protocolo da Arena</h4>
+        <ul class="space-y-1.5 leading-relaxed">
+          <li>• <strong class="text-emerald-400">Fase 1 (Descobrir Nome):</strong> 100 pts (Dica 1), 60 pts (Dica 2) ou 30 pts (Dica 3).</li>
+          <li>• <strong class="text-sky-400">Fase 2 (Consulta & Leitura):</strong> O Clã escolhe a frase na tela de consulta, lê em voz alta e o Inquisidor julga <strong>Acertou (100 pts)</strong> ou <strong>Errou</strong>.</li>
+          <li>• <strong class="text-rose-400">Regra do Rebote:</strong> Em caso de erro ou tempo esgotado, o Clã Inquisidor recebe <strong>30 pts</strong>.</li>
+        </ul>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- MODAL: GERENCIAR CLÃS E PONTOS -->
+  <div id="clansModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display font-bold text-base text-amber-400">🛡️ Configurar os 6 Clãs da Turma</h3>
+          <p class="text-[11px] text-slate-400">Ative ou desative clãs conforme a frequência do dia (até 36 alunos).</p>
+        </div>
+        <button onclick="closeClansModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+
+      <div id="clansEditContainer" class="mt-3 space-y-2 max-h-72 overflow-y-auto">
+        <!-- Inputs dos 6 clãs com toggle ON/OFF -->
+      </div>
+
+      <div class="mt-3 flex items-center justify-between gap-2">
+        <button onclick="addNewClan()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold">
+          + Adicionar Clã
+        </button>
+        <button onclick="resetAllScores()" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/50 text-rose-300 text-xs font-semibold">
+          Zerar Pontos
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="closeClansModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+          Concluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITOR DO REGENTE (FICHAS) -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-amber-400">📜 Editor de Fichas do Regente</h3>
+          <p class="text-xs text-slate-400">Formato: <code class="text-amber-300">CATEGORIA | RESPOSTA | DICA 1 | DICA 2 | DICA 3</code></p>
+        </div>
+        <button onclick="closeEditorModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+
+      <textarea id="editorTextarea" rows="10"
+        class="mt-3 w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none p-3 font-mono text-xs text-slate-100 leading-relaxed"></textarea>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="restoreDefaultCards()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+          ↺ Restaurar Baralho Conceitual (22 Fichas)
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeEditorModal()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+            Cancelar
+          </button>
+          <button onclick="saveCustomCards()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+            ✓ Salvar Fichas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BARALHO CONCEITUAL DO REGENTE (POR TEMAS: CIRCUNFERÊNCIA, MEDIDAS & PROPORÇÃO, ÁLGEBRA & LÓGICA)
+     * Cada ficha estrutura: Nome, Critério Rigoroso (c1), Aplicação/Critério Prático (c2) e Medida/Exemplo (c3).
+     */
+    const DEFAULT_CARDS = [
+      // TEMA 1: CIRCUNFERÊNCIA & ELEMENTOS (Nomes, Critérios e Medidas)
+      {
+        deck: "CIRC",
+        category: "CIRCUNFERÊNCIA & ELEMENTOS",
+        answer: "CIRCUNFERÊNCIA",
+        c1: "Conjunto de todos os infinitos pontos de um plano que estão à mesma distância de um ponto central fixado.",
+        c2: "Representa apenas a linha de contorno externa, diferentemente do disco ou círculo que inclui o interior.",
+        c3: "Seu comprimento total é calculado pela medida C = 2 · π · r."
+      },
+      {
+        deck: "CIRC",
+        category: "CIRCUNFERÊNCIA & ELEMENTOS",
+        answer: "RAIO",
+        c1: "Distância constante de cada um dos infinitos pontos da circunferência até o ponto central fixado.",
+        c2: "Representa exatamente a metade da medida do diâmetro.",
+        c3: "Simbolizado pela letra 'r' minúscula nas fórmulas de comprimento e área circular."
+      },
+      {
+        deck: "CIRC",
+        category: "CIRCUNFERÊNCIA & ELEMENTOS",
+        answer: "DIÂMETRO",
+        c1: "Qualquer corda da circunferência cuja linha passa exatamente pelo centro.",
+        c2: "É a maior corda possível dentro de uma circunferência e a divide em duas semicircunferências.",
+        c3: "Sua medida equivale sempre ao dobro do raio (d = 2r)."
+      },
+      {
+        deck: "CIRC",
+        category: "CIRCUNFERÊNCIA & ELEMENTOS",
+        answer: "CORDA",
+        c1: "Qualquer segmento de reta interno cujas duas extremidades tocam a linha da circunferência.",
+        c2: "Quando passa pelo ponto central, recebe o nome especial de diâmetro.",
+        c3: "Liga dois pontos distintos da borda curva sem sair do interior da circunferência."
+      },
+      {
+        deck: "CIRC",
+        category: "CIRCUNFERÊNCIA & ELEMENTOS",
+        answer: "RETA TANGENTE",
+        c1: "Reta que toca a circunferência em apenas um único ponto externo.",
+        c2: "Forma sempre um ângulo reto (90°) com o raio no ponto de contato.",
+        c3: "Diferente da reta secante (2 pontos) e da exterior (0 pontos), apenas encosta na borda."
+      },
+      {
+        deck: "CIRC",
+        category: "CIRCUNFERÊNCIA & ELEMENTOS",
+        answer: "DISCO OU CÍRCULO",
+        c1: "Região plana formada pela união da circunferência com todos os pontos do seu interior.",
+        c2: "Enquanto a circunferência é apenas a linha de borda, este ente geométrico possui superfície preenchida.",
+        c3: "Sua medida de superfície interna é dada pela fórmula A = π · r²."
+      },
+
+      // TEMA 2: GRANDEZAS, MEDIDAS & PROPORÇÃO
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "PERÍMETRO",
+        c1: "Medida exata do contorno de qualquer figura geométrica plana.",
+        c2: "Em um polígono, é obtido pela soma do comprimento de todos os seus lados.",
+        c3: "Se um terreno quadrado tem lado de 5 metros, esta medida total é igual a 20 metros."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "ÁREA",
+        c1: "Medida da superfície interna ocupada por uma figura geométrica no plano.",
+        c2: "Sua unidade de medida principal leva o expoente 2, como metros quadrados (m²) ou centímetros quadrados (cm²).",
+        c3: "Em um retângulo de base 6 cm e altura 4 cm, vale 24 cm²."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "PORCENTAGEM",
+        c1: "Razão especial cujo denominador é sempre igual a 100.",
+        c2: "Representa uma parte de um todo dividido em 100 partes iguais, usando o símbolo %.",
+        c3: "Em um valor de R$ 100,00, uma taxa de 20% corresponde à medida de R$ 20,00."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "NÚMERO DECIMAL",
+        c1: "Número que possui vírgula para separar a parte inteira da parte fracionária.",
+        c2: "Permite representar quantidades não inteiras no sistema de numeração de base 10.",
+        c3: "Na escrita monetária R$ 3,50, o 3 é a parte inteira e 50 representa os centésimos."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "DÉCIMO",
+        c1: "Primeira casa decimal posicionada logo à direita da vírgula.",
+        c2: "Representa cada parte de uma unidade inteira dividida em 10 partes iguais.",
+        c3: "Na escrita decimal 0,7, corresponde ao algarismo 7 (ou à fração 7/10)."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "CENTÉSIMO",
+        c1: "Segunda casa decimal posicionada logo após a casa dos décimos.",
+        c2: "Representa cada parte de uma unidade inteira dividida em 100 partes iguais.",
+        c3: "Corresponde à casa dos centavos no sistema monetário."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "FRAÇÃO EQUIVALENTE",
+        c1: "Frações escritas com numeradores e denominadores diferentes, mas que representam exatamente a mesma quantidade.",
+        c2: "Obtidas multiplicando ou dividindo o numerador e o denominador pelo mesmo número diferente de zero.",
+        c3: "As razões 1/2 e 2/4 representam ambas exatamente a metade de um inteiro."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "POLÍGONO CONVEXO",
+        c1: "Figura plana fechada cujos segmentos de reta internos jamais saem para fora do seu contorno.",
+        c2: "Formado apenas por segmentos de reta que não se cruzam, com ângulos internos menores que 180°.",
+        c3: "A soma de seus ângulos internos obedece à relação S = (n - 2) · 180°."
+      },
+      {
+        deck: "MED",
+        category: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        answer: "TROCO",
+        c1: "Quantia financeira devolvida ao comprador quando o pagamento entregue supera o valor total da aquisição.",
+        c2: "Calculado pela diferença entre o montante entregue e o custo efetivo da operação.",
+        c3: "Ao pagar R$ 10,00 por um item de R$ 7,50, corresponde à medida de R$ 2,50."
+      },
+
+      // TEMA 3: ÁLGEBRA, LÓGICA & INCERTEZA
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "INCÓGNITA",
+        c1: "Valor desconhecido dentro de uma equação matemática que se deseja determinar.",
+        c2: "Costuma ser simbolizada por letras minúsculas do alfabeto, como x, y ou z.",
+        c3: "Na igualdade x + 4 = 10, representa o valor numérico 6."
+      },
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "SISTEMA DE EQUAÇÕES",
+        c1: "Conjunto de duas ou mais equações com variáveis compartilhadas que devem ser satisfeitas simultaneamente.",
+        c2: "Pode ser solucionado algebricamente pelos métodos da Adição ou da Substituição.",
+        c3: "Geometricamente no plano cartesiano, sua solução única corresponde ao ponto de interseção de duas retas."
+      },
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "NOTAÇÃO CIENTÍFICA",
+        c1: "Forma padronizada de escrever números muito grandes ou muito pequenos usando potências de base 10.",
+        c2: "Exige que o coeficiente multiplicador seja maior ou igual a 1 e estritamente menor que 10.",
+        c3: "O número 3.000.000 é escrito nessa forma como 3 · 10⁶."
+      },
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "MÉDIA ARITMÉTICA",
+        c1: "Medida de tendência central obtida pela soma de todos os valores dividida pela quantidade total de elementos.",
+        c2: "Distribui igualmente o valor total entre todas as ocorrências observadas.",
+        c3: "Para o conjunto {6, 7, 8, 9}, resulta na soma 30 dividida por 4, igual a 7,5."
+      },
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "PROBABILIDADE",
+        c1: "Medida matemática que quantifica a chance de ocorrência de um evento dentre todos os resultados possíveis.",
+        c2: "Seu valor numérico está sempre compreendido entre 0 (impossível) e 1 ou 100% (certo).",
+        c3: "No lançamento de uma moeda honesta, a chance de obter face 'Cara' equivale a 1/2 ou 50%."
+      },
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "PLANO CARTESIANO",
+        c1: "Sistema de coordenadas formado por duas retas numéricas perpendiculares que se cruzam no ponto de origem (0,0).",
+        c2: "Possui um eixo horizontal das abscissas (x) e um eixo vertical das ordenadas (y).",
+        c3: "Permite localizar qualquer ponto no plano por meio de um par ordenado (x, y)."
+      },
+      {
+        deck: "ALG",
+        category: "ÁLGEBRA, LÓGICA & INCERTEZA",
+        answer: "ESPAÇO AMOSTRAL",
+        c1: "Conjunto formado por todos os resultados possíveis de um experimento aleatório.",
+        c2: "Serve como denominador fundamental no cálculo clássico de probabilidades.",
+        c3: "No lançamento de um dado comum de 6 faces, corresponde ao conjunto {1, 2, 3, 4, 5, 6}."
+      }
+    ];
+
+    // Estado Global
+    let allCards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+    let filteredCards = [...allCards];
+    let currentIndex = 0;
+    let gamePhase = 'term'; // 'term' (descobrir nome) | 'meaning' (consulta e leitura de significado)
+    let revealedCluesCount = 1; // 1 (100pts), 2 (60pts), 3 (30pts)
+    let answerRevealed = false;
+    let usedIndices = new Set();
+
+    // Estado da Fase 2 (Tela de Consulta e Leitura Obrigatória)
+    let currentMeaningOptions = []; // [{ text, isCorrect, sourceName }]
+    let selectedMeaningIdx = null;
+    let phase2Judged = false;
+    let dualViewMode = false;
+
+    // Blindagem anti-esbarrão (confirmação em 2 toques) e histórico de desfazer
+    let armedAction = null;
+    let armedTimeout = null;
+    let lastScoreHistory = null; // { clanId, delta, clanName, wasPhase2 }
+
+    // 6 Clãs oficiais ativáveis conforme a presença da turma (30 a 36 alunos)
+    let clans = [
+      { id: 1, name: "Clã Pitágoras", score: 0, active: true },
+      { id: 2, name: "Clã Euclides", score: 0, active: true },
+      { id: 3, name: "Clã Hipátia", score: 0, active: true },
+      { id: 4, name: "Clã Arquimedes", score: 0, active: true },
+      { id: 5, name: "Clã Tales", score: 0, active: true },
+      { id: 6, name: "Clã Emmy Noether", score: 0, active: true }
+    ];
+
+    // Cronômetro de 30s
+    let timeLeft = 30;
+    let timerRunning = false;
+    let timerInterval = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'alarm') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.45);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } else if (type === 'point') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playSound('tick');
+    }
+
+    function testAlarmSound() {
+      soundEnabled = true;
+      document.getElementById('soundBtn').textContent = '🔊';
+      playSound('alarm');
+      showToast('🔔 Alarme Ativo!', 'O cronômetro tocará nos últimos 5s e disparará este alarme ao zerar.', 'info');
+    }
+
+    function toggleDualView() {
+      dualViewMode = !dualViewMode;
+      const btnLabel = document.getElementById('dualViewLabel');
+      const card = document.getElementById('challengeCard');
+      const contTerm = document.getElementById('phaseTermContainer');
+      const contMean = document.getElementById('phaseMeaningContainer');
+      const phase1Btns = document.getElementById('phase1DecisionButtons');
+
+      if (dualViewMode) {
+        btnLabel.textContent = 'Visão Dupla: ON';
+        card.classList.add('border-sky-400/60');
+        contTerm.classList.remove('hidden');
+        contMean.classList.remove('hidden');
+        phase1Btns.classList.remove('hidden');
+        buildMeaningConsultationOptions();
+        renderCurrentCard();
+        showToast('🖥️ Visão Dupla Ativada', 'Tela do Inquisidor (cima) e Tela do Desafiado (baixo) visíveis juntas.', 'info');
+      } else {
+        btnLabel.textContent = 'Visão Dupla: OFF';
+        card.classList.remove('border-sky-400/60');
+        setGamePhase(gamePhase);
+      }
+    }
+
+    /**
+     * FASES DO JOGO: TERMO vs SIGNIFICADO
+     */
+    function setGamePhase(phase) {
+      gamePhase = phase;
+      const btnTerm = document.getElementById('phaseTermBtn');
+      const btnMean = document.getElementById('phaseMeaningBtn');
+      const contTerm = document.getElementById('phaseTermContainer');
+      const contMean = document.getElementById('phaseMeaningContainer');
+      const phase1Btns = document.getElementById('phase1DecisionButtons');
+
+      if (dualViewMode) {
+        contTerm.classList.remove('hidden');
+        contMean.classList.remove('hidden');
+        phase1Btns.classList.remove('hidden');
+        renderCurrentCard();
+        return;
+      }
+
+      if (phase === 'term') {
+        btnTerm.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow';
+        btnMean.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+        contTerm.classList.remove('hidden');
+        contMean.classList.add('hidden');
+        phase1Btns.classList.remove('hidden');
+      } else {
+        btnMean.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 shadow';
+        btnTerm.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+        contMean.classList.remove('hidden');
+        contTerm.classList.add('hidden');
+        phase1Btns.classList.add('hidden');
+        buildMeaningConsultationOptions();
+      }
+      renderCurrentCard();
+    }
+
+    /**
+     * FILTRO DE BARALHO POR TEMA CONCEITUAL
+     */
+    function changeDeckFilter() {
+      const val = document.getElementById('deckFilterSelect').value;
+      if (val === 'ALL') {
+        filteredCards = [...allCards];
+      } else {
+        filteredCards = allCards.filter(c => c.deck === val);
+      }
+      if (filteredCards.length === 0) filteredCards = [...allCards];
+      currentIndex = 0;
+      usedIndices.clear();
+      loadCardAt(0);
+    }
+
+    /**
+     * CARREGA E RENDERIZA A FICHA ATUAL
+     */
+    function loadCardAt(idx) {
+      currentIndex = (idx + filteredCards.length) % filteredCards.length;
+      revealedCluesCount = 1;
+      answerRevealed = false;
+      selectedMeaningIdx = null;
+      phase2Judged = false;
+      buildMeaningConsultationOptions();
+      resetTimer(30);
+      renderCurrentCard();
+    }
+
+    function getCurrentPointValue() {
+      if (gamePhase === 'meaning') return 100;
+      if (revealedCluesCount === 1) return 100;
+      if (revealedCluesCount === 2) return 60;
+      return 30;
+    }
+
+    /**
+     * MONTA AS FRASES DA TELA DE CONSULTA (FASE 2)
+     * Mistura a definição rigorosa do conceito atual com definições de conceitos vizinhos do mesmo tema.
+     */
+    function buildMeaningConsultationOptions() {
+      const card = filteredCards[currentIndex];
+      if (!card) return;
+
+      selectedMeaningIdx = null;
+      phase2Judged = false;
+
+      // Prioriza distratores do mesmo tema conceitual para exigir atenção na leitura
+      const sameDeckPool = allCards.filter(c => c.answer !== card.answer && c.deck === card.deck);
+      const otherPool = allCards.filter(c => c.answer !== card.answer && c.deck !== card.deck);
+
+      const shuffle = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const distractors = [
+        ...shuffle(sameDeckPool),
+        ...shuffle(otherPool)
+      ].slice(0, 3);
+
+      const options = [
+        { text: card.c1, isCorrect: true, sourceName: card.answer },
+        ...distractors.map(d => ({
+          text: d.c1,
+          isCorrect: false,
+          sourceName: d.answer
+        }))
+      ];
+
+      currentMeaningOptions = shuffle(options);
+    }
+
+    function reshuffleMeaningOptions() {
+      buildMeaningConsultationOptions();
+      renderCurrentCard();
+      showToast('Frases Embaralhadas', 'Ordem da tela de consulta reorganizada.', 'info');
+    }
+
+    function selectMeaningOption(idx) {
+      if (phase2Judged) return;
+      selectedMeaningIdx = idx;
+      renderCurrentCard();
+    }
+
+    function judgePhase2Reading(isCorrectVerdict) {
+      if (selectedMeaningIdx === null) {
+        showToast('Selecione uma Frase', 'O Clã Desafiado precisa escolher e ler uma frase antes do veredito.', 'warn');
+        return;
+      }
+      if (phase2Judged) return;
+      phase2Judged = true;
+      pauseTimer();
+
+      const chosen = currentMeaningOptions[selectedMeaningIdx];
+      const defId = parseInt(document.getElementById('defenderSelect').value);
+      const challId = parseInt(document.getElementById('challengerSelect').value);
+      const defender = clans.find(c => c.id === defId);
+      const challenger = clans.find(c => c.id === challId);
+
+      // Valida cruzando o julgamento do Inquisidor com o gabarito da frase lida
+      if (isCorrectVerdict && chosen.isCorrect) {
+        if (defender) {
+          defender.score += 100;
+          recordScoreUndo(defender.id, 100, defender.name, true);
+        }
+        playSound('point');
+        showToast(`✅ Leitura Validada! +100 pts para ${defender ? defender.name : 'Desafiado'}`, 'Definição oficial lida com precisão.', 'success');
+      } else if (isCorrectVerdict && !chosen.isCorrect) {
+        // Caso o Inquisidor tenha clicado em Acertou numa frase falsa, alerta com rigor conceitual
+        if (challenger) {
+          challenger.score += 30;
+          recordScoreUndo(challenger.id, 30, challenger.name, true);
+        }
+        playSound('alarm');
+        showToast(`⚠️ Atenção Inquisidor! A frase lida pertence a "${chosen.sourceName}"`, 'O sistema aplicou o rebote (+30 pts) pela definição incorreta.', 'warn');
+      } else {
+        if (challenger) {
+          challenger.score += 30;
+          recordScoreUndo(challenger.id, 30, challenger.name, true);
+        }
+        playSound('point');
+        showToast(`❌ Veredito: Errou! Rebote (+30 pts) para ${challenger ? challenger.name : 'Inquisidor'}`, `A frase lida correspondia a "${chosen.sourceName}".`, 'info');
+      }
+
+      renderClansUI();
+      renderCurrentCard();
+    }
+
+    /**
+     * CONFIRMAÇÃO EM 2 TOQUES (EVITA ERRO NO CALOR DO MOMENTO) E DESFAZER
+     */
+    function confirmVerdict(actionKey) {
+      if (actionKey.startsWith('p2') && selectedMeaningIdx === null) {
+        showToast('Selecione uma Frase', 'O Clã Desafiado precisa escolher e ler uma frase antes do veredito.', 'warn');
+        return;
+      }
+
+      if (armedAction === actionKey) {
+        clearTimeout(armedTimeout);
+        armedAction = null;
+        resetArmedButtonsUI();
+
+        if (actionKey === 'p1Correct') awardCurrentPoints();
+        else if (actionKey === 'p1Rebound') awardReboundPoints();
+        else if (actionKey === 'p2Correct') judgePhase2Reading(true);
+        else if (actionKey === 'p2Wrong') judgePhase2Reading(false);
+        return;
+      }
+
+      // Primeiro toque: arma a confirmação por 3,5 segundos
+      armedAction = actionKey;
+      resetArmedButtonsUI();
+
+      if (actionKey === 'p1Correct') {
+        document.getElementById('awardBtnLabel').textContent = '⚠️ TOQUE NOVAMENTE PARA CONFIRMAR ACERTO';
+        document.getElementById('p1CorrectBtn').classList.add('ring-4', 'ring-amber-300');
+      } else if (actionKey === 'p1Rebound') {
+        document.getElementById('reboundBtnLabel').textContent = '⚠️ TOQUE NOVAMENTE PARA CONFIRMAR REBOTE';
+        document.getElementById('p1ReboundBtn').classList.add('ring-4', 'ring-rose-400');
+      } else if (actionKey === 'p2Correct') {
+        document.getElementById('p2CorrectLabel').textContent = '⚠️ Confirmar Acerto?';
+        document.getElementById('p2CorrectBtn').classList.add('ring-4', 'ring-amber-300');
+      } else if (actionKey === 'p2Wrong') {
+        document.getElementById('p2WrongLabel').textContent = '⚠️ Confirmar Erro?';
+        document.getElementById('p2WrongBtn').classList.add('ring-4', 'ring-amber-300');
+      }
+
+      clearTimeout(armedTimeout);
+      armedTimeout = setTimeout(() => {
+        armedAction = null;
+        resetArmedButtonsUI();
+      }, 3500);
+    }
+
+    function resetArmedButtonsUI() {
+      const pts = getCurrentPointValue();
+      const awardLbl = document.getElementById('awardBtnLabel');
+      const rebLbl = document.getElementById('reboundBtnLabel');
+      const p2cLbl = document.getElementById('p2CorrectLabel');
+      const p2wLbl = document.getElementById('p2WrongLabel');
+
+      if (awardLbl) awardLbl.textContent = `Acertou! (+${pts} pts p/ Desafiado)`;
+      if (rebLbl) rebLbl.textContent = 'Esgotou / Rebote (+30 pts p/ Inquisidor)';
+      if (p2cLbl) p2cLbl.textContent = 'Acertou (+100 pts)';
+      if (p2wLbl) p2wLbl.textContent = 'Errou (Rebote +30)';
+
+      ['p1CorrectBtn', 'p1ReboundBtn', 'p2CorrectBtn', 'p2WrongBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('ring-4', 'ring-amber-300', 'ring-rose-400');
+      });
+    }
+
+    function recordScoreUndo(clanId, delta, clanName, wasPhase2 = false) {
+      lastScoreHistory = { clanId, delta, clanName, wasPhase2 };
+      const undoBtn = document.getElementById('undoActionBtn');
+      if (undoBtn) {
+        undoBtn.classList.remove('hidden');
+        undoBtn.title = `Desfazer +${delta} pts de ${clanName}`;
+      }
+    }
+
+    function undoLastScoreAction() {
+      if (!lastScoreHistory) return;
+      const clan = clans.find(c => c.id === lastScoreHistory.clanId);
+      if (clan) {
+        clan.score = Math.max(0, clan.score - lastScoreHistory.delta);
+      }
+      if (lastScoreHistory.wasPhase2) {
+        phase2Judged = false;
+        renderCurrentCard();
+      }
+      showToast('↩️ Jogada Desfeita!', `Removidos ${lastScoreHistory.delta} pts de ${lastScoreHistory.clanName}.`, 'info');
+      lastScoreHistory = null;
+      document.getElementById('undoActionBtn').classList.add('hidden');
+      renderClansUI();
+    }
+
+    function adjustClanScore(clanId, delta) {
+      const clan = clans.find(c => c.id === clanId);
+      if (!clan) return;
+      clan.score = Math.max(0, clan.score + delta);
+      renderClansUI();
+    }
+
+    function renderCurrentCard() {
+      const card = filteredCards[currentIndex];
+      if (!card) return;
+
+      document.getElementById('deckCounterBadge').textContent = `${currentIndex + 1} / ${filteredCards.length}`;
+      document.getElementById('cardCategoryBadge').textContent = card.category;
+      document.getElementById('cardNumberLabel').textContent = `FICHA #${String(currentIndex + 1).padStart(2, '0')}`;
+
+      const pts = getCurrentPointValue();
+      document.getElementById('currentPointsBadge').textContent = `${pts} PTS`;
+      document.getElementById('awardBtnLabel').textContent = `Acertou! (+${pts} pts p/ Desafiado)`;
+
+      // Renderiza Fase 1 (Descobrir o Nome)
+      const cluesList = document.getElementById('cluesList');
+      cluesList.innerHTML = '';
+
+      const cluesData = [
+        { num: 1, pts: 100, label: "Dica 1 • Critério Conceitual", text: card.c1, color: "emerald" },
+        { num: 2, pts: 60, label: "Dica 2 • Propriedade / Aplicação", text: card.c2, color: "amber" },
+        { num: 3, pts: 30, label: "Dica 3 • Medida / Exemplo", text: card.c3, color: "sky" }
+      ];
+
+      cluesData.forEach(item => {
+        const isUnlocked = item.num <= revealedCluesCount;
+        const isNextToUnlock = item.num === revealedCluesCount + 1;
+
+        const div = document.createElement('div');
+        if (isUnlocked) {
+          div.className = `p-3.5 rounded-2xl border border-${item.color}-500/40 bg-slate-900/90 animate-pop`;
+          div.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-${item.color}-400">🧩 ${item.label}</span>
+              <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-${item.color}-500/15 text-${item.color}-300">${item.pts} pts</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">${item.text}</p>
+          `;
+        } else {
+          div.className = `p-3 rounded-2xl border border-dashed border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2`;
+          div.innerHTML = `
+            <span class="text-xs text-slate-500 font-semibold">🔒 ${item.label} (${item.pts} pts)</span>
+            ${isNextToUnlock ? `
+              <button onclick="unlockNextClue()"
+                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition active:scale-95">
+                🔓 Revelar Dica ${item.num}
+              </button>
+            ` : `<span class="text-[11px] text-slate-600">Bloqueada</span>`}
+          `;
+        }
+        cluesList.appendChild(div);
+      });
+
+      // Atualiza Cofre de Resposta
+      document.getElementById('secretTermText').textContent = card.answer;
+      const secretBox = document.getElementById('answerSecretBox');
+      const toggleBtnText = document.getElementById('toggleAnswerBtnText');
+      if (answerRevealed) {
+        secretBox.classList.remove('hidden');
+        toggleBtnText.textContent = 'Ocultar Resposta';
+      } else {
+        secretBox.classList.add('hidden');
+        toggleBtnText.textContent = 'Mostrar Resposta';
+      }
+
+      // Renderiza Fase 2 (Tela de Consulta + Leitura Obrigatória)
+      document.getElementById('meaningTargetTerm').textContent = card.answer;
+      const optionsList = document.getElementById('meaningOptionsList');
+      optionsList.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      currentMeaningOptions.forEach((opt, idx) => {
+        const isSelected = selectedMeaningIdx === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectMeaningOption(idx);
+
+        let cardStyle = 'border-slate-800 bg-slate-950/80 hover:border-sky-500/50 text-slate-200';
+        let badgeStyle = 'bg-slate-800 text-slate-300';
+        let statusTag = '';
+
+        if (phase2Judged) {
+          if (opt.isCorrect) {
+            cardStyle = 'border-emerald-400 bg-emerald-950/40 text-emerald-100';
+            badgeStyle = 'bg-emerald-500 text-slate-950';
+            statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">✓ DEFINIÇÃO OFICIAL</span>`;
+          } else if (isSelected && !opt.isCorrect) {
+            cardStyle = 'border-rose-500 bg-rose-950/40 text-rose-100';
+            badgeStyle = 'bg-rose-500 text-white';
+            statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">✕ Pertence a: ${opt.sourceName}</span>`;
+          } else {
+            cardStyle = 'border-slate-800/60 bg-slate-950/40 text-slate-500';
+            statusTag = `<span class="text-[10px] text-slate-500">(${opt.sourceName})</span>`;
+          }
+        } else if (isSelected) {
+          cardStyle = 'border-amber-400 bg-amber-500/15 ring-1 ring-amber-400 text-white';
+          badgeStyle = 'bg-amber-400 text-slate-950';
+          statusTag = `<span class="text-[10px] font-bold text-amber-300">🗣️ SELECIONADA PARA LEITURA</span>`;
+        }
+
+        btn.className = `w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${cardStyle}`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 shrink-0 rounded-lg flex items-center justify-center font-mono text-xs font-extrabold mt-0.5 ${badgeStyle}">
+            ${letters[idx]}
+          </span>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Frase de Consulta ${letters[idx]}</span>
+              ${statusTag}
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">${opt.text}</p>
+          </div>
+        `;
+        optionsList.appendChild(btn);
+      });
+
+      // Exibe ou oculta o Palco de Leitura Obrigatória e Veredito
+      const readingBox = document.getElementById('readingStageBox');
+      if (selectedMeaningIdx !== null && currentMeaningOptions[selectedMeaningIdx]) {
+        readingBox.classList.remove('hidden');
+        document.getElementById('selectedPhraseQuote').textContent = `"${currentMeaningOptions[selectedMeaningIdx].text}"`;
+      } else {
+        readingBox.classList.add('hidden');
+      }
+    }
+
+    function unlockNextClue() {
+      if (revealedCluesCount < 3) {
+        revealedCluesCount++;
+        resetTimer(30);
+        renderCurrentCard();
+      }
+    }
+
+    function toggleAnswerReveal() {
+      answerRevealed = !answerRevealed;
+      renderCurrentCard();
+    }
+
+    function toggleMeaningRubric() {
+      rubricVisible = !rubricVisible;
+      renderCurrentCard();
+    }
+
+    function nextCard() {
+      loadCardAt(currentIndex + 1);
+    }
+
+    function prevCard() {
+      loadCardAt(currentIndex - 1);
+    }
+
+    function drawRandomCard() {
+      if (usedIndices.size >= filteredCards.length) {
+        usedIndices.clear();
+      }
+      let nextIdx = Math.floor(Math.random() * filteredCards.length);
+      let guard = 0;
+      while (usedIndices.has(nextIdx) && guard < 40) {
+        nextIdx = Math.floor(Math.random() * filteredCards.length);
+        guard++;
+      }
+      usedIndices.add(nextIdx);
+      loadCardAt(nextIdx);
+      showToast('Nova Ficha Sorteada!', 'Orador pronto para iniciar a leitura.', 'info');
+    }
+
+    /**
+     * CRONÔMETRO DE 30 SEGUNDOS
+     */
+    function toggleTimer() {
+      if (timerRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (timeLeft <= 0) timeLeft = 30;
+      timerRunning = true;
+      const btn = document.getElementById('timerToggleBtn');
+      btn.textContent = '⏸ Pausar';
+      btn.className = 'px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition active:scale-95';
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 5 && timeLeft > 0) {
+          playSound('tick');
+        }
+        if (timeLeft <= 0) {
+          pauseTimer();
+          playSound('alarm');
+          showToast('⏰ Tempo Esgotado!', 'Os 30 segundos acabaram! Passe para a próxima dica ou aplique o rebote.', 'warn');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      const btn = document.getElementById('timerToggleBtn');
+      btn.textContent = '▶ Continuar';
+      btn.className = 'px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition active:scale-95';
+    }
+
+    function resetTimer(seconds = 30) {
+      pauseTimer();
+      timeLeft = seconds;
+      const btn = document.getElementById('timerToggleBtn');
+      btn.textContent = '▶ Iniciar';
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const valEl = document.getElementById('timerValue');
+      const boxEl = document.getElementById('timerBox');
+      const barEl = document.getElementById('timerProgressBar');
+
+      valEl.textContent = `${String(timeLeft).padStart(2, '0')}s`;
+      const pct = Math.max(0, (timeLeft / 30) * 100);
+      barEl.style.width = `${pct}%`;
+
+      if (timeLeft <= 7) {
+        valEl.className = 'font-mono font-black text-xl sm:text-2xl text-rose-400 animate-urgent';
+        boxEl.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-950/70 border border-rose-500 transition-colors';
+      } else if (timeLeft <= 15) {
+        valEl.className = 'font-mono font-black text-xl sm:text-2xl text-amber-300';
+        boxEl.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-amber-500/60 transition-colors';
+      } else {
+        valEl.className = 'font-mono font-black text-xl sm:text-2xl text-emerald-400';
+        boxEl.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 transition-colors';
+      }
+    }
+
+    /**
+     * PLACAR E GESTÃO DOS CLÃS
+     */
+    function renderClansUI() {
+      const challSel = document.getElementById('challengerSelect');
+      const defSel = document.getElementById('defenderSelect');
+      const prevChall = challSel.value;
+      const prevDef = defSel.value;
+
+      challSel.innerHTML = '';
+      defSel.innerHTML = '';
+
+      const activeClans = clans.filter(c => c.active);
+
+      activeClans.forEach((clan) => {
+        const opt1 = new Option(clan.name, clan.id);
+        const opt2 = new Option(clan.name, clan.id);
+        challSel.add(opt1);
+        defSel.add(opt2);
+      });
+
+      if (prevChall && activeClans.some(c => String(c.id) === prevChall)) challSel.value = prevChall;
+      else if (activeClans[0]) challSel.value = activeClans[0].id;
+
+      if (prevDef && activeClans.some(c => String(c.id) === prevDef)) defSel.value = prevDef;
+      else if (activeClans[1]) defSel.value = activeClans[1].id;
+
+      // Renderiza Placar Ordenado (Ativos em destaque, Inativos discretos com toggle rápido)
+      const board = document.getElementById('scoreboardList');
+      board.innerHTML = '';
+      const sorted = [...clans].sort((a, b) => {
+        if (a.active !== b.active) return a.active ? -1 : 1;
+        return b.score - a.score;
+      });
+
+      sorted.forEach((clan, idx) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-2.5 rounded-xl border transition-opacity ${
+          clan.active
+            ? 'bg-slate-950/90 border-slate-800'
+            : 'bg-slate-950/40 border-slate-900 opacity-50'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button onclick="toggleClanActive(${clan.id})" title="${clan.active ? 'Desativar clã hoje' : 'Ativar clã'}"
+              class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                clan.active
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-400'
+              }">
+              ${clan.active ? 'ON' : 'OFF'}
+            </button>
+            <span class="text-xs font-bold ${clan.active ? 'text-slate-200' : 'text-slate-500 line-through'}">${clan.name}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono font-extrabold text-sm ${clan.active ? 'text-amber-400' : 'text-slate-500'}">${clan.score}</span>
+            <button onclick="adjustClanScore(${clan.id}, 10)" title="+10 pts" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-emerald-400 font-bold">+10</button>
+            <button onclick="adjustClanScore(${clan.id}, -10)" title="-10 pts" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-rose-400 font-bold">-10</button>
+          </div>
+        `;
+        board.appendChild(row);
+      });
+    }
+
+    function toggleClanActive(clanId) {
+      const c = clans.find(x => x.id === clanId);
+      if (c) {
+        c.active = !c.active;
+        renderClansUI();
+      }
+    }
+
+    function awardCurrentPoints() {
+      const defId = parseInt(document.getElementById('defenderSelect').value);
+      const defender = clans.find(c => c.id === defId);
+      const pts = getCurrentPointValue();
+
+      if (defender) {
+        defender.score += pts;
+        recordScoreUndo(defender.id, pts, defender.name, false);
+        playSound('point');
+        renderClansUI();
+        answerRevealed = true;
+        renderCurrentCard();
+        pauseTimer();
+        showToast(`+${pts} Pontos para ${defender.name}!`, 'Resposta validada com sucesso na arena.', 'success');
+      }
+    }
+
+    function awardReboundPoints() {
+      const challId = parseInt(document.getElementById('challengerSelect').value);
+      const challenger = clans.find(c => c.id === challId);
+
+      if (challenger) {
+        challenger.score += 30;
+        recordScoreUndo(challenger.id, 30, challenger.name, false);
+        playSound('point');
+        renderClansUI();
+        answerRevealed = true;
+        renderCurrentCard();
+        pauseTimer();
+        showToast(`Rebote! +30 Pontos para ${challenger.name}`, 'O Clã Desafiado esgotou as dicas sem acertar.', 'info');
+      }
+    }
+
+    /**
+     * MODAL DE GESTÃO DOS CLÃS
+     */
+    function openClansModal() {
+      const container = document.getElementById('clansEditContainer');
+      container.innerHTML = '';
+      clans.forEach(clan => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center gap-2';
+        div.innerHTML = `
+          <button type="button" onclick="toggleClanActive(${clan.id}); openClansModal();"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+              clan.active
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-800 border-slate-700 text-slate-400'
+            }">
+            ${clan.active ? 'ON' : 'OFF'}
+          </button>
+          <input type="text" value="${clan.name}" onchange="renameClan(${clan.id}, this.value)"
+            class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 font-semibold ${!clan.active ? 'opacity-50' : ''}" />
+          <input type="number" value="${clan.score}" onchange="setClanScore(${clan.id}, this.value)"
+            class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-amber-400 font-mono font-bold text-right" />
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('clansModal').classList.remove('hidden');
+      document.getElementById('clansModal').classList.add('flex');
+    }
+
+    function closeClansModal() {
+      document.getElementById('clansModal').classList.add('hidden');
+      document.getElementById('clansModal').classList.remove('flex');
+      renderClansUI();
+    }
+
+    function renameClan(id, newName) {
+      const c = clans.find(x => x.id === id);
+      if (c && newName.trim()) c.name = newName.trim();
+    }
+
+    function setClanScore(id, val) {
+      const c = clans.find(x => x.id === id);
+      if (c) c.score = Math.max(0, parseInt(val) || 0);
+    }
+
+    function addNewClan() {
+      const nextId = clans.length ? Math.max(...clans.map(c => c.id)) + 1 : 1;
+      clans.push({ id: nextId, name: `Clã ${nextId}`, score: 0, active: true });
+      openClansModal();
+    }
+
+    function resetAllScores() {
+      clans.forEach(c => c.score = 0);
+      openClansModal();
+      showToast('Placar Zerado', 'Todos os clãs iniciam com 0 pontos.', 'info');
+    }
+
+    /**
+     * MODAL EDITOR DE FICHAS DO REGENTE
+     */
+    function openEditorModal() {
+      const ta = document.getElementById('editorTextarea');
+      ta.value = allCards.map(c => `${c.category} | ${c.answer} | ${c.c1} | ${c.c2} | ${c.c3}`).join('\n');
+      document.getElementById('editorModal').classList.remove('hidden');
+      document.getElementById('editorModal').classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+      document.getElementById('editorModal').classList.remove('flex');
+    }
+
+    function restoreDefaultCards() {
+      allCards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+      document.getElementById('editorTextarea').value = allCards.map(c => `${c.category} | ${c.answer} | ${c.c1} | ${c.c2} | ${c.c3}`).join('\n');
+      showToast('Baralho Restaurado', 'As 25 fichas oficiais foram recarregadas.', 'info');
+    }
+
+    function saveCustomCards() {
+      const lines = document.getElementById('editorTextarea').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 5) {
+          parsed.push({
+            deck: "CUSTOM",
+            category: parts[0],
+            answer: parts[1].toUpperCase(),
+            c1: parts[2],
+            c2: parts[3],
+            c3: parts[4]
+          });
+        }
+      }
+      if (parsed.length === 0) {
+        showToast('Erro de Formato', 'Use: CATEGORIA | RESPOSTA | DICA 1 | DICA 2 | DICA 3', 'warn');
+        return;
+      }
+      allCards = parsed;
+      document.getElementById('deckFilterSelect').value = 'ALL';
+      changeDeckFilter();
+      closeEditorModal();
+      showToast('Fichas Atualizadas!', `${allCards.length} fichas prontas para o duelo.`, 'success');
+    }
+
+    /**
+     * NOTIFICAÇÕES TOAST
+     */
+    let toastTimer = null;
+    function showToast(title, msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent = msg;
+
+      if (type === 'success') {
+        card.className = 'px-4 py-3 rounded-2xl border border-emerald-400/70 bg-emerald-950/95 text-emerald-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+        icon.textContent = '🏆';
+      } else if (type === 'warn') {
+        card.className = 'px-4 py-3 rounded-2xl border border-rose-500/70 bg-rose-950/95 text-rose-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+        icon.textContent = '⏰';
+      } else {
+        card.className = 'px-4 py-3 rounded-2xl border border-amber-400/50 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+        icon.textContent = '🎴';
+      }
+
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-4');
+      }, 3400);
+    }
+
+    // Inicialização
+    window.onload = function () {
+      renderClansUI();
+      loadCardAt(0);
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

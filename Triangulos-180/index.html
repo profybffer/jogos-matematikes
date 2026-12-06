@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Triângulos: 180°, Dobradura e Ângulo Externo — 7º Ano</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO
+       ========================================================================= */
+    :root {
+      --bg-desk: #ede5d6;
+      --bg-desk-2: #ded3be;
+      --mdf-light: #f3ede2;
+      --mdf-mid: #e7decb;
+      --mdf-frame: #c8b393;
+      --panel-bg: rgba(255, 253, 249, 0.97);
+      --panel-border: rgba(138, 118, 92, 0.28);
+
+      --alpha: #9e2a4b;        /* α (vértice A): vinho */
+      --alpha-dark: #7d1d38;
+      --alpha-soft: #fdf2f5;
+      --alpha-border: #f0bfd0;
+
+      --beta: #1a6b7c;         /* β (vértice B): azul-petróleo */
+      --beta-dark: #124e5b;
+      --beta-soft: #eef8fa;
+      --beta-border: #b3dce4;
+
+      --gamma: #c67d1b;        /* γ (vértice C): âmbar */
+      --gamma-dark: #995e10;
+      --gamma-soft: #fff8eb;
+      --gamma-border: #f5d393;
+
+      --ext: #2b7a4b;          /* E (externo): verde-esmeralda */
+      --ext-dark: #1e5c37;
+      --ext-soft: #eefaf2;
+      --ext-border: #9be0b5;
+
+      --coral: #dc2626;
+      --coral-soft: #fef2f2;
+      --coral-border: #fca5a5;
+
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 14px 34px rgba(56, 42, 24, 0.16), 0 3px 8px rgba(56, 42, 24, 0.10);
+      --shadow-panel: 0 10px 26px rgba(45, 35, 22, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 22% 16%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL RESPONSIVO (100dvh SEM CORTES)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 14px rgba(45, 35, 22, 0.07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--alpha) 0%, var(--beta) 60%, var(--gamma) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(158, 42, 75, 0.26);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* Abas das 3 Fases */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #efe8dc;
+      border: 1px solid #dfd4c1;
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.4rem 0.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2):not(.active-p3) {
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #b53257 0%, var(--alpha) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(158, 42, 75, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #218296 0%, var(--beta) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(26, 107, 124, 0.28);
+    }
+
+    .phase-tab.active-p3 {
+      background: linear-gradient(135deg, #34935b 0%, var(--ext) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(43, 122, 75, 0.28);
+    }
+
+    /* Área de Trabalho: Canvas (~56% no mobile retrato) + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 54%;
+      min-height: 220px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--mdf-light);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo Flutuante no Topo do Canvas */
+    .canvas-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.94);
+      color: #ffffff;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: none;
+      z-index: 16;
+      max-width: 94%;
+      text-align: center;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .canvas-badge.tone-ext { background: rgba(43, 122, 75, 0.96); }
+    .canvas-badge.tone-alpha { background: rgba(158, 42, 75, 0.96); }
+    .canvas-badge.tone-beta { background: rgba(26, 107, 124, 0.96); }
+    .canvas-badge.tone-gamma { background: rgba(180, 108, 16, 0.96); }
+
+    .canvas-badge.hidden {
+      opacity: 0;
+      transform: translate(-50%, -8px);
+    }
+
+    /* Barra Flutuante da Peça Solta (Base do Canvas) */
+    .piece-toolbar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 253, 249, 0.96);
+      border: 1.5px solid rgba(138, 118, 92, 0.44);
+      border-radius: 999px;
+      padding: 0.28rem 0.4rem;
+      box-shadow: 0 8px 24px rgba(30, 22, 14, 0.22);
+      z-index: 18;
+      max-width: 96%;
+      backdrop-filter: blur(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .piece-toolbar.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+    }
+
+    .piece-tool-btn {
+      border: 1px solid #d6cbb8;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.38rem 0.68rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.26rem;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .piece-tool-btn:hover { background: #f5f0e6; border-color: #b4a287; }
+    .piece-tool-btn:active { transform: scale(0.95); }
+
+    .piece-tool-btn.primary {
+      background: var(--beta);
+      border-color: var(--beta);
+      color: #ffffff;
+    }
+    .piece-tool-btn.primary:hover { background: var(--beta-dark); }
+
+    .piece-tool-btn.danger {
+      color: var(--coral);
+      border-color: var(--coral-border);
+      background: var(--coral-soft);
+    }
+    .piece-tool-btn.danger:hover { background: #fee2e2; }
+
+    /* Painel de Controles */
+    .control-panel {
+      flex: 1 1 46%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(138, 118, 92, 0.32); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem Larga */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.7rem 0.9rem;
+        gap: 0.65rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.5rem 0.95rem;
+      }
+
+      .brand-title { font-size: 1.03rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.85rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.85rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 355px;
+        width: 355px;
+        max-height: 100%;
+        padding: 0.95rem;
+        gap: 0.68rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 375px;
+        width: 375px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.56rem;
+    }
+
+    .section-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.22rem;
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f1ece2;
+      border: 1px solid #dfd5c3;
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: #57534e;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.46rem 0.35rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .sub-tab:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.74);
+      color: var(--text-main);
+    }
+
+    .sub-tab.active {
+      background: linear-gradient(135deg, #34935b 0%, var(--ext) 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(43, 122, 75, 0.25);
+    }
+
+    /* Botões */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.6rem 0.74rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-alpha {
+      background: linear-gradient(135deg, #b53257 0%, var(--alpha) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(158, 42, 75, 0.24);
+    }
+    .btn-alpha:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-beta {
+      background: linear-gradient(135deg, #218296 0%, var(--beta) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(26, 107, 124, 0.24);
+    }
+    .btn-beta:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-ext {
+      background: linear-gradient(135deg, #34935b 0%, var(--ext) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(43, 122, 75, 0.24);
+    }
+    .btn-ext:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-gamma {
+      background: linear-gradient(135deg, #db9126 0%, var(--gamma) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(198, 125, 27, 0.24);
+    }
+    .btn-gamma:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #f8fafc;
+      color: var(--text-main);
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Botões passo a passo da Dobradura (Fase 1) */
+    .fold-step-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.34rem;
+    }
+
+    .fold-step-btn {
+      border: 1.5px solid #d5cbb8;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 10px;
+      padding: 0.48rem 0.22rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      line-height: 1.2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .fold-step-btn:hover { background: #f8f4ec; border-color: #b4a287; }
+    .fold-step-btn.folded-a { background: var(--alpha-soft); border-color: var(--alpha); color: var(--alpha-dark); }
+    .fold-step-btn.folded-b { background: var(--beta-soft); border-color: var(--beta); color: var(--beta-dark); }
+    .fold-step-btn.folded-c { background: var(--gamma-soft); border-color: var(--gamma); color: var(--gamma-dark); }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Slider Card */
+    .slider-card {
+      background: #faf7f0;
+      border: 1px solid #e4dac8;
+      border-radius: 12px;
+      padding: 0.52rem 0.66rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--alpha);
+    }
+
+    /* Cartões Informativos */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.72rem;
+      border: 1.5px solid #dfd5c3;
+      background: #faf7f0;
+      transition: all 0.18s ease;
+    }
+
+    .info-card.tone-alpha { background: var(--alpha-soft); border-color: var(--alpha-border); }
+    .info-card.tone-beta { background: var(--beta-soft); border-color: var(--beta-border); }
+    .info-card.tone-gamma { background: var(--gamma-soft); border-color: var(--gamma-border); }
+    .info-card.tone-ext { background: var(--ext-soft); border-color: var(--ext-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+
+    .info-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.76rem;
+      line-height: 1.38;
+      color: var(--text-muted);
+    }
+
+    .equation-big {
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 0.22rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-alpha { background: var(--alpha-soft); color: var(--alpha-dark); border: 1px solid var(--alpha-border); }
+    .badge-beta { background: var(--beta-soft); color: var(--beta-dark); border: 1px solid var(--beta-border); }
+    .badge-gamma { background: var(--gamma-soft); color: var(--gamma-dark); border: 1px solid var(--gamma-border); }
+    .badge-ext { background: var(--ext-soft); color: var(--ext-dark); border: 1px solid var(--ext-border); }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.36rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.46rem 0.66rem;
+      border-radius: 11px;
+      background: #faf7f0;
+      border: 1px solid #e4dac8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #f3ede1; }
+
+    .toggle-row.is-on-alpha { background: var(--alpha-soft); border-color: var(--alpha-border); color: var(--alpha-dark); }
+    .toggle-row.is-on-beta { background: var(--beta-soft); border-color: var(--beta-border); color: var(--beta-dark); }
+    .toggle-row.is-on-gamma { background: var(--gamma-soft); border-color: var(--gamma-border); color: var(--gamma-dark); }
+    .toggle-row.is-on-ext { background: var(--ext-soft); border-color: var(--ext-border); color: var(--ext-dark); }
+
+    .switch-track {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-alpha .switch-track { background: var(--alpha); }
+    .toggle-row.is-on-beta .switch-track { background: var(--beta); }
+    .toggle-row.is-on-gamma .switch-track { background: var(--gamma); }
+    .toggle-row.is-on-ext .switch-track { background: var(--ext); }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-alpha .switch-thumb,
+    .toggle-row.is-on-beta .switch-thumb,
+    .toggle-row.is-on-gamma .switch-thumb,
+    .toggle-row.is-on-ext .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    /* Modo Detetive */
+    .quick-choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .choice-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 0.52rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .choice-btn:hover { background: var(--ext-soft); border-color: var(--ext); color: var(--ext-dark); }
+    .choice-btn:active { transform: scale(0.95); }
+    .choice-btn.correct { background: var(--ext); border-color: var(--ext); color: #ffffff; }
+    .choice-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+
+    .detective-input-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    .deg-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.48rem 0.7rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #ffffff;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .deg-input:focus { border-color: var(--ext); }
+
+    .hint-box {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: #faf7f0;
+      border: 1px dashed #d5c8b2;
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+      line-height: 1.36;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.5rem 0.6rem; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12,3 21,19 3,19" />
+            <line x1="7.5" y1="11" x2="16.5" y2="11" stroke-dasharray="2 2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Triângulos: 180°, Dobradura e Ângulo Externo</h1>
+          <p class="brand-sub">7º Ano · Dobradura mágica, prova pela paralela, ângulo externo e Detetive</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Fases do aplicativo">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          Fase 1 · Dobradura
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          Fase 2 · Paralela
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          Fase 3 · Externo e Detetive
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="workspace">
+      <!-- PALCO CANVAS -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="boardCanvas" aria-label="Tabuleiro Interativo de Triângulos em MDF"></canvas>
+
+        <!-- Selo Flutuante no Topo do Canvas -->
+        <div id="canvasBadge" class="canvas-badge hidden" role="status" aria-live="polite">
+          <span id="canvasBadgeText"></span>
+        </div>
+
+        <!-- Barra Flutuante da Peça Solta (Base do Canvas) -->
+        <div id="pieceToolbar" class="piece-toolbar hidden" role="toolbar" aria-label="Controles da peça solta">
+          <button id="btnPieceRot180" type="button" class="piece-tool-btn primary">
+            &#8635; Girar 180°
+          </button>
+          <button id="btnPieceRot15" type="button" class="piece-tool-btn">
+            &#8635; Girar 15°
+          </button>
+          <button id="btnPieceRelease" type="button" class="piece-tool-btn danger">
+            &#10005; Soltar Peça
+          </button>
+        </div>
+      </main>
+
+      <!-- PAINEL DE CONTROLES -->
+      <aside class="control-panel">
+        <!-- ===================== FASE 1: A DOBRADURA MÁGICA ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <!-- Cartão de Medidas (oculto no Modo Visual Puro) -->
+          <div id="p1MeasureCard" class="info-card tone-alpha hidden">
+            <div class="info-title">
+              <span>Soma dos Ângulos Internos</span>
+              <span class="badge-pill badge-alpha">180°</span>
+            </div>
+            <div id="p1EqText" class="equation-big"></div>
+          </div>
+
+          <!-- Slider Principal de Dobra -->
+          <div class="slider-card">
+            <div class="slider-head">
+              <span>Dobrar Papel (0% a 100%)</span>
+              <span id="p1FoldBadge" class="badge-pill badge-alpha">0%</span>
+            </div>
+            <input id="sliderP1Fold" type="range" min="0" max="100" step="1" value="0" aria-label="Progresso da dobradura do papel" />
+          </div>
+
+          <button id="btnP1FoldAll" type="button" class="btn btn-alpha">
+            &#9660; Dobrar Tudo
+          </button>
+
+          <!-- 3 Botões Individuais Passo a Passo -->
+          <div>
+            <div class="section-label">Dobrar Passo a Passo</div>
+            <div class="fold-step-grid">
+              <button id="btnFoldA" type="button" class="fold-step-btn">
+                <span class="dot-swatch" style="background:var(--alpha);"></span>
+                <span>1. Topo (A)</span>
+              </button>
+              <button id="btnFoldB" type="button" class="fold-step-btn">
+                <span class="dot-swatch" style="background:var(--beta);"></span>
+                <span>2. Esq. (B)</span>
+              </button>
+              <button id="btnFoldC" type="button" class="fold-step-btn">
+                <span class="dot-swatch" style="background:var(--gamma);"></span>
+                <span>3. Dir. (C)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nota do Retângulo de Área Máxima (visível quando interruptor ligado) -->
+          <div id="p1MaxRectCard" class="info-card tone-ext hidden">
+            <div class="info-title">
+              <span>Retângulo de Área Máxima</span>
+              <span class="badge-pill badge-ext">b/2 × h/2</span>
+            </div>
+            <p class="info-text">
+              Retângulo inscrito de área máxima: <strong>b/2 × h/2</strong> = metade da área do triângulo, coberto em camada dupla!
+            </p>
+          </div>
+
+          <!-- Interruptores Fase 1 -->
+          <div class="toggle-list">
+            <div id="togP1MaxRect" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Ver Retângulo de Área Máxima</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP1Measures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Mostrar Medidas (°)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <button id="btnResetP1" type="button" class="btn btn-secondary">
+            &#8634; Resetar Fase 1
+          </button>
+
+          <div class="hint-box desktop-only">
+            <strong>Invariância ao vivo:</strong> arraste os vértices <strong>A, B ou C</strong> mesmo com o papel 100% dobrado e veja os 3 ângulos manterem o semicírculo de 180° em <strong>H</strong>!
+          </div>
+        </div>
+
+        <!-- ===================== FASE 2: A PROVA PELA PARALELA ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <!-- Cartão de Medidas (oculto no Modo Visual Puro) -->
+          <div id="p2MeasureCard" class="info-card tone-beta hidden">
+            <div class="info-title">
+              <span>Meia-Volta na Reta Paralela r</span>
+              <span class="badge-pill badge-beta">r ∥ BC</span>
+            </div>
+            <div id="p2EqText" class="equation-big"></div>
+          </div>
+
+          <button id="btnP2Slide" type="button" class="btn btn-beta">
+            &#8673; Subir β e γ (Alternos Internos)
+          </button>
+
+          <div class="info-card tone-beta">
+            <div class="info-title">
+              <span>Teste na mão</span>
+              <span class="badge-pill badge-beta">Arraste β ou γ</span>
+            </div>
+            <p class="info-text">
+              Toque em <strong>β</strong> ou <strong>γ</strong> para puxar uma cópia, gire 180° e encaixe junto a <strong>A</strong> sobre a paralela <strong>r</strong>.
+            </p>
+          </div>
+
+          <div class="toggle-list">
+            <div id="togP2Z" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Destacar Z dos Alternos</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togP2Measures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Mostrar Medidas (°)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <button id="btnResetP2" type="button" class="btn btn-secondary">
+            &#8634; Resetar Fase 2
+          </button>
+        </div>
+
+        <!-- ===================== FASE 3: ÂNGULO EXTERNO + DETETIVE ===================== -->
+        <div id="paneP3" class="phase-pane hidden">
+          <div class="sub-tabs" id="p3SubTabs">
+            <button type="button" class="sub-tab active" data-sub="explore">Explorar (E = α + β)</button>
+            <button type="button" class="sub-tab" data-sub="detective">Modo Detetive</button>
+          </div>
+
+          <!-- SUBMODO A: EXPLORAR E = α + β -->
+          <div id="p3ExplorePane" class="phase-pane">
+            <!-- Cartão de Medidas (oculto no Modo Visual Puro) -->
+            <div id="p3MeasureCard" class="info-card tone-ext hidden">
+              <div class="info-title">
+                <span>Teorema do Ângulo Externo</span>
+                <span class="badge-pill badge-ext">E = α + β</span>
+              </div>
+              <div id="p3EqText" class="equation-big"></div>
+            </div>
+
+            <button id="btnP3Fit" type="button" class="btn btn-ext">
+              &#8680; Encaixar α + β em E
+            </button>
+
+            <div class="info-card tone-ext">
+              <div class="info-title">
+                <span>Monte na mão</span>
+                <span class="badge-pill badge-ext">Arraste α e β</span>
+              </div>
+              <p class="info-text">
+                Puxe cópias de <strong>α</strong> e <strong>β</strong> até o vértice <strong>C</strong> para preencher exatamente o setor verde <strong>E</strong>!
+              </p>
+            </div>
+
+            <div class="toggle-list">
+              <div id="togP3Measures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+                <span>Mostrar Medidas (°)</span>
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+              </div>
+              <div id="togP3Adj" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+                <span>Destacar E + γ = 180°</span>
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+              </div>
+            </div>
+
+            <button id="btnResetP3A" type="button" class="btn btn-secondary">
+              &#8634; Resetar Exploração
+            </button>
+          </div>
+
+          <!-- SUBMODO B: MODO DETETIVE -->
+          <div id="p3DetectivePane" class="phase-pane hidden">
+            <div class="info-card tone-ext">
+              <div class="info-title">
+                <span id="detTitle">Desafio 1 de 6</span>
+                <div style="display:flex; gap:0.3rem;">
+                  <span id="detScoreBadge" class="badge-pill badge-ext">Acertos: 0</span>
+                  <span id="detStreakBadge" class="badge-pill badge-gamma">Seq: 0</span>
+                </div>
+              </div>
+              <p id="detPrompt" class="info-text"></p>
+            </div>
+
+            <div>
+              <div class="section-label">Escolha rápida ou digite o valor (°)</div>
+              <div id="detQuickChoices" class="quick-choices"></div>
+            </div>
+
+            <div class="detective-input-row">
+              <input id="detInput" type="number" inputmode="numeric" min="1" max="179" placeholder="Digite (°)" class="deg-input" aria-label="Valor do ângulo em graus" />
+              <button id="btnDetVerify" type="button" class="btn btn-ext" style="flex:0 0 auto; padding:0 1rem;">
+                Confirmar
+              </button>
+            </div>
+
+            <div id="detFeedbackCard" class="info-card hidden">
+              <div id="detFeedbackTitle" class="info-title"></div>
+              <p id="detFeedbackText" class="info-text"></p>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnDetHint" type="button" class="btn btn-gamma" style="flex:1;">
+                &#128161; Dica Visual
+              </button>
+              <button id="btnDetNext" type="button" class="btn btn-ext" style="flex:1.2;">
+                Próximo &rarr;
+              </button>
+            </div>
+
+            <button id="btnResetP3B" type="button" class="btn btn-secondary">
+              &#8634; Reiniciar Detetive
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * TRIÂNGULOS: 180°, DOBRADURA E ÂNGULO EXTERNO — 7º ANO
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (60fps, Retina/HiDPI) + Pointer Events unificados.
+     * - Fase 1: Dobradura geométrica exata (abertura/fechamento em projeção 3D
+     *   com cos(t*PI), verso sombreado, setores acompanhando as abas até H e
+     *   destaque do Retângulo Inscrito de Área Máxima b/2 × h/2).
+     * - Fase 2: Prova pela paralela r ∥ BC com animação dos alternos internos,
+     *   destaque do "Z" e manipulação manual de cópias de β e γ.
+     * - Fase 3: Ângulo Externo (E = α + β) com animação, encaixe manual de α e β
+     *   dentro de E, destaque E + γ = 180° e Modo Detetive com 6 desafios + infinito.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      const stageWrap = document.getElementById('stageWrap');
+      const canvas = document.getElementById('boardCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const tabP1 = document.getElementById('tabP1');
+      const tabP2 = document.getElementById('tabP2');
+      const tabP3 = document.getElementById('tabP3');
+      const paneP1 = document.getElementById('paneP1');
+      const paneP2 = document.getElementById('paneP2');
+      const paneP3 = document.getElementById('paneP3');
+
+      const canvasBadge = document.getElementById('canvasBadge');
+      const canvasBadgeText = document.getElementById('canvasBadgeText');
+
+      const pieceToolbar = document.getElementById('pieceToolbar');
+      const btnPieceRot180 = document.getElementById('btnPieceRot180');
+      const btnPieceRot15 = document.getElementById('btnPieceRot15');
+      const btnPieceRelease = document.getElementById('btnPieceRelease');
+
+      // Fase 1
+      const p1MeasureCard = document.getElementById('p1MeasureCard');
+      const p1EqText = document.getElementById('p1EqText');
+      const sliderP1Fold = document.getElementById('sliderP1Fold');
+      const p1FoldBadge = document.getElementById('p1FoldBadge');
+      const btnP1FoldAll = document.getElementById('btnP1FoldAll');
+      const btnFoldA = document.getElementById('btnFoldA');
+      const btnFoldB = document.getElementById('btnFoldB');
+      const btnFoldC = document.getElementById('btnFoldC');
+      const p1MaxRectCard = document.getElementById('p1MaxRectCard');
+      const togP1MaxRect = document.getElementById('togP1MaxRect');
+      const togP1Measures = document.getElementById('togP1Measures');
+      const btnResetP1 = document.getElementById('btnResetP1');
+
+      // Fase 2
+      const p2MeasureCard = document.getElementById('p2MeasureCard');
+      const p2EqText = document.getElementById('p2EqText');
+      const btnP2Slide = document.getElementById('btnP2Slide');
+      const togP2Z = document.getElementById('togP2Z');
+      const togP2Measures = document.getElementById('togP2Measures');
+      const btnResetP2 = document.getElementById('btnResetP2');
+
+      // Fase 3
+      const p3SubTabs = document.getElementById('p3SubTabs');
+      const p3ExplorePane = document.getElementById('p3ExplorePane');
+      const p3DetectivePane = document.getElementById('p3DetectivePane');
+      const p3MeasureCard = document.getElementById('p3MeasureCard');
+      const p3EqText = document.getElementById('p3EqText');
+      const btnP3Fit = document.getElementById('btnP3Fit');
+      const togP3Measures = document.getElementById('togP3Measures');
+      const togP3Adj = document.getElementById('togP3Adj');
+      const btnResetP3A = document.getElementById('btnResetP3A');
+
+      // Fase 3B (Detetive)
+      const detTitle = document.getElementById('detTitle');
+      const detScoreBadge = document.getElementById('detScoreBadge');
+      const detStreakBadge = document.getElementById('detStreakBadge');
+      const detPrompt = document.getElementById('detPrompt');
+      const detQuickChoices = document.getElementById('detQuickChoices');
+      const detInput = document.getElementById('detInput');
+      const btnDetVerify = document.getElementById('btnDetVerify');
+      const detFeedbackCard = document.getElementById('detFeedbackCard');
+      const detFeedbackTitle = document.getElementById('detFeedbackTitle');
+      const detFeedbackText = document.getElementById('detFeedbackText');
+      const btnDetHint = document.getElementById('btnDetHint');
+      const btnDetNext = document.getElementById('btnDetNext');
+      const btnResetP3B = document.getElementById('btnResetP3B');
+
+      // =======================================================================
+      // CONSTANTES DE COR E TEXTURA MDF
+      // =======================================================================
+      const COL_A = '#9e2a4b'; // α vinho
+      const COL_B = '#1a6b7c'; // β azul-petróleo
+      const COL_C = '#c67d1b'; // γ âmbar
+      const COL_E = '#2b7a4b'; // E verde-esmeralda
+      const TWO_PI = Math.PI * 2;
+
+      let mdfPattern = null;
+      function buildMdfPattern() {
+        const off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#f3ede2';
+        octx.fillRect(0, 0, 140, 140);
+
+        octx.strokeStyle = 'rgba(172, 148, 114, 0.14)';
+        octx.lineWidth = 1;
+        for (let y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2, 95, y - 2, 140, y + 0.8);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(150, 126, 94, 0.13)';
+        for (let i = 0; i < 48; i++) {
+          const x = (i * 43 + 11) % 140;
+          const y = (i * 61 + 19) % 140;
+          octx.fillRect(x, y, 1.4, 1.4);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL (VERTICES EM COORDENADAS NORMALIZADAS 0..1 PARA RESPONSIVIDADE)
+      // =======================================================================
+      const state = {
+        phase: 1, // 1, 2 ou 3
+        w: 640,
+        h: 500,
+        dpr: 1,
+
+        // Fase 1 · A Dobradura Mágica
+        p1: {
+          // B e C sempre na mesma horizontal (B.y === C.y); A.x estritamente entre B.x e C.x
+          A: { nx: 0.42, ny: 0.22 },
+          B: { nx: 0.16, ny: 0.78 },
+          C: { nx: 0.84, ny: 0.78 },
+          // Progresso atual e alvo de cada aba (0..1)
+          tA: 0, tB: 0, tC: 0,
+          targetA: 0, targetB: 0, targetC: 0,
+          showMaxRect: false,
+          showMeasures: false // Modo Visual Puro por padrão
+        },
+
+        // Fase 2 · A Prova pela Paralela
+        p2: {
+          A: { nx: 0.44, ny: 0.28 },
+          B: { nx: 0.20, ny: 0.78 },
+          C: { nx: 0.80, ny: 0.78 },
+          slideActive: false,
+          slideProgress: 0,
+          showZ: false,
+          showMeasures: false
+        },
+
+        // Fase 3 · Ângulo Externo + Detetive
+        p3: {
+          sub: 'explore', // 'explore' | 'detective'
+          A: { nx: 0.34, ny: 0.24 },
+          B: { nx: 0.14, ny: 0.76 },
+          C: { nx: 0.62, ny: 0.76 },
+          fitActive: false,
+          fitProgress: 0,
+          showMeasures: false,
+          showAdj: false,
+          // Peças encaixadas manualmente em E (guarda 'alpha' e/ou 'beta')
+          manualSnapped: new Set(),
+
+          // Modo Detetive
+          detIdx: 0,
+          detScore: 0,
+          detStreak: 0,
+          detCurrent: null,
+          detShowHint: false,
+          detStatus: null,
+          detWrongChoice: null
+        },
+
+        // Peça-cópia livremente arrastável e rotacionável (Fases 2 e 3A)
+        piece: null,
+        pieceEval: null,
+
+        // Interação Pointer Events
+        drag: null,
+        scene: {
+          handles: [],       // [{ id, x, y, r }]
+          sectors: [],       // [{ key: 'alpha'|'beta'|'gamma', x, y, r, start, sweep, color, deg }]
+          pieceRotHandle: null
+        }
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS MATEMÁTICOS E GEOMÉTRICOS
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function degToRad(d) {
+        return (d * Math.PI) / 180;
+      }
+
+      function radToDeg(r) {
+        return (r * 180) / Math.PI;
+      }
+
+      function shortestAngleDiff(a1, a2) {
+        let d = mod(a2 - a1 + Math.PI, TWO_PI) - Math.PI;
+        if (d <= -Math.PI) d += TWO_PI;
+        return d;
+      }
+
+      function angleInSector(ang, start, sweep) {
+        const diff = mod(ang - start, TWO_PI);
+        return diff >= 0 && diff <= sweep;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function toPx(pt) {
+        return { x: pt.nx * state.w, y: pt.ny * state.h };
+      }
+
+      function toNorm(x, y) {
+        return { nx: x / state.w, ny: y / state.h };
+      }
+
+      function dist(p1, p2) {
+        return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      }
+
+      function cross2D(ax, ay, bx, by) {
+        return ax * by - ay * bx;
+      }
+
+      // Garante soma exata de 180° nos valores inteiros exibidos (evita 179° ou 181°)
+      function roundedTriangleDegrees(aRad, bRad, cRad) {
+        const raw = [radToDeg(aRad), radToDeg(bRad), radToDeg(cRad)];
+        const floors = raw.map(v => Math.floor(v));
+        let rem = 180 - (floors[0] + floors[1] + floors[2]);
+        const fracs = raw.map((v, i) => ({ i, f: v - floors[i] })).sort((x, y) => y.f - x.f);
+        for (let k = 0; k < rem; k++) {
+          floors[fracs[k].i]++;
+        }
+        return floors;
+      }
+
+      // Calcula os setores internos exatos (startAngle, sweep) de um triângulo ABC qualquer
+      function getTriangleGeometry(A, B, C) {
+        // Determina orientação assinada no canvas (Y para baixo)
+        const area2 = cross2D(B.x - A.x, B.y - A.y, C.x - A.x, C.y - A.y);
+        const ccwCanvas = area2 < 0; // true quando A acima, B à esquerda, C à direita
+
+        function sectorAt(P, P1, P2) {
+          const a1 = Math.atan2(P1.y - P.y, P1.x - P.x);
+          const a2 = Math.atan2(P2.y - P.y, P2.x - P.x);
+          const cw12 = mod(a2 - a1, TWO_PI);
+          if (cw12 < Math.PI) return { start: a1, sweep: cw12 };
+          return { start: a2, sweep: TWO_PI - cw12 };
+        }
+
+        const secA = sectorAt(A, B, C);
+        const secB = sectorAt(B, A, C);
+        const secC = sectorAt(C, A, B);
+        const [degA, degB, degC] = roundedTriangleDegrees(secA.sweep, secB.sweep, secC.sweep);
+
+        return {
+          A, B, C, area2, ccwCanvas,
+          secA: { ...secA, deg: degA, color: COL_A, name: 'α' },
+          secB: { ...secB, deg: degB, color: COL_B, name: 'β' },
+          secC: { ...secC, deg: degC, color: COL_C, name: 'γ' }
+        };
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width));
+        const h = Math.max(210, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO TÁTIL (MDF, SETORES HACHURADOS, PINOS, RÓTULOS)
+      // =======================================================================
+      function drawMdfBoard() {
+        const { w, h } = state;
+        ctx.fillStyle = mdfPattern || '#f3ede2';
+        ctx.fillRect(0, 0, w, h);
+
+        const grad = ctx.createRadialGradient(w * 0.42, h * 0.28, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        grad.addColorStop(1, 'rgba(176, 152, 118, 0.16)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const v = parseInt(hex.slice(1), 16);
+        const r = (v >> 16) & 255;
+        const g = (v >> 8) & 255;
+        const b = v & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      // Setor angular com textura de papel hachurado
+      function drawHatchedSector(opts) {
+        const {
+          x, y, radius, startAngle, sweep,
+          color = COL_A,
+          alpha = 1,
+          strokeOverride = null,
+          strokeWidth = 1.8,
+          shadow = false,
+          label = null,
+          degText = null,
+          neutral = false
+        } = opts;
+
+        if (sweep <= 0.004 || radius <= 4) return;
+        const endAngle = startAngle + sweep;
+        const hatchBand = Math.max(6.5, radius * 0.17);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (shadow) {
+          ctx.shadowColor = 'rgba(30, 22, 14, 0.26)';
+          ctx.shadowBlur = 13;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 4;
+        }
+
+        // Fundo de papel claro
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, radius, startAngle, endAngle, false);
+        ctx.closePath();
+        ctx.fillStyle = neutral ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.88)';
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Tonalidade interna suave
+        ctx.fillStyle = neutral ? 'rgba(148, 163, 184, 0.12)' : hexToRgba(color, 0.16);
+        ctx.fill();
+
+        // Hachura radial na borda
+        if (!neutral) {
+          const rIn = Math.max(3, radius - hatchBand);
+          const arcLen = radius * sweep;
+          const numTicks = Math.max(4, Math.floor(arcLen / 5.2));
+          ctx.beginPath();
+          for (let i = 0; i <= numTicks; i++) {
+            const a = startAngle + (i / numTicks) * sweep;
+            const jitter = ((i % 3) - 1) * 0.5;
+            ctx.moveTo(x + Math.cos(a) * (rIn + jitter), y + Math.sin(a) * (rIn + jitter));
+            ctx.lineTo(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x, y, rIn, startAngle, endAngle, false);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Contorno do setor
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, radius, startAngle, endAngle, false);
+        ctx.closePath();
+        ctx.strokeStyle = strokeOverride || (neutral ? 'rgba(100, 116, 139, 0.48)' : color);
+        ctx.lineWidth = strokeWidth;
+        ctx.stroke();
+
+        // Rótulo e/ou graus (se o ângulo for muito estreito, desloca para fora com pílula legível)
+        if (label || degText) {
+          const mid = startAngle + sweep / 2;
+          const isNarrow = sweep < degToRad(32);
+          const textStr = (label && degText) ? `${label} ${degText}` : (degText || label);
+
+          if (isNarrow) {
+            const outDist = radius + 20;
+            const lx = clamp(x + Math.cos(mid) * outDist, 32, state.w - 32);
+            const ly = clamp(y + Math.sin(mid) * outDist, 24, state.h - 24);
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(mid) * (radius * 0.85), y + Math.sin(mid) * (radius * 0.85));
+            ctx.lineTo(lx, ly);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            drawTextPill(lx, ly, textStr, color, '#ffffff', color);
+          } else {
+            const distLbl = radius * 0.55;
+            const lx = x + Math.cos(mid) * distLbl;
+            const ly = y + Math.sin(mid) * distLbl;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (label && degText) {
+              ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+              ctx.fillStyle = color;
+              ctx.fillText(label, lx, ly - 7);
+              ctx.font = '800 12.5px "Segoe UI", system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(degText, lx, ly + 7.5);
+            } else if (degText) {
+              ctx.font = '800 13px "Segoe UI", system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(degText, lx, ly);
+            } else if (label) {
+              ctx.font = label === '?' ? '900 20px "Segoe UI", system-ui, sans-serif' : '800 14.5px "Segoe UI", system-ui, sans-serif';
+              ctx.fillStyle = color;
+              ctx.fillText(label, lx, ly);
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawTextPill(x, y, text, borderColor, bgColor = 'rgba(255,253,249,0.95)', textColor = '#0f172a') {
+        ctx.save();
+        ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+        const tw = ctx.measureText(text).width;
+        const pw = tw + 14;
+        const ph = 22;
+        ctx.fillStyle = bgColor;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 11);
+        else ctx.rect(x - pw / 2, y - ph / 2, pw, ph);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawHalfTurnArc(x, y, r, startAngle, sweep, text = '180°', alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(x, y, r, startAngle, startAngle + sweep, false);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (const a of [startAngle, startAngle + sweep]) {
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3.4, 0, TWO_PI);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+        }
+
+        const mid = startAngle + sweep / 2;
+        const bx = clamp(x + Math.cos(mid) * (r + 18), 46, state.w - 46);
+        const by = clamp(y + Math.sin(mid) * (r + 18), 26, state.h - 26);
+        drawTextPill(bx, by, text, '#0f172a', 'rgba(15, 23, 42, 0.92)', '#ffffff');
+        ctx.restore();
+      }
+
+      function drawParallelMarks(p1, p2, color) {
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.1;
+        for (const off of [-4, 4]) {
+          ctx.beginPath();
+          ctx.moveTo(off - 6, -5.5);
+          ctx.lineTo(off, 0);
+          ctx.lineTo(off - 6, 5.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Pino de madeira arrastável com rótulo posicionado para fora do triângulo
+      function drawVertexHandle(id, pt, label, color, outwardVec) {
+        const isDragging = state.drag && state.drag.id === id;
+        state.scene.handles.push({ id, x: pt.x, y: pt.y, r: 28 });
+
+        ctx.save();
+        // Anel de destaque tátil
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isDragging ? 17 : 14, 0, TWO_PI);
+        ctx.fillStyle = hexToRgba(color, isDragging ? 0.28 : 0.16);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isDragging ? 2.8 : 2.1;
+        ctx.stroke();
+
+        // Pino de madeira 3D no centro
+        const r = 6.5;
+        ctx.beginPath();
+        ctx.arc(pt.x + 1.2, pt.y + 2, r * 1.05, 0, TWO_PI);
+        ctx.fillStyle = 'rgba(45, 32, 18, 0.25)';
+        ctx.fill();
+
+        const g = ctx.createRadialGradient(pt.x - 2, pt.y - 2, 1, pt.x, pt.y, r);
+        g.addColorStop(0, '#f6e4c8');
+        g.addColorStop(0.65, '#c69d69');
+        g.addColorStop(1, '#7a572e');
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, TWO_PI);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = '#654523';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Medalhão do rótulo (A, B, C) deslocado para fora do triângulo
+        if (label) {
+          const len = Math.hypot(outwardVec.x, outwardVec.y) || 1;
+          const lx = clamp(pt.x + (outwardVec.x / len) * 26, 18, state.w - 18);
+          const ly = clamp(pt.y + (outwardVec.y / len) * 26, 18, state.h - 18);
+          ctx.beginPath();
+          ctx.arc(lx, ly, 11.5, 0, TWO_PI);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 12.5px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, lx, ly + 0.5);
+        }
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // FASE 1 · A DOBRADURA MÁGICA (GEOMETRIA EXATA + PROJEÇÃO 3D DAS ABAS)
+      // =======================================================================
+      // Dobra um ponto P em torno de um vinco horizontal (y = yCrease) ou vertical (x = xCrease)
+      function foldPointHorizontal(P, yCrease, t) {
+        const phi = t * Math.PI;
+        const dy = P.y - yCrease;
+        // Leve elevação visual em Y proporcional a sin(phi) (zero em t=0 e t=1)
+        const lift = Math.sin(phi) * Math.min(18, Math.abs(dy) * 0.14);
+        return {
+          x: P.x,
+          y: yCrease + dy * Math.cos(phi) - lift
+        };
+      }
+
+      function foldPointVertical(P, xCrease, t) {
+        const phi = t * Math.PI;
+        const dx = P.x - xCrease;
+        const lift = Math.sin(phi) * Math.min(16, Math.abs(dx) * 0.14);
+        return {
+          x: xCrease + dx * Math.cos(phi),
+          y: P.y - lift
+        };
+      }
+
+      // Desenha uma aba triangular dobrada + seu setor angular projetado pela mesma dobradura
+      function drawFoldedFlap(opts) {
+        const {
+          tipOrig, c1, c2, // vértice original e extremos do vinco
+          t, axis, creaseVal,
+          sectorStart, sectorSweep, sectorR,
+          color, label, degText
+        } = opts;
+
+        const mapPt = (p) => axis === 'h'
+          ? foldPointHorizontal(p, creaseVal, t)
+          : foldPointVertical(p, creaseVal, t);
+
+        const tipNow = mapPt(tipOrig);
+        const isBack = t > 0.5;
+        const liftFactor = Math.sin(t * Math.PI);
+
+        ctx.save();
+
+        // 1. Sombra projetada da aba levantada sobre o papel base
+        if (liftFactor > 0.02) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(c1.x, c1.y);
+          ctx.lineTo(c2.x, c2.y);
+          ctx.lineTo(tipNow.x + liftFactor * 7, tipNow.y + liftFactor * 12);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(45, 32, 18, ${(0.18 * liftFactor).toFixed(3)})`;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Polígono da aba (frente branca até 50%, verso creme sombreado após 50%)
+        ctx.beginPath();
+        ctx.moveTo(c1.x, c1.y);
+        ctx.lineTo(c2.x, c2.y);
+        ctx.lineTo(tipNow.x, tipNow.y);
+        ctx.closePath();
+
+        if (isBack) {
+          // Verso do papel levemente mais escuro com sombra suave de camada dupla
+          const shade = 1 - (1 - t) * 0.15;
+          ctx.fillStyle = `rgba(${Math.round(238 * shade)}, ${Math.round(229 * shade)}, ${Math.round(212 * shade)}, 0.96)`;
+        } else {
+          ctx.fillStyle = '#fffdf8';
+        }
+        ctx.fill();
+
+        // 3. Setor angular transformado junto com a dobra (recortado dentro da aba)
+        ctx.save();
+        ctx.clip();
+
+        const steps = 22;
+        const arcPts = [];
+        for (let i = 0; i <= steps; i++) {
+          const a = sectorStart + (i / steps) * sectorSweep;
+          const origP = {
+            x: tipOrig.x + Math.cos(a) * sectorR,
+            y: tipOrig.y + Math.sin(a) * sectorR
+          };
+          arcPts.push(mapPt(origP));
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(tipNow.x, tipNow.y);
+        for (const pt of arcPts) ctx.lineTo(pt.x, pt.y);
+        ctx.closePath();
+        ctx.fillStyle = hexToRgba(color, isBack ? 0.22 : 0.16);
+        ctx.fill();
+
+        // Hachura radial projetada na borda do setor dobrado
+        const rIn = Math.max(4, sectorR * 0.82);
+        ctx.beginPath();
+        const nTicks = Math.max(6, Math.floor((sectorR * sectorSweep) / 6));
+        for (let i = 0; i <= nTicks; i++) {
+          const a = sectorStart + (i / nTicks) * sectorSweep;
+          const pOut = mapPt({ x: tipOrig.x + Math.cos(a) * sectorR, y: tipOrig.y + Math.sin(a) * sectorR });
+          const pIn = mapPt({ x: tipOrig.x + Math.cos(a) * rIn, y: tipOrig.y + Math.sin(a) * rIn });
+          ctx.moveTo(pIn.x, pIn.y);
+          ctx.lineTo(pOut.x, pOut.y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Contorno do arco do setor
+        ctx.beginPath();
+        ctx.moveTo(tipNow.x, tipNow.y);
+        for (const pt of arcPts) ctx.lineTo(pt.x, pt.y);
+        ctx.closePath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+
+        // Rótulo/graus dentro do setor (fica oculto apenas perto de 90° de dobra quando escorço é zero)
+        const foreshorten = Math.abs(Math.cos(t * Math.PI));
+        if (foreshorten > 0.35 && (label || degText)) {
+          const midA = sectorStart + sectorSweep / 2;
+          const lblOrig = {
+            x: tipOrig.x + Math.cos(midA) * (sectorR * 0.56),
+            y: tipOrig.y + Math.sin(midA) * (sectorR * 0.56)
+          };
+          const lblNow = mapPt(lblOrig);
+          ctx.globalAlpha = clamp((foreshorten - 0.35) / 0.4, 0, 1);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (label && degText) {
+            ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = color;
+            ctx.fillText(label, lblNow.x, lblNow.y - 6.5);
+            ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(degText, lblNow.x, lblNow.y + 7);
+          } else {
+            ctx.font = '800 13.5px "Segoe UI", system-ui, sans-serif';
+            ctx.fillStyle = color;
+            ctx.fillText(degText || label, lblNow.x, lblNow.y);
+          }
+        }
+
+        ctx.restore(); // fim do clip da aba
+
+        // 4. Borda da aba dobrada
+        ctx.beginPath();
+        ctx.moveTo(c1.x, c1.y);
+        ctx.lineTo(c2.x, c2.y);
+        ctx.lineTo(tipNow.x, tipNow.y);
+        ctx.closePath();
+        ctx.strokeStyle = isBack ? '#8c765a' : '#574837';
+        ctx.lineWidth = isBack ? 1.8 : 2.2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function renderPhase1(dt) {
+        const p1 = state.p1;
+        const speed = 3.2;
+        p1.tA += (p1.targetA - p1.tA) * Math.min(1, dt * speed * 2.2);
+        p1.tB += (p1.targetB - p1.tB) * Math.min(1, dt * speed * 2.2);
+        p1.tC += (p1.targetC - p1.tC) * Math.min(1, dt * speed * 2.2);
+        if (Math.abs(p1.targetA - p1.tA) < 0.002) p1.tA = p1.targetA;
+        if (Math.abs(p1.targetB - p1.tB) < 0.002) p1.tB = p1.targetB;
+        if (Math.abs(p1.targetC - p1.tC) < 0.002) p1.tC = p1.targetC;
+
+        const A = toPx(p1.A);
+        const B = toPx(p1.B);
+        const C = toPx(p1.C);
+        const geom = getTriangleGeometry(A, B, C);
+
+        // Pontos exatos da dobradura
+        const H = { x: A.x, y: B.y };
+        const M_AB = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+        const M_AC = { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2 };
+        const P_B = { x: M_AB.x, y: B.y };
+        const P_C = { x: M_AC.x, y: B.y };
+
+        const baseW = C.x - B.x;
+        const triH = B.y - A.y;
+        const sectorR = clamp(Math.min(baseW * 0.22, triH * 0.34, dist(H, P_B) * 0.85, dist(H, P_C) * 0.85), 26, 62);
+
+        // 1. Silhueta tracejada do triângulo original (para referência visual quando dobrado)
+        if (p1.tA > 0.02 || p1.tB > 0.02 || p1.tC > 0.02) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255, 253, 248, 0.28)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(138, 118, 92, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 2. Retângulo base central fixo (P_B - M_AB - M_AC - P_C) sobre o MDF
+        ctx.save();
+        ctx.shadowColor = 'rgba(45, 35, 22, 0.14)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        ctx.beginPath();
+        ctx.moveTo(P_B.x, P_B.y);
+        ctx.lineTo(M_AB.x, M_AB.y);
+        ctx.lineTo(M_AC.x, M_AC.y);
+        ctx.lineTo(P_C.x, P_C.y);
+        ctx.closePath();
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = '#574837';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Altura tracejada A -> H (sutil)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(H.x, H.y);
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.32)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 3. Desenha as 3 abas dobráveis ordenadas (as mais dobradas por cima)
+        const flaps = [
+          {
+            t: p1.tA,
+            axis: 'h', creaseVal: M_AB.y,
+            tipOrig: A, c1: M_AB, c2: M_AC,
+            sectorStart: geom.secA.start, sectorSweep: geom.secA.sweep, sectorR,
+            color: COL_A, label: 'α', degText: p1.showMeasures ? `${geom.secA.deg}°` : null
+          },
+          {
+            t: p1.tB,
+            axis: 'v', creaseVal: M_AB.x,
+            tipOrig: B, c1: P_B, c2: M_AB,
+            sectorStart: geom.secB.start, sectorSweep: geom.secB.sweep, sectorR,
+            color: COL_B, label: 'β', degText: p1.showMeasures ? `${geom.secB.deg}°` : null
+          },
+          {
+            t: p1.tC,
+            axis: 'v', creaseVal: M_AC.x,
+            tipOrig: C, c1: M_AC, c2: P_C,
+            sectorStart: geom.secC.start, sectorSweep: geom.secC.sweep, sectorR,
+            color: COL_C, label: 'γ', degText: p1.showMeasures ? `${geom.secC.deg}°` : null
+          }
+        ];
+        flaps.sort((f1, f2) => f1.t - f2.t);
+        for (const fl of flaps) drawFoldedFlap(fl);
+
+        // 4. Vincos tracejados bem nítidos sobre o papel
+        ctx.save();
+        ctx.strokeStyle = 'rgba(120, 95, 65, 0.72)';
+        ctx.lineWidth = 1.7;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(M_AB.x, M_AB.y); ctx.lineTo(M_AC.x, M_AC.y);
+        ctx.moveTo(M_AB.x, M_AB.y); ctx.lineTo(P_B.x, P_B.y);
+        ctx.moveTo(M_AC.x, M_AC.y); ctx.lineTo(P_C.x, P_C.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 5. Destaque opcional: Retângulo de Área Máxima (P_B - M_AB - M_AC - P_C)
+        if (p1.showMaxRect) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(P_B.x, M_AB.y, P_C.x - P_B.x, B.y - M_AB.y);
+          ctx.fillStyle = 'rgba(43, 122, 75, 0.10)';
+          ctx.fill();
+          ctx.strokeStyle = COL_E;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Cotas b/2 e h/2
+          drawTextPill((P_B.x + P_C.x) / 2, B.y + 18, 'b/2', COL_E, '#eefaf2', '#1e5c37');
+          drawTextPill(P_C.x + 22, (M_AC.y + P_C.y) / 2, 'h/2', COL_E, '#eefaf2', '#1e5c37');
+          ctx.restore();
+        }
+
+        // 6. Ponto H (pé da altura) e arco de 180° quando todas as 3 abas estão dobradas
+        const allFolded = p1.tA > 0.96 && p1.tB > 0.96 && p1.tC > 0.96;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(H.x, H.y, 4.5, 0, TWO_PI);
+        ctx.fillStyle = allFolded ? COL_E : '#475569';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.font = '800 12px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('H', H.x, H.y + (p1.showMaxRect ? 32 : 9));
+        ctx.restore();
+
+        if (allFolded) {
+          const sumTxt = p1.showMeasures
+            ? `${geom.secB.deg}° + ${geom.secA.deg}° + ${geom.secC.deg}° = 180°`
+            : 'α + β + γ = 180°';
+          drawHalfTurnArc(H.x, H.y, sectorR + 14, Math.PI, Math.PI, sumTxt, 1);
+        }
+
+        // 7. Pinos arrastáveis A, B e C (permanecem acessíveis mesmo dobrado!)
+        drawVertexHandle('p1-A', A, 'A', COL_A, { x: 0, y: -1 });
+        drawVertexHandle('p1-B', B, 'B', COL_B, { x: -0.9, y: 0.45 });
+        drawVertexHandle('p1-C', C, 'C', COL_C, { x: 0.9, y: 0.45 });
+      }
+
+      // =======================================================================
+      // FASE 2 · A PROVA PELA PARALELA (PONTE COM RETAS PARALELAS)
+      // =======================================================================
+      function getPhase2Targets(geom) {
+        const { A, B, C, secA, secB, secC } = geom;
+        // Direção da reta paralela r passando por A, paralela a BC
+        const angBC = Math.atan2(C.y - B.y, C.x - B.x);
+        const angCB = angBC + Math.PI;
+
+        // Alterno interno de β (em B) junto a A:
+        // O vetor B->C gira 180° virando A->(sentido C->B), e B->A gira 180° virando A->B.
+        // Portanto, girar o setor β em 180° (start + PI) e transladar para A encaixa EXATAMENTE!
+        const targetBStart = mod(secB.start + Math.PI, TWO_PI);
+        const targetCStart = mod(secC.start + Math.PI, TWO_PI);
+
+        // Semicírculo completo sobre r em A (união dos 3 setores no mesmo lado de r que o triângulo)
+        // A reta r passa por A com ângulo angBC e angCB. Escolhemos o lado que contém secA:
+        const midA = secA.start + secA.sweep / 2;
+        const side1 = angleInSector(midA, angBC, Math.PI);
+        const halfStart = side1 ? angBC : angCB;
+
+        return { angBC, angCB, targetBStart, targetCStart, halfStart };
+      }
+
+      function renderPhase2(dt) {
+        const p2 = state.p2;
+        const targetSlide = p2.slideActive ? 1 : 0;
+        p2.slideProgress += (targetSlide - p2.slideProgress) * Math.min(1, dt * 4.2);
+        if (Math.abs(targetSlide - p2.slideProgress) < 0.003) p2.slideProgress = targetSlide;
+
+        const A = toPx(p2.A);
+        const B = toPx(p2.B);
+        const C = toPx(p2.C);
+        const geom = getTriangleGeometry(A, B, C);
+        const tgt = getPhase2Targets(geom);
+
+        const minSide = Math.min(dist(A, B), dist(B, C), dist(C, A));
+        const sectorR = clamp(minSide * 0.25, 32, 58);
+
+        // 1. Reta paralela r passando por A (estendida até as bordas)
+        const dirBC = { x: Math.cos(tgt.angBC), y: Math.sin(tgt.angBC) };
+        const rLen = Math.max(state.w, state.h);
+        const r1 = { x: A.x - dirBC.x * rLen, y: A.y - dirBC.y * rLen };
+        const r2 = { x: A.x + dirBC.x * rLen, y: A.y + dirBC.y * rLen };
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.stroke();
+
+        // Setinhas de paralelismo em r (deslocadas de A) e em BC
+        const markR1 = { x: A.x + dirBC.x * 68, y: A.y + dirBC.y * 68 };
+        const markR2 = { x: A.x + dirBC.x * 130, y: A.y + dirBC.y * 130 };
+        drawParallelMarks(markR1, markR2, '#334155');
+
+        // Rótulo "r"
+        const rLblX = clamp(A.x - dirBC.x * Math.min(150, state.w * 0.3), 26, state.w - 26);
+        const rLblY = clamp(A.y - dirBC.y * Math.min(150, state.w * 0.3) - 16, 22, state.h - 22);
+        ctx.font = 'italic 800 17px Georgia, serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText('r', rLblX, rLblY);
+        ctx.restore();
+
+        // 2. Folha do triângulo ABC
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.lineTo(C.x, C.y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        drawParallelMarks(B, C, '#475569');
+        ctx.restore();
+
+        // 3. Destaque opcional do "Z" dos Alternos Internos
+        if (p2.showZ) {
+          const zLen = Math.min(115, dist(B, C) * 0.45);
+          // Z esquerdo (β): r(esquerda de A) -> A -> B -> C
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = hexToRgba(COL_B, 0.62);
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(A.x - dirBC.x * zLen, A.y - dirBC.y * zLen);
+          ctx.lineTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(B.x + dirBC.x * zLen, B.y + dirBC.y * zLen);
+          ctx.stroke();
+
+          // Z direito (γ): r(direita de A) -> A -> C -> B
+          ctx.strokeStyle = hexToRgba(COL_C, 0.62);
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(A.x + dirBC.x * zLen, A.y + dirBC.y * zLen);
+          ctx.lineTo(A.x, A.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.lineTo(C.x - dirBC.x * zLen, C.y - dirBC.y * zLen);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Setores internos α, β e γ (registra β e γ como clicáveis para cópia manual)
+        drawHatchedSector({
+          x: A.x, y: A.y, radius: sectorR,
+          startAngle: geom.secA.start, sweep: geom.secA.sweep,
+          color: COL_A, label: 'α', degText: p2.showMeasures ? `${geom.secA.deg}°` : null
+        });
+        drawHatchedSector({
+          x: B.x, y: B.y, radius: sectorR,
+          startAngle: geom.secB.start, sweep: geom.secB.sweep,
+          color: COL_B, label: 'β', degText: p2.showMeasures ? `${geom.secB.deg}°` : null
+        });
+        drawHatchedSector({
+          x: C.x, y: C.y, radius: sectorR,
+          startAngle: geom.secC.start, sweep: geom.secC.sweep,
+          color: COL_C, label: 'γ', degText: p2.showMeasures ? `${geom.secC.deg}°` : null
+        });
+
+        state.scene.sectors.push(
+          { key: 'beta', x: B.x, y: B.y, r: sectorR, start: geom.secB.start, sweep: geom.secB.sweep, color: COL_B, deg: geom.secB.deg, label: 'β' },
+          { key: 'gamma', x: C.x, y: C.y, r: sectorR, start: geom.secC.start, sweep: geom.secC.sweep, color: COL_C, deg: geom.secC.deg, label: 'γ' }
+        );
+
+        // 5. Cópias animadas de β e γ subindo até A sobre a reta r
+        if (p2.slideProgress > 0.005) {
+          const k = easeInOutCubic(p2.slideProgress);
+          const bx = B.x + (A.x - B.x) * k;
+          const by = B.y + (A.y - B.y) * k;
+          const bAng = geom.secB.start + Math.PI * k;
+
+          const cx = C.x + (A.x - C.x) * k;
+          const cy = C.y + (A.y - C.y) * k;
+          const cAng = geom.secC.start + Math.PI * k;
+
+          drawHatchedSector({
+            x: bx, y: by, radius: sectorR,
+            startAngle: bAng, sweep: geom.secB.sweep,
+            color: COL_B, alpha: 0.9, shadow: true,
+            label: 'β', degText: p2.showMeasures ? `${geom.secB.deg}°` : null
+          });
+          drawHatchedSector({
+            x: cx, y: cy, radius: sectorR,
+            startAngle: cAng, sweep: geom.secC.sweep,
+            color: COL_C, alpha: 0.9, shadow: true,
+            label: 'γ', degText: p2.showMeasures ? `${geom.secC.deg}°` : null
+          });
+
+          if (p2.slideProgress > 0.95) {
+            const sumTxt = p2.showMeasures
+              ? `${geom.secB.deg}° + ${geom.secA.deg}° + ${geom.secC.deg}° = 180°`
+              : 'β + α + γ = 180°';
+            drawHalfTurnArc(A.x, A.y, sectorR + 14, tgt.halfStart, Math.PI, sumTxt, (p2.slideProgress - 0.95) / 0.05);
+          }
+        }
+
+        // 6. Pinos arrastáveis A, B e C
+        const cent = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+        drawVertexHandle('p2-A', A, 'A', COL_A, { x: A.x - cent.x, y: A.y - cent.y });
+        drawVertexHandle('p2-B', B, 'B', COL_B, { x: B.x - cent.x, y: B.y - cent.y });
+        drawVertexHandle('p2-C', C, 'C', COL_C, { x: C.x - cent.x, y: C.y - cent.y });
+      }
+
+      // =======================================================================
+      // FASE 3A · EXPLORAR ÂNGULO EXTERNO (E = α + β)
+      // =======================================================================
+      function getPhase3ExternalGeometry(geom) {
+        const { A, B, C, secA, secB, secC } = geom;
+        // Prolongamento da base BC além de C (no sentido B -> C)
+        const angBC = Math.atan2(C.y - B.y, C.x - B.x);
+        const angCA = Math.atan2(A.y - C.y, A.x - C.x);
+
+        // O ângulo externo E está entre o raio C->A e o prolongamento C->ext (angBC)
+        // Escolhemos o arco menor (< PI) entre angCA e angBC
+        const cw1 = mod(angBC - angCA, TWO_PI);
+        let extStart, extSweep;
+        if (cw1 < Math.PI) {
+          extStart = angCA;
+          extSweep = cw1;
+        } else {
+          extStart = angBC;
+          extSweep = TWO_PI - cw1;
+        }
+        const degE = geom.secA.deg + geom.secB.deg; // Exatamente 180° - degC
+
+        // Encaixe exato de α e β dentro de E:
+        // Se extStart === angCA (caso padrão A acima, B esquerda, C direita):
+        //   α encaixa de angCA até angCA + secA.sweep;
+        //   β encaixa de angCA + secA.sweep até angBC.
+        // Se extStart === angBC (triângulo invertido):
+        //   β encaixa de angBC até angBC + secB.sweep;
+        //   α encaixa de angBC + secB.sweep até angCA.
+        const alphaInEStart = (extStart === angCA) ? extStart : mod(extStart + secB.sweep, TWO_PI);
+        const betaInEStart = (extStart === angCA) ? mod(extStart + secA.sweep, TWO_PI) : extStart;
+
+        // Arco de meia-volta E + γ = 180° sobre a linha BC
+        const midGamma = secC.start + secC.sweep / 2;
+        const sideExt = angleInSector(midGamma, angBC, Math.PI);
+        const adjHalfStart = sideExt ? angBC : mod(angBC + Math.PI, TWO_PI);
+
+        return { angBC, angCA, extStart, extSweep, degE, alphaInEStart, betaInEStart, adjHalfStart };
+      }
+
+      function renderPhase3Explore(dt) {
+        const p3 = state.p3;
+        const targetFit = p3.fitActive ? 1 : 0;
+        p3.fitProgress += (targetFit - p3.fitProgress) * Math.min(1, dt * 4.2);
+        if (Math.abs(targetFit - p3.fitProgress) < 0.003) p3.fitProgress = targetFit;
+
+        const A = toPx(p3.A);
+        const B = toPx(p3.B);
+        const C = toPx(p3.C);
+        const geom = getTriangleGeometry(A, B, C);
+        const ext = getPhase3ExternalGeometry(geom);
+
+        const minSide = Math.min(dist(A, B), dist(B, C), dist(C, A));
+        const sectorR = clamp(minSide * 0.26, 34, 60);
+
+        // 1. Prolongamento da base BC além de C
+        const extLen = Math.max(120, state.w * 0.35);
+        const D = {
+          x: C.x + Math.cos(ext.angBC) * extLen,
+          y: C.y + Math.sin(ext.angBC) * extLen
+        };
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        ctx.moveTo(C.x, C.y);
+        ctx.lineTo(D.x, D.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2. Folha do triângulo ABC
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.lineTo(C.x, C.y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Setor do ângulo externo E em C (verde-esmeralda)
+        drawHatchedSector({
+          x: C.x, y: C.y, radius: sectorR + 5,
+          startAngle: ext.extStart, sweep: ext.extSweep,
+          color: COL_E, alpha: 0.9,
+          label: 'E', degText: p3.showMeasures ? `${ext.degE}°` : null
+        });
+
+        // 4. Setores internos α, β, γ (registra α e β para manipulação manual)
+        drawHatchedSector({
+          x: A.x, y: A.y, radius: sectorR,
+          startAngle: geom.secA.start, sweep: geom.secA.sweep,
+          color: COL_A, label: 'α', degText: p3.showMeasures ? `${geom.secA.deg}°` : null
+        });
+        drawHatchedSector({
+          x: B.x, y: B.y, radius: sectorR,
+          startAngle: geom.secB.start, sweep: geom.secB.sweep,
+          color: COL_B, label: 'β', degText: p3.showMeasures ? `${geom.secB.deg}°` : null
+        });
+        drawHatchedSector({
+          x: C.x, y: C.y, radius: sectorR,
+          startAngle: geom.secC.start, sweep: geom.secC.sweep,
+          color: COL_C, label: 'γ', degText: p3.showMeasures ? `${geom.secC.deg}°` : null
+        });
+
+        state.scene.sectors.push(
+          { key: 'alpha', x: A.x, y: A.y, r: sectorR, start: geom.secA.start, sweep: geom.secA.sweep, color: COL_A, deg: geom.secA.deg, label: 'α' },
+          { key: 'beta', x: B.x, y: B.y, r: sectorR, start: geom.secB.start, sweep: geom.secB.sweep, color: COL_B, deg: geom.secB.deg, label: 'β' }
+        );
+
+        // 5. Peças encaixadas manualmente em E (persistem enquanto o usuário puxa a outra)
+        if (p3.manualSnapped.has('alpha')) {
+          drawHatchedSector({
+            x: C.x, y: C.y, radius: sectorR + 2,
+            startAngle: ext.alphaInEStart, sweep: geom.secA.sweep,
+            color: COL_A, alpha: 0.88, strokeOverride: COL_E, strokeWidth: 2.6,
+            label: 'α', degText: p3.showMeasures ? `${geom.secA.deg}°` : null
+          });
+        }
+        if (p3.manualSnapped.has('beta')) {
+          drawHatchedSector({
+            x: C.x, y: C.y, radius: sectorR + 2,
+            startAngle: ext.betaInEStart, sweep: geom.secB.sweep,
+            color: COL_B, alpha: 0.88, strokeOverride: COL_E, strokeWidth: 2.6,
+            label: 'β', degText: p3.showMeasures ? `${geom.secB.deg}°` : null
+          });
+        }
+
+        // 6. Animação "Encaixar α + β em E"
+        if (p3.fitProgress > 0.005) {
+          const k = easeInOutCubic(p3.fitProgress);
+          const ax = A.x + (C.x - A.x) * k;
+          const ay = A.y + (C.y - A.y) * k;
+          const aAng = geom.secA.start + shortestAngleDiff(geom.secA.start, ext.alphaInEStart) * k;
+
+          const bx = B.x + (C.x - B.x) * k;
+          const by = B.y + (C.y - B.y) * k;
+          const bAng = geom.secB.start + shortestAngleDiff(geom.secB.start, ext.betaInEStart) * k;
+
+          drawHatchedSector({
+            x: ax, y: ay, radius: sectorR + 2,
+            startAngle: aAng, sweep: geom.secA.sweep,
+            color: COL_A, alpha: 0.9, shadow: true,
+            label: 'α', degText: p3.showMeasures ? `${geom.secA.deg}°` : null
+          });
+          drawHatchedSector({
+            x: bx, y: by, radius: sectorR + 2,
+            startAngle: bAng, sweep: geom.secB.sweep,
+            color: COL_B, alpha: 0.9, shadow: true,
+            label: 'β', degText: p3.showMeasures ? `${geom.secB.deg}°` : null
+          });
+        }
+
+        // 7. Destaque opcional E + γ = 180°
+        if (p3.showAdj) {
+          const txt = p3.showMeasures
+            ? `${ext.degE}° + ${geom.secC.deg}° = 180°`
+            : 'E + γ = 180°';
+          drawHalfTurnArc(C.x, C.y, sectorR + 18, ext.adjHalfStart, Math.PI, txt, 1);
+        }
+
+        // 8. Pinos arrastáveis A, B e C
+        const cent = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+        drawVertexHandle('p3-A', A, 'A', COL_A, { x: A.x - cent.x, y: A.y - cent.y });
+        drawVertexHandle('p3-B', B, 'B', COL_B, { x: B.x - cent.x, y: B.y - cent.y });
+        drawVertexHandle('p3-C', C, 'C', COL_C, { x: 0, y: 1 });
+      }
+
+      // =======================================================================
+      // PEÇA-CÓPIA ARRASTÁVEL E ROTACIONÁVEL (FASES 2 E 3A)
+      // =======================================================================
+      function clearPiece() {
+        state.piece = null;
+        state.pieceEval = null;
+        updatePieceToolbarUI();
+      }
+
+      function updatePieceToolbarUI() {
+        const show = state.piece !== null && (state.phase === 2 || (state.phase === 3 && state.p3.sub === 'explore'));
+        pieceToolbar.classList.toggle('hidden', !show);
+      }
+
+      function spawnManualPiece(sec) {
+        state.piece = {
+          key: sec.key, // 'alpha' | 'beta' | 'gamma'
+          x: sec.x,
+          y: sec.y,
+          startAngle: sec.start,
+          sweep: sec.sweep,
+          deg: sec.deg,
+          color: sec.color,
+          label: sec.label,
+          radius: sec.r,
+          snapped: false,
+          anim: null
+        };
+        updatePieceToolbarUI();
+      }
+
+      function rotatePieceByDeg(deltaDeg) {
+        const pc = state.piece;
+        if (!pc) return;
+        const deltaRad = degToRad(deltaDeg);
+        if (Math.abs(deltaDeg) >= 90) {
+          pc.anim = {
+            fromStart: pc.startAngle,
+            toStart: pc.startAngle + deltaRad,
+            startTime: performance.now(),
+            duration: 300
+          };
+        } else {
+          pc.anim = null;
+          pc.startAngle = mod(pc.startAngle + deltaRad, TWO_PI);
+          checkManualSnap();
+        }
+      }
+
+      function checkManualSnap() {
+        const pc = state.piece;
+        if (!pc) return;
+
+        if (state.phase === 2) {
+          const A = toPx(state.p2.A), B = toPx(state.p2.B), C = toPx(state.p2.C);
+          const geom = getTriangleGeometry(A, B, C);
+          const tgt = getPhase2Targets(geom);
+          const targetStart = pc.key === 'beta' ? tgt.targetBStart : tgt.targetCStart;
+
+          if (Math.hypot(pc.x - A.x, pc.y - A.y) <= 32) {
+            pc.x = A.x;
+            pc.y = A.y;
+            pc.snapped = true;
+            if (Math.abs(shortestAngleDiff(pc.startAngle, targetStart)) < degToRad(14)) {
+              pc.startAngle = targetStart;
+            }
+          } else {
+            pc.snapped = false;
+          }
+        } else if (state.phase === 3 && state.p3.sub === 'explore') {
+          const A = toPx(state.p3.A), B = toPx(state.p3.B), C = toPx(state.p3.C);
+          const geom = getTriangleGeometry(A, B, C);
+          const ext = getPhase3ExternalGeometry(geom);
+          const targetStart = pc.key === 'alpha' ? ext.alphaInEStart : ext.betaInEStart;
+
+          if (Math.hypot(pc.x - C.x, pc.y - C.y) <= 34) {
+            pc.x = C.x;
+            pc.y = C.y;
+            pc.snapped = true;
+            if (Math.abs(shortestAngleDiff(pc.startAngle, targetStart)) < degToRad(16)) {
+              pc.startAngle = targetStart;
+            }
+          } else {
+            pc.snapped = false;
+          }
+        }
+      }
+
+      function evaluateManualPiece() {
+        const pc = state.piece;
+        if (!pc || pc.anim || !pc.snapped) return null;
+
+        if (state.phase === 2) {
+          const A = toPx(state.p2.A), B = toPx(state.p2.B), C = toPx(state.p2.C);
+          const geom = getTriangleGeometry(A, B, C);
+          const tgt = getPhase2Targets(geom);
+          const targetStart = pc.key === 'beta' ? tgt.targetBStart : tgt.targetCStart;
+          if (Math.abs(shortestAngleDiff(pc.startAngle, targetStart)) < degToRad(4)) {
+            return { ok: true, text: 'Alternos Internos! Encaixe perfeito na reta paralela r.' };
+          }
+        } else if (state.phase === 3 && state.p3.sub === 'explore') {
+          const A = toPx(state.p3.A), B = toPx(state.p3.B), C = toPx(state.p3.C);
+          const geom = getTriangleGeometry(A, B, C);
+          const ext = getPhase3ExternalGeometry(geom);
+          const targetStart = pc.key === 'alpha' ? ext.alphaInEStart : ext.betaInEStart;
+          if (Math.abs(shortestAngleDiff(pc.startAngle, targetStart)) < degToRad(5)) {
+            return { ok: true, text: state.p3.manualSnapped.size >= 1 ? 'E = α + β! Os dois ângulos preencheram E!' : 'Encaixou em E! Agora puxe o outro ângulo (α ou β).' };
+          }
+        }
+        return null;
+      }
+
+      function renderFloatingPiece(now) {
+        const pc = state.piece;
+        state.scene.pieceRotHandle = null;
+        state.pieceEval = null;
+        if (!pc) return;
+
+        if (pc.anim) {
+          const t = clamp((now - pc.anim.startTime) / pc.anim.duration, 0, 1);
+          const k = easeInOutCubic(t);
+          pc.startAngle = pc.anim.fromStart + (pc.anim.toStart - pc.anim.fromStart) * k;
+          if (t >= 1) {
+            pc.startAngle = mod(pc.anim.toStart, TWO_PI);
+            pc.anim = null;
+            checkManualSnap();
+          }
+        }
+
+        const ev = evaluateManualPiece();
+        state.pieceEval = ev;
+        const showDeg = (state.phase === 2 && state.p2.showMeasures) ||
+                        (state.phase === 3 && state.p3.sub === 'explore' && state.p3.showMeasures);
+
+        drawHatchedSector({
+          x: pc.x, y: pc.y, radius: pc.radius + 3,
+          startAngle: pc.startAngle, sweep: pc.sweep,
+          color: pc.color, alpha: 0.88, shadow: true,
+          strokeOverride: ev && ev.ok ? COL_E : pc.color,
+          strokeWidth: ev && ev.ok ? 3.5 : 2.4,
+          label: pc.label, degText: showDeg ? `${pc.deg}°` : null
+        });
+
+        // Alça de rotação na borda do arco
+        if (!pc.anim) {
+          const mid = pc.startAngle + pc.sweep / 2;
+          const rotDist = pc.radius + 22;
+          const rx = pc.x + Math.cos(mid) * rotDist;
+          const ry = pc.y + Math.sin(mid) * rotDist;
+          state.scene.pieceRotHandle = { x: rx, y: ry, r: 26 };
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pc.x + Math.cos(mid) * (pc.radius + 3), pc.y + Math.sin(mid) * (pc.radius + 3));
+          ctx.lineTo(rx, ry);
+          ctx.strokeStyle = pc.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(rx, ry, 12.5, 0, TWO_PI);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = pc.color;
+          ctx.lineWidth = 2.3;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(rx, ry, 5.5, 0.35, Math.PI * 1.75);
+          ctx.strokeStyle = pc.color;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // =======================================================================
+      // FASE 3B · MODO DETETIVE (6 DESAFIOS PROGRESSIVOS + INFINITO)
+      // =======================================================================
+      function buildDetectiveChallenge(idx) {
+        const randInt = (min, max, step = 5) => min + Math.floor(Math.random() * (Math.floor((max - min) / step) + 1)) * step;
+
+        let kind;
+        if (idx < 6) kind = idx + 1;
+        else kind = 1 + (idx % 6);
+
+        let a, b, c, ext, ask, prompt, explain, hintText, isRight = false, isIso = false, showExt = false;
+
+        if (kind === 1) {
+          // 1. Triângulo comum (achar 3º ângulo)
+          a = idx === 0 ? 50 : randInt(35, 85);
+          b = idx === 0 ? 60 : randInt(35, Math.min(85, 145 - a));
+          c = 180 - a - b;
+          ask = 'gamma';
+          prompt = `Um triângulo tem dois ângulos medindo ${a}° e ${b}°. Quanto mede o terceiro ângulo (?)?`;
+          explain = `A soma dos ângulos internos é 180°: 180° − (${a}° + ${b}°) = ${c}°.`;
+          hintText = `Some os dois ângulos conhecidos (${a}° + ${b}° = ${a + b}°) e veja quanto falta para 180°.`;
+        } else if (kind === 2) {
+          // 2. Triângulo retângulo (símbolo 90° em B)
+          b = 90;
+          a = idx === 1 ? 35 : randInt(25, 65);
+          c = 180 - b - a;
+          isRight = true;
+          ask = 'gamma';
+          prompt = `Neste triângulo retângulo (ângulo reto de 90° em B), o ângulo A mede ${a}°. Quanto mede o ângulo C (?)?`;
+          explain = `Como B = 90°, os dois ângulos agudos somam 90°: 90° − ${a}° = ${c}°.`;
+          hintText = `O quadradinho com ponto em B vale 90°. Assim, ${a}° + 90° + ? = 180°.`;
+        } else if (kind === 3) {
+          // 3. Triângulo isósceles (AB = AC -> β = γ)
+          isIso = true;
+          b = idx === 2 ? 70 : randInt(40, 75);
+          c = b;
+          a = 180 - 2 * b;
+          ask = 'alpha';
+          prompt = `Triângulo isósceles (AB = AC): os dois ângulos da base são iguais e medem ${b}°. Quanto mede o ângulo do topo (?)?`;
+          explain = `Em um triângulo isósceles, ângulos opostos a lados iguais têm mesma medida: 180° − (${b}° + ${b}°) = ${a}°.`;
+          hintText = `Os tracinhos mostram que AB = AC, logo B = C = ${b}°. Subtraia ${2 * b}° de 180°.`;
+        } else if (kind === 4) {
+          // 4. Ângulo externo direto (dados α e β, achar E)
+          showExt = true;
+          a = idx === 3 ? 45 : randInt(35, 75);
+          b = idx === 3 ? 65 : randInt(35, 75);
+          c = 180 - a - b;
+          ext = a + b;
+          ask = 'ext';
+          prompt = `Os dois ângulos internos não adjacentes medem ${a}° e ${b}°. Quanto mede o ângulo externo E (?)?`;
+          explain = `Pelo Teorema do Ângulo Externo, E = α + β = ${a}° + ${b}° = ${ext}°.`;
+          hintText = `O ângulo externo E é igual à soma dos dois internos distantes: ${a}° + ${b}°.`;
+        } else if (kind === 5) {
+          // 5. Ângulo externo inverso (dados E e α, achar β)
+          showExt = true;
+          a = idx === 4 ? 55 : randInt(35, 75);
+          b = idx === 4 ? 70 : randInt(35, 75);
+          c = 180 - a - b;
+          ext = a + b;
+          ask = 'beta';
+          prompt = `O ângulo externo E mede ${ext}° e o ângulo interno A mede ${a}°. Quanto mede o ângulo B (?)?`;
+          explain = `Como E = α + β, temos β = E − α = ${ext}° − ${a}° = ${b}°.`;
+          hintText = `Use E = α + β ao contrário: quanto falta de ${a}° para chegar em ${ext}°?`;
+        } else {
+          // 6. Externo + interno adjacente (E + γ = 180°)
+          showExt = true;
+          a = 55;
+          b = 60;
+          c = idx === 5 ? 65 : randInt(35, 115);
+          ext = 180 - c;
+          ask = 'gamma';
+          prompt = `O ângulo externo E mede ${ext}°. Quanto mede o ângulo interno adjacente γ (?)?`;
+          explain = `E e γ formam meia-volta sobre a base: 180° − ${ext}° = ${c}°.`;
+          hintText = `E e γ estão lado a lado na linha reta da base: juntos somam 180°!`;
+        }
+
+        const answer = ask === 'alpha' ? a : (ask === 'beta' ? b : (ask === 'gamma' ? c : ext));
+        const set = new Set([answer]);
+        const candidates = [
+          clamp(180 - answer, 15, 165),
+          clamp(answer + 10, 15, 165),
+          clamp(answer - 10, 15, 165),
+          clamp(answer + 15, 15, 165),
+          clamp(answer - 20, 15, 165)
+        ];
+        for (const cand of candidates) {
+          if (set.size >= 4) break;
+          if (cand !== answer) set.add(cand);
+        }
+        const choices = Array.from(set).sort((x, y) => x - y);
+
+        return { kind, a, b, c, ext: a + b, ask, answer, choices, prompt, explain, hintText, isRight, isIso, showExt };
+      }
+
+      function drawCongruentTick(p1, p2, color) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) + Math.PI / 2;
+        const len = 8;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(mx - Math.cos(ang) * len, my - Math.sin(ang) * len);
+        ctx.lineTo(mx + Math.cos(ang) * len, my + Math.sin(ang) * len);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderPhase3Detective(now) {
+        const p3 = state.p3;
+        if (!p3.detCurrent) p3.detCurrent = buildDetectiveChallenge(p3.detIdx);
+        const ch = p3.detCurrent;
+        const solved = p3.detStatus && p3.detStatus.ok;
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
+
+        // Coordenadas limpas do triângulo de acordo com o tipo do desafio
+        let A, B, C;
+        if (ch.isRight) {
+          B = { x: state.w * 0.24, y: state.h * 0.78 };
+          C = { x: state.w * 0.76, y: state.h * 0.78 };
+          A = { x: state.w * 0.24, y: state.h * 0.24 };
+        } else if (ch.isIso) {
+          B = { x: state.w * 0.24, y: state.h * 0.78 };
+          C = { x: state.w * 0.76, y: state.h * 0.78 };
+          A = { x: state.w * 0.50, y: state.h * 0.22 };
+        } else if (ch.showExt) {
+          B = { x: state.w * 0.14, y: state.h * 0.76 };
+          C = { x: state.w * 0.62, y: state.h * 0.76 };
+          A = { x: state.w * 0.36, y: state.h * 0.24 };
+        } else {
+          B = { x: state.w * 0.18, y: state.h * 0.78 };
+          C = { x: state.w * 0.82, y: state.h * 0.78 };
+          A = { x: state.w * 0.44, y: state.h * 0.24 };
+        }
+
+        const geom = getTriangleGeometry(A, B, C);
+        const ext = getPhase3ExternalGeometry(geom);
+        const sectorR = clamp(Math.min(state.w, state.h) * 0.13, 36, 58);
+
+        // Prolongamento se envolver ângulo externo
+        if (ch.showExt) {
+          ctx.save();
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.moveTo(C.x, C.y);
+          ctx.lineTo(state.w * 0.92, C.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Folha do triângulo
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.lineTo(C.x, C.y);
+        ctx.closePath();
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // Símbolo de 90° (triângulo retângulo)
+        if (ch.isRight) {
+          const sq = 22;
+          ctx.save();
+          ctx.fillStyle = hexToRgba(COL_B, 0.18);
+          ctx.strokeStyle = COL_B;
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(B.x, B.y - sq, sq, sq);
+          ctx.strokeRect(B.x, B.y - sq, sq, sq);
+          ctx.beginPath();
+          ctx.arc(B.x + sq / 2, B.y - sq / 2, 2.6, 0, TWO_PI);
+          ctx.fillStyle = COL_B;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Tracinhos de lados congruentes (triângulo isósceles)
+        if (ch.isIso) {
+          drawCongruentTick(A, B, COL_A);
+          drawCongruentTick(A, C, COL_A);
+        }
+
+        // Função auxiliar para desenhar cada ângulo do desafio
+        function drawDetAngle(key, pos, start, sweep, color, valDeg) {
+          const isTarget = ch.ask === key;
+          const isKnown =
+            (ch.kind === 1 && (key === 'alpha' || key === 'beta')) ||
+            (ch.kind === 2 && key === 'alpha') ||
+            (ch.kind === 3 && (key === 'beta' || (p3.detShowHint && key === 'gamma'))) ||
+            (ch.kind === 4 && (key === 'alpha' || key === 'beta')) ||
+            (ch.kind === 5 && (key === 'alpha' || key === 'ext')) ||
+            (ch.kind === 6 && key === 'ext');
+
+          if (key === 'beta' && ch.isRight) return;
+
+          if (isTarget) {
+            drawHatchedSector({
+              x: pos.x, y: pos.y, radius: sectorR + (solved ? 0 : pulse * 5),
+              startAngle: start, sweep,
+              color: solved ? COL_E : color,
+              strokeOverride: solved ? COL_E : '#c67d1b',
+              strokeWidth: 3,
+              label: solved ? null : '?',
+              degText: solved ? `${valDeg}°` : null
+            });
+          } else if (isKnown) {
+            drawHatchedSector({
+              x: pos.x, y: pos.y, radius: sectorR,
+              startAngle: start, sweep,
+              color, degText: `${valDeg}°`
+            });
+          } else if (p3.detShowHint) {
+            drawHatchedSector({
+              x: pos.x, y: pos.y, radius: sectorR * 0.85,
+              startAngle: start, sweep,
+              color, neutral: true, alpha: 0.55
+            });
+          }
+        }
+
+        drawDetAngle('alpha', A, geom.secA.start, geom.secA.sweep, COL_A, ch.a);
+        drawDetAngle('beta', B, geom.secB.start, geom.secB.sweep, COL_B, ch.b);
+        drawDetAngle('gamma', C, geom.secC.start, geom.secC.sweep, COL_C, ch.c);
+        if (ch.showExt) {
+          drawDetAngle('ext', C, ext.extStart, ext.extSweep, COL_E, ch.ext);
+        }
+
+        // Dica Visual extra no canvas (ex: arco de 180° em C no desafio 6)
+        if (p3.detShowHint && ch.kind === 6) {
+          drawHalfTurnArc(C.x, C.y, sectorR + 16, ext.adjHalfStart, Math.PI, 'E + γ = 180°', 1);
+        }
+
+        // Rótulos dos vértices A, B, C
+        const cent = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+        for (const [pt, lbl, col] of [[A, 'A', COL_A], [B, 'B', COL_B], [C, 'C', COL_C]]) {
+          const dx = pt.x - cent.x, dy = pt.y - cent.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const lx = clamp(pt.x + (dx / len) * 22, 16, state.w - 16);
+          const ly = clamp(pt.y + (dy / len) * 22, 16, state.h - 16);
+          ctx.save();
+          ctx.font = '800 14px "Segoe UI", system-ui, sans-serif';
+          ctx.fillStyle = col;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, lx, ly);
+          ctx.restore();
+        }
+      }
+
+      // =======================================================================
+      // SELO FLUTUANTE NO TOPO DO CANVAS
+      // =======================================================================
+      let lastBadgeKey = '';
+      function updateCanvasBadge() {
+        let text = '';
+        let tone = '';
+
+        if (state.phase === 1 && state.p1.tA > 0.96 && state.p1.tB > 0.96 && state.p1.tC > 0.96) {
+          text = 'Dobradura completa! α + β + γ formam 180° sobre H.';
+          tone = 'tone-ext';
+        } else if (state.pieceEval && state.pieceEval.ok) {
+          text = state.pieceEval.text;
+          tone = 'tone-ext';
+        } else if (state.phase === 2 && state.p2.slideProgress > 0.96) {
+          text = 'Alternos internos sobre r: β + α + γ = 180°!';
+          tone = 'tone-beta';
+        } else if (state.phase === 3 && state.p3.sub === 'explore' && (state.p3.fitProgress > 0.96 || state.p3.manualSnapped.size === 2)) {
+          text = 'E = α + β! As duas pontas internas preenchem exatamente E.';
+          tone = 'tone-ext';
+        } else if (state.phase === 3 && state.p3.sub === 'detective' && state.p3.detStatus && state.p3.detStatus.ok) {
+          text = `Correto! A resposta é ${state.p3.detCurrent.answer}°.`;
+          tone = 'tone-ext';
+        }
+
+        const key = `${tone}|${text}`;
+        if (key === lastBadgeKey) return;
+        lastBadgeKey = key;
+
+        if (!text) {
+          canvasBadge.className = 'canvas-badge hidden';
+          return;
+        }
+        canvasBadgeText.textContent = text;
+        canvasBadge.className = `canvas-badge ${tone}`;
+      }
+
+      // =======================================================================
+      // LOOP PRINCIPAL A 60FPS
+      // =======================================================================
+      let lastFrame = performance.now();
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        state.scene.handles = [];
+        state.scene.sectors = [];
+
+        drawMdfBoard();
+
+        if (state.phase === 1) {
+          renderPhase1(dt);
+        } else if (state.phase === 2) {
+          renderPhase2(dt);
+          renderFloatingPiece(now);
+        } else if (state.p3.sub === 'explore') {
+          renderPhase3Explore(dt);
+          renderFloatingPiece(now);
+        } else {
+          renderPhase3Detective(now);
+        }
+
+        updateCanvasBadge();
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI DO PAINEL
+      // =======================================================================
+      function setToggleVisual(el, isOn, cls) {
+        el.classList.remove('is-on-alpha', 'is-on-beta', 'is-on-gamma', 'is-on-ext');
+        if (isOn) el.classList.add(cls);
+        el.setAttribute('aria-checked', String(isOn));
+      }
+
+      function syncUI() {
+        const p = state.phase;
+
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.className = 'phase-tab' + (p === 3 ? ' active-p3' : '');
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+        paneP3.classList.toggle('hidden', p !== 3);
+
+        updatePieceToolbarUI();
+
+        // --- FASE 1 ---
+        if (p === 1) {
+          const p1 = state.p1;
+          const geom = getTriangleGeometry(toPx(p1.A), toPx(p1.B), toPx(p1.C));
+          p1MeasureCard.classList.toggle('hidden', !p1.showMeasures);
+          p1EqText.innerHTML =
+            `<span style="color:var(--alpha);">${geom.secA.deg}°</span> + ` +
+            `<span style="color:var(--beta);">${geom.secB.deg}°</span> + ` +
+            `<span style="color:var(--gamma);">${geom.secC.deg}°</span> = 180°`;
+
+          const avgPct = Math.round(((p1.targetA + p1.targetB + p1.targetC) / 3) * 100);
+          sliderP1Fold.value = String(avgPct);
+          p1FoldBadge.textContent = `${avgPct}%`;
+          btnP1FoldAll.textContent = avgPct >= 99 ? '▲ Desdobrar Papel' : '▼ Dobrar Tudo';
+
+          btnFoldA.classList.toggle('folded-a', p1.targetA > 0.5);
+          btnFoldB.classList.toggle('folded-b', p1.targetB > 0.5);
+          btnFoldC.classList.toggle('folded-c', p1.targetC > 0.5);
+
+          p1MaxRectCard.classList.toggle('hidden', !p1.showMaxRect);
+          setToggleVisual(togP1MaxRect, p1.showMaxRect, 'is-on-ext');
+          setToggleVisual(togP1Measures, p1.showMeasures, 'is-on-alpha');
+        }
+
+        // --- FASE 2 ---
+        if (p === 2) {
+          const p2 = state.p2;
+          const geom = getTriangleGeometry(toPx(p2.A), toPx(p2.B), toPx(p2.C));
+          p2MeasureCard.classList.toggle('hidden', !p2.showMeasures);
+          p2EqText.innerHTML =
+            `<span style="color:var(--beta);">${geom.secB.deg}°</span> + ` +
+            `<span style="color:var(--alpha);">${geom.secA.deg}°</span> + ` +
+            `<span style="color:var(--gamma);">${geom.secC.deg}°</span> = 180°`;
+
+          btnP2Slide.textContent = p2.slideActive ? '⇣ Recolher β e γ' : '⇡ Subir β e γ (Alternos Internos)';
+          setToggleVisual(togP2Z, p2.showZ, 'is-on-beta');
+          setToggleVisual(togP2Measures, p2.showMeasures, 'is-on-beta');
+        }
+
+        // --- FASE 3 ---
+        if (p === 3) {
+          const p3 = state.p3;
+          p3SubTabs.querySelectorAll('.sub-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.sub === p3.sub);
+          });
+          p3ExplorePane.classList.toggle('hidden', p3.sub !== 'explore');
+          p3DetectivePane.classList.toggle('hidden', p3.sub !== 'detective');
+
+          if (p3.sub === 'explore') {
+            const geom = getTriangleGeometry(toPx(p3.A), toPx(p3.B), toPx(p3.C));
+            const degE = geom.secA.deg + geom.secB.deg;
+            p3MeasureCard.classList.toggle('hidden', !p3.showMeasures);
+            p3EqText.innerHTML =
+              `<span style="color:var(--ext);">${degE}°</span> = ` +
+              `<span style="color:var(--alpha);">${geom.secA.deg}°</span> + ` +
+              `<span style="color:var(--beta);">${geom.secB.deg}°</span>`;
+
+            btnP3Fit.textContent = p3.fitActive ? '⇠ Recolher α e β' : '⇢ Encaixar α + β em E';
+            setToggleVisual(togP3Measures, p3.showMeasures, 'is-on-ext');
+            setToggleVisual(togP3Adj, p3.showAdj, 'is-on-gamma');
+          } else {
+            if (!p3.detCurrent) p3.detCurrent = buildDetectiveChallenge(p3.detIdx);
+            const ch = p3.detCurrent;
+            detTitle.textContent = p3.detIdx < 6 ? `Desafio ${p3.detIdx + 1} de 6` : `Desafio Extra #${p3.detIdx + 1}`;
+            detScoreBadge.textContent = `Acertos: ${p3.detScore}`;
+            detStreakBadge.textContent = `Seq: ${p3.detStreak}`;
+            detPrompt.textContent = ch.prompt;
+
+            detQuickChoices.innerHTML = '';
+            const solved = p3.detStatus && p3.detStatus.ok;
+            for (const val of ch.choices) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'choice-btn';
+              if (solved && val === ch.answer) btn.classList.add('correct');
+              else if (p3.detWrongChoice === val) btn.classList.add('wrong');
+              btn.textContent = `${val}°`;
+              btn.addEventListener('click', () => {
+                detInput.value = String(val);
+                verifyDetectiveAnswer(val);
+              });
+              detQuickChoices.appendChild(btn);
+            }
+
+            if (p3.detStatus) {
+              detFeedbackCard.classList.remove('hidden');
+              detFeedbackCard.className = 'info-card ' + (p3.detStatus.ok ? 'tone-ext' : 'tone-coral');
+              detFeedbackTitle.textContent = p3.detStatus.title;
+              detFeedbackText.textContent = p3.detStatus.text;
+            } else if (p3.detShowHint) {
+              detFeedbackCard.classList.remove('hidden');
+              detFeedbackCard.className = 'info-card tone-gamma';
+              detFeedbackTitle.textContent = 'Dica Visual';
+              detFeedbackText.textContent = ch.hintText;
+            } else {
+              detFeedbackCard.classList.add('hidden');
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // INTERAÇÕES NO CANVAS (POINTER EVENTS UNIFICADOS)
+      // =======================================================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function hitTestPieceBody(pt) {
+        const pc = state.piece;
+        if (!pc || pc.anim) return false;
+        const d = Math.hypot(pt.x - pc.x, pt.y - pc.y);
+        if (d > pc.radius + 8) return false;
+        return angleInSector(Math.atan2(pt.y - pc.y, pt.x - pc.x), pc.startAngle, pc.sweep);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.drag) return;
+        const pt = getPointerPos(e);
+
+        if (state.phase === 3 && state.p3.sub === 'detective') return;
+
+        // 1. Alça de rotação da peça solta
+        if (state.scene.pieceRotHandle) {
+          const rh = state.scene.pieceRotHandle;
+          if (Math.hypot(pt.x - rh.x, pt.y - rh.y) <= rh.r) {
+            state.piece.anim = null;
+            state.drag = { type: 'piece-rotate', pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+
+        // 2. Corpo da peça solta
+        if (hitTestPieceBody(pt)) {
+          state.piece.anim = null;
+          state.drag = {
+            type: 'piece-move',
+            pointerId: e.pointerId,
+            offsetX: pt.x - state.piece.x,
+            offsetY: pt.y - state.piece.y
+          };
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // 3. Pinos dos vértices A, B, C
+        for (let i = state.scene.handles.length - 1; i >= 0; i--) {
+          const h = state.scene.handles[i];
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) {
+            state.drag = { type: 'vertex', id: h.id, pointerId: e.pointerId };
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+
+        // 4. Setores clicáveis para destacar peça-cópia (Fases 2 e 3A)
+        for (const sec of state.scene.sectors) {
+          const d = Math.hypot(pt.x - sec.x, pt.y - sec.y);
+          if (d <= sec.r + 6 && angleInSector(Math.atan2(pt.y - sec.y, pt.x - sec.x), sec.start, sec.sweep)) {
+            if (state.phase === 2) state.p2.slideActive = false;
+            if (state.phase === 3) {
+              state.p3.fitActive = false;
+              state.p3.manualSnapped.delete(sec.key);
+            }
+            spawnManualPiece(sec);
+            state.drag = {
+              type: 'piece-move',
+              pointerId: e.pointerId,
+              offsetX: pt.x - state.piece.x,
+              offsetY: pt.y - state.piece.y
+            };
+            canvas.setPointerCapture(e.pointerId);
+            syncUI();
+            return;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPointerPos(e);
+
+        if (!state.drag) {
+          if (state.phase === 3 && state.p3.sub === 'detective') {
+            canvas.style.cursor = 'default';
+            return;
+          }
+          let cur = 'default';
+          if (state.scene.pieceRotHandle && Math.hypot(pt.x - state.scene.pieceRotHandle.x, pt.y - state.scene.pieceRotHandle.y) <= 26) cur = 'grab';
+          else if (hitTestPieceBody(pt)) cur = 'grab';
+          else if (state.scene.handles.some(h => Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r)) cur = 'grab';
+          else if (state.scene.sectors.some(s => Math.hypot(pt.x - s.x, pt.y - s.y) <= s.r + 6 && angleInSector(Math.atan2(pt.y - s.y, pt.x - s.x), s.start, s.sweep))) cur = 'pointer';
+          canvas.style.cursor = cur;
+          return;
+        }
+
+        if (e.pointerId !== state.drag.pointerId) return;
+
+        if (state.drag.type === 'piece-move' && state.piece) {
+          state.piece.x = clamp(pt.x - state.drag.offsetX, 24, state.w - 24);
+          state.piece.y = clamp(pt.y - state.drag.offsetY, 24, state.h - 24);
+          checkManualSnap();
+          return;
+        }
+
+        if (state.drag.type === 'piece-rotate' && state.piece) {
+          const mid = Math.atan2(pt.y - state.piece.y, pt.x - state.piece.x);
+          state.piece.startAngle = mod(mid - state.piece.sweep / 2, TWO_PI);
+          checkManualSnap();
+          return;
+        }
+
+        if (state.drag.type === 'vertex') {
+          const id = state.drag.id;
+          const n = toNorm(clamp(pt.x, 36, state.w - 36), clamp(pt.y, 44, state.h - 44));
+
+          if (id.startsWith('p1-')) {
+            const p1 = state.p1;
+            const minGapX = 0.09;
+            const minH = 0.16;
+            if (id === 'p1-A') {
+              p1.A.nx = clamp(n.nx, p1.B.nx + minGapX, p1.C.nx - minGapX);
+              p1.A.ny = clamp(n.ny, 0.12, p1.B.ny - minH);
+            } else if (id === 'p1-B') {
+              p1.B.nx = clamp(n.nx, 0.08, p1.A.nx - minGapX);
+              const ny = clamp(n.ny, p1.A.ny + minH, 0.86);
+              p1.B.ny = ny;
+              p1.C.ny = ny;
+            } else if (id === 'p1-C') {
+              p1.C.nx = clamp(n.nx, p1.A.nx + minGapX, 0.92);
+              const ny = clamp(n.ny, p1.A.ny + minH, 0.86);
+              p1.B.ny = ny;
+              p1.C.ny = ny;
+            }
+            syncUI();
+            return;
+          }
+
+          if (id.startsWith('p2-') || id.startsWith('p3-')) {
+            const target = id.startsWith('p2-') ? state.p2 : state.p3;
+            const vKey = id.slice(3); // 'A' | 'B' | 'C'
+            const cand = {
+              A: vKey === 'A' ? toPx(n) : toPx(target.A),
+              B: vKey === 'B' ? toPx(n) : toPx(target.B),
+              C: vKey === 'C' ? toPx(n) : toPx(target.C)
+            };
+            // Evita colinearidade / triângulo esmagado demais
+            const area = Math.abs(cross2D(cand.B.x - cand.A.x, cand.B.y - cand.A.y, cand.C.x - cand.A.x, cand.C.y - cand.A.y)) * 0.5;
+            const minEdge = Math.min(dist(cand.A, cand.B), dist(cand.B, cand.C), dist(cand.C, cand.A));
+            if (area > 2200 && minEdge > 75) {
+              target[vKey] = n;
+              clearPiece();
+              syncUI();
+            }
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        // Na Fase 3A, se o usuário soltou a peça perfeitamente encaixada em E, fixa-a em manualSnapped
+        // para que ele possa puxar o segundo ângulo (α ou β) e completar E = α + β na mão!
+        if (state.phase === 3 && state.p3.sub === 'explore' && state.piece && state.pieceEval && state.pieceEval.ok) {
+          state.p3.manualSnapped.add(state.piece.key);
+          clearPiece();
+          syncUI();
+        }
+        state.drag = null;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // EVENTOS DOS BOTÕES, ABAS E INTERRUPTORES
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        clearPiece();
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', () => switchPhase(1));
+      tabP2.addEventListener('click', () => switchPhase(2));
+      tabP3.addEventListener('click', () => switchPhase(3));
+
+      // Barra flutuante da peça
+      btnPieceRot180.addEventListener('click', () => rotatePieceByDeg(180));
+      btnPieceRot15.addEventListener('click', () => rotatePieceByDeg(15));
+      btnPieceRelease.addEventListener('click', () => { clearPiece(); syncUI(); });
+
+      // --- Fase 1 ---
+      sliderP1Fold.addEventListener('input', () => {
+        const v = Number(sliderP1Fold.value) / 100;
+        // Cascata suave: A (0..36%), B (32..68%), C (64..100%)
+        state.p1.targetA = clamp(v / 0.36, 0, 1);
+        state.p1.targetB = clamp((v - 0.32) / 0.36, 0, 1);
+        state.p1.targetC = clamp((v - 0.64) / 0.36, 0, 1);
+        syncUI();
+      });
+
+      btnP1FoldAll.addEventListener('click', () => {
+        const avg = (state.p1.targetA + state.p1.targetB + state.p1.targetC) / 3;
+        const next = avg >= 0.99 ? 0 : 1;
+        state.p1.targetA = next;
+        state.p1.targetB = next;
+        state.p1.targetC = next;
+        syncUI();
+      });
+
+      btnFoldA.addEventListener('click', () => {
+        state.p1.targetA = state.p1.targetA > 0.5 ? 0 : 1;
+        syncUI();
+      });
+      btnFoldB.addEventListener('click', () => {
+        state.p1.targetB = state.p1.targetB > 0.5 ? 0 : 1;
+        syncUI();
+      });
+      btnFoldC.addEventListener('click', () => {
+        state.p1.targetC = state.p1.targetC > 0.5 ? 0 : 1;
+        syncUI();
+      });
+
+      btnResetP1.addEventListener('click', () => {
+        state.p1.A = { nx: 0.42, ny: 0.22 };
+        state.p1.B = { nx: 0.16, ny: 0.78 };
+        state.p1.C = { nx: 0.84, ny: 0.78 };
+        state.p1.targetA = 0; state.p1.targetB = 0; state.p1.targetC = 0;
+        state.p1.showMaxRect = false;
+        state.p1.showMeasures = false;
+        syncUI();
+      });
+
+      // --- Fase 2 ---
+      btnP2Slide.addEventListener('click', () => {
+        clearPiece();
+        state.p2.slideActive = !state.p2.slideActive;
+        syncUI();
+      });
+
+      btnResetP2.addEventListener('click', () => {
+        state.p2.A = { nx: 0.44, ny: 0.28 };
+        state.p2.B = { nx: 0.20, ny: 0.78 };
+        state.p2.C = { nx: 0.80, ny: 0.78 };
+        state.p2.slideActive = false;
+        state.p2.slideProgress = 0;
+        state.p2.showZ = false;
+        state.p2.showMeasures = false;
+        clearPiece();
+        syncUI();
+      });
+
+      // --- Fase 3 ---
+      p3SubTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sub-tab');
+        if (!btn) return;
+        state.p3.sub = btn.dataset.sub;
+        clearPiece();
+        syncUI();
+      });
+
+      btnP3Fit.addEventListener('click', () => {
+        clearPiece();
+        state.p3.manualSnapped.clear();
+        state.p3.fitActive = !state.p3.fitActive;
+        syncUI();
+      });
+
+      btnResetP3A.addEventListener('click', () => {
+        state.p3.A = { nx: 0.34, ny: 0.24 };
+        state.p3.B = { nx: 0.14, ny: 0.76 };
+        state.p3.C = { nx: 0.62, ny: 0.76 };
+        state.p3.fitActive = false;
+        state.p3.fitProgress = 0;
+        state.p3.showMeasures = false;
+        state.p3.showAdj = false;
+        state.p3.manualSnapped.clear();
+        clearPiece();
+        syncUI();
+      });
+
+      // --- Fase 3B: Modo Detetive ---
+      function verifyDetectiveAnswer(forcedVal) {
+        const p3 = state.p3;
+        if (!p3.detCurrent) return;
+        const ch = p3.detCurrent;
+        const val = forcedVal !== undefined ? forcedVal : parseInt(detInput.value, 10);
+
+        if (isNaN(val) || val <= 0 || val >= 180) {
+          p3.detStatus = {
+            ok: false,
+            title: 'Informe um valor entre 1° e 179°',
+            text: 'Digite o ângulo em graus ou toque em uma das 4 opções rápidas.'
+          };
+          syncUI();
+          return;
+        }
+
+        if (val === ch.answer) {
+          p3.detWrongChoice = null;
+          if (!p3.detStatus || !p3.detStatus.ok) {
+            p3.detScore++;
+            p3.detStreak++;
+          }
+          p3.detStatus = {
+            ok: true,
+            title: 'Acertou!',
+            text: ch.explain
+          };
+        } else {
+          p3.detWrongChoice = val;
+          p3.detStreak = 0;
+          p3.detStatus = {
+            ok: false,
+            title: 'Quase! Tente novamente',
+            text: ch.hintText
+          };
+        }
+        syncUI();
+      }
+
+      btnDetVerify.addEventListener('click', () => verifyDetectiveAnswer());
+      detInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); verifyDetectiveAnswer(); }
+      });
+
+      btnDetHint.addEventListener('click', () => {
+        state.p3.detShowHint = !state.p3.detShowHint;
+        syncUI();
+      });
+
+      btnDetNext.addEventListener('click', () => {
+        state.p3.detIdx++;
+        state.p3.detCurrent = buildDetectiveChallenge(state.p3.detIdx);
+        state.p3.detShowHint = false;
+        state.p3.detStatus = null;
+        state.p3.detWrongChoice = null;
+        detInput.value = '';
+        syncUI();
+      });
+
+      btnResetP3B.addEventListener('click', () => {
+        state.p3.detIdx = 0;
+        state.p3.detScore = 0;
+        state.p3.detStreak = 0;
+        state.p3.detCurrent = buildDetectiveChallenge(0);
+        state.p3.detShowHint = false;
+        state.p3.detStatus = null;
+        state.p3.detWrongChoice = null;
+        detInput.value = '';
+        syncUI();
+      });
+
+      // Helper para toggles acessíveis
+      function bindToggle(el, fn) {
+        el.addEventListener('click', () => { fn(); syncUI(); });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); syncUI(); }
+        });
+      }
+
+      bindToggle(togP1MaxRect, () => { state.p1.showMaxRect = !state.p1.showMaxRect; });
+      bindToggle(togP1Measures, () => { state.p1.showMeasures = !state.p1.showMeasures; });
+      bindToggle(togP2Z, () => { state.p2.showZ = !state.p2.showZ; });
+      bindToggle(togP2Measures, () => { state.p2.showMeasures = !state.p2.showMeasures; });
+      bindToggle(togP3Measures, () => { state.p3.showMeasures = !state.p3.showMeasures; });
+      bindToggle(togP3Adj, () => { state.p3.showAdj = !state.p3.showAdj; });
+
+      // =======================================================================
+      // INICIALIZAÇÃO
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        buildMdfPattern();
+        state.p3.detCurrent = buildDetectiveChallenge(0);
+        resizeCanvas();
+        syncUI();
+        requestAnimationFrame(frame);
+      };
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

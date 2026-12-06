@@ -1,0 +1,3112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Forja Simbólica de Matematikês — Edição Cósmica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-panel: #0b1124;
+      --bg-card: #111936;
+      --border-cosmic: #243466;
+      --cyan-var: #38bdf8;
+      --emerald-var: #34d399;
+      --gold-xray: #fbbf24;
+      --crimson-neg: #f43f5e;
+      --violet-beam: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --anim-dur: 1.8s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: radial-gradient(circle at 22% 18%, #0f172a 0%, #050814 78%);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= 1. CABEÇALHO COMPACTO (46PX) ================= */
+    header {
+      height: 46px;
+      max-height: 46px;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(11, 17, 36, 0.96);
+      border-bottom: 1px solid var(--border-cosmic);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(5, 8, 20, 0.7);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-cosmic);
+    }
+
+    .speed-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 6px;
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-cosmic);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--cyan-var);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(124, 58, 237, 0.45));
+      border-color: var(--cyan-var);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+    }
+
+    .speed-btn {
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      border: none;
+      background: transparent;
+    }
+
+    .speed-btn.active {
+      background: linear-gradient(135deg, #0284c7, #6d28d9);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ================= 2. BARRA DE MODOS + SUB-DESAFIOS (42PX) ================= */
+    .nav-bar {
+      height: 42px;
+      max-height: 42px;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(36, 52, 102, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .mode-tabs, .challenge-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 22px;
+      background: var(--border-cosmic);
+      flex-shrink: 0;
+    }
+
+    /* ================= BANCADA LIVRE (PAINEL DE MONTAGEM DE LIVRO / PROVA) ================= */
+    .builder-panel {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: 96%;
+      max-width: 780px;
+      background: rgba(11, 17, 36, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+      z-index: 6;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    .builder-panel.visible {
+      display: flex;
+    }
+
+    .builder-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .builder-input {
+      flex: 1;
+      min-width: 180px;
+      background: #050814;
+      border: 1.5px solid #38bdf8;
+      border-radius: 7px;
+      padding: 6px 10px;
+      color: #fde68a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 800;
+      outline: none;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+
+    .builder-input:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+
+    .builder-select {
+      background: #111936;
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .builder-solve-btn {
+      background: linear-gradient(135deg, #d97706, #059669);
+      border-color: #fbbf24;
+      color: #ffffff;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+    }
+
+    .keypad-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .key-btn {
+      min-width: 34px;
+      padding: 4px 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #0f172a;
+      border: 1px solid #243466;
+      color: #e2e8f0;
+      border-radius: 5px;
+    }
+
+    .key-btn.var { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+    .key-btn.op  { color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
+    .key-btn.pow { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+    .key-btn.del { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(136, 19, 55, 0.28); }
+
+    /* ================= 3. ÁREA PRINCIPAL (2 COLUNAS NO 100VH) ================= */
+    main.workspace {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 8px 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Coluna Esquerda (64%): Palco Cósmico + Barra de Missão/Ação */
+    section.stage-col {
+      flex: 1.78;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cosmic-stage {
+      flex: 1;
+      min-height: 0;
+      background: #060a18;
+      border: 1px solid var(--border-cosmic);
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.72), inset 0 0 60px rgba(14, 165, 233, 0.08);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Campo estelar de fundo */
+    .starfield {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 20%, rgba(125, 211, 252, 0.65), transparent),
+        radial-gradient(1px 1px at 28% 74%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 46% 32%, rgba(251, 191, 36, 0.55), transparent),
+        radial-gradient(1px 1px at 67% 81%, rgba(56, 189, 248, 0.6), transparent),
+        radial-gradient(1.5px 1.5px at 84% 25%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 91% 63%, rgba(168, 85, 247, 0.55), transparent),
+        linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    .stage-top-hud {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .stage-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      background: rgba(11, 17, 36, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .step-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold-xray);
+      background: rgba(11, 17, 36, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Camada SVG de Arcos Distributivos e Feixes Tratores */
+    svg#fxOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Palco Central de Tokens Algébricos */
+    .algebra-canvas {
+      position: relative;
+      z-index: 3;
+      width: 94%;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px 10px 14px;
+    }
+
+    .expr-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.35;
+      position: relative;
+    }
+
+    /* Tokens Algébricos Estilizados */
+    .tok {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 7px;
+      border-radius: 8px;
+      position: relative;
+      transition: transform var(--anim-dur) cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity var(--anim-dur) ease,
+                  box-shadow 0.3s ease,
+                  background 0.3s ease;
+    }
+
+    .tok-varA {
+      color: var(--cyan-var);
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .tok-varB {
+      color: var(--emerald-var);
+      text-shadow: 0 0 14px rgba(52, 211, 153, 0.45);
+    }
+
+    .tok-num {
+      color: #e2e8f0;
+    }
+
+    .tok-op {
+      color: #94a3b8;
+      padding: 4px 5px;
+    }
+
+    .tok-neg {
+      color: var(--crimson-neg);
+      text-shadow: 0 0 14px rgba(244, 63, 94, 0.5);
+    }
+
+    .tok-paren {
+      color: #c084fc;
+      font-weight: 700;
+      padding: 4px 2px;
+      text-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Elemento Interativo Destacado para Clique Direto no Palco */
+    .tok-interactive {
+      cursor: pointer;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1.5px dashed rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+      animation: pulseTarget 1.4s infinite alternate;
+    }
+
+    .tok-interactive:hover {
+      background: rgba(56, 189, 248, 0.24);
+      transform: scale(1.06);
+    }
+
+    @keyframes pulseTarget {
+      from { box-shadow: 0 0 8px rgba(56, 189, 248, 0.2); }
+      to { box-shadow: 0 0 20px rgba(251, 191, 36, 0.55); border-color: #fbbf24; }
+    }
+
+    /* Holograma do "1" Multiplicativo Oculto (Raio-X) */
+    .tok-xray-one {
+      color: var(--gold-xray);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px dashed var(--gold-xray);
+      border-radius: 7px;
+      padding: 2px 7px;
+      margin: 0 2px;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+      animation: xrayAppear var(--anim-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes xrayAppear {
+      0% { opacity: 0; transform: scale(0.25) translateY(-14px); filter: blur(6px); }
+      55% { opacity: 1; transform: scale(1.22) translateY(0); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Destaque do Fator Comum no Feixe Trator */
+    .tok-common-factor {
+      background: rgba(168, 85, 247, 0.22);
+      border: 1.5px solid #c084fc;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.5);
+      animation: beamPull var(--anim-dur) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes beamPull {
+      0% { transform: scale(0.75); opacity: 0.4; box-shadow: 0 0 30px #fbbf24; }
+      50% { transform: scale(1.16); opacity: 1; box-shadow: 0 0 28px #c084fc; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Troca Comutativa b·a -> a·b */
+    .tok-swap-left {
+      animation: swapArcLeft var(--anim-dur) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .tok-swap-right {
+      animation: swapArcRight var(--anim-dur) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes swapArcLeft {
+      0% { transform: translate(34px, -24px) scale(1.15); color: #fbbf24; }
+      60% { transform: translate(8px, -12px) scale(1.08); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    @keyframes swapArcRight {
+      0% { transform: translate(-34px, 24px) scale(1.15); color: #fbbf24; }
+      60% { transform: translate(-8px, 12px) scale(1.08); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    /* Aniquilação Matéria / Antimatéria (-1ab + 1ab -> 0) */
+    .tok-annihilate {
+      position: relative;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px dashed rgba(244, 63, 94, 0.6);
+      animation: annihilateFade var(--anim-dur) ease-in-out forwards;
+    }
+
+    @keyframes annihilateFade {
+      0% { opacity: 1; transform: scale(1); }
+      45% { opacity: 0.9; transform: scale(1.08); box-shadow: 0 0 24px #f43f5e; }
+      100% { opacity: 0.28; transform: scale(0.88); text-decoration: line-through; text-decoration-color: #f43f5e; text-decoration-thickness: 3px; }
+    }
+
+    /* Etiqueta flutuante explicativa da transição no palco */
+    .fx-caption {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(17, 25, 54, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+      text-align: center;
+      max-width: 90%;
+      animation: fadeUp var(--anim-dur) ease;
+    }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      35% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Barra de Missão e Botões de Ação abaixo do Palco */
+    .stage-controls {
+      min-height: 54px;
+      flex-shrink: 0;
+      background: rgba(11, 17, 36, 0.96);
+      border: 1px solid var(--border-cosmic);
+      border-left: 4px solid var(--cyan-var);
+      border-radius: 10px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mission-text {
+      font-size: 0.82rem;
+      line-height: 1.3;
+      color: #e2e8f0;
+    }
+
+    .mission-text strong {
+      color: var(--gold-xray);
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    button.btn-replay {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: #64748b;
+      color: #e2e8f0;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+
+    button.btn-next {
+      background: linear-gradient(135deg, #059669, #0284c7);
+      border-color: #34d399;
+      color: #ffffff;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
+    }
+
+    button.btn-next.gold {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.42);
+    }
+
+    /* ================= COLUNA DIREITA (36%): CADEIA DE IGUALDADES (CADERNO) ================= */
+    aside.notebook-col {
+      flex: 1;
+      min-width: 280px;
+      max-width: 450px;
+      min-height: 0;
+      background: rgba(11, 17, 36, 0.96);
+      border: 1px solid var(--border-cosmic);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.68);
+    }
+
+    .notebook-header {
+      padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.22), rgba(124, 58, 237, 0.22));
+      border-bottom: 1px solid var(--border-cosmic);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .notebook-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    .notebook-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #243466 #0b1124;
+    }
+
+    .notebook-body::-webkit-scrollbar { width: 5px; }
+    .notebook-body::-webkit-scrollbar-track { background: #0b1124; }
+    .notebook-body::-webkit-scrollbar-thumb { background: #243466; border-radius: 4px; }
+
+    .chain-line {
+      background: rgba(17, 25, 54, 0.85);
+      border: 1px solid rgba(36, 52, 102, 0.8);
+      border-left: 3px solid #475569;
+      border-radius: 7px;
+      padding: 6px 9px;
+      transition: all 0.25s ease;
+    }
+
+    .chain-line.active-line {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.12));
+      border-color: rgba(56, 189, 248, 0.55);
+      border-left: 3.5px solid #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.15);
+    }
+
+    .chain-op-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .chain-line.active-line .chain-op-tag {
+      color: #34d399;
+    }
+
+    .chain-eq {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .chain-line.active-line .chain-eq {
+      color: #fde68a;
+    }
+
+    /* Bloco da Cadeia Horizontal Completa ao Finalizar */
+    .full-chain-box {
+      flex-shrink: 0;
+      margin: 0 10px 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(6, 14, 34, 0.96);
+      border: 1.5px solid #fbbf24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .full-chain-box.visible {
+      display: flex;
+    }
+
+    .full-chain-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #fbbf24;
+    }
+
+    .full-chain-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* ================= 4. RODAPÉ FINO (26PX) ================= */
+    footer.legend-bar {
+      height: 26px;
+      max-height: 26px;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 12px;
+      background: rgba(8, 12, 26, 0.96);
+      border-top: 1px solid rgba(36, 52, 102, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Animação do traçado de arco SVG da distributiva */
+    .dist-arc {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawArc var(--anim-dur) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawArc {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @media (max-width: 960px) {
+      .brand-title { display: none; }
+      aside.notebook-col { min-width: 225px; }
+      .mission-text { font-size: 0.75rem; }
+      footer.legend-bar { font-size: 0.64rem; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CABEÇALHO COMPACTO (46PX) -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">Aleffia • Matematikês</span>
+      <span class="brand-title">Forja Simbólica • Edição Cósmica</span>
+    </div>
+
+    <div class="speed-group" title="Controla a velocidade das animações de transição">
+      <span class="speed-label">Ritmo:</span>
+      <button class="speed-btn active" data-speed="1.8">🐢 Lento (1.8s)</button>
+      <button class="speed-btn" data-speed="1.1">🚶 Médio (1.1s)</button>
+      <button class="speed-btn" data-speed="0.6">⚡ Rápido (0.6s)</button>
+    </div>
+
+    <div class="header-controls">
+      <button id="btnAudio" title="Alternar efeitos sonoros">🔊 Som: ON</button>
+      <button id="btnReset" title="Reiniciar desafio atual">↺ Reiniciar</button>
+    </div>
+  </header>
+
+  <!-- 2. BARRA DE MODOS + SUB-DESAFIOS (42PX) -->
+  <nav class="nav-bar">
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-btn active" data-mode="notaveis">1. Produtos Notáveis</button>
+      <button class="mode-btn" data-mode="evidencia">2. Evidência & Raio-X do 1</button>
+      <button class="mode-btn" data-mode="agrupamento">3. Agrupamento & Trinômios</button>
+      <button class="mode-btn" data-mode="bancada">4. Bancada Livre (Livro / Prova)</button>
+    </div>
+    <div class="divider-v"></div>
+    <div class="challenge-tabs" id="challengeTabs"></div>
+  </nav>
+
+  <!-- 3. ÁREA PRINCIPAL (2 COLUNAS NO 100VH) -->
+  <main class="workspace">
+    <!-- Coluna Esquerda (64%): Palco Cósmico + Barra de Missão -->
+    <section class="stage-col">
+      <div class="cosmic-stage" id="cosmicStage">
+        <div class="starfield"></div>
+
+        <div class="stage-top-hud">
+          <span class="stage-badge" id="stageBadge">FORJA ALGÉBRICA</span>
+          <span class="step-counter" id="stepCounter">Passo 0 / 6</span>
+        </div>
+
+        <svg id="fxOverlay" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowCyan" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#38bdf8" />
+            </marker>
+            <marker id="arrowEmerald" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#34d399" />
+            </marker>
+            <marker id="arrowCrimson" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#f43f5e" />
+            </marker>
+            <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
+
+        <!-- Painel Interativo da Aba 4: Bancada Livre (Livro / Prova) -->
+        <div class="builder-panel" id="builderPanel">
+          <div class="builder-top-row">
+            <input type="text" id="exprInput" class="builder-input" placeholder="Ex: (3x + 2)²  ou  x² - 7x + 12  ou  8x² - 4x" value="(3x + 2)²" />
+            <select id="opModeSelect" class="builder-select" title="Escolha o modo de resolução">
+              <option value="auto">⚙️ Auto-Detectar</option>
+              <option value="expand">💥 Expandir / Distributiva</option>
+              <option value="factor">🧲 Fatorar</option>
+            </select>
+            <button id="btnBuildSteps" class="builder-solve-btn">🚀 Gerar Passos</button>
+          </div>
+          <div class="keypad-grid" id="keypadGrid">
+            <button type="button" class="key-btn var" data-ins="x²">x²</button>
+            <button type="button" class="key-btn var" data-ins="x">x</button>
+            <button type="button" class="key-btn var" data-ins="y">y</button>
+            <button type="button" class="key-btn var" data-ins="a">a</button>
+            <button type="button" class="key-btn var" data-ins="b">b</button>
+            <button type="button" class="key-btn op" data-ins=" + ">+</button>
+            <button type="button" class="key-btn op" data-ins=" - ">−</button>
+            <button type="button" class="key-btn pow" data-ins="(">(</button>
+            <button type="button" class="key-btn pow" data-ins=")">)</button>
+            <button type="button" class="key-btn pow" data-ins="²">²</button>
+            <button type="button" class="key-btn pow" data-ins="³">³</button>
+            <button type="button" class="key-btn" data-ins="1">1</button>
+            <button type="button" class="key-btn" data-ins="2">2</button>
+            <button type="button" class="key-btn" data-ins="3">3</button>
+            <button type="button" class="key-btn" data-ins="4">4</button>
+            <button type="button" class="key-btn" data-ins="5">5</button>
+            <button type="button" class="key-btn" data-ins="6">6</button>
+            <button type="button" class="key-btn" data-ins="7">7</button>
+            <button type="button" class="key-btn" data-ins="8">8</button>
+            <button type="button" class="key-btn" data-ins="9">9</button>
+            <button type="button" class="key-btn" data-ins="0">0</button>
+            <button type="button" class="key-btn del" data-action="backspace">⌫ Apagar</button>
+            <button type="button" class="key-btn del" data-action="clear">🗑️ Limpar</button>
+          </div>
+        </div>
+
+        <div class="algebra-canvas" id="algebraCanvas"></div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="mission-text" id="missionText">Carregando forja simbólica...</div>
+        <div class="action-buttons">
+          <button class="btn-replay" id="btnReplay" title="Reexibir a animação do passo atual">↺ Repetir Transição</button>
+          <button class="btn-next" id="btnNext">▶ Executar Transição</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coluna Direita (36%): Cadeia de Igualdades (Caderno) -->
+    <aside class="notebook-col">
+      <div class="notebook-header">
+        <span class="notebook-title">📓 Cadeia de Igualdades (Caderno)</span>
+        <span style="font-size:0.68rem;color:#94a3b8;font-weight:700;">PASSO A PASSO</span>
+      </div>
+
+      <div class="notebook-body" id="notebookBody"></div>
+
+      <div class="full-chain-box" id="fullChainBox">
+        <div class="full-chain-header">
+          <span>✨ Igualdade Completa</span>
+          <button id="btnCopyChain" style="padding:2px 7px;font-size:0.66rem;">📋 Copiar</button>
+        </div>
+        <div class="full-chain-text" id="fullChainText"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 4. RODAPÉ FINO (26PX) -->
+  <footer class="legend-bar">
+    <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Variável Principal (a, x)</div>
+    <div class="legend-item"><span class="dot" style="background:#34d399;"></span> Variável Secundária (b, y)</div>
+    <div class="legend-item"><span class="dot" style="background:#fbbf24;"></span> Coeficiente "1" Oculto (Raio-X)</div>
+    <div class="legend-item"><span class="dot" style="background:#f43f5e;"></span> Sinal Negativo / Antimatéria</div>
+    <div class="legend-item">💡 Clique no <strong>termo destacado</strong> no palco ou em <strong>Executar Transição</strong></div>
+  </footer>
+
+  <script>
+    (function () {
+      const algebraCanvas = document.getElementById('algebraCanvas');
+      const fxOverlay = document.getElementById('fxOverlay');
+      const stageBadge = document.getElementById('stageBadge');
+      const stepCounter = document.getElementById('stepCounter');
+      const missionText = document.getElementById('missionText');
+      const btnReplay = document.getElementById('btnReplay');
+      const btnNext = document.getElementById('btnNext');
+      const notebookBody = document.getElementById('notebookBody');
+      const fullChainBox = document.getElementById('fullChainBox');
+      const fullChainText = document.getElementById('fullChainText');
+      const btnCopyChain = document.getElementById('btnCopyChain');
+      const challengeTabs = document.getElementById('challengeTabs');
+      const btnAudio = document.getElementById('btnAudio');
+      const btnReset = document.getElementById('btnReset');
+      const builderPanel = document.getElementById('builderPanel');
+      const exprInput = document.getElementById('exprInput');
+      const opModeSelect = document.getElementById('opModeSelect');
+      const btnBuildSteps = document.getElementById('btnBuildSteps');
+      const keypadGrid = document.getElementById('keypadGrid');
+
+      let currentMode = 'notaveis';
+      let currentChallengeIdx = 0;
+      let currentStepIdx = 0;
+      let animDurationSec = 1.8;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let customChallengeObj = null;
+
+      /* ================= SISTEMA DE ÁUDIO CÓSMICO (WEB AUDIO API) ================= */
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'arc') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(720, now + 0.35);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.start(now);
+            osc.stop(now + 0.39);
+          } else if (type === 'swap') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(480, now);
+            osc.frequency.setValueAtTime(640, now + 0.14);
+            osc.frequency.setValueAtTime(520, now + 0.28);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.37);
+          } else if (type === 'xray') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.exponentialRampToValueAtTime(1320, now + 0.25);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.29);
+          } else if (type === 'beam') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(580, now + 0.42);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.46);
+          } else if (type === 'annihilate') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(70, now + 0.35);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.37);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          } else if (type === 'win') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'triangle';
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.frequency.setValueAtTime(freq, now + i * 0.09);
+              g.gain.setValueAtTime(0.1, now + i * 0.09);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.38);
+              o.start(now + i * 0.09);
+              o.stop(now + i * 0.09 + 0.4);
+            });
+          }
+        } catch (e) {}
+      }
+
+      btnAudio.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnAudio.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
+      });
+
+      /* ================= CONTROLE DE VELOCIDADE DAS TRANSIÇÕES ================= */
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          animDurationSec = parseFloat(btn.dataset.speed);
+          document.documentElement.style.setProperty('--anim-dur', `${animDurationSec}s`);
+        });
+      });
+
+      /* ================= HELPER DE TOKENS ALGÉBRICOS ================= */
+      // Cada token é [texto, classeCSS, idOpcional, interativoBool]
+      function t(text, cls = 'tok-num', id = '', interactive = false) {
+        return { text, cls, id, interactive };
+      }
+
+      /* ================= BANCO DE DADOS COMPLETO DOS 3 MODOS ================= */
+      const CURRICULUM = {
+        notaveis: {
+          badge: 'MODO 1 • PRODUTOS NOTÁVEIS & DISTRIBUTIVA',
+          challenges: [
+            {
+              title: '1.1 (a + b)²',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '(a + b)²',
+                  caption: 'Potência de base (a + b) e expoente 2.',
+                  mission: '<strong>Passo 0:</strong> Clique no expoente <strong>²</strong> iluminado ou em <strong>Desdobrar Expoente</strong> para abrir a multiplicação.',
+                  nextBtnText: '⚡ Desdobrar Expoente (²)',
+                  sound: 'arc',
+                  tokens: [
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('+', 'tok-op'), t('b', 'tok-varB'), t(')', 'tok-paren'),
+                    t('²', 'tok-xray-one tok-interactive', 'exp2', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Desdobramento do Expoente',
+                  plainEq: '(a + b)(a + b)',
+                  caption: 'O expoente 2 desdobrou-se em dois fatores gêmeos: (a + b) · (a + b).',
+                  mission: '<strong>Passo 1:</strong> Agora vamos distribuir cada termo do 1º parêntese sobre o 2º parêntese.',
+                  nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                  sound: 'arc',
+                  arcs: [
+                    { from: 'p1_a', to: 'p2_grp', color: '#38bdf8', marker: 'url(#arrowCyan)', dir: 'top' },
+                    { from: 'p1_b', to: 'p2_grp', color: '#34d399', marker: 'url(#arrowEmerald)', dir: 'bottom' }
+                  ],
+                  tokens: [
+                    t('(', 'tok-paren'),
+                    t('a', 'tok-varA tok-interactive', 'p1_a', true),
+                    t('+', 'tok-op'),
+                    t('b', 'tok-varB tok-interactive', 'p1_b', true),
+                    t(')', 'tok-paren'),
+                    t('(', 'tok-paren', 'p2_grp'), t('a', 'tok-varA'), t('+', 'tok-op'), t('b', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '2. 1ª Distributiva (Separar Parcelas)',
+                  plainEq: 'a(a + b) + b(a + b)',
+                  caption: '"a" multiplica (a + b) e "+b" também multiplica (a + b).',
+                  mission: '<strong>Passo 2:</strong> Clique nos fatores externos <strong>a</strong> ou <strong>b</strong> para disparar os 4 arcos do chuveirinho!',
+                  nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('a', 'tok-varA tok-interactive', 'out_a', true),
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('+', 'tok-op'), t('b', 'tok-varB'), t(')', 'tok-paren'),
+                    t('+', 'tok-op'),
+                    t('b', 'tok-varB tok-interactive', 'out_b', true),
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('+', 'tok-op'), t('b', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '3. 2ª Distributiva (Chuveirinho)',
+                  plainEq: 'a·a + a·b + b·a + b·b',
+                  caption: 'Os 4 arcos geraram quatro produtos elementares: a·a, a·b, b·a e b·b.',
+                  mission: '<strong>Passo 3:</strong> Observe <strong>a·a</strong>, <strong>b·b</strong> e o par <strong>b·a</strong> fora de ordem alfabética. Vamos aplicar potência e comutatividade!',
+                  nextBtnText: '⇄ Potência & Comutativa (b·a → a·b)',
+                  sound: 'swap',
+                  arcs: [
+                    { from: 't1', to: 't2', color: '#38bdf8', marker: 'url(#arrowCyan)', dir: 'top' },
+                    { from: 't3', to: 't4', color: '#34d399', marker: 'url(#arrowEmerald)', dir: 'bottom' }
+                  ],
+                  tokens: [
+                    t('a·a', 'tok-varA', 't1'), t('+', 'tok-op'),
+                    t('a·b', 'tok-num', 't2'), t('+', 'tok-op'),
+                    t('b·a', 'tok-interactive', 't3', true), t('+', 'tok-op'),
+                    t('b·b', 'tok-varB', 't4')
+                  ]
+                },
+                {
+                  opLabel: '4. Potência & Comutatividade',
+                  plainEq: 'a² + a·b + a·b + b²',
+                  caption: 'a·a = a², b·b = b² e pela propriedade comutativa b·a trocou de lugar virando a·b!',
+                  mission: '<strong>Passo 4:</strong> Temos dois termos <strong>a·b</strong>. Ative a <strong>Lente de Raio-X</strong> para revelar o <strong>1 multiplicativo oculto</strong>!',
+                  nextBtnText: '🔍 Ativar Raio-X do 1 Oculto',
+                  sound: 'xray',
+                  tokens: [
+                    t('a²', 'tok-varA'), t('+', 'tok-op'),
+                    t('a', 'tok-varA tok-interactive', '', true), t('·', 'tok-op'), t('b', 'tok-varB'),
+                    t('+', 'tok-op'),
+                    t('a', 'tok-varA tok-swap-left'), t('·', 'tok-op'), t('b', 'tok-varB tok-swap-right'),
+                    t('+', 'tok-op'), t('b²', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '5. Raio-X do 1 Multiplicativo Oculto',
+                  plainEq: 'a² + 1·a·b + 1·a·b + b²',
+                  caption: 'Todo termo sem coeficiente explícito carrega o elemento neutro "1·" multiplicando!',
+                  mission: '<strong>Passo 5:</strong> Agora veja claramente: <strong>1·a·b + 1·a·b</strong>! Vamos evidenciar <strong>ab</strong> e somar (1 + 1).',
+                  nextBtnText: '✨ Evidenciar ab → 2ab',
+                  sound: 'win',
+                  tokens: [
+                    t('a²', 'tok-varA'), t('+', 'tok-op'),
+                    t('1·', 'tok-xray-one'), t('a·b', 'tok-num'),
+                    t('+', 'tok-op'),
+                    t('1·', 'tok-xray-one'), t('a·b', 'tok-num'),
+                    t('+', 'tok-op'), t('b²', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '6. Forma Desenvolvida Final',
+                  plainEq: 'a² + 2ab + b²',
+                  caption: '(1 + 1)ab = 2ab! Quadrado do 1º + duas vezes o 1º pelo 2º + quadrado do 2º.',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('a²', 'tok-varA'), t('+', 'tok-op'),
+                    t('2', 'tok-xray-one'), t('a', 'tok-varA'), t('b', 'tok-varB'),
+                    t('+', 'tok-op'), t('b²', 'tok-varB')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '1.2 (x + 3)²',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '(x + 3)²',
+                  caption: 'Exemplo clássico de prova: quadrado da soma de x e 3.',
+                  mission: '<strong>Passo 0:</strong> Clique no expoente <strong>²</strong> para abrir (x + 3)(x + 3).',
+                  nextBtnText: '⚡ Desdobrar Expoente (²)',
+                  sound: 'arc',
+                  tokens: [
+                    t('(', 'tok-paren'), t('x', 'tok-varA'), t('+', 'tok-op'), t('3', 'tok-varB'), t(')', 'tok-paren'),
+                    t('²', 'tok-xray-one tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Desdobramento do Expoente',
+                  plainEq: '(x + 3)(x + 3)',
+                  caption: 'Base repetida duas vezes como produto de fatores.',
+                  mission: '<strong>Passo 1:</strong> Separe <strong>x</strong> e <strong>3</strong> multiplicando o segundo parêntese.',
+                  nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                  sound: 'arc',
+                  arcs: [
+                    { from: 'x3_a', to: 'x3_p2', color: '#38bdf8', marker: 'url(#arrowCyan)', dir: 'top' },
+                    { from: 'x3_b', to: 'x3_p2', color: '#34d399', marker: 'url(#arrowEmerald)', dir: 'bottom' }
+                  ],
+                  tokens: [
+                    t('(', 'tok-paren'), t('x', 'tok-varA tok-interactive', 'x3_a', true), t('+', 'tok-op'), t('3', 'tok-varB tok-interactive', 'x3_b', true), t(')', 'tok-paren'),
+                    t('(', 'tok-paren', 'x3_p2'), t('x', 'tok-varA'), t('+', 'tok-op'), t('3', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '2. 1ª Distributiva',
+                  plainEq: 'x(x + 3) + 3(x + 3)',
+                  caption: 'Cada parcela do 1º fator distribui-se sobre (x + 3).',
+                  mission: '<strong>Passo 2:</strong> Dispare os 4 arcos da distributiva.',
+                  nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('x', 'tok-varA tok-interactive', '', true), t('(', 'tok-paren'), t('x', 'tok-varA'), t('+', 'tok-op'), t('3', 'tok-varB'), t(')', 'tok-paren'),
+                    t('+', 'tok-op'),
+                    t('3', 'tok-varB tok-interactive', '', true), t('(', 'tok-paren'), t('x', 'tok-varA'), t('+', 'tok-op'), t('3', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '3. 2ª Distributiva (Chuveirinho)',
+                  plainEq: 'x·x + x·3 + 3·x + 3·3',
+                  caption: 'Surgem x·x, x·3, 3·x e 3·3.',
+                  mission: '<strong>Passo 3:</strong> Coloque os coeficientes numéricos na frente (x·3 → 3·x) e calcule as potências.',
+                  nextBtnText: '⇄ Potência & Ordem Numérica',
+                  sound: 'swap',
+                  tokens: [
+                    t('x·x', 'tok-varA'), t('+', 'tok-op'),
+                    t('x·3', 'tok-interactive', '', true), t('+', 'tok-op'),
+                    t('3·x', 'tok-num'), t('+', 'tok-op'),
+                    t('3·3', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '4. Potências & Redução',
+                  plainEq: 'x² + 3x + 3x + 9',
+                  caption: 'x·x = x², 3·3 = 9 e somamos os termos semelhantes 3x + 3x = (3 + 3)x!',
+                  mission: '<strong>Passo 4:</strong> Some os coeficientes semelhantes (3 + 3)x para fechar o trinômio.',
+                  nextBtnText: '✨ Somar Semelhantes (3x + 3x → 6x)',
+                  sound: 'win',
+                  tokens: [
+                    t('x²', 'tok-varA'), t('+', 'tok-op'),
+                    t('3x', 'tok-xray-one tok-interactive', '', true), t('+', 'tok-op'),
+                    t('3x', 'tok-xray-one tok-interactive', '', true), t('+', 'tok-op'),
+                    t('9', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '5. Trinômio Quadrado Perfeito',
+                  plainEq: 'x² + 6x + 9',
+                  caption: 'Quadrado do 1º (x²) + dobro do produto (6x) + quadrado do 2º (9).',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('x²', 'tok-varA'), t('+', 'tok-op'), t('6x', 'tok-xray-one'), t('+', 'tok-op'), t('9', 'tok-varB')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '1.3 (2x − 1)²',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '(2x − 1)²',
+                  caption: 'Questão clássica com coeficiente 2 na variável e −1 na constante.',
+                  mission: '<strong>Passo 0:</strong> Clique no expoente <strong>²</strong> para abrir (2x − 1)(2x − 1).',
+                  nextBtnText: '⚡ Desdobrar Expoente (²)',
+                  sound: 'arc',
+                  tokens: [
+                    t('(', 'tok-paren'), t('2x', 'tok-varA'), t('−', 'tok-neg'), t('1', 'tok-xray-one'), t(')', 'tok-paren'),
+                    t('²', 'tok-xray-one tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Desdobramento do Expoente',
+                  plainEq: '(2x − 1)(2x − 1)',
+                  caption: 'Produto de dois binômios idênticos (2x − 1).',
+                  mission: '<strong>Passo 1:</strong> Separe <strong>2x</strong> e <strong>−1</strong> multiplicando o 2º parêntese.',
+                  nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('(', 'tok-paren'), t('2x', 'tok-varA tok-interactive', '', true), t('−', 'tok-neg'), t('1', 'tok-xray-one tok-interactive', '', true), t(')', 'tok-paren'),
+                    t('(', 'tok-paren'), t('2x', 'tok-varA'), t('−', 'tok-neg'), t('1', 'tok-xray-one'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '2. 1ª Distributiva (Destaque no −1)',
+                  plainEq: '2x(2x − 1) − 1(2x − 1)',
+                  caption: 'Note o fator "−1" explícito multiplicando (2x − 1)!',
+                  mission: '<strong>Passo 2:</strong> Dispare os 4 arcos da distributiva cuidando do sinal (−1)·(−1) = +1.',
+                  nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('2x', 'tok-varA tok-interactive', '', true), t('(', 'tok-paren'), t('2x', 'tok-varA'), t('−', 'tok-neg'), t('1', 'tok-xray-one'), t(')', 'tok-paren'),
+                    t('− 1', 'tok-xray-one tok-interactive', '', true), t('(', 'tok-paren'), t('2x', 'tok-varA'), t('−', 'tok-neg'), t('1', 'tok-xray-one'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '3. 2ª Distributiva & 1 Multiplicativo',
+                  plainEq: '2x·2x − 2x·1 − 1·2x + (−1)·(−1)',
+                  caption: 'Os fatores "·1" e "−1·" mantêm cada termo com seu valor exato!',
+                  mission: '<strong>Passo 3:</strong> Efetue as multiplicações: 2x·2x = 4x², 2x·1 = 2x e (−1)(−1) = +1.',
+                  nextBtnText: '⇄ Efetuar Produtos & Potências',
+                  sound: 'swap',
+                  tokens: [
+                    t('2x·2x', 'tok-varA'), t('−', 'tok-neg'),
+                    t('2x·1', 'tok-xray-one'), t('−', 'tok-neg'),
+                    t('1·2x', 'tok-xray-one'), t('+', 'tok-op'),
+                    t('(−1)·(−1)', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '4. Agrupamento dos Semelhantes',
+                  plainEq: '4x² − 2x − 2x + 1',
+                  caption: 'Dois termos negativos −2x − 2x somam −4x, e o +1 fecha o trinômio!',
+                  mission: '<strong>Passo 4:</strong> Agrupe <strong>−2x − 2x</strong> para obter a expressão final.',
+                  nextBtnText: '✨ Agrupar (−2x − 2x → −4x)',
+                  sound: 'win',
+                  tokens: [
+                    t('4x²', 'tok-varA'), t('−', 'tok-neg'),
+                    t('2x', 'tok-neg tok-interactive', '', true), t('−', 'tok-neg'),
+                    t('2x', 'tok-neg tok-interactive', '', true), t('+', 'tok-op'),
+                    t('1', 'tok-xray-one')
+                  ]
+                },
+                {
+                  opLabel: '5. Trinômio Quadrado Perfeito',
+                  plainEq: '4x² − 4x + 1',
+                  caption: '(2x)² − 2·(2x)·1 + 1² = 4x² − 4x + 1.',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('4x²', 'tok-varA'), t('−', 'tok-neg'), t('4x', 'tok-neg'), t('+', 'tok-op'), t('1', 'tok-xray-one')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '1.4 (a − b)²',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '(a − b)²',
+                  caption: 'Quadrado da diferença: base (a − b) elevada ao expoente 2.',
+                  mission: '<strong>Passo 0:</strong> Clique no expoente <strong>²</strong> ou em <strong>Desdobrar Expoente</strong>.',
+                  nextBtnText: '⚡ Desdobrar Expoente (²)',
+                  sound: 'arc',
+                  tokens: [
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('−', 'tok-neg'), t('b', 'tok-varB'), t(')', 'tok-paren'),
+                    t('²', 'tok-xray-one tok-interactive', 'exp2', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Desdobramento do Expoente',
+                  plainEq: '(a − b)(a − b)',
+                  caption: 'A potência abre-se no produto de dois parênteses idênticos (a − b).',
+                  mission: '<strong>Passo 1:</strong> Separe os termos <strong>a</strong> e <strong>−b</strong> para distribuir sobre (a − b).',
+                  nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('(', 'tok-paren'),
+                    t('a', 'tok-varA tok-interactive', '', true),
+                    t('−', 'tok-neg'),
+                    t('b', 'tok-varB tok-interactive', '', true),
+                    t(')', 'tok-paren'),
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('−', 'tok-neg'), t('b', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '2. 1ª Distributiva',
+                  plainEq: 'a(a − b) − b(a − b)',
+                  caption: 'Atenção ao sinal negativo de −b multiplicando todo o segundo parêntese!',
+                  mission: '<strong>Passo 2:</strong> Dispare os 4 arcos da distributiva observando o jogo de sinais (−)·(−) = +.',
+                  nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('a', 'tok-varA tok-interactive', '', true),
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('−', 'tok-neg'), t('b', 'tok-varB'), t(')', 'tok-paren'),
+                    t('−', 'tok-neg'),
+                    t('b', 'tok-varB tok-interactive', '', true),
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('−', 'tok-neg'), t('b', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '3. 2ª Distributiva & Jogo de Sinais',
+                  plainEq: 'a·a − a·b − b·a + (−b)·(−b)',
+                  caption: 'No último arco, (−b)·(−b) produz sinal positivo (+b²)!',
+                  mission: '<strong>Passo 3:</strong> Vamos simplificar as potências e aplicar a comutativa em <strong>b·a → a·b</strong>.',
+                  nextBtnText: '⇄ Potência & Comutativa (b·a → a·b)',
+                  sound: 'swap',
+                  tokens: [
+                    t('a·a', 'tok-varA'), t('−', 'tok-neg'),
+                    t('a·b', 'tok-num'), t('−', 'tok-neg'),
+                    t('b·a', 'tok-interactive', '', true), t('+', 'tok-op'),
+                    t('(−b)·(−b)', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '4. Potência & Comutatividade',
+                  plainEq: 'a² − a·b − a·b + b²',
+                  caption: '(−b)·(−b) = +b² e b·a reorganiza-se para a·b.',
+                  mission: '<strong>Passo 4:</strong> Acenda o <strong>Raio-X do 1</strong> para visualizar <strong>−1·a·b − 1·a·b</strong>.',
+                  nextBtnText: '🔍 Ativar Raio-X do 1 Oculto',
+                  sound: 'xray',
+                  tokens: [
+                    t('a²', 'tok-varA'), t('−', 'tok-neg'),
+                    t('a·b', 'tok-num tok-interactive', '', true), t('−', 'tok-neg'),
+                    t('a', 'tok-varA tok-swap-left'), t('·', 'tok-op'), t('b', 'tok-varB tok-swap-right'),
+                    t('+', 'tok-op'), t('b²', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '5. Raio-X do 1 Multiplicativo Oculto',
+                  plainEq: 'a² − 1·a·b − 1·a·b + b²',
+                  caption: 'Dois termos negativos de 1·a·b somam-se na mesma direção negativa!',
+                  mission: '<strong>Passo 5:</strong> Agrupe (−1 − 1)ab = −2ab para finalizar.',
+                  nextBtnText: '✨ Evidenciar ab → −2ab',
+                  sound: 'win',
+                  tokens: [
+                    t('a²', 'tok-varA'), t('−', 'tok-neg'),
+                    t('1·', 'tok-xray-one'), t('a·b', 'tok-num'),
+                    t('−', 'tok-neg'),
+                    t('1·', 'tok-xray-one'), t('a·b', 'tok-num'),
+                    t('+', 'tok-op'), t('b²', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '6. Forma Desenvolvida Final',
+                  plainEq: 'a² − 2ab + b²',
+                  caption: 'Quadrado do 1º − duas vezes o 1º pelo 2º + quadrado do 2º.',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('a²', 'tok-varA'), t('−', 'tok-neg'),
+                    t('2', 'tok-xray-one'), t('a', 'tok-varA'), t('b', 'tok-varB'),
+                    t('+', 'tok-op'), t('b²', 'tok-varB')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '1.5 (x + 4)(x − 4)',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '(x + 4)(x − 4)',
+                  caption: 'Produto da soma pela diferença: (x + 4) multiplicado por (x − 4).',
+                  mission: '<strong>Passo 0:</strong> Clique em <strong>x</strong> ou <strong>4</strong> do 1º parêntese para iniciar a distributiva.',
+                  nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                  sound: 'arc',
+                  arcs: [
+                    { from: 'x4_a', to: 'x4_p2', color: '#38bdf8', marker: 'url(#arrowCyan)', dir: 'top' },
+                    { from: 'x4_b', to: 'x4_p2', color: '#34d399', marker: 'url(#arrowEmerald)', dir: 'bottom' }
+                  ],
+                  tokens: [
+                    t('(', 'tok-paren'), t('x', 'tok-varA tok-interactive', 'x4_a', true), t('+', 'tok-op'), t('4', 'tok-varB tok-interactive', 'x4_b', true), t(')', 'tok-paren'),
+                    t('(', 'tok-paren', 'x4_p2'), t('x', 'tok-varA'), t('−', 'tok-neg'), t('4', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '1. 1ª Distributiva',
+                  plainEq: 'x(x − 4) + 4(x − 4)',
+                  caption: '"x" multiplica (x − 4) e "+4" multiplica (x − 4).',
+                  mission: '<strong>Passo 1:</strong> Dispare os 4 arcos do chuveirinho.',
+                  nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                  sound: 'arc',
+                  tokens: [
+                    t('x', 'tok-varA tok-interactive', '', true), t('(', 'tok-paren'), t('x', 'tok-varA'), t('−', 'tok-neg'), t('4', 'tok-varB'), t(')', 'tok-paren'),
+                    t('+', 'tok-op'),
+                    t('4', 'tok-varB tok-interactive', '', true), t('(', 'tok-paren'), t('x', 'tok-varA'), t('−', 'tok-neg'), t('4', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                },
+                {
+                  opLabel: '2. 2ª Distributiva (Chuveirinho)',
+                  plainEq: 'x·x − x·4 + 4·x − 4·4',
+                  caption: 'Os 4 produtos surgem: x·x, −x·4, +4·x e −4·4.',
+                  mission: '<strong>Passo 2:</strong> Organize os coeficientes (x·4 → 4x) e calcule x² e 16.',
+                  nextBtnText: '⇄ Potência & Ordem Numérica',
+                  sound: 'swap',
+                  tokens: [
+                    t('x·x', 'tok-varA'), t('−', 'tok-neg'),
+                    t('x·4', 'tok-interactive', '', true), t('+', 'tok-op'),
+                    t('4·x', 'tok-num'), t('−', 'tok-neg'),
+                    t('4·4', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '3. Termos Opostos (+4x e −4x)',
+                  plainEq: 'x² − 4x + 4x − 16',
+                  caption: 'Antimatéria (−4x) e Matéria (+4x) têm módulos iguais e sinais contrários!',
+                  mission: '<strong>Passo 3:</strong> Clique nos termos opostos <strong>−4x</strong> e <strong>+4x</strong> para aniquilá-los (0)!',
+                  nextBtnText: '💥 Aniquilar Opostos (−4x + 4x = 0)',
+                  sound: 'annihilate',
+                  tokens: [
+                    t('x²', 'tok-varA'),
+                    t('− 4x', 'tok-neg tok-interactive', '', true),
+                    t('+ 4x', 'tok-varB tok-interactive', '', true),
+                    t('−', 'tok-neg'), t('16', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '4. Aniquilação Visual (−4x + 4x = 0)',
+                  plainEq: 'x² + 0 − 16',
+                  caption: 'Os termos do meio anularam-se completamente!',
+                  mission: '<strong>Passo 4:</strong> Remova o zero neutro para obter a diferença de dois quadrados.',
+                  nextBtnText: '✨ Finalizar (x² − 16)',
+                  sound: 'win',
+                  tokens: [
+                    t('x²', 'tok-varA'),
+                    t('−4x + 4x', 'tok-annihilate'),
+                    t('−', 'tok-neg'), t('16', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '5. Diferença de Dois Quadrados',
+                  plainEq: 'x² − 16',
+                  caption: 'Quadrado do 1º (x²) menos o quadrado do 2º (4² = 16).',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('x²', 'tok-varA'), t('−', 'tok-neg'), t('16', 'tok-varB')
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+
+        evidencia: {
+          badge: 'MODO 2 • FATORAÇÃO POR EVIDÊNCIA & RAIO-X DO 1',
+          challenges: [
+            {
+              title: '2.1 x² − x',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: 'x² − x',
+                  caption: 'Armadilha clássica: o que sobra na 2ª parcela quando puxamos o x?',
+                  mission: '<strong>Passo 0:</strong> Clique em <strong>x²</strong> para abrir a potência em fatores multiplicativos.',
+                  nextBtnText: '⚡ Abrir Potência (x² → x·x)',
+                  sound: 'arc',
+                  tokens: [
+                    t('x²', 'tok-varA tok-interactive', '', true),
+                    t('−', 'tok-neg'),
+                    t('x', 'tok-varA')
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica',
+                  plainEq: 'x·x − x',
+                  caption: 'x² abriu-se em x·x. Mas o segundo "x" parece sozinho...',
+                  mission: '<strong>Passo 1:</strong> Ative a <strong>Lente de Raio-X</strong> para revelar o <strong>·1 oculto</strong> no segundo termo!',
+                  nextBtnText: '🔍 Raio-X do 1 Multiplicativo',
+                  sound: 'xray',
+                  tokens: [
+                    t('x', 'tok-varA'), t('·', 'tok-op'), t('x', 'tok-varA'),
+                    t('−', 'tok-neg'),
+                    t('x', 'tok-varA tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '2. Revelação do 1 Multiplicativo',
+                  plainEq: 'x·x − x·1',
+                  caption: 'O "·1" estava escondido! Ele garante que a 2ª parcela não vire zero.',
+                  mission: '<strong>Passo 2:</strong> Clique em um dos fatores <strong>x</strong> comuns para acionar o <strong>Feixe Trator</strong>!',
+                  nextBtnText: '🧲 Feixe Trator (Puxar x)',
+                  sound: 'beam',
+                  tokens: [
+                    t('x', 'tok-varA tok-interactive', '', true), t('·', 'tok-op'), t('x', 'tok-varA'),
+                    t('−', 'tok-neg'),
+                    t('x', 'tok-varA tok-interactive', '', true), t('·', 'tok-op'), t('1', 'tok-xray-one')
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída (Evidência)',
+                  plainEq: 'x(x − 1)',
+                  caption: 'O Feixe Trator extraiu o "x" comum para fora e preservou o "1" dentro dos parênteses!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('x', 'tok-varA tok-common-factor'),
+                    t('(', 'tok-paren'),
+                    t('x', 'tok-varA'), t('−', 'tok-neg'), t('1', 'tok-xray-one'),
+                    t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '2.2 4x² − 2x',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '4x² − 2x',
+                  caption: 'Fator comum numérico (2) e literal (x) com subtração no 2º termo.',
+                  mission: '<strong>Passo 0:</strong> Decomponha <strong>4x²</strong> em fatores primos e variáveis (2·2·x·x).',
+                  nextBtnText: '⚡ Decompor em Fatores Primos',
+                  sound: 'arc',
+                  tokens: [
+                    t('4x²', 'tok-varA tok-interactive', '', true),
+                    t('−', 'tok-neg'),
+                    t('2x', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica',
+                  plainEq: '2·2·x·x − 2·x',
+                  caption: '4 = 2·2 e x² = x·x. Toda a 2ª parcela (2·x) será puxada em evidência!',
+                  mission: '<strong>Passo 1:</strong> Acenda o <strong>Raio-X do 1</strong> no termo <strong>2·x</strong> antes de extrair.',
+                  nextBtnText: '🔍 Raio-X do 1 Multiplicativo',
+                  sound: 'xray',
+                  tokens: [
+                    t('2', 'tok-num'), t('·', 'tok-op'), t('2', 'tok-varB'), t('·', 'tok-op'), t('x', 'tok-varA'), t('·', 'tok-op'), t('x', 'tok-varA'),
+                    t('−', 'tok-neg'),
+                    t('2·x', 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '2. Revelação do 1 Multiplicativo',
+                  plainEq: '2·2·x·x − 2·x·1',
+                  caption: '2·x = 2·x·1! O holograma dourado mostra o "1" que restará após a subtração.',
+                  mission: '<strong>Passo 2:</strong> Acione o <strong>Feixe Trator</strong> para puxar <strong>2·x</strong> em evidência!',
+                  nextBtnText: '🧲 Feixe Trator (Puxar 2x)',
+                  sound: 'beam',
+                  tokens: [
+                    t('2', 'tok-num'), t('·', 'tok-op'),
+                    t('2·x', 'tok-varB tok-interactive', '', true), t('·', 'tok-op'), t('x', 'tok-varA'),
+                    t('−', 'tok-neg'),
+                    t('2·x', 'tok-varB tok-interactive', '', true), t('·', 'tok-op'), t('1', 'tok-xray-one')
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: '2x(2x − 1)',
+                  caption: '2x saiu em evidência e restou (2x − 1) dentro dos parênteses.',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('2x', 'tok-varB tok-common-factor'),
+                    t('(', 'tok-paren'),
+                    t('2x', 'tok-varA'), t('−', 'tok-neg'), t('1', 'tok-xray-one'),
+                    t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '2.3 6x² + 3x',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '6x² + 3x',
+                  caption: 'Há fator comum numérico (3) e literal (x) entre as duas parcelas.',
+                  mission: '<strong>Passo 0:</strong> Decomponha <strong>6x²</strong> em fatores primos e variáveis (2·3·x·x).',
+                  nextBtnText: '⚡ Decompor em Fatores Primos',
+                  sound: 'arc',
+                  tokens: [
+                    t('6x²', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('3x', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica',
+                  plainEq: '2·3·x·x + 3·x',
+                  caption: '6 = 2·3 e x² = x·x. Note que toda a 2ª parcela (3·x) será puxada!',
+                  mission: '<strong>Passo 1:</strong> Acenda o <strong>Raio-X do 1</strong> no termo <strong>3·x</strong> antes de extrair.',
+                  nextBtnText: '🔍 Raio-X do 1 Multiplicativo',
+                  sound: 'xray',
+                  tokens: [
+                    t('2', 'tok-num'), t('·', 'tok-op'), t('3', 'tok-varB'), t('·', 'tok-op'), t('x', 'tok-varA'), t('·', 'tok-op'), t('x', 'tok-varA'),
+                    t('+', 'tok-op'),
+                    t('3·x', 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '2. Revelação do 1 Multiplicativo',
+                  plainEq: '2·3·x·x + 3·x·1',
+                  caption: '3·x = 3·x·1! O holograma dourado mostra o que ficará dentro do parêntese.',
+                  mission: '<strong>Passo 2:</strong> Acione o <strong>Feixe Trator</strong> para puxar <strong>3·x</strong> em evidência!',
+                  nextBtnText: '🧲 Feixe Trator (Puxar 3x)',
+                  sound: 'beam',
+                  tokens: [
+                    t('2', 'tok-num'), t('·', 'tok-op'),
+                    t('3·x', 'tok-varB tok-interactive', '', true), t('·', 'tok-op'), t('x', 'tok-varA'),
+                    t('+', 'tok-op'),
+                    t('3·x', 'tok-varB tok-interactive', '', true), t('·', 'tok-op'), t('1', 'tok-xray-one')
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: '3x(2x + 1)',
+                  caption: '3x saiu em evidência e restou (2x + 1) no interior.',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('3x', 'tok-varB tok-common-factor'),
+                    t('(', 'tok-paren'),
+                    t('2x', 'tok-varA'), t('+', 'tok-op'), t('1', 'tok-xray-one'),
+                    t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '2.4 10a³b² + 15a²b³',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '10a³b² + 15a²b³',
+                  caption: 'Clássico de vestibulares e provas: MDC numérico (5) e menores expoentes (a²b²).',
+                  mission: '<strong>Passo 0:</strong> Decomponha os coeficientes (10 = 5·2, 15 = 5·3) e separe as potências comuns a² e b².',
+                  nextBtnText: '⚡ Decompor Fatores Comuns (5·a²·b²)',
+                  sound: 'arc',
+                  tokens: [
+                    t('10a³b²', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('15a²b³', 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica (MDC & Potências)',
+                  plainEq: '5·2·a²·a·b² + 5·3·a²·b²·b',
+                  caption: 'a³ = a²·a e b³ = b²·b. O bloco 5·a²·b² aparece idêntico nas duas parcelas!',
+                  mission: '<strong>Passo 1:</strong> Acione o <strong>Feixe Trator</strong> para extrair <strong>5a²b²</strong> em evidência!',
+                  nextBtnText: '🧲 Feixe Trator (Puxar 5a²b²)',
+                  sound: 'beam',
+                  tokens: [
+                    t('5·a²·b²', 'tok-common-factor tok-interactive', '', true), t('·2·', 'tok-op'), t('a', 'tok-varA'),
+                    t('+', 'tok-op'),
+                    t('5·a²·b²', 'tok-common-factor tok-interactive', '', true), t('·3·', 'tok-op'), t('b', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '2. Fatoração Concluída',
+                  plainEq: '5a²b²(2a + 3b)',
+                  caption: '5a²b² saiu em evidência e restaram os fatores primos 2a e 3b!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('5a²b²', 'tok-common-factor'),
+                    t('(', 'tok-paren'),
+                    t('2a', 'tok-varA'), t('+', 'tok-op'), t('3b', 'tok-varB'),
+                    t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '2.5 x³ + x² + x',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: 'x³ + x² + x',
+                  caption: 'Três parcelas contendo potências de x.',
+                  mission: '<strong>Passo 0:</strong> Abra as potências <strong>x³</strong> (x·x²) e <strong>x²</strong> (x·x) em multiplicações.',
+                  nextBtnText: '⚡ Abrir Potências (x³ → x·x² e x² → x·x)',
+                  sound: 'arc',
+                  tokens: [
+                    t('x³', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('x²', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('x', 'tok-varA')
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica',
+                  plainEq: 'x·x² + x·x + x',
+                  caption: 'O menor expoente presente determina o fator comum (x¹).',
+                  mission: '<strong>Passo 1:</strong> Ative o <strong>Raio-X do 1</strong> na última parcela <strong>+ x</strong>.',
+                  nextBtnText: '🔍 Raio-X do 1 Multiplicativo',
+                  sound: 'xray',
+                  tokens: [
+                    t('x·x²', 'tok-varA'), t('+', 'tok-op'),
+                    t('x·x', 'tok-varA'), t('+', 'tok-op'),
+                    t('x', 'tok-varA tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '2. Revelação do 1 Multiplicativo',
+                  plainEq: 'x·x² + x·x + x·1',
+                  caption: 'Agora as três parcelas exibem claramente um fator "x" para ser puxado.',
+                  mission: '<strong>Passo 2:</strong> Acione o <strong>Feixe Trator</strong> nas três parcelas!',
+                  nextBtnText: '🧲 Feixe Trator (Puxar x)',
+                  sound: 'beam',
+                  tokens: [
+                    t('x', 'tok-varA tok-interactive', '', true), t('·x² +', 'tok-op'),
+                    t('x', 'tok-varA tok-interactive', '', true), t('·x +', 'tok-op'),
+                    t('x', 'tok-varA tok-interactive', '', true), t('·', 'tok-op'), t('1', 'tok-xray-one')
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: 'x(x² + x + 1)',
+                  caption: 'Puxando um "x" de cada termo, restam x², x e o 1 preservado!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('x', 'tok-varA tok-common-factor'),
+                    t('(', 'tok-paren'),
+                    t('x²', 'tok-varA'), t('+', 'tok-op'), t('x', 'tok-varA'), t('+', 'tok-op'), t('1', 'tok-xray-one'),
+                    t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+
+        agrupamento: {
+          badge: 'MODO 3 • AGRUPAMENTO & TRINÔMIOS DO 2º GRAU',
+          challenges: [
+            {
+              title: '3.1 x² + 5x + 6',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: 'x² + 5x + 6',
+                  caption: 'Trinômio do 2º grau: não há fator comum às três parcelas simultaneamente.',
+                  mission: '<strong>Passo 0:</strong> Clique em <strong>5x</strong> para cindir o termo do meio em <strong>3x + 2x</strong> (Soma 5, Produto 6).',
+                  nextBtnText: '⚡ Cindir Termo do Meio (5x → 3x + 2x)',
+                  sound: 'arc',
+                  tokens: [
+                    t('x²', 'tok-varA'), t('+', 'tok-op'),
+                    t('5x', 'tok-xray-one tok-interactive', '', true),
+                    t('+', 'tok-op'), t('6', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '1. Cisão do Termo Central',
+                  plainEq: 'x² + 3x + 2x + 6',
+                  caption: 'Agora temos 4 parcelas divididas em duas duplas!',
+                  mission: '<strong>Passo 1:</strong> Abra todas as parcelas em átomos multiplicativos (x·x + 3·x + 2·x + 2·3).',
+                  nextBtnText: '⚡ Decompor Átomos das 2 Duplas',
+                  sound: 'arc',
+                  tokens: [
+                    t('x² + 3x', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('2x + 6', 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '2. Decomposição Atômica',
+                  plainEq: 'x·x + 3·x + 2·x + 2·3',
+                  caption: 'Na 1ª dupla o fator comum é "x"; na 2ª dupla o fator comum é "2".',
+                  mission: '<strong>Passo 2:</strong> Acione o <strong>1º Feixe Trator</strong> para evidenciar cada dupla separadamente!',
+                  nextBtnText: '🧲 1º Feixe Trator (Evidência Parcial)',
+                  sound: 'beam',
+                  tokens: [
+                    t('x', 'tok-varA tok-interactive', '', true), t('·x + 3·', 'tok-op'), t('x', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('2', 'tok-varB tok-interactive', '', true), t('·x +', 'tok-op'), t('2', 'tok-varB tok-interactive', '', true), t('·3', 'tok-op')
+                  ]
+                },
+                {
+                  opLabel: '3. Evidência Parcial (Bloco Gêmeo)',
+                  plainEq: 'x(x + 3) + 2(x + 3)',
+                  caption: 'O bloco (x + 3) aparece idêntico nas duas metades!',
+                  mission: '<strong>Passo 3:</strong> Clique no bloco <strong>(x + 3)</strong> para acionar o <strong>2º Feixe Trator</strong>!',
+                  nextBtnText: '🧲 2º Feixe Trator (Puxar (x + 3))',
+                  sound: 'beam',
+                  tokens: [
+                    t('x', 'tok-varA'),
+                    t('(x + 3)', 'tok-common-factor tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('2', 'tok-varB'),
+                    t('(x + 3)', 'tok-common-factor tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '4. Fatoração por Agrupamento Concluída',
+                  plainEq: '(x + 3)(x + 2)',
+                  caption: 'O bloco (x + 3) saiu em evidência e os fatores externos formaram (x + 2)!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('(x + 3)', 'tok-common-factor'),
+                    t('(', 'tok-paren'), t('x', 'tok-varA'), t('+', 'tok-op'), t('2', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '3.2 ax + ay + bx + by',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: 'ax + ay + bx + by',
+                  caption: 'Agrupamento literal clássico com 4 parcelas.',
+                  mission: '<strong>Passo 0:</strong> Separe os produtos atômicos de cada parcela.',
+                  nextBtnText: '⚡ Abrir Produtos Atômicos',
+                  sound: 'arc',
+                  tokens: [
+                    t('ax + ay', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('bx + by', 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica',
+                  plainEq: 'a·x + a·y + b·x + b·y',
+                  caption: '1ª dupla compartilha "a"; 2ª dupla compartilha "b".',
+                  mission: '<strong>Passo 1:</strong> Acione o <strong>1º Feixe Trator</strong> para evidenciar "a" e "b".',
+                  nextBtnText: '🧲 1º Feixe Trator (Puxar a e b)',
+                  sound: 'beam',
+                  tokens: [
+                    t('a', 'tok-varA tok-interactive', '', true), t('·x +', 'tok-op'), t('a', 'tok-varA tok-interactive', '', true), t('·y', 'tok-op'),
+                    t('+', 'tok-op'),
+                    t('b', 'tok-varB tok-interactive', '', true), t('·x +', 'tok-op'), t('b', 'tok-varB tok-interactive', '', true), t('·y', 'tok-op')
+                  ]
+                },
+                {
+                  opLabel: '2. Evidência Parcial',
+                  plainEq: 'a(x + y) + b(x + y)',
+                  caption: 'O parêntese (x + y) emergiu como novo fator comum!',
+                  mission: '<strong>Passo 2:</strong> Clique em <strong>(x + y)</strong> para puxá-lo em evidência.',
+                  nextBtnText: '🧲 2º Feixe Trator (Puxar (x + y))',
+                  sound: 'beam',
+                  tokens: [
+                    t('a', 'tok-varA'),
+                    t('(x + y)', 'tok-common-factor tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('b', 'tok-varB'),
+                    t('(x + y)', 'tok-common-factor tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: '(x + y)(a + b)',
+                  caption: 'Dupla evidência concluída com sucesso!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('(x + y)', 'tok-common-factor'),
+                    t('(', 'tok-paren'), t('a', 'tok-varA'), t('+', 'tok-op'), t('b', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '3.3 2x² + 7x + 3',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '2x² + 7x + 3',
+                  caption: 'Trinômio com a = 2 ≠ 1: procuramos dois números com Soma = 7 e Produto = 2·3 = 6 (6 e 1)!',
+                  mission: '<strong>Passo 0:</strong> Cinda <strong>7x</strong> em <strong>6x + x</strong> para formar duas duplas fatoráveis.',
+                  nextBtnText: '⚡ Cindir Termo do Meio (7x → 6x + x)',
+                  sound: 'arc',
+                  tokens: [
+                    t('2x²', 'tok-varA'), t('+', 'tok-op'),
+                    t('7x', 'tok-xray-one tok-interactive', '', true),
+                    t('+', 'tok-op'), t('3', 'tok-varB')
+                  ]
+                },
+                {
+                  opLabel: '1. Cisão & Raio-X do 1 Oculto',
+                  plainEq: '2x·x + 2x·3 + 1·x + 1·3',
+                  caption: 'Na 2ª dupla (x + 3), o Raio-X acende o fator comum "1·" oculto!',
+                  mission: '<strong>Passo 1:</strong> Acione o <strong>1º Feixe Trator</strong> puxando <strong>2x</strong> na 1ª dupla e <strong>1</strong> na 2ª dupla!',
+                  nextBtnText: '🧲 1º Feixe Trator (Puxar 2x e 1)',
+                  sound: 'xray',
+                  tokens: [
+                    t('2x', 'tok-varA tok-interactive', '', true), t('·x +', 'tok-op'), t('2x', 'tok-varA tok-interactive', '', true), t('·3', 'tok-op'),
+                    t('+', 'tok-op'),
+                    t('1', 'tok-xray-one tok-interactive', '', true), t('·x +', 'tok-op'), t('1', 'tok-xray-one tok-interactive', '', true), t('·3', 'tok-op')
+                  ]
+                },
+                {
+                  opLabel: '2. Evidência Parcial (Parêntese Gêmeo)',
+                  plainEq: '2x(x + 3) + 1(x + 3)',
+                  caption: 'Graças ao "1" evidenciado, ambos os parênteses ficaram idênticos: (x + 3)!',
+                  mission: '<strong>Passo 2:</strong> Clique em <strong>(x + 3)</strong> para extrair o fator comum final!',
+                  nextBtnText: '🧲 2º Feixe Trator (Puxar (x + 3))',
+                  sound: 'beam',
+                  tokens: [
+                    t('2x', 'tok-varA'),
+                    t('(x + 3)', 'tok-common-factor tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('1', 'tok-xray-one'),
+                    t('(x + 3)', 'tok-common-factor tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: '(x + 3)(2x + 1)',
+                  caption: 'O "1" oculto garantiu o segundo fator (2x + 1) perfeitamente!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('(x + 3)', 'tok-common-factor'),
+                    t('(', 'tok-paren'), t('2x', 'tok-varA'), t('+', 'tok-op'), t('1', 'tok-xray-one'), t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '3.4 x² + 2x − 15',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: 'x² + 2x − 15',
+                  caption: 'Trinômio com termo independente negativo (−15): Soma = +2, Produto = −15 (+5 e −3).',
+                  mission: '<strong>Passo 0:</strong> Cinda <strong>+2x</strong> em <strong>+5x − 3x</strong>.',
+                  nextBtnText: '⚡ Cindir Termo do Meio (2x → 5x − 3x)',
+                  sound: 'arc',
+                  tokens: [
+                    t('x²', 'tok-varA'),
+                    t('+ 2x', 'tok-xray-one tok-interactive', '', true),
+                    t('− 15', 'tok-neg')
+                  ]
+                },
+                {
+                  opLabel: '1. Cisão & Decomposição Atômica',
+                  plainEq: 'x·x + x·5 − 3·x − 3·5',
+                  caption: '1ª dupla compartilha "x"; 2ª dupla compartilha "−3" (note −15 = −3·5)!',
+                  mission: '<strong>Passo 1:</strong> Acione o <strong>1º Feixe Trator</strong> puxando <strong>x</strong> e <strong>−3</strong>!',
+                  nextBtnText: '🧲 1º Feixe Trator (Puxar x e −3)',
+                  sound: 'beam',
+                  tokens: [
+                    t('x', 'tok-varA tok-interactive', '', true), t('·x +', 'tok-op'), t('x', 'tok-varA tok-interactive', '', true), t('·5', 'tok-op'),
+                    t(' ', 'tok-op'),
+                    t('−3', 'tok-neg tok-interactive', '', true), t('·x', 'tok-op'), t('−3', 'tok-neg tok-interactive', '', true), t('·5', 'tok-op')
+                  ]
+                },
+                {
+                  opLabel: '2. Evidência Parcial (Parêntese Gêmeo)',
+                  plainEq: 'x(x + 5) − 3(x + 5)',
+                  caption: 'Ao extrair −3 de −15, sobra +5 dentro do parêntese: (x + 5) gêmeo!',
+                  mission: '<strong>Passo 2:</strong> Clique em <strong>(x + 5)</strong> para puxá-lo em evidência.',
+                  nextBtnText: '🧲 2º Feixe Trator (Puxar (x + 5))',
+                  sound: 'beam',
+                  tokens: [
+                    t('x', 'tok-varA'),
+                    t('(x + 5)', 'tok-common-factor tok-interactive', '', true),
+                    t(' ', 'tok-op'),
+                    t('−3', 'tok-neg'),
+                    t('(x + 5)', 'tok-common-factor tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: '(x + 5)(x − 3)',
+                  caption: 'Trinômio fatorado com sucesso em (x + 5)(x − 3)!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('(x + 5)', 'tok-common-factor'),
+                    t('(', 'tok-paren'), t('x', 'tok-varA'), t('−', 'tok-neg'), t('3', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            },
+            {
+              title: '3.5 3ax − 3ay + 2bx − 2by',
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial',
+                  plainEq: '3ax − 3ay + 2bx − 2by',
+                  caption: 'Agrupamento com coeficientes numéricos e literais combinados.',
+                  mission: '<strong>Passo 0:</strong> Destaque os fatores comuns <strong>3a</strong> (1ª dupla) e <strong>2b</strong> (2ª dupla).',
+                  nextBtnText: '⚡ Abrir Produtos Atômicos',
+                  sound: 'arc',
+                  tokens: [
+                    t('3ax − 3ay', 'tok-varA tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('2bx − 2by', 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Decomposição Atômica',
+                  plainEq: '3a·x − 3a·y + 2b·x − 2b·y',
+                  caption: '1ª dupla compartilha "3a"; 2ª dupla compartilha "2b".',
+                  mission: '<strong>Passo 1:</strong> Acione o <strong>1º Feixe Trator</strong> para evidenciar <strong>3a</strong> e <strong>2b</strong>.',
+                  nextBtnText: '🧲 1º Feixe Trator (Puxar 3a e 2b)',
+                  sound: 'beam',
+                  tokens: [
+                    t('3a', 'tok-varA tok-interactive', '', true), t('·x −', 'tok-neg'), t('3a', 'tok-varA tok-interactive', '', true), t('·y', 'tok-op'),
+                    t('+', 'tok-op'),
+                    t('2b', 'tok-varB tok-interactive', '', true), t('·x −', 'tok-neg'), t('2b', 'tok-varB tok-interactive', '', true), t('·y', 'tok-op')
+                  ]
+                },
+                {
+                  opLabel: '2. Evidência Parcial',
+                  plainEq: '3a(x − y) + 2b(x − y)',
+                  caption: 'O bloco (x − y) aparece idêntico nas duas parcelas!',
+                  mission: '<strong>Passo 2:</strong> Clique em <strong>(x − y)</strong> para puxá-lo em evidência.',
+                  nextBtnText: '🧲 2º Feixe Trator (Puxar (x − y))',
+                  sound: 'beam',
+                  tokens: [
+                    t('3a', 'tok-varA'),
+                    t('(x − y)', 'tok-common-factor tok-interactive', '', true),
+                    t('+', 'tok-op'),
+                    t('2b', 'tok-varB'),
+                    t('(x − y)', 'tok-common-factor tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '3. Fatoração Concluída',
+                  plainEq: '(x − y)(3a + 2b)',
+                  caption: 'Agrupamento completo: (x − y)(3a + 2b)!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t('(x − y)', 'tok-common-factor'),
+                    t('(', 'tok-paren'), t('3a', 'tok-varA'), t('+', 'tok-op'), t('2b', 'tok-varB'), t(')', 'tok-paren')
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      /* ============================================================================
+         MOTOR ALGÉBRICO SIMBÓLICO PARA A ABA 4: BANCADA LIVRE (LIVRO / PROVA)
+         ============================================================================ */
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const temp = b;
+          b = a % b;
+          a = temp;
+        }
+        return a || 1;
+      }
+
+      function normalizeInput(raw) {
+        return raw
+          .replace(/\s+/g, '')
+          .replace(/−|–|—/g, '-')
+          .replace(/×|\*/g, '')
+          .replace(/\^2/g, '²')
+          .replace(/\^3/g, '³');
+      }
+
+      function parseMonomial(str) {
+        // Ex: "3x²", "-x", "+4", "2ab", "-5y²", "x³"
+        if (!str) return null;
+        let s = str;
+        let sign = 1;
+        if (s.startsWith('-')) { sign = -1; s = s.slice(1); }
+        else if (s.startsWith('+')) { s = s.slice(1); }
+        if (!s) return null;
+
+        const m = s.match(/^(\d+)?(.*)$/);
+        if (!m) return null;
+        const num = m[1] !== undefined ? parseInt(m[1], 10) : 1;
+        const varsPart = m[2] || '';
+
+        const vars = {};
+        const varRegex = /([a-zA-Z])([²³]|\^\d+)?/g;
+        let vm;
+        let matchedLen = 0;
+        while ((vm = varRegex.exec(varsPart)) !== null) {
+          matchedLen += vm[0].length;
+          const vName = vm[1];
+          let exp = 1;
+          if (vm[2] === '²') exp = 2;
+          else if (vm[2] === '³') exp = 3;
+          else if (vm[2] && vm[2].startsWith('^')) exp = parseInt(vm[2].slice(1), 10);
+          vars[vName] = (vars[vName] || 0) + exp;
+        }
+        if (matchedLen !== varsPart.length) return null;
+
+        return { coeff: sign * num, vars };
+      }
+
+      function splitTopLevelTerms(expr) {
+        const terms = [];
+        let cur = '';
+        let depth = 0;
+        for (let i = 0; i < expr.length; i++) {
+          const ch = expr[i];
+          if (ch === '(') depth++;
+          else if (ch === ')') depth--;
+          if (depth === 0 && (ch === '+' || ch === '-') && i > 0) {
+            terms.push(cur);
+            cur = ch;
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur) terms.push(cur);
+        return terms;
+      }
+
+      function formatVars(vars) {
+        const keys = Object.keys(vars).sort();
+        return keys.map(k => {
+          const e = vars[k];
+          if (e <= 0) return '';
+          if (e === 1) return k;
+          if (e === 2) return `${k}²`;
+          if (e === 3) return `${k}³`;
+          return `${k}^${e}`;
+        }).join('');
+      }
+
+      function formatMonomial(coeff, vars, isFirst = true) {
+        if (coeff === 0) return '';
+        const vStr = formatVars(vars);
+        const absC = Math.abs(coeff);
+        const signStr = coeff < 0 ? (isFirst ? '−' : ' − ') : (isFirst ? '' : ' + ');
+        const numStr = (absC === 1 && vStr !== '') ? '' : String(absC);
+        return `${signStr}${numStr}${vStr}`;
+      }
+
+      function multiplyMonomials(m1, m2) {
+        const vars = { ...m1.vars };
+        for (const [k, v] of Object.entries(m2.vars)) {
+          vars[k] = (vars[k] || 0) + v;
+        }
+        return { coeff: m1.coeff * m2.coeff, vars };
+      }
+
+      function varsKey(vars) {
+        return formatVars(vars);
+      }
+
+      function buildDynamicChallenge(rawInput, modePref) {
+        const clean = normalizeInput(rawInput);
+        if (!clean) {
+          return { error: 'Digite ou monte uma expressão algébrica acima para iniciar!' };
+        }
+
+        // 1) Verifica Produto Notável do tipo (A ± B)²
+        const sqMatch = clean.match(/^\(([^()]+)\)²$/);
+        if (sqMatch && modePref !== 'factor') {
+          const inner = sqMatch[1];
+          const innerTerms = splitTopLevelTerms(inner);
+          if (innerTerms.length === 2) {
+            const mA = parseMonomial(innerTerms[0]);
+            const mB = parseMonomial(innerTerms[1]);
+            if (mA && mB) {
+              const strA = formatMonomial(mA.coeff, mA.vars, true);
+              const strB = formatMonomial(mB.coeff, mB.vars, false); // com sinal " + " ou " − "
+              const strBPlain = formatMonomial(mB.coeff, mB.vars, true);
+              const binom = `(${strA}${strB})`;
+
+              const a2 = multiplyMonomials(mA, mA);
+              const ab = multiplyMonomials(mA, mB);
+              const b2 = multiplyMonomials(mB, mB);
+              const twoAB = { coeff: 2 * ab.coeff, vars: ab.vars };
+
+              const sA2 = formatMonomial(a2.coeff, a2.vars, true);
+              const sAB1 = formatMonomial(ab.coeff, ab.vars, false);
+              const sABPlain = formatMonomial(Math.abs(ab.coeff), ab.vars, true);
+              const signAB = ab.coeff < 0 ? '−' : '+';
+              const s2AB = formatMonomial(twoAB.coeff, twoAB.vars, false);
+              const sB2 = formatMonomial(b2.coeff, b2.vars, false);
+
+              return {
+                title: `${binom}²`,
+                steps: [
+                  {
+                    opLabel: 'Expressão Inicial',
+                    plainEq: `${binom}²`,
+                    caption: `Quadrado do binômio ${binom} montado na Bancada Livre.`,
+                    mission: '<strong>Passo 0:</strong> Clique no expoente <strong>²</strong> para abrir a multiplicação.',
+                    nextBtnText: '⚡ Desdobrar Expoente (²)',
+                    sound: 'arc',
+                    tokens: [
+                      t('(', 'tok-paren'), t(strA, 'tok-varA'), t(strB, mB.coeff < 0 ? 'tok-neg' : 'tok-varB'), t(')', 'tok-paren'),
+                      t('²', 'tok-xray-one tok-interactive', '', true)
+                    ]
+                  },
+                  {
+                    opLabel: '1. Desdobramento do Expoente',
+                    plainEq: `${binom}${binom}`,
+                    caption: 'O expoente 2 transforma-se no produto de dois fatores idênticos.',
+                    mission: '<strong>Passo 1:</strong> Separe os dois termos do 1º parêntese multiplicando o 2º.',
+                    nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                    sound: 'arc',
+                    tokens: [
+                      t('(', 'tok-paren'), t(strA, 'tok-varA tok-interactive', '', true), t(strB, mB.coeff < 0 ? 'tok-neg tok-interactive' : 'tok-varB tok-interactive', '', true), t(')', 'tok-paren'),
+                      t(binom, 'tok-paren')
+                    ]
+                  },
+                  {
+                    opLabel: '2. 1ª Distributiva',
+                    plainEq: `${strA}${binom}${strB}${binom}`,
+                    caption: 'Cada parcela distribui-se sobre o segundo fator.',
+                    mission: '<strong>Passo 2:</strong> Dispare os 4 arcos do chuveirinho.',
+                    nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                    sound: 'arc',
+                    tokens: [
+                      t(strA, 'tok-varA tok-interactive', '', true), t(binom, 'tok-paren'),
+                      t(strB, mB.coeff < 0 ? 'tok-neg tok-interactive' : 'tok-varB tok-interactive', '', true), t(binom, 'tok-paren')
+                    ]
+                  },
+                  {
+                    opLabel: '3. 2ª Distributiva & Comutativa',
+                    plainEq: `${sA2}${sAB1}${sAB1}${sB2}`,
+                    caption: 'Produtos parciais calculados e organizados em ordem alfabética.',
+                    mission: '<strong>Passo 3:</strong> Veja os dois termos semelhantes centrais! Vamos evidenciar o fator comum.',
+                    nextBtnText: '🔍 Evidenciar Termos Centrais',
+                    sound: 'xray',
+                    tokens: [
+                      t(sA2, 'tok-varA'),
+                      t(sAB1, ab.coeff < 0 ? 'tok-neg tok-interactive' : 'tok-xray-one tok-interactive', '', true),
+                      t(sAB1, ab.coeff < 0 ? 'tok-neg tok-interactive' : 'tok-xray-one tok-interactive', '', true),
+                      t(sB2, 'tok-varB')
+                    ]
+                  },
+                  {
+                    opLabel: '4. Soma dos Semelhantes',
+                    plainEq: `${sA2} ${signAB} (1 + 1)·${sABPlain}${sB2}`,
+                    caption: 'Somamos os dois termos iguais do meio!',
+                    mission: '<strong>Passo 4:</strong> Conclua a expressão reduzida.',
+                    nextBtnText: '✨ Finalizar Trinômio',
+                    sound: 'win',
+                    tokens: [
+                      t(sA2, 'tok-varA'),
+                      t(` ${signAB} 2·${sABPlain}`, 'tok-xray-one'),
+                      t(sB2, 'tok-varB')
+                    ]
+                  },
+                  {
+                    opLabel: '5. Forma Desenvolvida Final',
+                    plainEq: `${sA2}${s2AB}${sB2}`,
+                    caption: `Desenvolvimento completo de ${binom}² concluído!`,
+                    mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                    nextBtnText: '✔ Concluído',
+                    sound: 'win',
+                    isFinal: true,
+                    tokens: [
+                      t(sA2, 'tok-varA'),
+                      t(s2AB, twoAB.coeff < 0 ? 'tok-neg' : 'tok-xray-one'),
+                      t(sB2, 'tok-varB')
+                    ]
+                  }
+                ]
+              };
+            }
+          }
+        }
+
+        // 2) Verifica Produto de Dois Binômios: (A ± B)(C ± D)
+        const binProdMatch = clean.match(/^\(([^()]+)\)\(([^()]+)\)$/);
+        if (binProdMatch && modePref !== 'factor') {
+          const t1List = splitTopLevelTerms(binProdMatch[1]);
+          const t2List = splitTopLevelTerms(binProdMatch[2]);
+          if (t1List.length === 2 && t2List.length === 2) {
+            const mA = parseMonomial(t1List[0]), mB = parseMonomial(t1List[1]);
+            const mC = parseMonomial(t2List[0]), mD = parseMonomial(t2List[1]);
+            if (mA && mB && mC && mD) {
+              const sA = formatMonomial(mA.coeff, mA.vars, true);
+              const sB = formatMonomial(mB.coeff, mB.vars, false);
+              const sC = formatMonomial(mC.coeff, mC.vars, true);
+              const sD = formatMonomial(mD.coeff, mD.vars, false);
+              const p1 = `(${sA}${sB})`, p2 = `(${sC}${sD})`;
+
+              const ac = multiplyMonomials(mA, mC);
+              const ad = multiplyMonomials(mA, mD);
+              const bc = multiplyMonomials(mB, mC);
+              const bd = multiplyMonomials(mB, mD);
+
+              const sAC = formatMonomial(ac.coeff, ac.vars, true);
+              const sAD = formatMonomial(ad.coeff, ad.vars, false);
+              const sBC = formatMonomial(bc.coeff, bc.vars, false);
+              const sBD = formatMonomial(bd.coeff, bd.vars, false);
+
+              // Combina todos os termos semelhantes do resultado
+              const polyMap = new Map();
+              [ac, ad, bc, bd].forEach(term => {
+                const k = varsKey(term.vars);
+                if (!polyMap.has(k)) polyMap.set(k, { coeff: 0, vars: term.vars });
+                polyMap.get(k).coeff += term.coeff;
+              });
+
+              const finalTerms = Array.from(polyMap.values()).filter(x => x.coeff !== 0);
+              const finalStr = finalTerms.length === 0
+                ? '0'
+                : finalTerms.map((x, idx) => formatMonomial(x.coeff, x.vars, idx === 0)).join('');
+
+              const isOppositeCancel = (varsKey(ad.vars) === varsKey(bc.vars) && ad.coeff + bc.coeff === 0);
+
+              return {
+                title: `${p1}${p2}`,
+                steps: [
+                  {
+                    opLabel: 'Expressão Inicial',
+                    plainEq: `${p1}${p2}`,
+                    caption: 'Produto de dois binômios montado na Bancada Livre.',
+                    mission: '<strong>Passo 0:</strong> Clique em um termo do 1º parêntese para iniciar a distributiva.',
+                    nextBtnText: '⚡ Aplicar 1ª Distributiva',
+                    sound: 'arc',
+                    tokens: [
+                      t('(', 'tok-paren'), t(sA, 'tok-varA tok-interactive', '', true), t(sB, mB.coeff < 0 ? 'tok-neg tok-interactive' : 'tok-varB tok-interactive', '', true), t(')', 'tok-paren'),
+                      t(p2, 'tok-paren')
+                    ]
+                  },
+                  {
+                    opLabel: '1. 1ª Distributiva',
+                    plainEq: `${sA}${p2}${sB}${p2}`,
+                    caption: 'Cada termo do 1º fator multiplica todo o 2º parêntese.',
+                    mission: '<strong>Passo 1:</strong> Dispare os 4 arcos do chuveirinho.',
+                    nextBtnText: '⚡ Disparar Arcos da Distributiva',
+                    sound: 'arc',
+                    tokens: [
+                      t(sA, 'tok-varA tok-interactive', '', true), t(p2, 'tok-paren'),
+                      t(sB, mB.coeff < 0 ? 'tok-neg tok-interactive' : 'tok-varB tok-interactive', '', true), t(p2, 'tok-paren')
+                    ]
+                  },
+                  {
+                    opLabel: '2. 2ª Distributiva (4 Produtos)',
+                    plainEq: `${sAC}${sAD}${sBC}${sBD}`,
+                    caption: isOppositeCancel
+                      ? 'Termos centrais opostos detectados! Eles vão se aniquilar!'
+                      : 'Agora reduzimos os termos semelhantes.',
+                    mission: isOppositeCancel
+                      ? '<strong>Passo 2:</strong> Clique nos termos opostos centrais para aniquilá-los!'
+                      : '<strong>Passo 2:</strong> Reduza os termos semelhantes para finalizar.',
+                    nextBtnText: isOppositeCancel ? '💥 Aniquilar Opostos (= 0)' : '✨ Reduzir Termos Semelhantes',
+                    sound: isOppositeCancel ? 'annihilate' : 'win',
+                    tokens: [
+                      t(sAC, 'tok-varA'),
+                      t(sAD, isOppositeCancel ? 'tok-annihilate tok-interactive' : 'tok-xray-one tok-interactive', '', true),
+                      t(sBC, isOppositeCancel ? 'tok-annihilate tok-interactive' : 'tok-xray-one tok-interactive', '', true),
+                      t(sBD, 'tok-varB')
+                    ]
+                  },
+                  {
+                    opLabel: '3. Expressão Reduzida Final',
+                    plainEq: finalStr,
+                    caption: 'Distributiva e redução concluídas com sucesso!',
+                    mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                    nextBtnText: '✔ Concluído',
+                    sound: 'win',
+                    isFinal: true,
+                    tokens: finalTerms.length === 0
+                      ? [t('0', 'tok-xray-one')]
+                      : finalTerms.map((ft, idx) => t(formatMonomial(ft.coeff, ft.vars, idx === 0), ft.coeff < 0 ? 'tok-neg' : 'tok-varA'))
+                  }
+                ]
+              };
+            }
+          }
+        }
+
+        // 3) Polinômio aberto (Fatoração por Evidência, Diferença de Quadrados, Trinômio do 2º Grau ou Agrupamento de 4 termos)
+        const rawTerms = splitTopLevelTerms(clean);
+        const parsedTerms = rawTerms.map(parseMonomial);
+        if (parsedTerms.some(p => p === null) || parsedTerms.length < 2) {
+          return { error: 'Formato não reconhecido. Tente exemplos como: (3x + 2)², (x + 5)(x - 5), 8x² - 4x, x² - 25 ou x² - 7x + 12.' };
+        }
+
+        // Verifica se existe Fator Comum (MDC numérico > 1 ou variável presente em TODOS os termos)
+        let commonCoeff = parsedTerms.reduce((acc, tObj) => gcd(acc, tObj.coeff), Math.abs(parsedTerms[0].coeff));
+        if (parsedTerms[0].coeff < 0) commonCoeff = -commonCoeff;
+
+        const allVarNames = Object.keys(parsedTerms[0].vars);
+        const commonVars = {};
+        allVarNames.forEach(v => {
+          const minExp = Math.min(...parsedTerms.map(pt => pt.vars[v] || 0));
+          if (minExp > 0) commonVars[v] = minExp;
+        });
+
+        const hasCommonFactor = Math.abs(commonCoeff) > 1 || Object.keys(commonVars).length > 0;
+
+        if (hasCommonFactor && modePref !== 'expand') {
+          const commonStr = formatMonomial(commonCoeff, commonVars, true);
+          const atomicParts = [];
+          const innerParts = [];
+
+          parsedTerms.forEach((pt, idx) => {
+            const remCoeff = pt.coeff / commonCoeff;
+            const remVars = { ...pt.vars };
+            for (const [k, v] of Object.entries(commonVars)) {
+              remVars[k] -= v;
+            }
+            const remStr = formatMonomial(remCoeff, remVars, true);
+            const isHiddenOne = (remCoeff === 1 && Object.keys(remVars).every(k => remVars[k] === 0));
+            const signPrefix = idx === 0 ? '' : (remCoeff < 0 ? ' − ' : ' + ');
+            const absRemStr = formatMonomial(Math.abs(remCoeff), remVars, true);
+
+            if (idx > 0) {
+              atomicParts.push(t(remCoeff < 0 ? '−' : '+', remCoeff < 0 ? 'tok-neg' : 'tok-op'));
+            }
+            atomicParts.push(t(commonStr, 'tok-common-factor tok-interactive', '', true));
+            atomicParts.push(t('·', 'tok-op'));
+            atomicParts.push(t(absRemStr, isHiddenOne ? 'tok-xray-one' : 'tok-num'));
+
+            innerParts.push(t(`${signPrefix}${absRemStr}`, isHiddenOne ? 'tok-xray-one' : (remCoeff < 0 ? 'tok-neg' : 'tok-varA')));
+          });
+
+          const atomicPlain = parsedTerms.map((pt, idx) => {
+            const remCoeff = pt.coeff / commonCoeff;
+            const remVars = { ...pt.vars };
+            for (const [k, v] of Object.entries(commonVars)) remVars[k] -= v;
+            const absRemStr = formatMonomial(Math.abs(remCoeff), remVars, true);
+            const signPrefix = idx === 0 ? '' : (remCoeff < 0 ? ' − ' : ' + ');
+            return `${signPrefix}${commonStr}·${absRemStr}`;
+          }).join('');
+
+          const innerPlain = parsedTerms.map((pt, idx) => {
+            const remCoeff = pt.coeff / commonCoeff;
+            const remVars = { ...pt.vars };
+            for (const [k, v] of Object.entries(commonVars)) remVars[k] -= v;
+            return formatMonomial(remCoeff, remVars, idx === 0);
+          }).join('');
+
+          const origPlain = parsedTerms.map((pt, idx) => formatMonomial(pt.coeff, pt.vars, idx === 0)).join('');
+
+          return {
+            title: origPlain,
+            steps: [
+              {
+                opLabel: 'Expressão Inicial',
+                plainEq: origPlain,
+                caption: `Fator comum identificado em todas as parcelas: ${commonStr}.`,
+                mission: `<strong>Passo 0:</strong> Decomponha cada parcela destacando o fator comum <strong>${commonStr}</strong> e eventuais <strong>1</strong> ocultos.`,
+                nextBtnText: `🔍 Decompor & Raio-X (${commonStr})`,
+                sound: 'xray',
+                tokens: parsedTerms.map((pt, idx) => t(formatMonomial(pt.coeff, pt.vars, idx === 0), 'tok-varA tok-interactive', '', true))
+              },
+              {
+                opLabel: '1. Decomposição Atômica & Raio-X',
+                plainEq: atomicPlain,
+                caption: `Todas as parcelas exibem o fator ${commonStr} pronto para o Feixe Trator!`,
+                mission: `<strong>Passo 1:</strong> Acione o <strong>Feixe Trator</strong> para puxar <strong>${commonStr}</strong> em evidência!`,
+                nextBtnText: `🧲 Feixe Trator (Puxar ${commonStr})`,
+                sound: 'beam',
+                tokens: atomicParts
+              },
+              {
+                opLabel: '2. Fatoração por Evidência Concluída',
+                plainEq: `${commonStr}(${innerPlain})`,
+                caption: `Fator ${commonStr} extraído com sucesso!`,
+                mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                nextBtnText: '✔ Concluído',
+                sound: 'win',
+                isFinal: true,
+                tokens: [
+                  t(commonStr, 'tok-common-factor'),
+                  t('(', 'tok-paren'),
+                  ...innerParts,
+                  t(')', 'tok-paren')
+                ]
+              }
+            ]
+          };
+        }
+
+        // 4) Diferença de Dois Quadrados: A² - B² (ex: x² - 25 ou 9x² - 4)
+        if (parsedTerms.length === 2 && modePref !== 'expand') {
+          const [t1, t2] = parsedTerms;
+          if (t1.coeff > 0 && t2.coeff < 0) {
+            const r1 = Math.sqrt(t1.coeff);
+            const r2 = Math.sqrt(Math.abs(t2.coeff));
+            const even1 = Object.values(t1.vars).every(e => e % 2 === 0);
+            const even2 = Object.values(t2.vars).every(e => e % 2 === 0);
+            if (Number.isInteger(r1) && Number.isInteger(r2) && even1 && even2) {
+              const halfVars1 = {}, halfVars2 = {};
+              for (const [k, v] of Object.entries(t1.vars)) halfVars1[k] = v / 2;
+              for (const [k, v] of Object.entries(t2.vars)) halfVars2[k] = v / 2;
+
+              const baseA = formatMonomial(r1, halfVars1, true);
+              const baseB = formatMonomial(r2, halfVars2, true);
+              const origPlain = `${formatMonomial(t1.coeff, t1.vars, true)}${formatMonomial(t2.coeff, t2.vars, false)}`;
+
+              return {
+                title: origPlain,
+                steps: [
+                  {
+                    opLabel: 'Expressão Inicial',
+                    plainEq: origPlain,
+                    caption: 'Diferença de dois quadrados identificada!',
+                    mission: `<strong>Passo 0:</strong> Reescreva cada termo como um quadrado perfeito: (${baseA})² − (${baseB})².`,
+                    nextBtnText: `⚡ Identificar Bases (${baseA} e ${baseB})`,
+                    sound: 'arc',
+                    tokens: [
+                      t(formatMonomial(t1.coeff, t1.vars, true), 'tok-varA tok-interactive', '', true),
+                      t(formatMonomial(t2.coeff, t2.vars, false), 'tok-neg tok-interactive', '', true)
+                    ]
+                  },
+                  {
+                    opLabel: '1. Forma de Quadrados Perfeitos',
+                    plainEq: `(${baseA})² − (${baseB})²`,
+                    caption: 'A diferença de dois quadrados fatora-se no produto da soma pela diferença das bases!',
+                    mission: '<strong>Passo 1:</strong> Transforme em produto da soma pela diferença.',
+                    nextBtnText: '✨ Fatorar (Soma × Diferença)',
+                    sound: 'win',
+                    tokens: [
+                      t(`(${baseA})²`, 'tok-varA'), t('−', 'tok-neg'), t(`(${baseB})²`, 'tok-varB')
+                    ]
+                  },
+                  {
+                    opLabel: '2. Fatoração Concluída',
+                    plainEq: `(${baseA} + ${baseB})(${baseA} − ${baseB})`,
+                    caption: 'Diferença de dois quadrados fatorada com sucesso!',
+                    mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                    nextBtnText: '✔ Concluído',
+                    sound: 'win',
+                    isFinal: true,
+                    tokens: [
+                      t(`(${baseA} + ${baseB})`, 'tok-common-factor'),
+                      t(`(${baseA} − ${baseB})`, 'tok-varB')
+                    ]
+                  }
+                ]
+              };
+            }
+          }
+        }
+
+        // 5) Trinômio do 2º Grau: ax² + bx + c (fatorável por agrupamento via cisão do termo central)
+        if (parsedTerms.length === 3 && modePref !== 'expand') {
+          const vList = Object.keys(parsedTerms[0].vars);
+          if (vList.length === 1 && parsedTerms[0].vars[vList[0]] === 2) {
+            const v = vList[0];
+            const a = parsedTerms[0].coeff;
+            const b = (parsedTerms[1].vars[v] === 1 && Object.keys(parsedTerms[1].vars).length === 1) ? parsedTerms[1].coeff : null;
+            const c = (Object.keys(parsedTerms[2].vars).length === 0) ? parsedTerms[2].coeff : null;
+
+            if (b !== null && c !== null) {
+              const targetProd = a * c;
+              let m = null, n = null;
+              const limit = Math.max(100, Math.abs(targetProd) + 10);
+              for (let i = -limit; i <= limit; i++) {
+                if (i === 0 && targetProd !== 0) continue;
+                if (targetProd === 0) {
+                  m = b; n = 0; break;
+                }
+                if (targetProd % i === 0) {
+                  const j = targetProd / i;
+                  if (i + j === b) {
+                    m = i; n = j; break;
+                  }
+                }
+              }
+
+              if (m !== null && n !== null) {
+                const origPlain = `${formatMonomial(a, { [v]: 2 }, true)}${formatMonomial(b, { [v]: 1 }, false)}${formatMonomial(c, {}, false)}`;
+                const splitPlain = `${formatMonomial(a, { [v]: 2 }, true)}${formatMonomial(m, { [v]: 1 }, false)}${formatMonomial(n, { [v]: 1 }, false)}${formatMonomial(c, {}, false)}`;
+
+                // 1ª dupla: a*v² + m*v -> g1*v(p*v + q)
+                const g1 = gcd(a, m) * (a < 0 ? -1 : 1);
+                const p = a / g1;
+                const q = m / g1;
+
+                // 2ª dupla: n*v + c -> g2(p*v + q)
+                const g2 = n / p;
+
+                const g1Str = formatMonomial(g1, { [v]: 1 }, true);
+                const g2StrWithSign = formatMonomial(g2, {}, false);
+                const g2StrPlain = formatMonomial(g2, {}, true);
+                const commonBinom = `${formatMonomial(p, { [v]: 1 }, true)}${formatMonomial(q, {}, false)}`;
+
+                return {
+                  title: origPlain,
+                  steps: [
+                    {
+                      opLabel: 'Expressão Inicial',
+                      plainEq: origPlain,
+                      caption: `Procuramos dois números com Soma = ${b} e Produto = ${a}·(${c}) = ${targetProd}: (${m} e ${n}).`,
+                      mission: `<strong>Passo 0:</strong> Cinda o termo central <strong>${formatMonomial(b, { [v]: 1 }, true)}</strong> em <strong>${formatMonomial(m, { [v]: 1 }, true)}${formatMonomial(n, { [v]: 1 }, false)}</strong>.`,
+                      nextBtnText: `⚡ Cindir Termo do Meio (${m}${v} e ${n}${v})`,
+                      sound: 'arc',
+                      tokens: [
+                        t(formatMonomial(a, { [v]: 2 }, true), 'tok-varA'),
+                        t(formatMonomial(b, { [v]: 1 }, false), 'tok-xray-one tok-interactive', '', true),
+                        t(formatMonomial(c, {}, false), 'tok-varB')
+                      ]
+                    },
+                    {
+                      opLabel: '1. Cisão do Termo Central',
+                      plainEq: splitPlain,
+                      caption: 'Agora aplicamos evidência parcial em cada uma das duas duplas!',
+                      mission: `<strong>Passo 1:</strong> Acione o <strong>1º Feixe Trator</strong> puxando <strong>${g1Str}</strong> na 1ª dupla e <strong>${g2StrPlain}</strong> na 2ª dupla.`,
+                      nextBtnText: `🧲 1º Feixe Trator (${g1Str} e ${g2StrPlain})`,
+                      sound: 'beam',
+                      tokens: [
+                        t(`${formatMonomial(a, { [v]: 2 }, true)}${formatMonomial(m, { [v]: 1 }, false)}`, 'tok-varA tok-interactive', '', true),
+                        t(`${formatMonomial(n, { [v]: 1 }, false)}${formatMonomial(c, {}, false)}`, 'tok-varB tok-interactive', '', true)
+                      ]
+                    },
+                    {
+                      opLabel: '2. Evidência Parcial (Parêntese Gêmeo)',
+                      plainEq: `${g1Str}(${commonBinom})${g2StrWithSign}(${commonBinom})`,
+                      caption: `O parêntese (${commonBinom}) surgiu idêntico nas duas metades!`,
+                      mission: `<strong>Passo 2:</strong> Clique em <strong>(${commonBinom})</strong> para extrair o fator comum final.`,
+                      nextBtnText: `🧲 2º Feixe Trator (Puxar (${commonBinom}))`,
+                      sound: 'beam',
+                      tokens: [
+                        t(g1Str, 'tok-varA'),
+                        t(`(${commonBinom})`, 'tok-common-factor tok-interactive', '', true),
+                        t(g2StrWithSign, Math.abs(g2) === 1 ? 'tok-xray-one' : 'tok-varB'),
+                        t(`(${commonBinom})`, 'tok-common-factor tok-interactive', '', true)
+                      ]
+                    },
+                    {
+                      opLabel: '3. Trinômio Fatorado Concluído',
+                      plainEq: `(${commonBinom})(${g1Str}${g2StrWithSign})`,
+                      caption: 'Fatoração do trinômio concluída com sucesso!',
+                      mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                      nextBtnText: '✔ Concluído',
+                      sound: 'win',
+                      isFinal: true,
+                      tokens: [
+                        t(`(${commonBinom})`, 'tok-common-factor'),
+                        t(`(${g1Str}${g2StrWithSign})`, 'tok-varA')
+                      ]
+                    }
+                  ]
+                };
+              }
+            }
+          }
+        }
+
+        // 6) Agrupamento de 4 Termos: T1 + T2 + T3 + T4
+        if (parsedTerms.length === 4 && modePref !== 'expand') {
+          const [t1, t2, t3, t4] = parsedTerms;
+          function extractPairCommon(pA, pB) {
+            let cNum = gcd(pA.coeff, pB.coeff) * (pA.coeff < 0 ? -1 : 1);
+            const cVars = {};
+            Object.keys(pA.vars).forEach(k => {
+              const mn = Math.min(pA.vars[k] || 0, pB.vars[k] || 0);
+              if (mn > 0) cVars[k] = mn;
+            });
+            const remA = { coeff: pA.coeff / cNum, vars: { ...pA.vars } };
+            const remB = { coeff: pB.coeff / cNum, vars: { ...pB.vars } };
+            for (const [k, v] of Object.entries(cVars)) {
+              remA.vars[k] -= v;
+              remB.vars[k] -= v;
+            }
+            const binStr = `${formatMonomial(remA.coeff, remA.vars, true)}${formatMonomial(remB.coeff, remB.vars, false)}`;
+            return { cNum, cVars, binStr };
+          }
+
+          const gLeft = extractPairCommon(t1, t2);
+          const gRight = extractPairCommon(t3, t4);
+
+          if (gLeft.binStr === gRight.binStr) {
+            const origPlain = parsedTerms.map((pt, idx) => formatMonomial(pt.coeff, pt.vars, idx === 0)).join('');
+            const c1Plain = formatMonomial(gLeft.cNum, gLeft.cVars, true);
+            const c2WithSign = formatMonomial(gRight.cNum, gRight.cVars, false);
+            const commonBin = gLeft.binStr;
+
+            return {
+              title: origPlain,
+              steps: [
+                {
+                  opLabel: 'Expressão Inicial (4 Parcelas)',
+                  plainEq: origPlain,
+                  caption: 'Agrupamento detectado: vamos fatorar a 1ª dupla e a 2ª dupla separadamente.',
+                  mission: `<strong>Passo 0:</strong> Acione o <strong>1º Feixe Trator</strong> para evidenciar <strong>${c1Plain}</strong> e <strong>${formatMonomial(gRight.cNum, gRight.cVars, true)}</strong>.`,
+                  nextBtnText: '🧲 1º Feixe Trator (Evidência Parcial)',
+                  sound: 'beam',
+                  tokens: [
+                    t(`${formatMonomial(t1.coeff, t1.vars, true)}${formatMonomial(t2.coeff, t2.vars, false)}`, 'tok-varA tok-interactive', '', true),
+                    t(`${formatMonomial(t3.coeff, t3.vars, false)}${formatMonomial(t4.coeff, t4.vars, false)}`, 'tok-varB tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '1. Evidência Parcial (Parêntese Gêmeo)',
+                  plainEq: `${c1Plain}(${commonBin})${c2WithSign}(${commonBin})`,
+                  caption: `O bloco (${commonBin}) aparece idêntico nas duas metades!`,
+                  mission: `<strong>Passo 1:</strong> Clique em <strong>(${commonBin})</strong> para extrair o fator comum final.`,
+                  nextBtnText: `🧲 2º Feixe Trator (Puxar (${commonBin}))`,
+                  sound: 'beam',
+                  tokens: [
+                    t(c1Plain, 'tok-varA'),
+                    t(`(${commonBin})`, 'tok-common-factor tok-interactive', '', true),
+                    t(c2WithSign, 'tok-varB'),
+                    t(`(${commonBin})`, 'tok-common-factor tok-interactive', '', true)
+                  ]
+                },
+                {
+                  opLabel: '2. Agrupamento Concluído',
+                  plainEq: `(${commonBin})(${c1Plain}${c2WithSign})`,
+                  caption: 'Fatoração por agrupamento concluída com sucesso!',
+                  mission: '<strong>Concluído!</strong> Cadeia completa registrada no Caderno ao lado.',
+                  nextBtnText: '✔ Concluído',
+                  sound: 'win',
+                  isFinal: true,
+                  tokens: [
+                    t(`(${commonBin})`, 'tok-common-factor'),
+                    t(`(${c1Plain}${c2WithSign})`, 'tok-varA')
+                  ]
+                }
+              ]
+            };
+          }
+        }
+
+        return {
+          error: 'Esta expressão já está na forma irredutível ou exige outro formato (ex: (a+b)², (x+2)(x-5), 6x²-3x, x²-16 ou x²+5x+6).'
+        };
+      }
+
+      /* ================= RENDERIZAÇÃO DO PALCO E ANIMAÇÕES ================= */
+      function getActiveChallenge() {
+        if (currentMode === 'bancada') {
+          return customChallengeObj;
+        }
+        return CURRICULUM[currentMode].challenges[currentChallengeIdx];
+      }
+
+      function renderStep(playAudio = true) {
+        const challenge = getActiveChallenge();
+        if (!challenge) return;
+
+        const badgeText = currentMode === 'bancada'
+          ? 'MODO 4 • BANCADA LIVRE (LIVRO / PROVA)'
+          : CURRICULUM[currentMode].badge;
+
+        const totalSteps = challenge.steps.length - 1;
+        const step = challenge.steps[currentStepIdx];
+
+        stageBadge.textContent = badgeText;
+        stepCounter.textContent = `Passo ${currentStepIdx} / ${totalSteps}`;
+        missionText.innerHTML = step.mission;
+
+        // Limpa palco e SVG overlay
+        algebraCanvas.innerHTML = '';
+        fxOverlay.querySelectorAll('.dist-arc').forEach(el => el.remove());
+
+        // Linha principal da expressão
+        const row = document.createElement('div');
+        row.className = 'expr-row';
+
+        step.tokens.forEach(tok => {
+          const span = document.createElement('span');
+          span.className = `tok ${tok.cls}`;
+          span.textContent = tok.text;
+          if (tok.id) span.dataset.tokId = tok.id;
+
+          if (tok.interactive && !step.isFinal) {
+            span.title = 'Clique aqui para executar esta transformação!';
+            span.addEventListener('click', () => advanceStep());
+          }
+
+          row.appendChild(span);
+        });
+
+        algebraCanvas.appendChild(row);
+
+        // Etiqueta explicativa animada abaixo da expressão
+        const cap = document.createElement('div');
+        cap.className = 'fx-caption';
+        cap.textContent = step.caption;
+        algebraCanvas.appendChild(cap);
+
+        // Atualiza botões de ação
+        btnReplay.disabled = (currentStepIdx === 0);
+        if (step.isFinal) {
+          btnNext.textContent = '✔ Etapa Final Concluída';
+          btnNext.disabled = true;
+          btnNext.classList.remove('gold');
+        } else {
+          btnNext.textContent = step.nextBtnText;
+          btnNext.disabled = false;
+          btnNext.classList.toggle('gold', step.nextBtnText.includes('Raio-X') || step.nextBtnText.includes('Feixe'));
+        }
+
+        if (step.arcs && step.arcs.length > 0) {
+          requestAnimationFrame(() => drawDistributiveArcs(step.arcs));
+        }
+
+        if (playAudio && currentStepIdx > 0 && step.sound) {
+          playSound(step.sound);
+        }
+
+        updateNotebook(challenge);
+      }
+
+      function drawDistributiveArcs(arcs) {
+        const stageRect = fxOverlay.getBoundingClientRect();
+        arcs.forEach(arc => {
+          const fromEl = algebraCanvas.querySelector(`[data-tok-id="${arc.from}"]`);
+          const toEl = algebraCanvas.querySelector(`[data-tok-id="${arc.to}"]`);
+          if (!fromEl || !toEl) return;
+
+          const r1 = fromEl.getBoundingClientRect();
+          const r2 = toEl.getBoundingClientRect();
+
+          const x1 = (r1.left + r1.right) / 2 - stageRect.left;
+          const x2 = (r2.left + r2.right) / 2 - stageRect.left;
+          const isTop = arc.dir === 'top';
+          const y1 = isTop ? (r1.top - stageRect.top - 4) : (r1.bottom - stageRect.top + 4);
+          const y2 = isTop ? (r2.top - stageRect.top - 4) : (r2.bottom - stageRect.top + 4);
+          const ctrlY = isTop ? Math.min(y1, y2) - 42 : Math.max(y1, y2) + 42;
+          const midX = (x1 + x2) / 2;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${x1} ${y1} Q ${midX} ${ctrlY} ${x2} ${y2}`);
+          path.setAttribute('class', 'dist-arc');
+          path.setAttribute('stroke', arc.color);
+          path.setAttribute('marker-end', arc.marker);
+          path.setAttribute('filter', 'url(#arcGlow)');
+          fxOverlay.appendChild(path);
+        });
+      }
+
+      /* ================= ATUALIZAÇÃO DO CADERNO (CADEIA DE IGUALDADES) ================= */
+      function updateNotebook(challenge) {
+        notebookBody.innerHTML = '';
+        const unlockedSteps = challenge.steps.slice(0, currentStepIdx + 1);
+
+        unlockedSteps.forEach((st, idx) => {
+          const card = document.createElement('div');
+          card.className = idx === currentStepIdx ? 'chain-line active-line' : 'chain-line';
+
+          const tag = document.createElement('div');
+          tag.className = 'chain-op-tag';
+          tag.textContent = idx === 0 ? st.opLabel : `=  ${st.opLabel}`;
+
+          const eq = document.createElement('div');
+          eq.className = 'chain-eq';
+          eq.textContent = idx === 0 ? st.plainEq : `= ${st.plainEq}`;
+
+          card.appendChild(tag);
+          card.appendChild(eq);
+          notebookBody.appendChild(card);
+        });
+
+        notebookBody.scrollTop = notebookBody.scrollHeight;
+
+        const currentStep = challenge.steps[currentStepIdx];
+        if (currentStep.isFinal) {
+          const fullChain = challenge.steps.map(s => s.plainEq).join(' = ');
+          fullChainText.textContent = fullChain;
+          fullChainBox.classList.add('visible');
+        } else {
+          fullChainBox.classList.remove('visible');
+        }
+      }
+
+      function advanceStep() {
+        const challenge = getActiveChallenge();
+        if (!challenge) return;
+        if (currentStepIdx < challenge.steps.length - 1) {
+          currentStepIdx++;
+          renderStep(true);
+        }
+      }
+
+      btnNext.addEventListener('click', advanceStep);
+
+      btnReplay.addEventListener('click', () => {
+        if (currentStepIdx > 0) {
+          renderStep(true);
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        currentStepIdx = 0;
+        renderStep(false);
+      });
+
+      /* ================= EVENTOS DA ABA 4: BANCADA LIVRE ================= */
+      function runCustomBuilder(playSnd = true) {
+        const res = buildDynamicChallenge(exprInput.value, opModeSelect.value);
+        if (res.error) {
+          playSound('annihilate');
+          missionText.innerHTML = `<strong style="color:#fda4af;">⚠️ Aviso:</strong> ${res.error}`;
+          return;
+        }
+        customChallengeObj = res;
+        currentStepIdx = 0;
+        if (playSnd) playSound('arc');
+        renderStep(false);
+      }
+
+      btnBuildSteps.addEventListener('click', () => runCustomBuilder(true));
+      exprInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runCustomBuilder(true);
+      });
+
+      keypadGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const ins = btn.dataset.ins;
+
+        if (action === 'clear') {
+          exprInput.value = '';
+        } else if (action === 'backspace') {
+          exprInput.value = exprInput.value.slice(0, -1);
+        } else if (ins !== undefined) {
+          const start = exprInput.selectionStart ?? exprInput.value.length;
+          const end = exprInput.selectionEnd ?? exprInput.value.length;
+          const val = exprInput.value;
+          exprInput.value = val.slice(0, start) + ins + val.slice(end);
+          const pos = start + ins.length;
+          exprInput.setSelectionRange(pos, pos);
+        }
+        exprInput.focus();
+      });
+
+      /* ================= COPIAR CADEIA COMPLETA (FALLBACK SEGURO) ================= */
+      btnCopyChain.addEventListener('click', () => {
+        const text = fullChainText.textContent;
+        if (!text) return;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          btnCopyChain.textContent = '✅ Copiado!';
+          setTimeout(() => { btnCopyChain.textContent = '📋 Copiar'; }, 1600);
+        } catch (e) {}
+        document.body.removeChild(ta);
+      });
+
+      /* ================= NAVEGAÇÃO ENTRE MODOS E SUB-DESAFIOS ================= */
+      function buildChallengeTabs() {
+        challengeTabs.innerHTML = '';
+        if (currentMode === 'bancada') {
+          builderPanel.classList.add('visible');
+          const presets = [
+            { label: 'Ex: (3x + 2)²', val: '(3x + 2)²', op: 'expand' },
+            { label: 'Ex: (x + 5)(x − 5)', val: '(x + 5)(x - 5)', op: 'expand' },
+            { label: 'Ex: 8x² − 4x', val: '8x² - 4x', op: 'factor' },
+            { label: 'Ex: x² − 25', val: 'x² - 25', op: 'factor' },
+            { label: 'Ex: x² − 7x + 12', val: 'x² - 7x + 12', op: 'factor' }
+          ];
+          presets.forEach(pr => {
+            const b = document.createElement('button');
+            b.textContent = pr.label;
+            b.addEventListener('click', () => {
+              exprInput.value = pr.val;
+              opModeSelect.value = pr.op;
+              runCustomBuilder(true);
+            });
+            challengeTabs.appendChild(b);
+          });
+          return;
+        }
+
+        builderPanel.classList.remove('visible');
+        const list = CURRICULUM[currentMode].challenges;
+        list.forEach((ch, idx) => {
+          const b = document.createElement('button');
+          b.textContent = ch.title;
+          if (idx === currentChallengeIdx) b.classList.add('active');
+          b.addEventListener('click', () => {
+            currentChallengeIdx = idx;
+            currentStepIdx = 0;
+            buildChallengeTabs();
+            renderStep(false);
+          });
+          challengeTabs.appendChild(b);
+        });
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMode = btn.dataset.mode;
+          currentChallengeIdx = 0;
+          currentStepIdx = 0;
+          buildChallengeTabs();
+          if (currentMode === 'bancada') {
+            runCustomBuilder(false);
+          } else {
+            renderStep(false);
+          }
+        });
+      });
+
+      // Inicialização
+      buildChallengeTabs();
+      renderStep(false);
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tribunal do Saber — Julgamento das Afirmações Rés</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-urgent {
+      animation: pulseUrgent 0.7s infinite;
+    }
+  </style>
+</head>
+<body class="dark bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- CABEÇALHO DO TRIBUNAL -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur-md sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 flex items-center justify-center text-slate-950 font-display font-black text-lg sm:text-xl shadow-md">
+          ⚖️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-lg tracking-wide text-amber-400">
+              TRIBUNAL DO SABER
+            </h1>
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              FASE 3 • AS AFIRMAÇÕES SÃO AS RÉS, NUNCA OS ALUNOS
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">"A opinião pergunta. A lógica analisa. A ciência testa. A justiça equilibra."</p>
+        </div>
+      </div>
+
+      <!-- Botões Globais do Regente -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="testGavelSound()" title="Testar Martelo / Alarme do Tribunal"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition active:scale-95">
+          🔨 Martelo
+        </button>
+        <button onclick="openPrecedentsModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>📚</span>
+          <span>Precedentes (<span id="precedentsCountBadge">0</span>)</span>
+        </button>
+        <button onclick="openClansModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>🛡️</span>
+          <span>6 Clãs</span>
+        </button>
+        <button onclick="openEditorModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>📜</span>
+          <span class="hidden sm:inline">Pauta Ré</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DE DISTRIBUIÇÃO DAS BANCADAS (JUIZ, PROMOTORIA, DEFESA E JÚRI) -->
+    <div class="bg-slate-950/90 border-t border-slate-800/80 px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+          <!-- Juiz -->
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30">
+            <span class="text-xs font-extrabold text-amber-400 shrink-0">⚖️ Juiz:</span>
+            <select id="judgeSelect" onchange="syncJuryDisplay()" class="w-full bg-transparent text-xs font-bold text-slate-100 focus:outline-none"></select>
+          </div>
+          <!-- Promotoria -->
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-rose-500/30">
+            <span class="text-xs font-extrabold text-rose-400 shrink-0">⚔️ Promotoria:</span>
+            <select id="prosecutionSelect" onchange="syncJuryDisplay()" class="w-full bg-transparent text-xs font-bold text-slate-100 focus:outline-none"></select>
+          </div>
+          <!-- Defesa -->
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-sky-500/30">
+            <span class="text-xs font-extrabold text-sky-400 shrink-0">🛡️ Defesa:</span>
+            <select id="defenseSelect" onchange="syncJuryDisplay()" class="w-full bg-transparent text-xs font-bold text-slate-100 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <button onclick="rotateCourtRoles()"
+          class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+          <span>🔄</span>
+          <span>Rodiziar Bancadas</span>
+        </button>
+      </div>
+
+      <!-- Indicador Automático do Júri (Clãs restantes ativos) -->
+      <div class="max-w-7xl mx-auto mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-emerald-400 font-bold uppercase tracking-wider">👥 Bancada do Júri (Votam pelas Evidências):</span>
+          <span id="juryClansListText" class="text-slate-300 font-semibold">Clã Arquimedes, Clã Tales, Clã Emmy Noether</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Seletor de Terminal / Visão Exclusiva por Bancada -->
+          <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+            <button id="viewPlenaryBtn" onclick="setCourtTerminalView('PLENARY')"
+              class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition">
+              🏛️ Telão / Júri
+            </button>
+            <button id="viewJudgeBtn" onclick="setCourtTerminalView('JUDGE')"
+              class="px-2 py-0.5 rounded-lg text-slate-300 hover:text-white font-bold text-[11px] transition">
+              ⚖️ Juiz
+            </button>
+            <button id="viewProsBtn" onclick="setCourtTerminalView('PROSECUTION')"
+              class="px-2 py-0.5 rounded-lg text-slate-300 hover:text-white font-bold text-[11px] transition">
+              ⚔️ Promotoria
+            </button>
+            <button id="viewDefBtn" onclick="setCourtTerminalView('DEFENSE')"
+              class="px-2 py-0.5 rounded-lg text-slate-300 hover:text-white font-bold text-[11px] transition">
+              🛡️ Defesa
+            </button>
+          </div>
+          <button id="scaffoldToggleBtn" onclick="toggleScaffoldingMode()"
+            class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 transition active:scale-95">
+            🎭 Roteiro: ON
+          </button>
+          <select id="themeFilterSelect" onchange="filterCasesByTheme()"
+            class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:outline-none">
+            <option value="ALL">🌐 Toda a Pauta Dialética (8 Processos)</option>
+            <option value="LOG">🧠 Lógica & Falácias (2)</option>
+            <option value="MOR">⚖️ Ética, Justiça & Contrato (2)</option>
+            <option value="CIE">🔬 Ciência & Evidência (2)</option>
+            <option value="MAT">♾️ Paradoxos Matemáticos (2)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE NOTIFICAÇÃO -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-[94%] max-w-lg">
+    <div id="toastCard" class="px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md flex items-center gap-3">
+      <span id="toastIcon" class="text-xl">⚖️</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-xs sm:text-sm"></p>
+        <p id="toastMsg" class="text-xs opacity-90"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARENA PRINCIPAL DO TRIBUNAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- COLUNA PRINCIPAL: A AFIRMAÇÃO RÉ, RITO DE FALAS E VEREDITO (8 cols) -->
+    <section class="lg:col-span-8 space-y-4">
+
+      <!-- CRONÔMETRO DO RITO PROCESSUAL (CONTROLADO PELO CLÃ JUIZ) -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-3.5 sm:p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold mr-1">⏱️ Rito do Juiz:</span>
+            <button onclick="setStageTimer('Leitura da Ré', 60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">1m Leitura</button>
+            <button onclick="setStageTimer('Promotoria (Contraexemplos)', 120)" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/30 text-xs font-semibold text-rose-200 transition">2m Promotoria</button>
+            <button onclick="setStageTimer('Defesa (Fundamentação)', 120)" class="px-2.5 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 border border-sky-500/30 text-xs font-semibold text-sky-200 transition">2m Defesa</button>
+            <button onclick="setStageTimer('Réplica / Tréplica', 60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">1m Réplica</button>
+            <button onclick="setStageTimer('Deliberação do Júri', 60)" class="px-2.5 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-500/30 text-xs font-semibold text-emerald-200 transition">1m Júri</button>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <div class="text-right hidden sm:block">
+              <span id="stageNameLabel" class="text-[10px] uppercase tracking-wider text-slate-400 block">Fase Atual</span>
+              <span id="timerValue" class="font-mono font-black text-xl text-amber-400">02:00</span>
+            </div>
+            <span id="timerValueMobile" class="sm:hidden font-mono font-black text-lg text-amber-400">02:00</span>
+            <button id="timerToggleBtn" onclick="toggleTimer()"
+              class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition active:scale-95">
+              ▶ Iniciar
+            </button>
+            <button onclick="resetCurrentTimer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">↺</button>
+          </div>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden mt-2.5">
+          <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- CARTA DA AFIRMAÇÃO RÉ EM JULGAMENTO -->
+      <div class="rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/50 p-5 sm:p-7 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span id="caseThemeBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+              CIRCUNFERÊNCIA & ELEMENTOS
+            </span>
+            <span id="caseIdBadge" class="font-mono text-xs text-slate-400 font-bold">PROCESSO #01</span>
+          </div>
+          <span id="caseCounterBadge" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-400 font-bold">
+            1 / 6
+          </span>
+        </div>
+
+        <!-- Enunciado da Afirmação Ré -->
+        <div class="mt-4 p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/30 text-center">
+          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold block mb-2">
+            ⚖️ Afirmação Ré sob Julgamento
+          </span>
+          <blockquote id="statementText" class="font-display font-bold text-lg sm:text-2xl text-white leading-relaxed">
+            "Carregando afirmação..."
+          </blockquote>
+        </div>
+
+        <!-- ROTEIRO GUIADO DAS 4 PARTES (COM SIGILO POR TERMINAL DE BANCADA) -->
+        <div id="scaffoldingScriptsContainer" class="mt-4 space-y-3">
+          
+          <!-- Aviso de Sigilo no Telão do Plenário / Júri -->
+          <div id="plenarySigilNotice" class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/35 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider block">🏛️ Visão do Plenário & Júri (Autos Lacrados)</span>
+              <p class="text-xs text-slate-300 mt-0.5">As falas da Promotoria e da Defesa estão ocultas para que o Júri julgue apenas pelo que <strong>ouvir</strong> nos debates. Cada bancada deve selecionar seu terminal acima (ou destravar seu cofre individualmente abaixo).</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setCourtTerminalView('PROSECUTION')" class="px-2.5 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-[11px] font-bold">
+                🔒 Abrir Autos Promotoria
+              </button>
+              <button onclick="setCourtTerminalView('DEFENSE')" class="px-2.5 py-1.5 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200 text-[11px] font-bold">
+                🔒 Abrir Autos Defesa
+              </button>
+            </div>
+          </div>
+
+          <!-- 1. Fala Ritual do Juiz -->
+          <div id="judgeScriptBox" class="hidden p-3.5 rounded-2xl bg-amber-950/25 border border-amber-500/40 animate-pop">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">⚖️ Terminal do Clã Juiz — Fala de Abertura</span>
+              <button onclick="setCourtTerminalView('PLENARY')" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white">🔒 Lacrar Tela</button>
+            </div>
+            <p id="judgeScriptText" class="text-xs sm:text-sm text-slate-100 italic leading-relaxed"></p>
+          </div>
+
+          <!-- 2. Bancada da Promotoria (Exclusiva) -->
+          <div id="prosecutionScriptBox" class="hidden p-4 rounded-2xl bg-rose-950/25 border-2 border-rose-500/50 space-y-2 animate-pop">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-rose-300 uppercase tracking-wider">⚔️ Terminal Exclusivo — Autos da Promotoria</span>
+              <button onclick="setCourtTerminalView('PLENARY')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold">🔒 Lacrar e Voltar ao Plenário</button>
+            </div>
+            <p class="text-[11px] text-rose-200/80">Escolha 1 peça de acusação e leia em voz alta para o Júri (a Defesa não vê esta tela):</p>
+            <div id="prosecutionOptionsList" class="space-y-2">
+              <!-- 3 opções de leitura da Promotoria -->
+            </div>
+          </div>
+
+          <!-- 3. Bancada da Defesa (Exclusiva) -->
+          <div id="defenseScriptBox" class="hidden p-4 rounded-2xl bg-sky-950/25 border-2 border-sky-500/50 space-y-2 animate-pop">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-300 uppercase tracking-wider">🛡️ Terminal Exclusivo — Autos da Defesa</span>
+              <button onclick="setCourtTerminalView('PLENARY')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold">🔒 Lacrar e Voltar ao Plenário</button>
+            </div>
+            <p class="text-[11px] text-sky-200/80">Escolha 1 peça de sustentação e leia em voz alta para o Júri (a Promotoria não vê esta tela):</p>
+            <div id="defenseOptionsList" class="space-y-2">
+              <!-- 3 opções de leitura da Defesa -->
+            </div>
+          </div>
+
+          <!-- 4. Pergunta Norteadora do Júri (Sempre visível ao Plenário) -->
+          <div id="juryPromptBox" class="p-3.5 rounded-2xl bg-emerald-950/20 border border-emerald-500/30">
+            <span class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider block mb-1">👥 Critério de Escuta e Deliberação do Júri</span>
+            <p id="juryPromptText" class="text-xs text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Guia Rápido das Bancadas em Debate (Modo Livre / Sem Roteiro) -->
+        <div id="freeDebateGuideContainer" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-rose-950/25 border border-rose-500/30">
+            <span class="font-bold text-rose-300 uppercase tracking-wider block mb-1">⚔️ Missão da Promotoria (Argumentação Livre)</span>
+            <p class="text-slate-300 leading-relaxed">Construa <strong>contraexemplos numéricos ou geométricos</strong>, falhas de premissa ou exceções que derrubem a afirmação.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-sky-950/25 border border-sky-500/30">
+            <span class="font-bold text-sky-300 uppercase tracking-wider block mb-1">🛡️ Missão da Defesa (Argumentação Livre)</span>
+            <p class="text-slate-300 leading-relaxed">Demonstre a validade lógica da afirmação ou aponte as <strong>condições exatas</strong> em que ela se sustenta.</p>
+          </div>
+        </div>
+
+        <!-- AUTOS SECRETOS DO REGENTE (OCULTOS DURANTE O DEBATE) -->
+        <div class="mt-4 pt-4 border-t border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">🔒 Parecer Técnico do Regente (Oculto no Debate):</span>
+            <button onclick="toggleRegentDossier()"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold transition active:scale-95">
+              <span id="dossierBtnText">👁️ Revelar Parecer & Contraexemplo</span>
+            </button>
+          </div>
+
+          <div id="regentDossierBox" class="hidden mt-3 p-4 rounded-2xl bg-slate-900 border border-amber-400/50 animate-pop space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="dossierVerdictLabel" class="font-display font-black text-sm text-rose-400">AFIRMAÇÃO FALSA (REFUTÁVEL)</span>
+              <span class="text-[11px] font-mono text-slate-400">Autos do Regente</span>
+            </div>
+            <p id="dossierExplanationText" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- SENTENÇA DO JÚRI & REGISTRO DE PONTOS -->
+        <div class="mt-5 pt-4 border-t border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">🏛️ Veredito Final do Júri (Após Evidências):</span>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="juryConsensusCheck" type="checkbox" checked class="rounded accent-emerald-500 w-4 h-4" />
+              <span>Júri votou alinhado às provas (+40 pts p/ Clãs do Júri)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="verdictTrueBtn" onclick="confirmSentence('TRUE')"
+              class="py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+              <span>🛡️</span>
+              <span id="verdictTrueLabel">Sentença: VERDADEIRA (+100 Defesa)</span>
+            </button>
+
+            <button id="verdictFalseBtn" onclick="confirmSentence('FALSE')"
+              class="py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+              <span>⚔️</span>
+              <span id="verdictFalseLabel">Sentença: FALSA / REFUTADA (+100 Promotoria)</span>
+            </button>
+          </div>
+
+          <!-- Navegação -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button onclick="prevCase()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold">
+              ← Processo Anterior
+            </button>
+            <button onclick="drawRandomCase()" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold">
+              🎲 Sortear Afirmação Ré
+            </button>
+            <button onclick="nextCase()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold">
+              Próximo Processo →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA LATERAL: PLACAR DOS CLÃS & RITO DO TRIBUNAL (4 cols) -->
+    <aside class="lg:col-span-4 space-y-4">
+
+      <!-- Placar Geral -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 shadow-xl">
+        <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+          <h3 class="font-display font-bold text-sm text-amber-400">🏆 PLACAR DO TRIBUNAL</h3>
+          <div class="flex items-center gap-2">
+            <button id="undoBtn" onclick="undoLastSentence()" class="hidden px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[11px] font-bold text-amber-300">
+              ↩️ Desfazer
+            </button>
+            <button onclick="openClansModal()" class="text-[11px] text-slate-400 hover:text-amber-300 underline">6 Clãs</button>
+          </div>
+        </div>
+        <div id="scoreboardList" class="mt-3 space-y-2">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <!-- Regras de Pontuação do Tribunal -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-4 text-xs text-slate-400 space-y-2">
+        <h4 class="font-bold text-amber-400 uppercase tracking-wider text-[11px]">⚖️ Equilíbrio de Pontos & Papéis</h4>
+        <ul class="space-y-1.5 leading-relaxed">
+          <li>• <strong class="text-amber-300">Clã Juiz (+50 pts):</strong> Recebe automaticamente pela condução imparcial do tempo e da ordem.</li>
+          <li>• <strong class="text-rose-300">Promotoria (+100 pts):</strong> Vence quando prova por contraexemplo que a Afirmação Ré é falsa.</li>
+          <li>• <strong class="text-sky-300">Defesa (+100 pts):</strong> Vence quando demonstra que a Afirmação Ré é logicamente verdadeira.</li>
+          <li>• <strong class="text-emerald-300">Clãs do Júri (+40 pts cada):</strong> Pontuam ao fundamentarem o voto nas evidências apresentadas.</li>
+        </ul>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- MODAL: LIVRO DE PRECEDENTES -->
+  <div id="precedentsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-2xl w-full p-5 shadow-2xl animate-pop max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display font-bold text-base text-emerald-400">📚 Livro de Precedentes da Turma</h3>
+          <p class="text-xs text-slate-400">Histórico das sentenças consolidadas e verdades matemáticas provadas em plenário.</p>
+        </div>
+        <button onclick="closePrecedentsModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div id="precedentsListContainer" class="mt-3 space-y-2.5 text-xs">
+        <p class="text-slate-500 italic">Nenhuma sentença proferida nesta sessão ainda.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 6 CLÃS -->
+  <div id="clansModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-display font-bold text-base text-amber-400">🛡️ Configurar os 6 Clãs</h3>
+        <button onclick="closeClansModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div id="clansEditContainer" class="mt-3 space-y-2"></div>
+      <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between">
+        <button onclick="resetAllScores()" class="px-3 py-1.5 rounded-xl bg-rose-950/70 border border-rose-700/50 text-rose-300 text-xs font-semibold">Zerar Pontos</button>
+        <button onclick="closeClansModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITOR DA PAUTA RÉ -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display font-bold text-base text-amber-400">📜 Editor da Pauta de Afirmações Rés</h3>
+          <p class="text-xs text-slate-400">Formato: <code class="text-amber-300">TEMA | VERDADEIRA ou FALSA | AFIRMAÇÃO RÉ | PARECER / CONTRAEXEMPLO</code></p>
+        </div>
+        <button onclick="closeEditorModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <textarea id="editorTextarea" rows="10"
+        class="mt-3 w-full rounded-xl bg-slate-950 border border-slate-700 p-3 font-mono text-xs text-slate-100 leading-relaxed"></textarea>
+      <div class="mt-4 flex justify-between">
+        <button onclick="restoreDefaultCases()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">↺ Restaurar Pauta Oficial</button>
+        <button onclick="saveCustomCases()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">✓ Salvar Pauta</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PAUTA DIALÉTICA DO TRIBUNAL DO SABER: LÓGICA, MORAL, CIÊNCIA E PARADOXOS
+     * Afirmações densas para desafiar mentes críticas e treinar argumentação rigorosa.
+     */
+    const DEFAULT_CASES = [
+      {
+        deck: "LOG",
+        theme: "LÓGICA FORMAL & FALÁCIAS",
+        isTrue: false,
+        statement: "Se chove, a rua fica molhada. Ora, a rua está molhada agora; logo, podemos concluir com certeza absoluta que choveu.",
+        judgeScript: "\"Está aberta a sessão de Lógica! A Afirmação Ré garante que, estando a rua molhada, choveu com certeza absoluta. Promotoria e Defesa, analisem a estrutura do argumento!\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Falácia da Afirmação do Consequente)",
+            text: "\"Excelência e Júri: estamos diante da clássica Falácia da Afirmação do Consequente! Chover é apenas UMA causa suficiente para molhar a rua, não a única. Um caminhão-pipa, um cano estourado ou alguém lavando a calçada molham a rua sem cair uma gota do céu!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Opinião Meteorológica)",
+            text: "\"É falsa porque hoje o céu estava azul e ninguém viu nuvens de chuva no bairro.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Inversão Confusa)",
+            text: "\"É falsa porque às vezes chove e a rua continua completamente seca por baixo.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Defesa por Probabilidade Contextual)",
+            text: "\"Meritíssimo, defendemos que, na ausência de qualquer intervenção humana ou vazamento, a chuva é a explicação mais provável e natural para uma rua inteira estar molhada.\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Confusão de Equivalência)",
+            text: "\"Se 'chover' leva a 'rua molhada', então 'rua molhada' obrigatoriamente volta para 'chover', pois são a mesma coisa.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Apelo ao Hábito)",
+            text: "\"Todo mundo fala isso quando sai de casa e vê o chão molhado, então a frase está certa.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, avalie o rigor lógico: 'Certeza absoluta' exige que não exista nenhuma outra causa possível para a rua molhada. A Promotoria derrubou a certeza absoluta?",
+        explanation: "FALSA (Falácia da Afirmação do Consequente): De 'Se P então Q' e 'Q é verdadeiro', não se pode deduzir 'P'. Existem outras causas para Q (cano estourado, lavagem da calçada)."
+      },
+      {
+        deck: "LOG",
+        theme: "LÓGICA FORMAL & FALÁCIAS",
+        isTrue: false,
+        statement: "A maioria absoluta das pessoas de uma época acredita que uma ideia é verdadeira; portanto, essa ideia é logicamente verdadeira.",
+        judgeScript: "\"Em julgamento o peso da maioria! O consenso de milhões de pessoas transforma uma crença em verdade lógica? Com a palavra a Promotoria e a Defesa.\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Falácia Ad Populum + Contraexemplo Histórico)",
+            text: "\"Senhores jurados, isso é a Falácia do Apelo à Maioria (Ad Populum)! Durante séculos, a maioria absoluta acreditou que a Terra era o centro imóvel do universo ou que doenças vinham de maus espíritos. A verdade depende de evidências, não de votação!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Revolta Individual)",
+            text: "\"É falsa porque a maioria sempre está errada e só quem pensa sozinho tem razão.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Argumento Vago)",
+            text: "\"É falsa porque cada pessoa tem a sua verdade e nada é verdadeiro para todos.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Sustentação por Sabedoria Coletiva)",
+            text: "\"Excelência, sustentamos que quando milhões de pessoas testam uma regra prática por gerações — como evitar certos frutos venenosos —, o consenso reflete uma verdade testada pela sobrevivência.\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Confusão com Democracia)",
+            text: "\"Se na democracia a maioria vence a eleição, na lógica a maioria também decide o que é verdade.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Pressão Social)",
+            text: "\"Se todo mundo concorda, não faz sentido um único aluno dizer que está errado.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, a quantidade de pessoas que acreditam numa afirmação altera a realidade dos fatos ou a validade de uma prova?",
+        explanation: "FALSA (Argumentum ad Populum): A popularidade de uma crença não constitui prova lógica nem evidência empírica de sua veracidade."
+      },
+      {
+        deck: "MOR",
+        theme: "ÉTICA, JUSTIÇA & CONTRATO DE CLÃ",
+        isTrue: false,
+        statement: "Se um integrante de um Clã quebrou uma regra sozinho sem avisar ninguém, é injusto que todo o Clã sofra a penalidade prevista no contrato.",
+        judgeScript: "\"Processo moral e contratual! Quando um membro falha individualmente, a responsabilidade coletiva do Clã é injustiça ou pacto de corresponsabilidade? Debatam!\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Princípio da Corresponsabilidade Contratual)",
+            text: "\"Meritíssimo, a afirmação é falsa dentro de um contrato societário! Quando um Clã aceita o pacto 'a ação de um recai sobre todos', todos lucram juntos com o acerto de um colega e todos respondem juntos pela omissão de não o orientar!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Autoritarismo)",
+            text: "\"É falsa porque punir todo mundo dá menos trabalho para quem fiscaliza a sala.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Desconfiança Geral)",
+            text: "\"É falsa porque todos os integrantes sabiam do erro e esconderam de propósito.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Individualização da Culpa)",
+            text: "\"Excelência e Júri, a justiça exige proporcionalidade: quem não praticou o ato nem teve chance de impedi-lo não deve carregar a culpa moral por uma escolha solitária de terceiros.\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Vitimismo)",
+            text: "\"É verdadeira porque ninguém tem obrigação de ajudar ou vigiar o colega do próprio grupo.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Quebra de Acordo)",
+            text: "\"Mesmo tendo assinado o contrato do Clã, cada um só vale por si na hora de perder pontos.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, pondere os dois princípios: o contrato prévio de corresponsabilidade (ganhar e perder juntos) versus a culpa individual. Qual tese equilibra melhor a justiça?",
+        explanation: "QUESTÃO DIALÉTICA (Tensão Ética): No contrato corporativo dos Clãs ('A ação de um recai sobre todos'), o grupo responde solidariamente porque também usufrui solidariamente dos bônus conquistados por um único membro."
+      },
+      {
+        deck: "MOR",
+        theme: "ÉTICA, JUSTIÇA & CONTRATO DE CLÃ",
+        isTrue: true,
+        statement: "Dar exatamente a mesma ferramenta a pessoas com necessidades completamente diferentes pode gerar desigualdade em vez de justiça.",
+        judgeScript: "\"Julgamento sobre Igualdade versus Equidade! Tratar desiguais de forma idêntica produz justiça ou injustiça? Promotoria e Defesa têm a palavra.\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Crítica pela Igualdade Formal)",
+            text: "\"Excelência, contestamos! A lei deve ser idêntica para todos sem exceção. Se damos ferramentas diferentes para pessoas diferentes, criamos privilégios e favorecimentos subjetivos!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Negação das Diferenças)",
+            text: "\"É falsa porque todo ser humano começa exatamente do mesmo ponto de partida e com as mesmas condições.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Competição Pura)",
+            text: "\"Quem não conseguir usar a ferramenta padrão deve simplesmente ser eliminado sem adaptação.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Distinção entre Igualdade e Equidade)",
+            text: "\"Senhores do Júri, dar óculos de grau +3 para toda a sala é tratar todos de forma 'igual', mas deixa quem tem visão perfeita tonto e só ajuda quem tem miopia! Justiça exige EQUIDADE: adaptar o meio à necessidade real!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Apelo Emocional)",
+            text: "\"É verdadeira porque devemos ter pena das pessoas e dar tudo pronto para elas.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Confusão Conceitual)",
+            text: "\"É verdadeira porque ninguém deve seguir as mesmas regras na escola.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, o exemplo dos óculos de grau prova que igualdade mecânica sem olhar a necessidade real gera distorção?",
+        explanation: "VERDADEIRA (Princípio da Equidade): Igualdade formal entrega o mesmo recurso a todos; equidade ajusta o recurso à condição de cada um para que todos tenham acesso justo ao resultado."
+      },
+      {
+        deck: "CIE",
+        theme: "CIÊNCIA, EVIDÊNCIA & VIÉS",
+        isTrue: false,
+        statement: "Sempre que dois fenômenos acontecem juntos ou um logo após o outro no tempo, fica provado que o primeiro é a causa do segundo.",
+        judgeScript: "\"Processo científico! Correlação no tempo prova relação de causa e efeito? Promotoria e Defesa, analisem a rigidez do método científico!\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Correlação ≠ Causalidade / Falácia Post Hoc)",
+            text: "\"Jurados, correlação NÃO implica causalidade! No verão, aumentam simultaneamente as vendas de sorvete e os ataques de tubarão na praia. O sorvete não causa ataques de tubarão — ambos são causados por um terceiro fator: o calor!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Negação da Ciência)",
+            text: "\"É falsa porque na natureza nada tem causa e tudo acontece por puro acaso.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Argumento Circular)",
+            text: "\"É falsa porque dois acontecimentos nunca ocorrem na mesma época do ano.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Sustentação por Indício Investigativo)",
+            text: "\"Meritíssimo, defendemos que a sequência repetida no tempo é o primeiro indício científico válido para formular uma hipótese de causalidade antes do experimento controlado.\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Superstição)",
+            text: "\"Se eu usei uma camisa azul e meu time ganhou duas vezes seguidas, a camisa provou ser a causa da vitória.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Generalização)",
+            text: "\"Se veio antes no relógio, obrigatoriamente provocou o que veio depois.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, o contraexemplo do sorvete e dos ataques de tubarão demonstra que dois eventos podem andar juntos sem um causar o outro?",
+        explanation: "FALSA (Cum hoc / Post hoc ergo propter hoc): A coincidência estatística ou temporal entre dois eventos não prova nexo causal sem controle de variáveis ocultas."
+      },
+      {
+        deck: "CIE",
+        theme: "CIÊNCIA, EVIDÊNCIA & VIÉS",
+        isTrue: true,
+        statement: "Uma teoria científica é considerada forte não porque ninguém consegue criticá-la, mas porque ela se expõe a testes rigorosos que poderiam prová-la falsa.",
+        judgeScript: "\"Em julgamento o critério da Ciência! O que torna uma teoria científica robusta: ser inquestionável ou ser testável e falseável? Debatam!\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Confusão entre Dogma e Ciência)",
+            text: "\"Excelência, contestamos! Se uma teoria pode ser provada falsa, então ela é fraca e insegura. A verdadeira ciência deve ser uma verdade absoluta impossível de ser testada ou derrubada!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Ceticismo Extremo)",
+            text: "\"É falsa porque nenhuma teoria científica jamais foi testada na prática.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Opinião Pessoal)",
+            text: "\"É falsa porque cientistas nunca mudam de ideia sobre o que escrevem nos livros.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Critério da Falseabilidade de Popper)",
+            text: "\"Senhores do Júri, o que separa a Ciência do dogma é justamente a testabilidade! Uma afirmação que não aceita nenhum teste capaz de refutá-la é apenas fé ou opinião. Uma teoria sobrevive forte quando passa por testes severos sem quebrar!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Relativismo)",
+            text: "\"É verdadeira porque qualquer palpite vale a mesma coisa que um experimento de laboratório.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Argumento de Autoridade)",
+            text: "\"É verdadeira porque os cientistas usam jaleco branco e equipamentos caros.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, avalie: sem a possibilidade de teste e refutação, como distinguiríamos uma lei da física de um boato inventado?",
+        explanation: "VERDADEIRA (Critério de Demarcação / Falseabilidade): Na epistemologia científica, uma hipótese só é científica se houver condições observáveis capazes de testá-la e eventualmente refutá-la."
+      },
+      {
+        deck: "MAT",
+        theme: "PARADOXOS MATEMÁTICOS & PROBABILIDADE",
+        isTrue: false,
+        statement: "Ao lançar uma moeda honesta 5 vezes seguidas e obter 'Cara' em todas elas, a probabilidade de sair 'Coroa' no 6º lançamento passa a ser maior que 50%.",
+        judgeScript: "\"Processo sobre o acaso e a memória dos números! Após 5 'Caras' seguidas, a 'Coroa' fica mais provável no 6º lance? Promotoria e Defesa, analisem!\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Falácia do Apostador / Independência de Eventos)",
+            text: "\"Excelência e Júri: isso é a Falácia do Apostador! A moeda é um pedaço de metal sem memória — ela não sabe que deu 'Cara' cinco vezes antes! Cada lançamento é um evento independente, e a chance de 'Coroa' no 6º lance continua rigorosamente 1/2 (50%)!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Cálculo Incorreto)",
+            text: "\"É falsa porque a chance de dar Coroa no 6º lançamento cai para 10%.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Suspeita sem Prova)",
+            text: "\"É falsa porque se deu 5 Caras seguidas a moeda só tem Cara dos dois lados.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Confusão com Probabilidade Conjunta de 6 Lances)",
+            text: "\"Meritíssimo, a Defesa aponta que obter 6 'Caras' seguidas tem probabilidade muito baixa (1/64 = 1,56%), o que leva a intuição a esperar um equilíbrio estatístico na sequência.\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Lei do Equilíbrio Mágico)",
+            text: "\"O universo precisa equilibrar as contas: como já saíram 5 Caras, agora é a vez da Coroa compensar.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Confusão de Fração)",
+            text: "\"Como já saíram 5 Caras, sobram 5 Coroas escondidas na moeda, dando 80% de chance.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, a moeda tem memória dos lançamentos passados ou o espaço amostral do 6º lance continua sendo {Cara, Coroa}?",
+        explanation: "FALSA (Falácia do Apostador): Lançamentos de uma moeda honesta são eventos independentes. A probabilidade de sair Coroa no 6º lançamento permanece exatamente 50% (1/2)."
+      },
+      {
+        deck: "MAT",
+        theme: "PARADOXOS MATEMÁTICOS & PROBABILIDADE",
+        isTrue: true,
+        statement: "Em uma sala com apenas 23 pessoas escolhidas ao acaso, a chance de pelo menos duas delas fazerem aniversário exatamente no mesmo dia e mês ultrapassa 50%.",
+        judgeScript: "\"Paradoxo do Aniversário no banco dos réus! Bastam 23 pessoas para a chance de coincidência de aniversário passar de 50%? Promotoria e Defesa, provem!\"",
+        prosecutionOptions: [
+          {
+            label: "Peça A (Intuição Linear Errônea: 23/365)",
+            text: "\"Senhores jurados, é absurdo! Um ano tem 365 dias! Com apenas 23 pessoas, a fração é 23/365 — o que dá pouco mais de 6%! Seriam necessárias pelo menos 183 pessoas (metade do ano) para chegar perto de 50%!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Negação sem Conta)",
+            text: "\"É falsa porque na nossa sala temos quase 30 alunos e ninguém faz aniversário no mesmo dia.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Erro de Subtração)",
+            text: "\"365 menos 23 dá 342 dias vazios, então é impossível coincidir.\"",
+            strong: false
+          }
+        ],
+        defenseOptions: [
+          {
+            label: "Peça A (Prova Combinatória pelos Pares Possíveis)",
+            text: "\"Excelência e Júri, a Promotoria comparou apenas 1 pessoa contra as outras! Mas entre 23 pessoas existem 23 × 22 ÷ 2 = 253 PARES distintos se comparando! Calculando a chance complementar de todos serem diferentes, obtemos 50,7% de chance de coincidência!\"",
+            strong: true
+          },
+          {
+            label: "Peça B (Palpite)",
+            text: "\"É verdadeira porque quase todo mundo nasce nos mesmos meses do ano.\"",
+            strong: false
+          },
+          {
+            label: "Peça C (Soma Simples)",
+            text: "\"Somando 23 + 23 = 46, já fica bem perto de 50%.\"",
+            strong: false
+          }
+        ],
+        juryPrompt: "Júri, observe a diferença entre comparar 1 pessoa com 22 versus cruzar TODOS os 253 pares possíveis entre 23 pessoas!",
+        explanation: "VERDADEIRA (Paradoxo do Aniversário): Com 23 pessoas formam-se C(23,2) = 253 pares. A probabilidade de todos terem datas distintas é ≈ 49,3%, logo a chance de ao menos um par coincidir é ≈ 50,7%."
+      }
+    ];
+
+    let allCases = JSON.parse(JSON.stringify(DEFAULT_CASES));
+    let filteredCases = [...allCases];
+    let currentIdx = 0;
+    let dossierVisible = false;
+    let precedentsLog = [];
+    let scaffoldingEnabled = true;
+    let courtTerminalView = 'PLENARY'; // 'PLENARY' | 'JUDGE' | 'PROSECUTION' | 'DEFENSE'
+    let selectedProsOption = null;
+    let selectedDefOption = null;
+
+    /**
+     * CONTROLE DE VISÃO POR TERMINAL DE BANCADA (SIGILO ENTRE PROMOTORIA, DEFESA E JÚRI)
+     */
+    function setCourtTerminalView(view) {
+      courtTerminalView = view;
+      const btns = {
+        PLENARY: document.getElementById('viewPlenaryBtn'),
+        JUDGE: document.getElementById('viewJudgeBtn'),
+        PROSECUTION: document.getElementById('viewProsBtn'),
+        DEFENSE: document.getElementById('viewDefBtn')
+      };
+      const activeStyles = {
+        PLENARY: 'px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px] transition',
+        JUDGE: 'px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px] transition',
+        PROSECUTION: 'px-2 py-0.5 rounded-lg bg-rose-500 text-white font-extrabold text-[11px] transition',
+        DEFENSE: 'px-2 py-0.5 rounded-lg bg-sky-400 text-slate-950 font-extrabold text-[11px] transition'
+      };
+      const inactiveStyle = 'px-2 py-0.5 rounded-lg text-slate-300 hover:text-white font-bold text-[11px] transition';
+
+      Object.keys(btns).forEach(k => {
+        if (btns[k]) btns[k].className = (k === view) ? activeStyles[k] : inactiveStyle;
+      });
+
+      const plenaryNotice = document.getElementById('plenarySigilNotice');
+      const judgeBox = document.getElementById('judgeScriptBox');
+      const prosBox = document.getElementById('prosecutionScriptBox');
+      const defBox = document.getElementById('defenseScriptBox');
+
+      plenaryNotice.classList.toggle('hidden', view !== 'PLENARY');
+      judgeBox.classList.toggle('hidden', view !== 'JUDGE');
+      prosBox.classList.toggle('hidden', view !== 'PROSECUTION');
+      defBox.classList.toggle('hidden', view !== 'DEFENSE');
+    }
+
+    /**
+     * CARREGAMENTO DE PROCESSOS (AFIRMAÇÕES RÉS)
+     */
+    function toggleScaffoldingMode() {
+      scaffoldingEnabled = !scaffoldingEnabled;
+      const btn = document.getElementById('scaffoldToggleBtn');
+      const scriptBox = document.getElementById('scaffoldingScriptsContainer');
+      const freeBox = document.getElementById('freeDebateGuideContainer');
+
+      if (scaffoldingEnabled) {
+        btn.textContent = '🎭 Roteiro: ON';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 transition active:scale-95';
+        scriptBox.classList.remove('hidden');
+        freeBox.classList.add('hidden');
+        setCourtTerminalView(courtTerminalView);
+      } else {
+        btn.textContent = '🔥 Argumentação Livre';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-rose-300 transition active:scale-95';
+        scriptBox.classList.add('hidden');
+        freeBox.classList.remove('hidden');
+      }
+    }
+
+    function filterCasesByTheme() {
+      const val = document.getElementById('themeFilterSelect').value;
+      filteredCases = val === 'ALL' ? [...allCases] : allCases.filter(c => c.deck === val);
+      if (filteredCases.length === 0) filteredCases = [...allCases];
+      currentIdx = 0;
+      loadCase(0);
+    }
+
+    function loadCase(idx) {
+      currentIdx = (idx + filteredCases.length) % filteredCases.length;
+      const cs = filteredCases[currentIdx];
+      if (!cs) return;
+
+      dossierVisible = false;
+      selectedProsOption = null;
+      selectedDefOption = null;
+
+      document.getElementById('caseThemeBadge').textContent = cs.theme;
+      document.getElementById('caseIdBadge').textContent = `PROCESSO #${String(currentIdx + 1).padStart(2, '0')}`;
+      document.getElementById('caseCounterBadge').textContent = `${currentIdx + 1} / ${filteredCases.length}`;
+      document.getElementById('statementText').textContent = `"${cs.statement}"`;
+
+      // Preenche os roteiros das 4 partes
+      document.getElementById('judgeScriptText').textContent = cs.judgeScript || '"Está aberta a sessão! Promotoria e Defesa, apresentem seus argumentos."';
+      document.getElementById('juryPromptText').textContent = cs.juryPrompt || 'Júri, vote com base nas evidências e contraexemplos apresentados.';
+      renderDebateScriptOptions(cs);
+
+      document.getElementById('regentDossierBox').classList.add('hidden');
+      document.getElementById('dossierBtnText').textContent = '👁️ Revelar Parecer & Contraexemplo';
+
+      const verdictLabel = document.getElementById('dossierVerdictLabel');
+      verdictLabel.textContent = cs.isTrue ? '✅ PARECER: AFIRMAÇÃO VERDADEIRA' : '❌ PARECER: AFIRMAÇÃO FALSA (REFUTÁVEL)';
+      verdictLabel.className = cs.isTrue ? 'font-display font-black text-sm text-sky-400' : 'font-display font-black text-sm text-rose-400';
+      document.getElementById('dossierExplanationText').textContent = cs.explanation;
+    }
+
+    function renderDebateScriptOptions(cs) {
+      const prosList = document.getElementById('prosecutionOptionsList');
+      const defList = document.getElementById('defenseOptionsList');
+      prosList.innerHTML = '';
+      defList.innerHTML = '';
+
+      (cs.prosecutionOptions || []).forEach((opt, i) => {
+        const isSel = selectedProsOption === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedProsOption = i;
+          renderDebateScriptOptions(cs);
+        };
+        btn.className = `w-full text-left p-2.5 rounded-xl border text-xs leading-relaxed transition ${
+          isSel
+            ? 'border-rose-400 bg-rose-500/20 text-white font-semibold ring-1 ring-rose-400'
+            : 'border-slate-800 bg-slate-950/80 hover:border-rose-500/40 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="text-[10px] font-bold uppercase tracking-wider block mb-0.5 ${isSel ? 'text-rose-300' : 'text-slate-400'}">
+            ${isSel ? '🗣️ LENDO EM PLENÁRIO: ' : ''}${opt.label}
+          </span>
+          <p>${opt.text}</p>
+        `;
+        prosList.appendChild(btn);
+      });
+
+      (cs.defenseOptions || []).forEach((opt, i) => {
+        const isSel = selectedDefOption === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedDefOption = i;
+          renderDebateScriptOptions(cs);
+        };
+        btn.className = `w-full text-left p-2.5 rounded-xl border text-xs leading-relaxed transition ${
+          isSel
+            ? 'border-sky-400 bg-sky-500/20 text-white font-semibold ring-1 ring-sky-400'
+            : 'border-slate-800 bg-slate-950/80 hover:border-sky-500/40 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="text-[10px] font-bold uppercase tracking-wider block mb-0.5 ${isSel ? 'text-sky-300' : 'text-slate-400'}">
+            ${isSel ? '🗣️ LENDO EM PLENÁRIO: ' : ''}${opt.label}
+          </span>
+          <p>${opt.text}</p>
+        `;
+        defList.appendChild(btn);
+      });
+    }
+
+    // 6 Clãs ativáveis
+    let clans = [
+      { id: 1, name: "Clã Pitágoras", score: 0, active: true },
+      { id: 2, name: "Clã Euclides", score: 0, active: true },
+      { id: 3, name: "Clã Hipátia", score: 0, active: true },
+      { id: 4, name: "Clã Arquimedes", score: 0, active: true },
+      { id: 5, name: "Clã Tales", score: 0, active: true },
+      { id: 6, name: "Clã Emmy Noether", score: 0, active: true }
+    ];
+
+    // Estado do Cronômetro & Áudio
+    let stageTotalSec = 120;
+    let timeLeft = 120;
+    let timerRunning = false;
+    let timerInterval = null;
+    let audioCtx = null;
+
+    // Confirmação em 2 toques & Desfazer
+    let armedSentence = null;
+    let armedTimer = null;
+    let lastChanges = null;
+
+    function playGavel(type = 'gavel') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'gavel') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.45);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }
+      } catch (_) {}
+    }
+
+    function testGavelSound() {
+      playGavel('gavel');
+      showToast('🔨 Ordem no Plenário!', 'Martelo do Juiz e alarme sonoro ativados.', 'info');
+    }
+
+    /**
+     * GESTÃO DE BANCADAS (JUIZ, PROMOTORIA, DEFESA, JÚRI) & PLACAR
+     */
+    function renderRolesAndScoreboard() {
+      const activeClans = clans.filter(c => c.active);
+      const judgeSel = document.getElementById('judgeSelect');
+      const prosSel = document.getElementById('prosecutionSelect');
+      const defSel = document.getElementById('defenseSelect');
+
+      const prevJ = judgeSel.value;
+      const prevP = prosSel.value;
+      const prevD = defSel.value;
+
+      [judgeSel, prosSel, defSel].forEach(sel => sel.innerHTML = '');
+      activeClans.forEach(c => {
+        judgeSel.add(new Option(c.name, c.id));
+        prosSel.add(new Option(c.name, c.id));
+        defSel.add(new Option(c.name, c.id));
+      });
+
+      if (prevJ && activeClans.some(c => String(c.id) === prevJ)) judgeSel.value = prevJ;
+      else if (activeClans[0]) judgeSel.value = activeClans[0].id;
+
+      if (prevP && activeClans.some(c => String(c.id) === prevP)) prosSel.value = prevP;
+      else if (activeClans[1]) prosSel.value = activeClans[1].id;
+
+      if (prevD && activeClans.some(c => String(c.id) === prevD)) defSel.value = prevD;
+      else if (activeClans[2]) defSel.value = activeClans[2].id;
+
+      syncJuryDisplay();
+
+      // Renderiza Placar
+      const board = document.getElementById('scoreboardList');
+      board.innerHTML = '';
+      const sorted = [...clans].sort((a, b) => {
+        if (a.active !== b.active) return a.active ? -1 : 1;
+        return b.score - a.score;
+      });
+
+      sorted.forEach(c => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-2.5 rounded-xl border ${
+          c.active ? 'bg-slate-950/90 border-slate-800' : 'bg-slate-950/40 border-slate-900 opacity-50'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button onclick="toggleClanActive(${c.id})" class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+              c.active ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'
+            }">${c.active ? 'ON' : 'OFF'}</button>
+            <span class="text-xs font-bold ${c.active ? 'text-slate-200' : 'text-slate-500 line-through'}">${c.name}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono font-extrabold text-sm ${c.active ? 'text-amber-400' : 'text-slate-500'}">${c.score}</span>
+            <button onclick="adjustScore(${c.id}, 10)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-emerald-400 font-bold">+10</button>
+            <button onclick="adjustScore(${c.id}, -10)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-rose-400 font-bold">-10</button>
+          </div>
+        `;
+        board.appendChild(row);
+      });
+    }
+
+    function syncJuryDisplay() {
+      const jId = parseInt(document.getElementById('judgeSelect').value);
+      const pId = parseInt(document.getElementById('prosecutionSelect').value);
+      const dId = parseInt(document.getElementById('defenseSelect').value);
+
+      const juryClans = clans.filter(c => c.active && c.id !== jId && c.id !== pId && c.id !== dId);
+      document.getElementById('juryClansListText').textContent = juryClans.length
+        ? juryClans.map(c => c.name).join(', ')
+        : 'Nenhum clã restante no Júri';
+    }
+
+    function rotateCourtRoles() {
+      const activeClans = clans.filter(c => c.active);
+      if (activeClans.length < 3) return;
+      const curJudgeId = parseInt(document.getElementById('judgeSelect').value);
+      const idx = activeClans.findIndex(c => c.id === curJudgeId);
+      const next = (i) => activeClans[(idx + i) % activeClans.length].id;
+
+      document.getElementById('judgeSelect').value = next(1);
+      document.getElementById('prosecutionSelect').value = next(2);
+      document.getElementById('defenseSelect').value = next(3);
+      syncJuryDisplay();
+      playGavel('gavel');
+      showToast('🔄 Bancadas Rodiziadas!', 'Novos clãs assumiram Juiz, Promotoria, Defesa e Júri.', 'info');
+    }
+
+    function toggleClanActive(id) {
+      const c = clans.find(x => x.id === id);
+      if (c) {
+        c.active = !c.active;
+        renderRolesAndScoreboard();
+      }
+    }
+
+    function adjustScore(id, delta) {
+      const c = clans.find(x => x.id === id);
+      if (c) {
+        c.score = Math.max(0, c.score + delta);
+        renderRolesAndScoreboard();
+      }
+    }
+
+    function toggleRegentDossier() {
+      dossierVisible = !dossierVisible;
+      const box = document.getElementById('regentDossierBox');
+      const btnText = document.getElementById('dossierBtnText');
+      if (dossierVisible) {
+        box.classList.remove('hidden');
+        btnText.textContent = '🔒 Ocultar Parecer';
+      } else {
+        box.classList.add('hidden');
+        btnText.textContent = '👁️ Revelar Parecer & Contraexemplo';
+      }
+    }
+
+    function nextCase() { loadCase(currentIdx + 1); }
+    function prevCase() { loadCase(currentIdx - 1); }
+
+    function drawRandomCase() {
+      const nextIdx = Math.floor(Math.random() * filteredCases.length);
+      loadCase(nextIdx);
+      playGavel('gavel');
+      showToast('🎲 Nova Afirmação Ré no Banco!', 'O Juiz pode abrir os trabalhos.', 'info');
+    }
+
+    /**
+     * SENTENÇA COM CONFIRMAÇÃO EM 2 TOQUES & PONTUAÇÃO AUTOMÁTICA
+     */
+    function confirmSentence(type) {
+      if (armedSentence === type) {
+        clearTimeout(armedTimer);
+        armedSentence = null;
+        resetSentenceButtons();
+        executeSentence(type === 'TRUE');
+        return;
+      }
+
+      armedSentence = type;
+      resetSentenceButtons();
+      if (type === 'TRUE') {
+        document.getElementById('verdictTrueLabel').textContent = '⚠️ TOQUE NOVAMENTE P/ SENTENCIAR VERDADEIRA';
+        document.getElementById('verdictTrueBtn').classList.add('ring-4', 'ring-amber-300');
+      } else {
+        document.getElementById('verdictFalseLabel').textContent = '⚠️ TOQUE NOVAMENTE P/ SENTENCIAR FALSA';
+        document.getElementById('verdictFalseBtn').classList.add('ring-4', 'ring-amber-300');
+      }
+
+      clearTimeout(armedTimer);
+      armedTimer = setTimeout(() => {
+        armedSentence = null;
+        resetSentenceButtons();
+      }, 3500);
+    }
+
+    function resetSentenceButtons() {
+      document.getElementById('verdictTrueLabel').textContent = 'Sentença: VERDADEIRA (+100 Defesa)';
+      document.getElementById('verdictFalseLabel').textContent = 'Sentença: FALSA / REFUTADA (+100 Promotoria)';
+      document.getElementById('verdictTrueBtn').classList.remove('ring-4', 'ring-amber-300');
+      document.getElementById('verdictFalseBtn').classList.remove('ring-4', 'ring-amber-300');
+    }
+
+    function executeSentence(declaredTrue) {
+      const cs = filteredCases[currentIdx];
+      const judgeId = parseInt(document.getElementById('judgeSelect').value);
+      const prosId = parseInt(document.getElementById('prosecutionSelect').value);
+      const defId = parseInt(document.getElementById('defenseSelect').value);
+      const juryAligned = document.getElementById('juryConsensusCheck').checked;
+
+      const changes = [];
+      const addPts = (id, pts) => {
+        const c = clans.find(x => x.id === id);
+        if (c) {
+          c.score += pts;
+          changes.push({ clanId: id, delta: pts });
+        }
+      };
+
+      // Juiz sempre ganha +50 pela ordem ritual
+      addPts(judgeId, 50);
+
+      // Vencedor do mérito (Defesa se Verdadeira, Promotoria se Falsa)
+      if (declaredTrue) {
+        addPts(defId, 100);
+      } else {
+        addPts(prosId, 100);
+      }
+
+      // Clãs do Júri ganham +40 se votaram alinhados às evidências matemáticas
+      if (juryAligned && declaredTrue === cs.isTrue) {
+        clans.filter(c => c.active && c.id !== judgeId && c.id !== prosId && c.id !== defId)
+          .forEach(jc => addPts(jc.id, 40));
+      }
+
+      lastChanges = changes;
+      document.getElementById('undoBtn').classList.remove('hidden');
+
+      // Registra no Livro de Precedentes
+      precedentsLog.unshift({
+        statement: cs.statement,
+        verdict: declaredTrue ? 'VERDADEIRA (Procedente)' : 'FALSA (Refutada por Contraexemplo)',
+        explanation: cs.explanation
+      });
+      document.getElementById('precedentsCountBadge').textContent = precedentsLog.length;
+
+      dossierVisible = true;
+      document.getElementById('regentDossierBox').classList.remove('hidden');
+      document.getElementById('dossierBtnText').textContent = '🔒 Ocultar Parecer';
+
+      pauseTimer();
+      playGavel('gavel');
+      renderRolesAndScoreboard();
+      showToast('🔨 Sentença Proferida e Registrada!', 'Pontos distribuídos às bancadas e precedente arquivado.', 'success');
+    }
+
+    function undoLastSentence() {
+      if (!lastChanges) return;
+      lastChanges.forEach(item => {
+        const c = clans.find(x => x.id === item.clanId);
+        if (c) c.score = Math.max(0, c.score - item.delta);
+      });
+      precedentsLog.shift();
+      document.getElementById('precedentsCountBadge').textContent = precedentsLog.length;
+      lastChanges = null;
+      document.getElementById('undoBtn').classList.add('hidden');
+      renderRolesAndScoreboard();
+      showToast('↩️ Sentença Estornada!', 'Pontuações revertidas com sucesso.', 'info');
+    }
+
+    /**
+     * CRONÔMETRO DO RITO PROCESSUAL
+     */
+    function setStageTimer(stageName, seconds) {
+      pauseTimer();
+      stageTotalSec = seconds;
+      timeLeft = seconds;
+      document.getElementById('stageNameLabel').textContent = stageName;
+      document.getElementById('timerToggleBtn').textContent = '▶ Iniciar';
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerRunning) pauseTimer();
+      else startTimer();
+    }
+
+    function startTimer() {
+      if (timeLeft <= 0) timeLeft = stageTotalSec;
+      timerRunning = true;
+      document.getElementById('timerToggleBtn').textContent = '⏸ Pausar';
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          pauseTimer();
+          playGavel('alarm');
+          showToast('🔨 Tempo de Bancada Encerrado!', 'O Juiz passa a palavra à próxima etapa do rito.', 'warn');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('timerToggleBtn').textContent = '▶ Continuar';
+    }
+
+    function resetCurrentTimer() {
+      pauseTimer();
+      timeLeft = stageTotalSec;
+      document.getElementById('timerToggleBtn').textContent = '▶ Iniciar';
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      const formatted = `${m}:${s}`;
+      document.getElementById('timerValue').textContent = formatted;
+      document.getElementById('timerValueMobile').textContent = formatted;
+      const pct = Math.max(0, (timeLeft / stageTotalSec) * 100);
+      document.getElementById('timerProgressBar').style.width = `${pct}%`;
+    }
+
+    /**
+     * MODAIS (PRECEDENTES, CLÃS, EDITOR)
+     */
+    function openPrecedentsModal() {
+      const cont = document.getElementById('precedentsListContainer');
+      if (precedentsLog.length === 0) {
+        cont.innerHTML = '<p class="text-slate-500 italic">Nenhuma sentença proferida nesta sessão ainda.</p>';
+      } else {
+        cont.innerHTML = precedentsLog.map((p, i) => `
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-amber-400">Precedente #${precedentsLog.length - i}</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded ${p.verdict.startsWith('VERDADEIRA') ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300'}">${p.verdict}</span>
+            </div>
+            <p class="text-slate-200 font-semibold">"${p.statement}"</p>
+            <p class="text-slate-400 text-[11px]">${p.explanation}</p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('precedentsModal').classList.remove('hidden');
+      document.getElementById('precedentsModal').classList.add('flex');
+    }
+
+    function closePrecedentsModal() {
+      document.getElementById('precedentsModal').classList.add('hidden');
+      document.getElementById('precedentsModal').classList.remove('flex');
+    }
+
+    function openClansModal() {
+      const cont = document.getElementById('clansEditContainer');
+      cont.innerHTML = clans.map(c => `
+        <div class="flex items-center gap-2">
+          <button onclick="toggleClanActive(${c.id}); openClansModal();" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${c.active ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'}">${c.active ? 'ON' : 'OFF'}</button>
+          <input type="text" value="${c.name}" onchange="clans.find(x=>x.id===${c.id}).name=this.value" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 font-semibold" />
+          <input type="number" value="${c.score}" onchange="clans.find(x=>x.id===${c.id}).score=parseInt(this.value)||0" class="w-20 px-2 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-amber-400 font-mono text-right" />
+        </div>
+      `).join('');
+      document.getElementById('clansModal').classList.remove('hidden');
+      document.getElementById('clansModal').classList.add('flex');
+    }
+
+    function closeClansModal() {
+      document.getElementById('clansModal').classList.add('hidden');
+      document.getElementById('clansModal').classList.remove('flex');
+      renderRolesAndScoreboard();
+    }
+
+    function resetAllScores() {
+      clans.forEach(c => c.score = 0);
+      openClansModal();
+    }
+
+    function openEditorModal() {
+      document.getElementById('editorTextarea').value = allCases.map(c =>
+        `${c.theme} | ${c.isTrue ? 'VERDADEIRA' : 'FALSA'} | ${c.statement} | ${c.explanation}`
+      ).join('\n');
+      document.getElementById('editorModal').classList.remove('hidden');
+      document.getElementById('editorModal').classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+      document.getElementById('editorModal').classList.remove('flex');
+    }
+
+    function restoreDefaultCases() {
+      allCases = JSON.parse(JSON.stringify(DEFAULT_CASES));
+      openEditorModal();
+    }
+
+    function saveCustomCases() {
+      const lines = document.getElementById('editorTextarea').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 4) {
+          parsed.push({
+            deck: 'CUSTOM',
+            theme: parts[0].toUpperCase(),
+            isTrue: parts[1].toUpperCase().startsWith('V'),
+            statement: parts[2],
+            explanation: parts[3]
+          });
+        }
+      }
+      if (parsed.length > 0) {
+        allCases = parsed;
+        filteredCases = [...allCases];
+        closeEditorModal();
+        loadCase(0);
+        showToast('Pauta Atualizada!', `${allCases.length} afirmações rés carregadas.`, 'success');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(title, msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent = msg;
+      card.className = type === 'success'
+        ? 'px-4 py-3 rounded-2xl border border-emerald-400/70 bg-emerald-950/95 text-emerald-100 shadow-2xl backdrop-blur-md flex items-center gap-3'
+        : 'px-4 py-3 rounded-2xl border border-amber-400/50 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-4');
+      }, 3200);
+    }
+
+    window.onload = function () {
+      renderRolesAndScoreboard();
+      loadCase(0);
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

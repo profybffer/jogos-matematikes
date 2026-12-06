@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Tear Vetorial Algébrico — Produtos Notáveis &amp; Fatoração</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Base Style & Padrão Cósmico Tokens */
+      --background: #050814;
+      --surface-container-low: rgba(5, 8, 20, 0.55);
+      --surface-container: rgba(13, 20, 42, 0.72);
+      --surface-container-high: rgba(20, 30, 62, 0.86);
+      --svg-well: #070b1a;
+
+      /* Text */
+      --on-surface: #f1f5f9;
+      --on-surface-variant: #94a3b8;
+
+      /* Borders & Glows */
+      --outline: rgba(148, 163, 184, 0.34);
+      --outline-variant: rgba(148, 163, 184, 0.18);
+
+      /* Cosmic Neon Accents */
+      --primary: #38bdf8;
+      --on-primary: #050814;
+      --indigo: #6366f1;
+      --secondary: #a855f7;
+      --tertiary: #fbbf24;
+      --positive: #34d399;
+      --warning: #fbbf24;
+      --error: #fb7185;
+      --focus: #38bdf8;
+
+      /* Nebula Radial Gradients */
+      --nebula-cyan: rgba(56, 189, 248, 0.14);
+      --nebula-violet: rgba(168, 85, 247, 0.16);
+      --nebula-gold: rgba(251, 191, 36, 0.08);
+
+      /* Tints & Glows */
+      --cyan-tint: rgba(56, 189, 248, 0.16);
+      --violet-tint: rgba(168, 85, 247, 0.16);
+      --gold-tint: rgba(251, 191, 36, 0.15);
+      --emerald-tint: rgba(52, 211, 153, 0.16);
+      --rose-tint: rgba(251, 113, 133, 0.18);
+
+      --shadow-deep: 0 20px 50px rgba(2, 4, 14, 0.65);
+      --glow-cyan: 0 0 22px rgba(56, 189, 248, 0.38);
+      --glow-violet: 0 0 22px rgba(168, 85, 247, 0.38);
+      --glow-gold: 0 0 24px rgba(251, 191, 36, 0.38);
+      --glow-emerald: 0 0 22px rgba(52, 211, 153, 0.38);
+      --glow-rose: 0 0 22px rgba(251, 113, 133, 0.42);
+      --slot-fill-cyan: rgba(56, 189, 248, 0.05);
+      --slot-fill-gold: rgba(251, 191, 36, 0.05);
+      --slot-fill-emerald: rgba(52, 211, 153, 0.06);
+      --drop-hover: rgba(56, 189, 248, 0.6);
+      --drop-selected: rgba(251, 191, 36, 0.85);
+      --drop-drag: rgba(56, 189, 248, 0.75);
+
+      --btn-primary-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 52%, #a855f7 100%);
+      --btn-gold-grad: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #fb7185 100%);
+      --progress-grad: linear-gradient(90deg, #38bdf8 0%, #a855f7 52%, #fbbf24 100%);
+
+      /* Fonts */
+      --font-headline: 'Orbitron', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+
+      /* Type Scale (Tool Form) */
+      --display-size: clamp(1.65rem, 1.25rem + 1.6vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.65rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded-card: 22px;
+      --rounded-sub: 16px;
+      --rounded-pill: 999px;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 240ms;
+      --dur-long: 440ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 14% 18%, var(--nebula-cyan), transparent 44%),
+        radial-gradient(circle at 86% 22%, var(--nebula-violet), transparent 46%),
+        radial-gradient(circle at 52% 88%, var(--nebula-gold), transparent 48%);
+      background-attachment: fixed;
+    }
+
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      min-height: 100vh;
+    }
+
+    /* Persistent Header (not sticky per style hygiene) */
+    header.top-bar {
+      position: static !important;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-card);
+      box-shadow: var(--shadow-deep);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      min-width: 0;
+    }
+
+    .brand-glyph {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px var(--cyan-tint));
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1rem, 0.88rem + 0.55vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    .header-hud {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 40px;
+      border-radius: var(--rounded-pill);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .hud-pill strong {
+      font-family: var(--font-headline);
+      color: var(--tertiary);
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-label);
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-pill);
+      font-family: var(--font-label);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-grad);
+      color: var(--on-surface);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .btn-gold {
+      background: var(--btn-gold-grad);
+      color: var(--on-primary);
+      font-weight: 700;
+      box-shadow: 0 6px 22px rgba(251, 191, 36, 0.28);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--glow-gold);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded-pill);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-size: 0.95rem;
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .btn-icon:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--glow-cyan);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: screenReveal var(--dur-long) var(--ease-out) both;
+    }
+
+    .screen.is-active {
+      display: flex;
+    }
+
+    @keyframes screenReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Panels */
+    .glass-card {
+      position: relative;
+      background: var(--surface-container);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-card);
+      box-shadow: var(--shadow-deep);
+      padding: var(--space-lg);
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--primary));
+      box-shadow: 0 0 14px var(--card-accent, var(--primary));
+    }
+
+    .card-accent-cyan { --card-accent: var(--primary); }
+    .card-accent-violet { --card-accent: var(--secondary); }
+    .card-accent-gold { --card-accent: var(--tertiary); }
+    .card-accent-emerald { --card-accent: var(--positive); }
+    .card-accent-rose { --card-accent: var(--error); }
+
+    .subpanel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sub);
+      padding: var(--space-md);
+    }
+
+    /* Screen 1: Menu Inicial */
+    .hero-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0 0 var(--space-sm);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-lead {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    .progress-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .progress-header strong {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      font-size: 1.05rem;
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: var(--rounded-pill);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--rounded-pill);
+      background: var(--progress-grad);
+      box-shadow: var(--glow-cyan);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .trinity-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .trinity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+    }
+
+    .trinity-badge {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--svg-well);
+      border: 1px solid var(--outline);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .mode-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-deep), var(--glow-cyan);
+    }
+
+    .mode-preview {
+      background: var(--svg-well);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sub);
+      padding: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+    }
+
+    .mode-preview svg {
+      width: 100%;
+      max-width: 220px;
+      height: 126px;
+      transition: filter var(--dur-short) var(--ease-out);
+    }
+
+    .mode-card:hover .mode-preview svg {
+      filter: drop-shadow(0 0 10px var(--cyan-tint));
+    }
+
+    .mode-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 4px 10px;
+      border-radius: var(--rounded-pill);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+    }
+
+    .badge-chip.is-done {
+      background: var(--emerald-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .mode-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: var(--space-xs) 0;
+    }
+
+    .mode-formula {
+      font-family: var(--font-headline);
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .mode-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Screen 2: Tela do Desafio */
+    .screen-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .challenge-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .levels-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .level-option {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md);
+      border-radius: var(--rounded-sub);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 68px;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .level-option:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-2px);
+    }
+
+    .level-option.is-selected {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .level-expr {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      display: block;
+    }
+
+    .level-kind {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .briefing-expr {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
+      font-weight: 800;
+      color: var(--primary);
+      margin: var(--space-sm) 0;
+      word-break: break-word;
+    }
+
+    /* Screen 3: Bancada do Tear */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .loom-stage-card {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .loom-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .loom-prompt-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-sub);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.92rem;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .loom-prompt-banner.is-alert {
+      border-color: var(--error);
+      background: var(--rose-tint);
+    }
+
+    .loom-prompt-banner.is-success {
+      border-color: var(--positive);
+      background: var(--emerald-tint);
+    }
+
+    .loom-svg-wrap {
+      position: relative;
+      background: var(--svg-well);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sub);
+      overflow: hidden;
+      min-height: 320px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #loom-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 620px;
+      touch-action: none;
+    }
+
+    .workbench-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .side-panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .live-equation-box {
+      font-family: var(--font-headline);
+      font-size: clamp(1rem, 0.92rem + 0.45vw, 1.3rem);
+      font-weight: 700;
+      color: var(--tertiary);
+      padding: var(--space-md);
+      border-radius: var(--rounded-sub);
+      background: var(--svg-well);
+      border: 1px solid var(--outline-variant);
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .checklist-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .checklist-li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-sub);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+    }
+
+    .checklist-li.is-complete {
+      border-color: var(--positive);
+      color: var(--on-surface);
+      background: var(--emerald-tint);
+    }
+
+    .hint-box {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+      display: none;
+    }
+
+    .hint-box.is-visible {
+      display: block;
+    }
+
+    /* SVG Interactive Styling */
+    .draggable-piece {
+      cursor: grab;
+      transition: filter var(--dur-micro) var(--ease-out);
+    }
+
+    .draggable-piece:hover {
+      filter: drop-shadow(0 0 8px var(--drop-hover));
+    }
+
+    .draggable-piece.is-selected {
+      filter: drop-shadow(0 0 12px var(--drop-selected));
+    }
+
+    .draggable-piece.is-dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 8px 18px var(--drop-drag));
+    }
+
+    .draggable-piece.is-locked {
+      cursor: default;
+    }
+
+    .slot-ghost {
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+
+    .area-emerge {
+      animation: emergeArea var(--dur-long) var(--ease-out) both;
+    }
+
+    @keyframes emergeArea {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Screen 4: Tela de Resultado */
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .result-snapshot {
+      background: var(--svg-well);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sub);
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+    }
+
+    .result-snapshot svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+    }
+
+    .result-identity {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1.05rem + 0.85vw, 1.9rem);
+      font-weight: 800;
+      color: var(--positive);
+      margin: var(--space-sm) 0;
+      word-break: break-word;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+
+    .stat-tile {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sub);
+      padding: var(--space-sm) var(--space-md);
+      text-align: center;
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .source-footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* SVG Gradient Stop Classes (keep all colors in :root) */
+    .stop-well { stop-color: var(--svg-well); }
+    .stop-cyan { stop-color: var(--primary); }
+    .stop-violet { stop-color: var(--secondary); }
+    .stop-gold { stop-color: var(--tertiary); }
+    .stop-emerald { stop-color: var(--positive); }
+    .stop-rose { stop-color: var(--error); }
+    .stop-indigo { stop-color: var(--indigo); }
+
+    /* Mobile Breakpoints */
+    @media (max-width: 900px) {
+      .hero-panel,
+      .challenge-layout,
+      .workbench-grid,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+        gap: var(--space-md);
+      }
+      header.top-bar {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .glass-card {
+        padding: var(--space-md);
+      }
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+      .btn-pill {
+        width: 100%;
+      }
+      .workbench-controls .btn-pill {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- Shared SVG Gradients for Cosmic Mini-Previews & Icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="grad-cyan-glow" cx="35%" cy="35%" r="75%">
+        <stop offset="0%" class="stop-cyan" stop-opacity="0.45"/>
+        <stop offset="65%" class="stop-indigo" stop-opacity="0.22"/>
+        <stop offset="100%" class="stop-well" stop-opacity="0.96"/>
+      </radialGradient>
+      <radialGradient id="grad-violet-glow" cx="35%" cy="35%" r="75%">
+        <stop offset="0%" class="stop-violet" stop-opacity="0.48"/>
+        <stop offset="70%" class="stop-indigo" stop-opacity="0.22"/>
+        <stop offset="100%" class="stop-well" stop-opacity="0.96"/>
+      </radialGradient>
+      <radialGradient id="grad-gold-glow" cx="35%" cy="35%" r="75%">
+        <stop offset="0%" class="stop-gold" stop-opacity="0.48"/>
+        <stop offset="70%" class="stop-violet" stop-opacity="0.2"/>
+        <stop offset="100%" class="stop-well" stop-opacity="0.96"/>
+      </radialGradient>
+      <radialGradient id="grad-emerald-glow" cx="35%" cy="35%" r="75%">
+        <stop offset="0%" class="stop-emerald" stop-opacity="0.48"/>
+        <stop offset="70%" class="stop-cyan" stop-opacity="0.2"/>
+        <stop offset="100%" class="stop-well" stop-opacity="0.96"/>
+      </radialGradient>
+      <radialGradient id="grad-rose-glow" cx="40%" cy="40%" r="75%">
+        <stop offset="0%" class="stop-rose" stop-opacity="0.52"/>
+        <stop offset="70%" class="stop-violet" stop-opacity="0.22"/>
+        <stop offset="100%" class="stop-well" stop-opacity="0.92"/>
+      </radialGradient>
+      <linearGradient id="grad-rod-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" class="stop-cyan" stop-opacity="0.85"/>
+        <stop offset="100%" class="stop-indigo" stop-opacity="0.85"/>
+      </linearGradient>
+      <linearGradient id="grad-rod-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" class="stop-emerald" stop-opacity="0.9"/>
+        <stop offset="100%" class="stop-cyan" stop-opacity="0.8"/>
+      </linearGradient>
+      <linearGradient id="grad-rod-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" class="stop-gold" stop-opacity="0.9"/>
+        <stop offset="100%" class="stop-violet" stop-opacity="0.75"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-block">
+        <svg class="brand-glyph" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#grad-cyan-glow)" stroke="var(--primary)" stroke-width="1.5"/>
+          <path d="M14 24 H34 M24 14 V34" stroke="var(--tertiary)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M14 34 L14 14 L34 14" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">TEAR VETORIAL ALGÉBRICO</h1>
+          <p class="brand-sub">Produtos Notáveis &amp; Fatoração · Bancada Cósmica</p>
+        </div>
+      </div>
+
+      <div class="header-hud">
+        <div class="hud-pill" title="Desafios concluídos">
+          <span>Progresso:</span>
+          <strong id="hud-solved">0/12</strong>
+        </div>
+        <div class="hud-pill" title="Mat-Coins acumulados">
+          <span>Mat-Coins:</span>
+          <strong id="hud-coins">0</strong>
+        </div>
+        <button id="btn-sound-toggle" type="button" class="btn-icon" onclick="toggleSound()" aria-label="Alternar efeitos sonoros">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-reset-all" type="button" class="btn-icon" onclick="handleGlobalReset(this)" aria-label="Zerar progresso salvo" title="Zerar progresso">
+          <span>↺</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TELA 1: MENU INICIAL -->
+    <main id="screen-menu" class="screen is-active">
+      <section class="glass-card card-accent-cyan hero-panel">
+        <div>
+          <h2 class="hero-title">Da Linha Vetorial (1D) à Área Algébrica (2D)</h2>
+          <p class="hero-lead">
+            Explore os Produtos Notáveis e a Fatoração manipulando peças de <strong>Matéria (+)</strong>, placas de <strong>Antimatéria (-)</strong> e <strong>hastes vetoriais</strong> com encaixe magnético, rotação de 90° e conectores da bancada.
+          </p>
+          <div class="trinity-strip">
+            <div class="trinity-item">
+              <span class="trinity-badge">+</span>
+              <div><strong>Cruzeta (+)</strong><br>Marco zero dos eixos cartesianos ortogonais (90°).</div>
+            </div>
+            <div class="trinity-item">
+              <span class="trinity-badge">L</span>
+              <div><strong>Esquadro "L"</strong><br>Delimitador de canto e leitura direta dos fatores.</div>
+            </div>
+            <div class="trinity-item">
+              <span class="trinity-badge">T</span>
+              <div><strong>Conector "T"</strong><br>Ramificação distributiva e fator comum em evidência.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel progress-box">
+          <div class="progress-header">
+            <span>Domínio da Bancada</span>
+            <strong id="menu-progress-pct">0%</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="menu-progress-bar">
+            <div class="progress-fill" id="menu-progress-fill"></div>
+          </div>
+          <p class="mode-desc" id="menu-progress-note">Escolha um dos 4 modos abaixo para iniciar os desafios literais e numéricos.</p>
+        </div>
+      </section>
+
+      <section class="modes-grid" aria-label="Modos de jogo">
+        <!-- Modo 1 -->
+        <article class="glass-card card-accent-cyan mode-card">
+          <div>
+            <div class="mode-meta">
+              <span class="badge-chip">Modo 01</span>
+              <span class="badge-chip" id="badge-mode-soma">0/3 concluídos</span>
+            </div>
+            <h3 class="mode-title">Quadrado da Soma</h3>
+            <p class="mode-formula">(a + b)² = a² + 2ab + b²</p>
+          </div>
+          <div class="mode-preview">
+            <svg viewBox="0 0 180 120" aria-hidden="true">
+              <rect x="30" y="10" width="66" height="66" rx="4" fill="url(#grad-cyan-glow)" stroke="var(--primary)" stroke-width="1.5"/>
+              <rect x="98" y="10" width="32" height="66" rx="4" fill="url(#grad-violet-glow)" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="30" y="78" width="66" height="32" rx="4" fill="url(#grad-violet-glow)" stroke="var(--secondary)" stroke-width="1.5"/>
+              <rect x="98" y="78" width="32" height="32" rx="4" fill="url(#grad-gold-glow)" stroke="var(--tertiary)" stroke-width="1.5"/>
+              <text x="63" y="48" fill="var(--on-surface)" font-family="Orbitron" font-size="13" text-anchor="middle">a²</text>
+              <text x="114" y="48" fill="var(--on-surface)" font-family="Orbitron" font-size="11" text-anchor="middle">ab</text>
+              <text x="63" y="98" fill="var(--on-surface)" font-family="Orbitron" font-size="11" text-anchor="middle">ab</text>
+              <text x="114" y="98" fill="var(--tertiary)" font-family="Orbitron" font-size="11" text-anchor="middle">b²</text>
+            </svg>
+          </div>
+          <p class="mode-desc">Gire e encaixe as 4 placas de Matéria (+) para formar o quadrado completo de lados (a + b) e (x + 3).</p>
+          <button type="button" class="btn-pill btn-primary" onclick="openModeChallenge('soma')">Explorar Soma →</button>
+        </article>
+
+        <!-- Modo 2 -->
+        <article class="glass-card card-accent-violet mode-card">
+          <div>
+            <div class="mode-meta">
+              <span class="badge-chip">Modo 02</span>
+              <span class="badge-chip" id="badge-mode-diferenca">0/3 concluídos</span>
+            </div>
+            <h3 class="mode-title">Quadrado da Diferença</h3>
+            <p class="mode-formula">(a − b)² = a² − 2ab + b²</p>
+          </div>
+          <div class="mode-preview">
+            <svg viewBox="0 0 180 120" aria-hidden="true">
+              <rect x="30" y="10" width="100" height="100" rx="4" fill="url(#grad-cyan-glow)" stroke="var(--primary)" stroke-width="1.5"/>
+              <rect x="96" y="10" width="34" height="100" rx="4" fill="url(#grad-rose-glow)" stroke="var(--error)" stroke-width="1.2" opacity="0.82"/>
+              <rect x="30" y="76" width="100" height="34" rx="4" fill="url(#grad-rose-glow)" stroke="var(--error)" stroke-width="1.2" opacity="0.82"/>
+              <rect x="96" y="76" width="34" height="34" rx="4" fill="url(#grad-gold-glow)" stroke="var(--tertiary)" stroke-width="1.6"/>
+              <text x="62" y="48" fill="var(--on-surface)" font-family="Orbitron" font-size="11" text-anchor="middle">(a−b)²</text>
+              <text x="113" y="97" fill="var(--tertiary)" font-family="Orbitron" font-size="11" text-anchor="middle">+b²</text>
+            </svg>
+          </div>
+          <p class="mode-desc">Subtraia duas faixas de Antimatéria (−ab) de a² e reponha +b² na quina de dupla aniquilação.</p>
+          <button type="button" class="btn-pill btn-primary" onclick="openModeChallenge('diferenca')">Explorar Diferença →</button>
+        </article>
+
+        <!-- Modo 3 -->
+        <article class="glass-card card-accent-gold mode-card">
+          <div>
+            <div class="mode-meta">
+              <span class="badge-chip">Modo 03</span>
+              <span class="badge-chip" id="badge-mode-produto">0/3 concluídos</span>
+            </div>
+            <h3 class="mode-title">Soma pela Diferença</h3>
+            <p class="mode-formula">(a + b)(a − b) = a² − b²</p>
+          </div>
+          <div class="mode-preview">
+            <svg viewBox="0 0 180 120" aria-hidden="true">
+              <rect x="26" y="12" width="66" height="66" rx="4" fill="url(#grad-cyan-glow)" stroke="var(--primary)" stroke-width="1.5"/>
+              <rect x="96" y="12" width="34" height="66" rx="4" fill="url(#grad-emerald-glow)" stroke="var(--positive)" stroke-width="1.3"/>
+              <rect x="104" y="20" width="34" height="66" rx="4" fill="url(#grad-rose-glow)" stroke="var(--error)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <rect x="96" y="84" width="34" height="28" rx="4" fill="url(#grad-rose-glow)" stroke="var(--error)" stroke-width="1.3"/>
+              <text x="59" y="50" fill="var(--on-surface)" font-family="Orbitron" font-size="13" text-anchor="middle">a²</text>
+              <text x="113" y="102" fill="var(--error)" font-family="Orbitron" font-size="11" text-anchor="middle">−b²</text>
+            </svg>
+          </div>
+          <p class="mode-desc">Sobreponha a placa negativa (−ab) sobre (+ab) para aplicar o Princípio do Zero e restar apenas a² − b².</p>
+          <button type="button" class="btn-pill btn-gold" onclick="openModeChallenge('produto')">Anular Pares →</button>
+        </article>
+
+        <!-- Modo 4 -->
+        <article class="glass-card card-accent-emerald mode-card">
+          <div>
+            <div class="mode-meta">
+              <span class="badge-chip">Modo 04</span>
+              <span class="badge-chip" id="badge-mode-fatoracao">0/3 concluídos</span>
+            </div>
+            <h3 class="mode-title">Desafio de Fatoração</h3>
+            <p class="mode-formula">ax + ay = a(x + y)</p>
+          </div>
+          <div class="mode-preview">
+            <svg viewBox="0 0 180 120" aria-hidden="true">
+              <rect x="26" y="34" width="12" height="64" rx="5" fill="url(#grad-rod-emerald)" stroke="var(--positive)" stroke-width="1.3"/>
+              <rect x="42" y="34" width="12" height="64" rx="5" fill="url(#grad-rod-emerald)" stroke="var(--positive)" stroke-width="1.3"/>
+              <rect x="64" y="16" width="52" height="12" rx="5" fill="url(#grad-rod-cyan)" stroke="var(--primary)" stroke-width="1.3"/>
+              <rect x="124" y="16" width="34" height="12" rx="5" fill="url(#grad-rod-gold)" stroke="var(--tertiary)" stroke-width="1.3"/>
+              <rect x="64" y="34" width="94" height="64" rx="6" fill="none" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="111" y="70" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="11" text-anchor="middle">Área oculta (1D → 2D)</text>
+            </svg>
+          </div>
+          <p class="mode-desc">Sem peças de área no início! Alinhe as hastes vetoriais de mesmo valor em evidência para revelar o retângulo.</p>
+          <button type="button" class="btn-pill btn-primary" onclick="openModeChallenge('fatoracao')">Fatorar Vetores →</button>
+        </article>
+      </section>
+    </main>
+
+    <!-- TELA 2: TELA DO DESAFIO -->
+    <section id="screen-challenge" class="screen" aria-label="Configuração do Desafio">
+      <div class="screen-nav-row">
+        <button type="button" class="btn-pill btn-ghost" onclick="showScreen('menu')">← Voltar ao Menu</button>
+        <span class="badge-chip" id="challenge-mode-badge">Modo</span>
+      </div>
+
+      <div class="challenge-layout">
+        <article class="glass-card card-accent-cyan" id="challenge-briefing-card">
+          <span class="badge-chip" id="challenge-kind-badge">Caso Literal</span>
+          <h2 class="mode-title" id="challenge-title">Título do Modo</h2>
+          <p class="briefing-expr" id="challenge-expr">(a + b)²</p>
+          <p class="mode-desc" id="challenge-goal">Descrição do objetivo na bancada.</p>
+
+          <div class="subpanel" style="margin-top: var(--space-md);">
+            <strong style="font-family:var(--font-label); text-transform:uppercase; font-size:var(--label-size); color:var(--primary); letter-spacing:0.06em;">Mecânica de Bancada</strong>
+            <p class="mode-desc" id="challenge-mechanics" style="margin-top: var(--space-xs); color: var(--on-surface);">Detalhes dos conectores e peças.</p>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn-pill btn-primary" onclick="launchWorkbench()">Abrir Bancada do Tear →</button>
+          </div>
+        </article>
+
+        <article class="glass-card card-accent-violet">
+          <h3 class="mode-title" style="margin-top:0;">Escolha o Nível (Literal &amp; Numérico)</h3>
+          <p class="mode-desc" style="margin-bottom:var(--space-md);">Alterne entre expressões puramente literais e casos com coeficientes numéricos:</p>
+          <div class="levels-list" id="challenge-levels-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TELA 3: BANCADA DO TEAR -->
+    <section id="screen-workbench" class="screen" aria-label="Bancada Interativa do Tear">
+      <div class="screen-nav-row">
+        <div class="controls-group">
+          <button type="button" class="btn-pill btn-ghost" onclick="showScreen('challenge')">← Desafios</button>
+          <button type="button" class="btn-pill btn-ghost" onclick="showScreen('menu')">Menu</button>
+        </div>
+        <div class="controls-group">
+          <span class="badge-chip" id="wb-level-badge">Nível 1</span>
+          <span class="badge-chip" id="wb-moves-badge">Movimentos: 0</span>
+        </div>
+      </div>
+
+      <div class="workbench-grid">
+        <!-- Bancada SVG -->
+        <article class="glass-card card-accent-cyan loom-stage-card" id="wb-stage-card">
+          <div class="loom-topbar">
+            <div>
+              <h2 class="mode-title" id="wb-title" style="margin:0;">(a + b)²</h2>
+              <span class="level-kind" id="wb-subtitle">Arraste, gire 90° e encaixe no Tear</span>
+            </div>
+            <button type="button" id="btn-finish-level" class="btn-pill btn-gold" style="display:none;" onclick="goToResultScreen()">Ver Resultado →</button>
+          </div>
+
+          <div class="loom-prompt-banner" id="wb-banner">
+            <span id="wb-banner-text">Selecione e arraste uma peça para a área do Tear.</span>
+          </div>
+
+          <div class="loom-svg-wrap" id="loom-wrap">
+            <svg id="loom-svg" viewBox="0 0 560 556" role="img" aria-label="Tabuleiro interativo do Tear Vetorial Algébrico"></svg>
+          </div>
+
+          <div class="workbench-controls">
+            <div class="controls-group">
+              <button type="button" class="btn-pill btn-primary" id="btn-rotate-selected" onclick="rotateSelectedPiece()">↻ Girar 90°</button>
+              <button type="button" class="btn-pill btn-ghost" onclick="toggleHint()">💡 Dica</button>
+            </div>
+            <button type="button" class="btn-pill btn-ghost" onclick="resetCurrentLevel()">↺ Reiniciar Bancada</button>
+          </div>
+        </article>
+
+        <!-- Painel Lateral Algébrico -->
+        <aside class="side-panel-stack">
+          <article class="glass-card card-accent-gold">
+            <span class="level-kind">Equivalência em Construção (1D → 2D)</span>
+            <div class="live-equation-box" id="wb-live-equation" style="margin-top:var(--space-sm);">
+              (a + b)² = ?
+            </div>
+            <p class="mode-desc" id="wb-selected-info" style="margin-top:var(--space-sm);">
+              Peça selecionada: nenhuma. Toque ou clique em uma peça da bandeja.
+            </p>
+            <div class="hint-box" id="wb-hint-box" style="margin-top:var(--space-sm);">
+              Dica aparecerá aqui.
+            </div>
+          </article>
+
+          <article class="glass-card card-accent-violet">
+            <span class="level-kind">Checklist da Bancada</span>
+            <ul class="checklist-ul" id="wb-checklist" style="margin-top:var(--space-sm);"></ul>
+          </article>
+
+          <article class="glass-card card-accent-emerald">
+            <span class="level-kind">Legenda Tátil</span>
+            <div class="trinity-strip" style="grid-template-columns:1fr; gap:var(--space-sm); margin-top:var(--space-sm);">
+              <div class="trinity-item">
+                <span class="trinity-badge" style="color:var(--primary); border-color:var(--primary);">+</span>
+                <div><strong>Matéria (+)</strong> — Área existente (ciano/violeta/dourado).</div>
+              </div>
+              <div class="trinity-item">
+                <span class="trinity-badge" style="color:var(--error); border-color:var(--error);">−</span>
+                <div><strong>Antimatéria (−)</strong> — Placa subtrativa vermelha; anula pares simétricos.</div>
+              </div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TELA 4: TELA DE RESULTADO -->
+    <section id="screen-result" class="screen" aria-label="Resultado do Desafio">
+      <div class="screen-nav-row">
+        <button type="button" class="btn-pill btn-ghost" onclick="showScreen('menu')">← Voltar ao Menu</button>
+        <span class="badge-chip is-done">✓ Desafio Validado no Tear</span>
+      </div>
+
+      <article class="glass-card card-accent-emerald result-grid">
+        <div class="result-snapshot" id="result-snapshot-box">
+          <svg id="result-svg" viewBox="0 0 380 320" aria-label="Diagrama geométrico concluído"></svg>
+        </div>
+
+        <div>
+          <span class="badge-chip is-done" id="result-mode-chip">Produto Notável</span>
+          <h2 class="mode-title" id="result-heading" style="margin-top:var(--space-sm);">Equivalência Demonstrada!</h2>
+          <p class="result-identity" id="result-identity">(a + b)² = a² + 2ab + b²</p>
+          <p class="mode-desc" id="result-summary" style="color:var(--on-surface);">
+            Explicação pedagógica da transição dimensional.
+          </p>
+
+          <div class="stats-row">
+            <div class="stat-tile">
+              <span class="stat-label">Movimentos</span>
+              <span class="stat-value" id="res-moves">4</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Estrelas</span>
+              <span class="stat-value" id="res-stars">★★★</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Mat-Coins</span>
+              <span class="stat-value" id="res-coins">+30</span>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn-pill btn-gold" id="btn-next-challenge" onclick="goNextChallenge()">Próximo Desafio →</button>
+            <button type="button" class="btn-pill btn-ghost" onclick="replayCurrentLevel()">↺ Refazer na Bancada</button>
+            <button type="button" class="btn-pill btn-primary" onclick="showScreen('menu')">Menu Inicial</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="source-footer">
+      Baseado no Compêndio Técnico: Tear Vetorial Algébrico, Trindade dos Conectores (+, L, T) &amp; Sistema Matéria/Antimatéria.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA CATALOG: 4 MODES x 3 CHALLENGES (Literal + Numérico)
+       ========================================================================= */
+    const MODES_META = {
+      soma: {
+        id: `soma`,
+        name: `Quadrado da Soma`,
+        formula: `(a + b)² = a² + 2ab + b²`,
+        accentClass: `card-accent-cyan`,
+        mechanics: `Use a Cruzeta (+) na origem, o Esquadro "L" nas bordas e o conector "T" na divisão dos fatores. Gire as placas de Matéria (+) em 90° quando necessário para encaixar a área completa.`
+      },
+      diferenca: {
+        id: `diferenca`,
+        name: `Quadrado da Diferença`,
+        formula: `(a − b)² = a² − 2ab + b²`,
+        accentClass: `card-accent-violet`,
+        mechanics: `Partindo da placa de Matéria a², subtraia as duas faixas de Antimatéria (−ab). Na quina onde há dupla aniquilação, reponha o quadrado positivo (+b²) pelo Princípio do Zero.`
+      },
+      produto: {
+        id: `produto`,
+        name: `Soma pela Diferença`,
+        formula: `(a + b)(a − b) = a² − b²`,
+        accentClass: `card-accent-gold`,
+        mechanics: `Encaixe os termos positivos e negativos no Tear e sobreponha magneticamente a placa de Antimatéria (−) sobre sua simétrica de Matéria (+) para anulá-las pelo Princípio do Zero.`
+      },
+      fatoracao: {
+        id: `fatoracao`,
+        name: `Desafio de Fatoração`,
+        formula: `ax + ay = a(x + y)`,
+        accentClass: `card-accent-emerald`,
+        mechanics: `Nenhuma área começa visível! Mova e gire as hastes vetoriais juntando as de mesmo valor no Conector "T" (fator em evidência). Ao acertar os encaixes, as áreas emergem revelando o retângulo.`
+      }
+    };
+
+    const CHALLENGES = [
+      /* ---------------- MODO 1: QUADRADO DA SOMA ---------------- */
+      {
+        id: `soma_1`,
+        mode: `soma`,
+        levelNum: 1,
+        kind: `Caso Literal`,
+        title: `Quadrado da Soma Literal`,
+        expr: `(a + b)²`,
+        resultIdentity: `(a + b)² = a² + 2ab + b²`,
+        goal: `Monte o quadrado de lado (a + b) encaixando as quatro peças de Matéria (+).`,
+        hint: `Encaixe a² na origem (+), b² na quina diagonal e gire uma das barras ab para 90° para fechar os dois lados.`,
+        summary: `A soma das 4 áreas (a² + ab + ab + b²) forma exatamente o quadrado de dimensões (a + b) × (a + b), provando que (a + b)² = a² + 2ab + b².`,
+        topLabels: [{ text: `a`, x: 190 }, { text: `b`, x: 310 }],
+        leftLabels: [{ text: `a`, y: 148 }, { text: `b`, y: 268 }],
+        tPos: { x: 270, y: 48, dir: `h`, y2: 228, x2: 90 },
+        lPos: { x: 350, y: 308 },
+        pieces: [
+          { id: `p1`, kind: `area`, polarity: `+`, label: `a²`, w: 160, h: 160, startX: 20, startY: 374, startRot: 0, targetX: 110, targetY: 68, targetRot: 0, slotLabel: `a²`, color: `cyan` },
+          { id: `p2`, kind: `area`, polarity: `+`, label: `ab`, w: 160, h: 80, startX: 192, startY: 382, startRot: 0, targetX: 270, targetY: 68, targetRot: 90, slotLabel: `ab`, color: `violet` },
+          { id: `p3`, kind: `area`, polarity: `+`, label: `ab`, w: 160, h: 80, startX: 364, startY: 374, startRot: 90, targetX: 110, targetY: 228, targetRot: 0, slotLabel: `ab`, color: `violet` },
+          { id: `p4`, kind: `area`, polarity: `+`, label: `b²`, w: 80, h: 80, startX: 456, startY: 382, startRot: 0, targetX: 270, targetY: 228, targetRot: 0, slotLabel: `b²`, color: `gold` }
+        ]
+      },
+      {
+        id: `soma_2`,
+        mode: `soma`,
+        levelNum: 2,
+        kind: `Caso Numérico`,
+        title: `Quadrado de (x + 3)`,
+        expr: `(x + 3)²`,
+        resultIdentity: `(x + 3)² = x² + 6x + 9`,
+        goal: `Construa o quadrado de lado (x + 3) com duas peças de 3x e o quadrado numérico 9.`,
+        hint: `Posicione x² na origem (+), gire uma peça 3x para preencher a lateral direita e coloque 9 na quina inferior direita.`,
+        summary: `Ao somar x² + 3x + 3x + 9, os dois retângulos equivalentes agrupam-se em 6x, revelando (x + 3)² = x² + 6x + 9.`,
+        topLabels: [{ text: `x`, x: 188 }, { text: `3`, x: 308 }],
+        leftLabels: [{ text: `x`, y: 146 }, { text: `3`, y: 266 }],
+        tPos: { x: 266, y: 48, dir: `h`, y2: 224, x2: 90 },
+        lPos: { x: 350, y: 308 },
+        pieces: [
+          { id: `p1`, kind: `area`, polarity: `+`, label: `x²`, w: 156, h: 156, startX: 20, startY: 374, startRot: 0, targetX: 110, targetY: 68, targetRot: 0, slotLabel: `x²`, color: `cyan` },
+          { id: `p2`, kind: `area`, polarity: `+`, label: `3x`, w: 156, h: 84, startX: 186, startY: 382, startRot: 0, targetX: 266, targetY: 68, targetRot: 90, slotLabel: `3x`, color: `violet` },
+          { id: `p3`, kind: `area`, polarity: `+`, label: `3x`, w: 156, h: 84, startX: 352, startY: 374, startRot: 90, targetX: 110, targetY: 224, targetRot: 0, slotLabel: `3x`, color: `violet` },
+          { id: `p4`, kind: `area`, polarity: `+`, label: `9`, w: 84, h: 84, startX: 446, startY: 382, startRot: 0, targetX: 266, targetY: 224, targetRot: 0, slotLabel: `9`, color: `gold` }
+        ]
+      },
+      {
+        id: `soma_3`,
+        mode: `soma`,
+        levelNum: 3,
+        kind: `Caso Numérico`,
+        title: `Quadrado de (a + 2)`,
+        expr: `(a + 2)²`,
+        resultIdentity: `(a + 2)² = a² + 4a + 4`,
+        goal: `Encaixe a², os dois retângulos 2a e o bloco numérico 4 no Tear Vetorial.`,
+        hint: `Note o conector "T" separando a e 2 nos eixos. Gire o segundo retângulo 2a em 90° para encaixá-lo abaixo de a².`,
+        summary: `A área total reúne a² + 2a + 2a + 4 = a² + 4a + 4, validando o coeficiente linear 4a e o termo constante 4.`,
+        topLabels: [{ text: `a`, x: 190 }, { text: `2`, x: 308 }],
+        leftLabels: [{ text: `a`, y: 148 }, { text: `2`, y: 266 }],
+        tPos: { x: 270, y: 48, dir: `h`, y2: 228, x2: 90 },
+        lPos: { x: 346, y: 304 },
+        pieces: [
+          { id: `p1`, kind: `area`, polarity: `+`, label: `a²`, w: 160, h: 160, startX: 20, startY: 374, startRot: 0, targetX: 110, targetY: 68, targetRot: 0, slotLabel: `a²`, color: `cyan` },
+          { id: `p2`, kind: `area`, polarity: `+`, label: `2a`, w: 76, h: 160, startX: 192, startY: 384, startRot: 90, targetX: 270, targetY: 68, targetRot: 0, slotLabel: `2a`, color: `violet` },
+          { id: `p3`, kind: `area`, polarity: `+`, label: `2a`, w: 76, h: 160, startX: 364, startY: 374, startRot: 0, targetX: 110, targetY: 228, targetRot: 90, slotLabel: `2a`, color: `violet` },
+          { id: `p4`, kind: `area`, polarity: `+`, label: `4`, w: 76, h: 76, startX: 452, startY: 384, startRot: 0, targetX: 270, targetY: 228, targetRot: 0, slotLabel: `4`, color: `gold` }
+        ]
+      },
+
+      /* ---------------- MODO 2: QUADRADO DA DIFERENÇA ---------------- */
+      {
+        id: `diff_1`,
+        mode: `diferenca`,
+        levelNum: 1,
+        kind: `Caso Literal`,
+        title: `Dupla Aniquilação em (a − b)²`,
+        expr: `(a − b)²`,
+        resultIdentity: `(a − b)² = a² − 2ab + b²`,
+        goal: `Sobreponha as duas placas de Antimatéria (−ab) sobre a² e reponha (+b²) na quina duplamente anulada.`,
+        hint: `Gire a 1ª faixa (−ab) para a vertical (0°) na direita e encaixe a 2ª faixa (−ab) na base inferior. Quando a quina piscar em alerta, reponha +b²!`,
+        summary: `Ao retirar −ab na vertical e −ab na horizontal, a quina b² é subtraída duas vezes. Repor +b² corrige a dupla aniquilação, resultando em a² − 2ab + b².`,
+        topLabels: [{ text: `a − b`, x: 180 }, { text: `b`, x: 285 }],
+        leftLabels: [{ text: `a − b`, y: 138 }, { text: `b`, y: 243 }],
+        baseSquare: { label: `a²`, x: 110, y: 68, w: 210, h: 210, innerW: 140, innerH: 140, innerLabel: `(a−b)²` },
+        overlapZone: { x: 250, y: 208, w: 70, h: 70, label: `−b² (2×)` },
+        pieces: [
+          { id: `d1`, kind: `area`, polarity: `-`, role: `strip`, label: `−ab`, w: 70, h: 210, startX: 24, startY: 392, startRot: 90, targetX: 250, targetY: 68, targetRot: 0, slotLabel: `−ab (dir)`, color: `rose` },
+          { id: `d2`, kind: `area`, polarity: `-`, role: `strip`, label: `−ab`, w: 210, h: 70, startX: 248, startY: 392, startRot: 0, targetX: 110, targetY: 208, targetRot: 0, slotLabel: `−ab (inf)`, color: `rose` },
+          { id: `d3`, kind: `area`, polarity: `+`, role: `restore`, label: `+b²`, w: 70, h: 70, startX: 470, startY: 392, startRot: 0, targetX: 250, targetY: 208, targetRot: 0, slotLabel: `+b²`, color: `gold` }
+        ]
+      },
+      {
+        id: `diff_2`,
+        mode: `diferenca`,
+        levelNum: 2,
+        kind: `Caso Numérico`,
+        title: `Quadrado de (x − 2)`,
+        expr: `(x − 2)²`,
+        resultIdentity: `(x − 2)² = x² − 4x + 4`,
+        goal: `Partindo de x², encaixe duas faixas de Antimatéria (−2x) e reponha o bloco +4 na interseção.`,
+        hint: `Cada faixa −2x tem largura 2. Gire a faixa vertical para 0°, encaixe ambas nas bordas de x² e arraste +4 para a quina sobreposta.`,
+        summary: `De x² subtraímos 2x duas vezes (−4x). A reposição do quadrado +4 na quina compensa a dupla retirada, dando x² − 4x + 4.`,
+        topLabels: [{ text: `x − 2`, x: 180 }, { text: `2`, x: 285 }],
+        leftLabels: [{ text: `x − 2`, y: 138 }, { text: `2`, y: 243 }],
+        baseSquare: { label: `x²`, x: 110, y: 68, w: 210, h: 210, innerW: 140, innerH: 140, innerLabel: `(x−2)²` },
+        overlapZone: { x: 250, y: 208, w: 70, h: 70, label: `−4 (2×)` },
+        pieces: [
+          { id: `d1`, kind: `area`, polarity: `-`, role: `strip`, label: `−2x`, w: 70, h: 210, startX: 24, startY: 392, startRot: 90, targetX: 250, targetY: 68, targetRot: 0, slotLabel: `−2x`, color: `rose` },
+          { id: `d2`, kind: `area`, polarity: `-`, role: `strip`, label: `−2x`, w: 210, h: 70, startX: 248, startY: 392, startRot: 0, targetX: 110, targetY: 208, targetRot: 0, slotLabel: `−2x`, color: `rose` },
+          { id: `d3`, kind: `area`, polarity: `+`, role: `restore`, label: `+4`, w: 70, h: 70, startX: 470, startY: 392, startRot: 0, targetX: 250, targetY: 208, targetRot: 0, slotLabel: `+4`, color: `gold` }
+        ]
+      },
+      {
+        id: `diff_3`,
+        mode: `diferenca`,
+        levelNum: 3,
+        kind: `Caso Numérico`,
+        title: `Quadrado de (x − 3)`,
+        expr: `(x − 3)²`,
+        resultIdentity: `(x − 3)² = x² − 6x + 9`,
+        goal: `Aplique as duas faixas negativas (−3x) sobre x² e restaure a quina com +9.`,
+        hint: `Gire a placa −3x vertical para 0° e encaixe ambas nas bordas de x². Depois reponha +9 na quina.`,
+        summary: `Retirar 3x na vertical e 3x na horizontal gera −6x e elimina 9 duas vezes. Somar +9 restaura o equilíbrio: x² − 6x + 9.`,
+        topLabels: [{ text: `x − 3`, x: 178 }, { text: `3`, x: 282 }],
+        leftLabels: [{ text: `x − 3`, y: 136 }, { text: `3`, y: 240 }],
+        baseSquare: { label: `x²`, x: 110, y: 68, w: 210, h: 210, innerW: 135, innerH: 135, innerLabel: `(x−3)²` },
+        overlapZone: { x: 245, y: 203, w: 75, h: 75, label: `−9 (2×)` },
+        pieces: [
+          { id: `d1`, kind: `area`, polarity: `-`, role: `strip`, label: `−3x`, w: 75, h: 210, startX: 22, startY: 388, startRot: 90, targetX: 245, targetY: 68, targetRot: 0, slotLabel: `−3x`, color: `rose` },
+          { id: `d2`, kind: `area`, polarity: `-`, role: `strip`, label: `−3x`, w: 210, h: 75, startX: 244, startY: 388, startRot: 0, targetX: 110, targetY: 203, targetRot: 0, slotLabel: `−3x`, color: `rose` },
+          { id: `d3`, kind: `area`, polarity: `+`, role: `restore`, label: `+9`, w: 75, h: 75, startX: 466, startY: 388, startRot: 0, targetX: 245, targetY: 203, targetRot: 0, slotLabel: `+9`, color: `gold` }
+        ]
+      },
+
+      /* ---------------- MODO 3: SOMA PELA DIFERENÇA ---------------- */
+      {
+        id: `prod_1`,
+        mode: `produto`,
+        levelNum: 1,
+        kind: `Caso Literal`,
+        title: `Anulação Simétrica em (a + b)(a − b)`,
+        expr: `(a + b)(a − b)`,
+        resultIdentity: `(a + b)(a − b) = a² − b²`,
+        goal: `Encaixe a², +ab e −b² no Tear e sobreponha −ab diretamente sobre +ab para anulá-los (Princípio do Zero).`,
+        hint: `Primeiro encaixe a², +ab e −b² nos moldes. Depois gire −ab para ficar vertical (0°) e arraste-o exatamente em cima de +ab!`,
+        summary: `Na expansão a² + ab − ab − b², o par simétrico (+ab e −ab) sofre aniquilação pelo Princípio do Zero (= 0), restando apenas a² − b².`,
+        topLabels: [{ text: `a`, x: 192 }, { text: `b`, x: 312 }],
+        leftLabels: [{ text: `a`, y: 150 }, { text: `−b`, y: 270 }],
+        annihilatePair: { posId: `m2`, negId: `m3` },
+        pieces: [
+          { id: `m1`, kind: `area`, polarity: `+`, role: `slot`, label: `a²`, w: 165, h: 165, startX: 20, startY: 374, startRot: 0, targetX: 110, targetY: 68, targetRot: 0, slotLabel: `a²`, color: `cyan` },
+          { id: `m2`, kind: `area`, polarity: `+`, role: `posTarget`, label: `+ab`, w: 75, h: 165, startX: 196, startY: 374, startRot: 0, targetX: 275, targetY: 68, targetRot: 0, slotLabel: `+ab`, color: `emerald` },
+          { id: `m3`, kind: `area`, polarity: `-`, role: `negOverlap`, label: `−ab`, w: 75, h: 165, startX: 282, startY: 384, startRot: 90, targetX: 275, targetY: 68, targetRot: 0, slotLabel: `Sobrepor +ab`, color: `rose` },
+          { id: `m4`, kind: `area`, polarity: `-`, role: `slot`, label: `−b²`, w: 75, h: 75, startX: 458, startY: 384, startRot: 0, targetX: 275, targetY: 233, targetRot: 0, slotLabel: `−b²`, color: `rose` }
+        ]
+      },
+      {
+        id: `prod_2`,
+        mode: `produto`,
+        levelNum: 2,
+        kind: `Caso Numérico`,
+        title: `Produto (x + 3)(x − 3)`,
+        expr: `(x + 3)(x − 3)`,
+        resultIdentity: `(x + 3)(x − 3) = x² − 9`,
+        goal: `Monte x², +3x e −9 e arraste −3x sobre +3x para anular os termos lineares.`,
+        hint: `Gire −3x em 90° e sobreponha sobre +3x no topo direito do Tear para acionar o Princípio do Zero (+3x − 3x = 0).`,
+        summary: `Os retângulos opostos +3x e −3x anulam-se mutuamente, deixando a diferença de dois quadrados: x² − 9.`,
+        topLabels: [{ text: `x`, x: 190 }, { text: `3`, x: 310 }],
+        leftLabels: [{ text: `x`, y: 148 }, { text: `−3`, y: 268 }],
+        annihilatePair: { posId: `m2`, negId: `m3` },
+        pieces: [
+          { id: `m1`, kind: `area`, polarity: `+`, role: `slot`, label: `x²`, w: 160, h: 160, startX: 20, startY: 374, startRot: 0, targetX: 110, targetY: 68, targetRot: 0, slotLabel: `x²`, color: `cyan` },
+          { id: `m2`, kind: `area`, polarity: `+`, role: `posTarget`, label: `+3x`, w: 80, h: 160, startX: 192, startY: 374, startRot: 0, targetX: 270, targetY: 68, targetRot: 0, slotLabel: `+3x`, color: `emerald` },
+          { id: `m3`, kind: `area`, polarity: `-`, role: `negOverlap`, label: `−3x`, w: 80, h: 160, startX: 284, startY: 384, startRot: 90, targetX: 270, targetY: 68, targetRot: 0, slotLabel: `Sobrepor +3x`, color: `rose` },
+          { id: `m4`, kind: `area`, polarity: `-`, role: `slot`, label: `−9`, w: 80, h: 80, startX: 456, startY: 384, startRot: 0, targetX: 270, targetY: 228, targetRot: 0, slotLabel: `−9`, color: `rose` }
+        ]
+      },
+      {
+        id: `prod_3`,
+        mode: `produto`,
+        levelNum: 3,
+        kind: `Caso Numérico`,
+        title: `Produto (x + 2)(x − 2)`,
+        expr: `(x + 2)(x − 2)`,
+        resultIdentity: `(x + 2)(x − 2) = x² − 4`,
+        goal: `Anule o par simétrico +2x e −2x por sobreposição magnética, mantendo x² − 4.`,
+        hint: `Encaixe x², +2x e −4. Depois arraste −2x sobre +2x para zerar os termos centrais.`,
+        summary: `O cancelamento de +2x com −2x elimina os termos intermediários, revelando x² − 4.`,
+        topLabels: [{ text: `x`, x: 192 }, { text: `2`, x: 312 }],
+        leftLabels: [{ text: `x`, y: 150 }, { text: `−2`, y: 270 }],
+        annihilatePair: { posId: `m2`, negId: `m3` },
+        pieces: [
+          { id: `m1`, kind: `area`, polarity: `+`, role: `slot`, label: `x²`, w: 165, h: 165, startX: 20, startY: 374, startRot: 0, targetX: 110, targetY: 68, targetRot: 0, slotLabel: `x²`, color: `cyan` },
+          { id: `m2`, kind: `area`, polarity: `+`, role: `posTarget`, label: `+2x`, w: 75, h: 165, startX: 196, startY: 378, startRot: 90, targetX: 275, targetY: 68, targetRot: 0, slotLabel: `+2x`, color: `emerald` },
+          { id: `m3`, kind: `area`, polarity: `-`, role: `negOverlap`, label: `−2x`, w: 75, h: 165, startX: 196, startY: 462, startRot: 90, targetX: 275, targetY: 68, targetRot: 0, slotLabel: `Sobrepor +2x`, color: `rose` },
+          { id: `m4`, kind: `area`, polarity: `-`, role: `slot`, label: `−4`, w: 75, h: 75, startX: 410, startY: 416, startRot: 0, targetX: 275, targetY: 233, targetRot: 0, slotLabel: `−4`, color: `rose` }
+        ]
+      },
+
+      /* ---------------- MODO 4: FATORAÇÃO VETORIAL (SEM ÁREA NO INÍCIO!) ---------------- */
+      {
+        id: `fat_1`,
+        mode: `fatoracao`,
+        levelNum: 1,
+        kind: `Caso Literal`,
+        title: `Fator Comum Literal: ax + ay`,
+        expr: `ax + ay`,
+        resultIdentity: `ax + ay = a(x + y)`,
+        commonFactor: `a`,
+        sumFactor: `x + y`,
+        goal: `Junte as duas hastes de mesmo valor (a) no trilho vertical de evidência e alinhe x e y no trilho horizontal.`,
+        hint: `Gire as duas hastes "a" para a vertical (90°) e encaixe-as lado a lado no Conector T de evidência. Depois alinhe "x" e "y" na horizontal (0°).`,
+        summary: `Ao unir as hastes comuns "a" em evidência no eixo vertical e somar "x + y" no eixo horizontal, o Tear revela as áreas ax e ay formando o retângulo único a(x + y).`,
+        slots: [
+          { id: `sv1`, role: `common`, value: `a`, x: 64, y: 78, w: 22, h: 155, reqRot: 90, label: `Evidência (a)` },
+          { id: `sv2`, role: `common`, value: `a`, x: 88, y: 78, w: 22, h: 155, reqRot: 90, label: `Evidência (a)` },
+          { id: `sh1`, role: `orth`, value: `x`, x: 120, y: 44, w: 155, h: 22, reqRot: 0, label: `Fator x` },
+          { id: `sh2`, role: `orth`, value: `y`, x: 285, y: 44, w: 95, h: 22, reqRot: 0, label: `Fator y` }
+        ],
+        pieces: [
+          { id: `r1`, kind: `rod`, value: `a`, label: `a`, len: 155, thick: 22, startX: 34, startY: 382, startRot: 0, color: `emerald` },
+          { id: `r2`, kind: `rod`, value: `a`, label: `a`, len: 155, thick: 22, startX: 195, startY: 382, startRot: 0, color: `emerald` },
+          { id: `r3`, kind: `rod`, value: `x`, label: `x`, len: 155, thick: 22, startX: 356, startY: 368, startRot: 90, color: `cyan` },
+          { id: `r4`, kind: `rod`, value: `y`, label: `y`, len: 95, thick: 22, startX: 430, startY: 374, startRot: 90, color: `gold` }
+        ],
+        revealAreas: [
+          { label: `ax`, x: 120, y: 78, w: 155, h: 155, color: `cyan` },
+          { label: `ay`, x: 285, y: 78, w: 95, h: 155, color: `gold` }
+        ]
+      },
+      {
+        id: `fat_2`,
+        mode: `fatoracao`,
+        levelNum: 2,
+        kind: `Caso Numérico-Literal`,
+        title: `Fator Comum Numérico: 3x + 6`,
+        expr: `3x + 6  (3·x + 3·2)`,
+        resultIdentity: `3x + 6 = 3(x + 2)`,
+        commonFactor: `3`,
+        sumFactor: `x + 2`,
+        goal: `Destaque o fator comum 3 juntando as duas hastes de valor 3 em evidência e alinhe x e 2 no eixo horizontal.`,
+        hint: `Observe que 6 = 3 × 2! Coloque as duas hastes "3" na vertical (90°) em evidência e alinhe "x" e "2" na horizontal (0°).`,
+        summary: `Reescrever 3x + 6 como 3·x + 3·2 evidencia a haste comum 3. Somente após encaixar os vetores, surgem as áreas 3x e 6 formando 3(x + 2).`,
+        slots: [
+          { id: `sv1`, role: `common`, value: `3`, x: 64, y: 78, w: 22, h: 145, reqRot: 90, label: `Evidência (3)` },
+          { id: `sv2`, role: `common`, value: `3`, x: 88, y: 78, w: 22, h: 145, reqRot: 90, label: `Evidência (3)` },
+          { id: `sh1`, role: `orth`, value: `x`, x: 120, y: 44, w: 165, h: 22, reqRot: 0, label: `Fator x` },
+          { id: `sh2`, role: `orth`, value: `2`, x: 295, y: 44, w: 95, h: 22, reqRot: 0, label: `Fator 2` }
+        ],
+        pieces: [
+          { id: `r1`, kind: `rod`, value: `3`, label: `3`, len: 145, thick: 22, startX: 34, startY: 382, startRot: 0, color: `emerald` },
+          { id: `r2`, kind: `rod`, value: `3`, label: `3`, len: 145, thick: 22, startX: 192, startY: 382, startRot: 0, color: `emerald` },
+          { id: `r3`, kind: `rod`, value: `x`, label: `x`, len: 165, thick: 22, startX: 356, startY: 366, startRot: 90, color: `cyan` },
+          { id: `r4`, kind: `rod`, value: `2`, label: `2`, len: 95, thick: 22, startX: 432, startY: 374, startRot: 90, color: `gold` }
+        ],
+        revealAreas: [
+          { label: `3x`, x: 120, y: 78, w: 165, h: 145, color: `cyan` },
+          { label: `6`, x: 295, y: 78, w: 95, h: 145, color: `gold` }
+        ]
+      },
+      {
+        id: `fat_3`,
+        mode: `fatoracao`,
+        levelNum: 3,
+        kind: `Caso Literal + Numérico`,
+        title: `Fator Comum: x² + 4x`,
+        expr: `x² + 4x  (x·x + x·4)`,
+        resultIdentity: `x² + 4x = x(x + 4)`,
+        commonFactor: `x`,
+        sumFactor: `x + 4`,
+        goal: `Una duas hastes "x" em evidência no eixo vertical e encaixe a terceira haste "x" junto à haste "4" no eixo horizontal.`,
+        hint: `Como x² = x·x e 4x = x·4, temos três hastes "x"! Gire duas delas para 90° na vertical (evidência) e mantenha uma "x" + "4" na horizontal (0°).`,
+        summary: `A evidência de x transforma x² + 4x no produto vetorial x(x + 4), revelando o quadrado x² unido ao retângulo 4x.`,
+        slots: [
+          { id: `sv1`, role: `common`, value: `x`, x: 64, y: 78, w: 22, h: 155, reqRot: 90, label: `Evidência (x)` },
+          { id: `sv2`, role: `common`, value: `x`, x: 88, y: 78, w: 22, h: 155, reqRot: 90, label: `Evidência (x)` },
+          { id: `sh1`, role: `orth`, value: `x`, x: 120, y: 44, w: 155, h: 22, reqRot: 0, label: `Fator x` },
+          { id: `sh2`, role: `orth`, value: `4`, x: 285, y: 44, w: 100, h: 22, reqRot: 0, label: `Fator 4` }
+        ],
+        pieces: [
+          { id: `r1`, kind: `rod`, value: `x`, label: `x`, len: 155, thick: 22, startX: 30, startY: 380, startRot: 0, color: `emerald` },
+          { id: `r2`, kind: `rod`, value: `x`, label: `x`, len: 155, thick: 22, startX: 196, startY: 380, startRot: 0, color: `emerald` },
+          { id: `r3`, kind: `rod`, value: `x`, label: `x`, len: 155, thick: 22, startX: 365, startY: 368, startRot: 90, color: `cyan` },
+          { id: `r4`, kind: `rod`, value: `4`, label: `4`, len: 100, thick: 22, startX: 432, startY: 372, startRot: 90, color: `gold` }
+        ],
+        revealAreas: [
+          { label: `x²`, x: 120, y: 78, w: 155, h: 155, color: `cyan` },
+          { label: `4x`, x: 285, y: 78, w: 100, h: 155, color: `gold` }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE & PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    const appState = {
+      soundEnabled: true,
+      completedIds: [],
+      coins: 0,
+      activeMode: `soma`,
+      activeChallengeId: `soma_1`,
+      lastResult: null
+    };
+
+    const wbState = {
+      challenge: null,
+      pieces: [],
+      selectedId: null,
+      moves: 0,
+      hintVisible: false,
+      solved: false,
+      doubleOverlapDetected: false,
+      annihilated: false,
+      areasRevealed: false,
+      dragging: null
+    };
+
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!appState.soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type, gainVal, delay) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || `sine`;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal || 0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function sfxSelect() { playTone(520, 0.07, `triangle`, 0.05, 0); }
+    function sfxRotate() { playTone(640, 0.09, `sine`, 0.06, 0); }
+    function sfxSnap() {
+      playTone(440, 0.08, `sine`, 0.07, 0);
+      playTone(660, 0.12, `triangle`, 0.07, 0.05);
+    }
+    function sfxAnnihilate() {
+      playTone(300, 0.14, `sawtooth`, 0.05, 0);
+      playTone(880, 0.18, `sine`, 0.07, 0.06);
+    }
+    function sfxVictory() {
+      playTone(523.25, 0.18, `triangle`, 0.07, 0);
+      playTone(659.25, 0.18, `triangle`, 0.07, 0.09);
+      playTone(783.99, 0.22, `triangle`, 0.07, 0.18);
+      playTone(1046.5, 0.35, `sine`, 0.08, 0.28);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            soundEnabled: appState.soundEnabled,
+            completedIds: appState.completedIds,
+            coins: appState.coins,
+            activeMode: appState.activeMode,
+            activeChallengeId: appState.activeChallengeId
+          });
+        }
+      } catch (err) {
+        // Ignore persistence errors safely in offline previews
+      }
+    }
+
+    async function restoreState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.soundEnabled === `boolean`) appState.soundEnabled = saved.soundEnabled;
+            if (Array.isArray(saved.completedIds)) appState.completedIds = saved.completedIds;
+            if (typeof saved.coins === `number`) appState.coins = saved.coins;
+            if (typeof saved.activeMode === `string` && MODES_META[saved.activeMode]) appState.activeMode = saved.activeMode;
+            if (typeof saved.activeChallengeId === `string`) appState.activeChallengeId = saved.activeChallengeId;
+          }
+        }
+      } catch (err) {
+        // Fallback to defaults
+      }
+    }
+
+    /* =========================================================================
+       COSMIC STARFIELD CANVAS (respects prefers-reduced-motion)
+       ========================================================================= */
+    function initStarfield() {
+      const canvas = document.getElementById(`starfield-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const rootStyle = getComputedStyle(document.documentElement);
+      const colCyan = rootStyle.getPropertyValue(`--primary`).trim() || `#38bdf8`;
+      const colViolet = rootStyle.getPropertyValue(`--secondary`).trim() || `#a855f7`;
+      const colWhite = rootStyle.getPropertyValue(`--on-surface`).trim() || `#f1f5f9`;
+
+      const reduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      let stars = [];
+      let animId = 0;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(130, Math.max(45, Math.floor((canvas.width * canvas.height) / 14000)));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          const pick = i % 7 === 0 ? colCyan : (i % 11 === 0 ? colViolet : colWhite);
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 0.7 + Math.random() * 1.5,
+            alpha: 0.25 + Math.random() * 0.65,
+            speed: 0.008 + Math.random() * 0.018,
+            phase: Math.random() * Math.PI * 2,
+            color: pick
+          });
+        }
+      }
+
+      function draw(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = reduced ? s.alpha : (0.2 + 0.7 * (0.5 + 0.5 * Math.sin(time * s.speed * 0.06 + s.phase)));
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (!reduced) {
+          animId = requestAnimationFrame(draw);
+        }
+      }
+
+      window.addEventListener(`resize`, function () {
+        resize();
+        if (reduced) draw(0);
+      });
+
+      resize();
+      cancelAnimationFrame(animId);
+      draw(0);
+    }
+
+    /* =========================================================================
+       NAVIGATION & HUD UPDATES
+       ========================================================================= */
+    function showScreen(name) {
+      const ids = [`menu`, `challenge`, `workbench`, `result`];
+      for (let i = 0; i < ids.length; i++) {
+        const el = document.getElementById(`screen-` + ids[i]);
+        if (el) {
+          if (ids[i] === name) el.classList.add(`is-active`);
+          else el.classList.remove(`is-active`);
+        }
+      }
+      updateHud();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function updateHud() {
+      const total = CHALLENGES.length;
+      const done = appState.completedIds.length;
+      const pct = Math.round((done / total) * 100);
+
+      const hudSolved = document.getElementById(`hud-solved`);
+      if (hudSolved) hudSolved.textContent = `${done}/${total}`;
+
+      const hudCoins = document.getElementById(`hud-coins`);
+      if (hudCoins) hudCoins.textContent = String(appState.coins);
+
+      const soundIcon = document.getElementById(`sound-icon`);
+      if (soundIcon) soundIcon.textContent = appState.soundEnabled ? `🔊` : `🔇`;
+
+      const pctEl = document.getElementById(`menu-progress-pct`);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+
+      const fillEl = document.getElementById(`menu-progress-fill`);
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      const barEl = document.getElementById(`menu-progress-bar`);
+      if (barEl) barEl.setAttribute(`aria-valuenow`, String(pct));
+
+      const noteEl = document.getElementById(`menu-progress-note`);
+      if (noteEl) {
+        noteEl.textContent = done === total
+          ? `Parabéns! Todos os 12 desafios do Tear Vetorial foram dominados.`
+          : `Você concluiu ${done} de ${total} desafios literais e numéricos.`;
+      }
+
+      const modeKeys = [`soma`, `diferenca`, `produto`, `fatoracao`];
+      for (let i = 0; i < modeKeys.length; i++) {
+        const mk = modeKeys[i];
+        const modeList = CHALLENGES.filter(c => c.mode === mk);
+        const modeDone = modeList.filter(c => appState.completedIds.includes(c.id)).length;
+        const badge = document.getElementById(`badge-mode-` + mk);
+        if (badge) {
+          badge.textContent = `${modeDone}/${modeList.length} concluídos`;
+          if (modeDone === modeList.length) badge.classList.add(`is-done`);
+          else badge.classList.remove(`is-done`);
+        }
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      updateHud();
+      if (appState.soundEnabled) sfxSelect();
+      persistState();
+    }
+
+    function handleGlobalReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<span>Confirmar?</span>`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<span>↺</span>`;
+          }
+        }, 3200);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<span>↺</span>`;
+      appState.completedIds = [];
+      appState.coins = 0;
+      persistState();
+      updateHud();
+      renderChallengeScreen();
+      sfxRotate();
+    }
+
+    /* =========================================================================
+       SCREEN 2: CHALLENGE SELECTOR
+       ========================================================================= */
+    function openModeChallenge(modeId) {
+      sfxSelect();
+      appState.activeMode = modeId;
+      const modeChallenges = CHALLENGES.filter(c => c.mode === modeId);
+      const firstIncomplete = modeChallenges.find(c => !appState.completedIds.includes(c.id));
+      appState.activeChallengeId = (firstIncomplete || modeChallenges[0]).id;
+      renderChallengeScreen();
+      showScreen(`challenge`);
+      persistState();
+    }
+
+    function selectChallengeLevel(challengeId) {
+      sfxSelect();
+      appState.activeChallengeId = challengeId;
+      renderChallengeScreen();
+      persistState();
+    }
+
+    function renderChallengeScreen() {
+      const mode = MODES_META[appState.activeMode] || MODES_META.soma;
+      const list = CHALLENGES.filter(c => c.mode === mode.id);
+      let current = list.find(c => c.id === appState.activeChallengeId) || list[0];
+      appState.activeChallengeId = current.id;
+
+      const modeBadge = document.getElementById(`challenge-mode-badge`);
+      if (modeBadge) modeBadge.textContent = mode.name;
+
+      const briefingCard = document.getElementById(`challenge-briefing-card`);
+      if (briefingCard) {
+        briefingCard.className = `glass-card ${mode.accentClass}`;
+      }
+
+      const kindBadge = document.getElementById(`challenge-kind-badge`);
+      if (kindBadge) kindBadge.textContent = `Nível ${current.levelNum} · ${current.kind}`;
+
+      const titleEl = document.getElementById(`challenge-title`);
+      if (titleEl) titleEl.textContent = current.title;
+
+      const exprEl = document.getElementById(`challenge-expr`);
+      if (exprEl) exprEl.textContent = current.expr;
+
+      const goalEl = document.getElementById(`challenge-goal`);
+      if (goalEl) goalEl.textContent = current.goal;
+
+      const mechEl = document.getElementById(`challenge-mechanics`);
+      if (mechEl) mechEl.textContent = mode.mechanics;
+
+      const levelsList = document.getElementById(`challenge-levels-list`);
+      if (levelsList) {
+        levelsList.innerHTML = ``;
+        for (let i = 0; i < list.length; i++) {
+          const ch = list[i];
+          const isDone = appState.completedIds.includes(ch.id);
+          const isSelected = ch.id === current.id;
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `level-option${isSelected ? ` is-selected` : ``}`;
+          btn.onclick = function () { selectChallengeLevel(ch.id); };
+
+          const left = document.createElement(`div`);
+          left.innerHTML = `<span class="level-expr">${ch.expr}</span><span class="level-kind">Nível ${ch.levelNum} · ${ch.kind}</span>`;
+
+          const status = document.createElement(`span`);
+          status.className = `badge-chip${isDone ? ` is-done` : ``}`;
+          status.textContent = isDone ? `✓ Concluído` : `Pendente`;
+
+          btn.appendChild(left);
+          btn.appendChild(status);
+          levelsList.appendChild(btn);
+        }
+      }
+    }
+
+    /* =========================================================================
+       SCREEN 3: BANCADA DO TEAR (VECTOR LOOM ENGINE)
+       ========================================================================= */
+    function launchWorkbench() {
+      sfxSelect();
+      const ch = CHALLENGES.find(c => c.id === appState.activeChallengeId) || CHALLENGES[0];
+      initWorkbenchChallenge(ch);
+      showScreen(`workbench`);
+    }
+
+    function initWorkbenchChallenge(ch) {
+      wbState.challenge = ch;
+      wbState.moves = 0;
+      wbState.hintVisible = false;
+      wbState.solved = false;
+      wbState.doubleOverlapDetected = false;
+      wbState.annihilated = false;
+      wbState.areasRevealed = false;
+      wbState.dragging = null;
+
+      wbState.pieces = ch.pieces.map(p => ({
+        ...p,
+        x: p.startX,
+        y: p.startY,
+        rot: p.startRot,
+        placed: false,
+        slotId: null,
+        annihilated: false
+      }));
+
+      wbState.selectedId = wbState.pieces.length > 0 ? wbState.pieces[0].id : null;
+
+      const stageCard = document.getElementById(`wb-stage-card`);
+      if (stageCard) {
+        const accent = MODES_META[ch.mode].accentClass;
+        stageCard.className = `glass-card ${accent} loom-stage-card`;
+      }
+
+      const titleEl = document.getElementById(`wb-title`);
+      if (titleEl) titleEl.textContent = `${ch.expr} — ${ch.title}`;
+
+      const subEl = document.getElementById(`wb-subtitle`);
+      if (subEl) subEl.textContent = `${ch.kind} · Arraste, gire 90° e use o encaixe magnético`;
+
+      const lvlBadge = document.getElementById(`wb-level-badge`);
+      if (lvlBadge) lvlBadge.textContent = `${MODES_META[ch.mode].name} · Nível ${ch.levelNum}`;
+
+      const finishBtn = document.getElementById(`btn-finish-level`);
+      if (finishBtn) finishBtn.style.display = `none`;
+
+      const hintBox = document.getElementById(`wb-hint-box`);
+      if (hintBox) {
+        hintBox.classList.remove(`is-visible`);
+        hintBox.textContent = ch.hint;
+      }
+
+      renderWorkbench();
+    }
+
+    function getPieceDims(piece) {
+      const isRotated = (piece.rot % 180) !== 0;
+      if (piece.kind === `rod`) {
+        return {
+          w: isRotated ? piece.thick : piece.len,
+          h: isRotated ? piece.len : piece.thick
+        };
+      }
+      return {
+        w: isRotated ? piece.h : piece.w,
+        h: isRotated ? piece.w : piece.h
+      };
+    }
+
+    function getTargetDims(piece) {
+      const isRotated = (piece.targetRot % 180) !== 0;
+      return {
+        w: isRotated ? piece.h : piece.w,
+        h: isRotated ? piece.w : piece.h
+      };
+    }
+
+    function getGradUrl(color) {
+      if (color === `cyan`) return `url(#grad-cyan-glow)`;
+      if (color === `violet`) return `url(#grad-violet-glow)`;
+      if (color === `gold`) return `url(#grad-gold-glow)`;
+      if (color === `emerald`) return `url(#grad-emerald-glow)`;
+      return `url(#grad-rose-glow)`;
+    }
+
+    function getStrokeToken(color) {
+      if (color === `cyan`) return `var(--primary)`;
+      if (color === `violet`) return `var(--secondary)`;
+      if (color === `gold`) return `var(--tertiary)`;
+      if (color === `emerald`) return `var(--positive)`;
+      return `var(--error)`;
+    }
+
+    function getRodGradUrl(color) {
+      if (color === `emerald`) return `url(#grad-rod-emerald)`;
+      if (color === `gold`) return `url(#grad-rod-gold)`;
+      return `url(#grad-rod-cyan)`;
+    }
+
+    function renderWorkbench() {
+      const ch = wbState.challenge;
+      if (!ch) return;
+
+      const svg = document.getElementById(`loom-svg`);
+      if (!svg) return;
+
+      const movesBadge = document.getElementById(`wb-moves-badge`);
+      if (movesBadge) movesBadge.textContent = `Movimentos: ${wbState.moves}`;
+
+      let html = ``;
+
+      /* --- 1. Background Grid & Staging Tray --- */
+      html += `<defs>
+        <pattern id="cosmic-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--outline-variant)" stroke-width="0.6" opacity="0.45"/>
+        </pattern>
+      </defs>`;
+      html += `<rect x="0" y="0" width="560" height="352" fill="url(#cosmic-grid)"/>`;
+
+      /* Orthogonal Loom Axes */
+      html += `<line x1="110" y1="36" x2="110" y2="336" stroke="var(--primary)" stroke-width="2" opacity="0.55"/>`;
+      html += `<line x1="78" y1="68" x2="430" y2="68" stroke="var(--primary)" stroke-width="2" opacity="0.55"/>`;
+
+      /* Cruzeta (+) at Origin (110, 68) */
+      html += `<g aria-hidden="true">
+        <circle cx="110" cy="68" r="14" fill="var(--svg-well)" stroke="var(--tertiary)" stroke-width="1.8"/>
+        <path d="M103 68 H117 M110 61 V75" stroke="var(--tertiary)" stroke-width="2.4" stroke-linecap="round"/>
+        <text x="88" y="54" fill="var(--tertiary)" font-family="Orbitron" font-size="10" font-weight="700" text-anchor="end">Cruzeta (+)</text>
+      </g>`;
+
+      /* --- 2. Mode-Specific Loom Frame & Target Ghosts --- */
+      if (ch.mode === `soma`) {
+        for (let i = 0; i < ch.topLabels.length; i++) {
+          const tl = ch.topLabels[i];
+          html += `<text x="${tl.x}" y="52" fill="var(--on-surface)" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">${tl.text}</text>`;
+        }
+        for (let i = 0; i < ch.leftLabels.length; i++) {
+          const ll = ch.leftLabels[i];
+          html += `<text x="86" y="${ll.y}" fill="var(--on-surface)" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">${ll.text}</text>`;
+        }
+        /* T Connectors */
+        html += `<g aria-hidden="true">
+          <rect x="${ch.tPos.x - 10}" y="40" width="20" height="16" rx="4" fill="var(--svg-well)" stroke="var(--secondary)" stroke-width="1.4"/>
+          <text x="${ch.tPos.x}" y="52" fill="var(--secondary)" font-family="Orbitron" font-size="11" font-weight="700" text-anchor="middle">T</text>
+          <rect x="78" y="${ch.tPos.y2 - 8}" width="20" height="16" rx="4" fill="var(--svg-well)" stroke="var(--secondary)" stroke-width="1.4"/>
+          <text x="88" y="${ch.tPos.y2 + 4}" fill="var(--secondary)" font-family="Orbitron" font-size="11" font-weight="700" text-anchor="middle">T</text>
+        </g>`;
+        /* L Esquadro Corner */
+        html += `<path d="M ${ch.lPos.x - 22} ${ch.lPos.y + 8} L ${ch.lPos.x + 8} ${ch.lPos.y + 8} L ${ch.lPos.x + 8} ${ch.lPos.y - 22}" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/>`;
+        html += `<text x="${ch.lPos.x + 14}" y="${ch.lPos.y + 12}" fill="var(--primary)" font-family="Orbitron" font-size="11" font-weight="700">L</text>`;
+
+        /* Target Slot Outlines */
+        for (let i = 0; i < wbState.pieces.length; i++) {
+          const p = wbState.pieces[i];
+          if (p.placed) continue;
+          const td = getTargetDims(p);
+          html += `<rect class="slot-ghost" x="${p.targetX}" y="${p.targetY}" width="${td.w}" height="${td.h}" rx="6" fill="var(--slot-fill-cyan)" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+          html += `<text x="${p.targetX + td.w / 2}" y="${p.targetY + td.h / 2 + 5}" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="12" text-anchor="middle" opacity="0.65">${p.slotLabel}</text>`;
+        }
+      } else if (ch.mode === `diferenca`) {
+        const bs = ch.baseSquare;
+        for (let i = 0; i < ch.topLabels.length; i++) {
+          const tl = ch.topLabels[i];
+          html += `<text x="${tl.x}" y="52" fill="var(--on-surface)" font-family="Orbitron" font-size="13" font-weight="700" text-anchor="middle">${tl.text}</text>`;
+        }
+        for (let i = 0; i < ch.leftLabels.length; i++) {
+          const ll = ch.leftLabels[i];
+          html += `<text x="74" y="${ll.y}" fill="var(--on-surface)" font-family="Orbitron" font-size="13" font-weight="700" text-anchor="middle">${ll.text}</text>`;
+        }
+        /* Anchored Base Matter Square a² */
+        html += `<rect x="${bs.x}" y="${bs.y}" width="${bs.w}" height="${bs.h}" rx="8" fill="url(#grad-cyan-glow)" stroke="var(--primary)" stroke-width="2"/>`;
+        html += `<text x="${bs.x + bs.innerW / 2}" y="${bs.y + bs.innerH / 2 + 5}" fill="var(--on-surface)" font-family="Orbitron" font-size="16" font-weight="700" text-anchor="middle">${wbState.solved ? bs.innerLabel : bs.label}</text>`;
+
+        /* Target outlines for strips */
+        for (let i = 0; i < wbState.pieces.length; i++) {
+          const p = wbState.pieces[i];
+          if (p.placed || p.role === `restore`) continue;
+          const td = getTargetDims(p);
+          html += `<rect x="${p.targetX}" y="${p.targetY}" width="${td.w}" height="${td.h}" rx="6" fill="none" stroke="var(--error)" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.65"/>`;
+        }
+      } else if (ch.mode === `produto`) {
+        for (let i = 0; i < ch.topLabels.length; i++) {
+          const tl = ch.topLabels[i];
+          html += `<text x="${tl.x}" y="52" fill="var(--on-surface)" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">${tl.text}</text>`;
+        }
+        for (let i = 0; i < ch.leftLabels.length; i++) {
+          const ll = ch.leftLabels[i];
+          html += `<text x="84" y="${ll.y}" fill="var(--on-surface)" font-family="Orbitron" font-size="14" font-weight="700" text-anchor="middle">${ll.text}</text>`;
+        }
+        for (let i = 0; i < wbState.pieces.length; i++) {
+          const p = wbState.pieces[i];
+          if (p.placed || p.annihilated || p.role === `negOverlap`) continue;
+          const td = getTargetDims(p);
+          html += `<rect x="${p.targetX}" y="${p.targetY}" width="${td.w}" height="${td.h}" rx="6" fill="var(--slot-fill-gold)" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+          html += `<text x="${p.targetX + td.w / 2}" y="${p.targetY + td.h / 2 + 5}" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="12" text-anchor="middle" opacity="0.7">${p.slotLabel}</text>`;
+        }
+      } else if (ch.mode === `fatoracao`) {
+        /* ZERO AREA PIECES VISIBLE AT START! Only vector slots & connectors */
+        const commonPlaced = wbState.pieces.filter(p => p.placed && p.slotId && p.slotId.startsWith(`sv`)).length;
+        const orthPlaced = wbState.pieces.filter(p => p.placed && p.slotId && p.slotId.startsWith(`sh`)).length;
+
+        /* T Connector for Common Factor Evidence */
+        html += `<g aria-hidden="true">
+          <rect x="64" y="246" width="46" height="22" rx="6" fill="var(--svg-well)" stroke="${commonPlaced === 2 ? `var(--positive)` : `var(--secondary)`}" stroke-width="1.6"/>
+          <text x="87" y="261" fill="${commonPlaced === 2 ? `var(--positive)` : `var(--secondary)`}" font-family="Orbitron" font-size="10" font-weight="700" text-anchor="middle">T · Evid.</text>
+          <rect x="272" y="18" width="20" height="16" rx="4" fill="var(--svg-well)" stroke="var(--secondary)" stroke-width="1.4"/>
+          <text x="282" y="30" fill="var(--secondary)" font-family="Orbitron" font-size="11" font-weight="700" text-anchor="middle">T</text>
+        </g>`;
+
+        /* Vector Rail Ghosts (no area rectangles yet!) */
+        for (let i = 0; i < ch.slots.length; i++) {
+          const s = ch.slots[i];
+          const isOccupied = wbState.pieces.some(p => p.placed && p.slotId === s.id);
+          if (isOccupied) continue;
+          const strokeCol = s.role === `common` ? `var(--positive)` : `var(--primary)`;
+          html += `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="8" fill="var(--slot-fill-emerald)" stroke="${strokeCol}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+          if (s.role === `orth`) {
+            html += `<text x="${s.x + s.w / 2}" y="${s.y - 6}" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="11" text-anchor="middle">${s.label}</text>`;
+          }
+        }
+
+        if (commonPlaced < 2 || orthPlaced < 2) {
+          html += `<text x="245" y="160" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="13" text-anchor="middle" opacity="0.75">Área oculta: alinhe todas as hastes vetoriais</text>`;
+        }
+
+        /* AUTOMATIC AREA REVEAL ONLY AFTER ALL VECTOR RODS MATCH! */
+        if (wbState.areasRevealed && ch.revealAreas) {
+          html += `<g class="area-emerge">`;
+          for (let i = 0; i < ch.revealAreas.length; i++) {
+            const ar = ch.revealAreas[i];
+            html += `<rect x="${ar.x}" y="${ar.y}" width="${ar.w}" height="${ar.h}" rx="8" fill="${getGradUrl(ar.color)}" stroke="${getStrokeToken(ar.color)}" stroke-width="2"/>`;
+            html += `<text x="${ar.x + ar.w / 2}" y="${ar.y + ar.h / 2 + 6}" fill="var(--on-surface)" font-family="Orbitron" font-size="20" font-weight="800" text-anchor="middle">${ar.label}</text>`;
+          }
+          /* Esquadro L closing the revealed rectangle */
+          const last = ch.revealAreas[ch.revealAreas.length - 1];
+          const rx = last.x + last.w;
+          const ry = last.y + last.h;
+          html += `<path d="M ${rx - 22} ${ry + 6} L ${rx + 6} ${ry + 6} L ${rx + 6} ${ry - 22}" fill="none" stroke="var(--positive)" stroke-width="2.5" stroke-linecap="round"/>`;
+          html += `<text x="${rx + 12}" y="${ry + 10}" fill="var(--positive)" font-family="Orbitron" font-size="12" font-weight="700">L</text>`;
+          html += `</g>`;
+        }
+      }
+
+      /* --- 3. Staging Tray (Bandeja de Peças) --- */
+      html += `<rect x="14" y="346" width="532" height="196" rx="16" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.2"/>`;
+      html += `<text x="28" y="365" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="11" font-weight="600" letter-spacing="1">BANDEJA DE PEÇAS — ARRASTE PARA O TEAR (TOQUE PARA SELECIONAR / GIRE 90°)</text>`;
+
+      /* --- 4. Render Draggable Pieces (Placed first, Active/Dragging on top) --- */
+      const orderedPieces = wbState.pieces.slice().sort((a, b) => {
+        if (wbState.dragging && wbState.dragging.id === a.id) return 1;
+        if (wbState.dragging && wbState.dragging.id === b.id) return -1;
+        if (a.id === wbState.selectedId) return 1;
+        if (b.id === wbState.selectedId) return -1;
+        return (a.placed ? 0 : 1) - (b.placed ? 0 : 1);
+      });
+
+      for (let i = 0; i < orderedPieces.length; i++) {
+        const p = orderedPieces[i];
+        if (p.annihilated) continue;
+        const dims = getPieceDims(p);
+        const isSelected = p.id === wbState.selectedId && !p.placed;
+        const isDragging = wbState.dragging && wbState.dragging.id === p.id;
+        const cls = `draggable-piece${isSelected ? ` is-selected` : ``}${isDragging ? ` is-dragging` : ``}${p.placed ? ` is-locked` : ``}`;
+        const strokeCol = isSelected ? `var(--tertiary)` : getStrokeToken(p.color);
+        const strokeW = isSelected ? 2.6 : 1.6;
+
+        if (p.kind === `rod`) {
+          html += `<g class="${cls}" data-piece-id="${p.id}">
+            <rect x="${p.x}" y="${p.y}" width="${dims.w}" height="${dims.h}" rx="9" fill="${getRodGradUrl(p.color)}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+            <circle cx="${p.x + 8}" cy="${p.y + 8}" r="2.2" fill="var(--svg-well)" opacity="0.7"/>
+            <text x="${p.x + dims.w / 2}" y="${p.y + dims.h / 2 + 5}" fill="var(--svg-well)" font-family="Orbitron" font-size="13" font-weight="800" text-anchor="middle">${p.label}</text>
+          </g>`;
+        } else {
+          const opacity = p.polarity === `-` ? `0.84` : `0.95`;
+          const dash = p.polarity === `-` ? `stroke-dasharray="6 3"` : ``;
+          html += `<g class="${cls}" data-piece-id="${p.id}" opacity="${opacity}">
+            <rect x="${p.x}" y="${p.y}" width="${dims.w}" height="${dims.h}" rx="7" fill="${getGradUrl(p.color)}" stroke="${strokeCol}" stroke-width="${strokeW}" ${dash}/>
+            <text x="${p.x + dims.w / 2}" y="${p.y + dims.h / 2 + 6}" fill="var(--on-surface)" font-family="Orbitron" font-size="${dims.w < 60 || dims.h < 60 ? 12 : 16}" font-weight="700" text-anchor="middle">${p.label}</text>
+            ${!p.placed ? `<text x="${p.x + dims.w - 8}" y="${p.y + 14}" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="10" text-anchor="end">↻${p.rot}°</text>` : ``}
+          </g>`;
+        }
+      }
+
+      /* --- 5. Double Overlap Warning / Annihilation Badge on Loom --- */
+      if (ch.mode === `diferenca` && wbState.doubleOverlapDetected && !wbState.solved) {
+        const oz = ch.overlapZone;
+        html += `<g aria-hidden="true">
+          <rect x="${oz.x}" y="${oz.y}" width="${oz.w}" height="${oz.h}" rx="6" fill="none" stroke="var(--tertiary)" stroke-width="2.6" stroke-dasharray="5 3"/>
+          <text x="${oz.x + oz.w / 2}" y="${oz.y + oz.h / 2 + 4}" fill="var(--tertiary)" font-family="Orbitron" font-size="11" font-weight="800" text-anchor="middle">DUPLA −</text>
+        </g>`;
+      }
+
+      if (ch.mode === `produto` && wbState.annihilated) {
+        const pos = ch.pieces.find(p => p.id === ch.annihilatePair.posId);
+        if (pos) {
+          html += `<g class="area-emerge">
+            <rect x="${pos.targetX}" y="${pos.targetY}" width="${pos.w}" height="${pos.h}" rx="6" fill="none" stroke="var(--positive)" stroke-width="1.8" stroke-dasharray="5 5"/>
+            <text x="${pos.targetX + pos.w / 2}" y="${pos.targetY + pos.h / 2 - 4}" fill="var(--positive)" font-family="Orbitron" font-size="14" font-weight="800" text-anchor="middle">= 0</text>
+            <text x="${pos.targetX + pos.w / 2}" y="${pos.targetY + pos.h / 2 + 14}" fill="var(--on-surface-variant)" font-family="Space Grotesk" font-size="10" text-anchor="middle">Princípio do Zero</text>
+          </g>`;
+        }
+      }
+
+      svg.innerHTML = html;
+      updateWorkbenchSidePanel();
+    }
+
+    function updateWorkbenchSidePanel() {
+      const ch = wbState.challenge;
+      if (!ch) return;
+
+      const sel = wbState.pieces.find(p => p.id === wbState.selectedId);
+      const selInfo = document.getElementById(`wb-selected-info`);
+      if (selInfo) {
+        if (!sel || sel.placed || sel.annihilated) {
+          selInfo.textContent = `Toque ou arraste qualquer peça disponível na bandeja.`;
+        } else {
+          selInfo.textContent = `Peça selecionada: ${sel.label} (rotação ${sel.rot}°). Use "Girar 90°" ou dê duplo toque.`;
+        }
+      }
+
+      const rotateBtn = document.getElementById(`btn-rotate-selected`);
+      if (rotateBtn) {
+        rotateBtn.disabled = !sel || sel.placed || sel.annihilated || wbState.solved;
+      }
+
+      /* Live Algebraic Readout & Checklist */
+      const liveEq = document.getElementById(`wb-live-equation`);
+      const checklistEl = document.getElementById(`wb-checklist`);
+      const bannerEl = document.getElementById(`wb-banner`);
+      const bannerText = document.getElementById(`wb-banner-text`);
+
+      if (bannerEl) {
+        bannerEl.classList.remove(`is-alert`, `is-success`);
+      }
+
+      if (ch.mode === `soma`) {
+        const placedLabels = wbState.pieces.filter(p => p.placed).map(p => p.label);
+        if (liveEq) {
+          liveEq.textContent = placedLabels.length === 0
+            ? `${ch.expr} = ?`
+            : (wbState.solved ? ch.resultIdentity : `${ch.expr} = ${placedLabels.join(` + `)} …`);
+        }
+        if (checklistEl) {
+          checklistEl.innerHTML = wbState.pieces.map(p =>
+            `<li class="checklist-li${p.placed ? ` is-complete` : ``}">${p.placed ? `✓` : `○`} Encaixar peça de Matéria ${p.label}</li>`
+          ).join(``);
+        }
+        if (bannerText) {
+          bannerText.textContent = wbState.solved
+            ? `Quadrado completo! Todas as áreas de Matéria (+) formaram ${ch.resultIdentity}.`
+            : `Arraste e gire as placas de Matéria (+) para completar o quadrado no Tear.`;
+        }
+      } else if (ch.mode === `diferenca`) {
+        const stripsDone = wbState.pieces.filter(p => p.role === `strip` && p.placed).length;
+        const restoreDone = wbState.pieces.some(p => p.role === `restore` && p.placed);
+        if (liveEq) {
+          if (wbState.solved) liveEq.textContent = ch.resultIdentity;
+          else if (stripsDone === 2) liveEq.textContent = `${ch.expr} = ${ch.baseSquare.label} − 2·(${ch.pieces[0].label.replace(`−`, ``)}) [−quebra na quina!]`;
+          else if (stripsDone === 1) liveEq.textContent = `${ch.expr} = ${ch.baseSquare.label} ${ch.pieces[0].label} …`;
+          else liveEq.textContent = `${ch.expr} = ${ch.baseSquare.label} …`;
+        }
+        if (checklistEl) {
+          const items = [
+            { done: stripsDone >= 1, text: `Subtrair 1ª faixa de Antimatéria (${ch.pieces[0].label})` },
+            { done: stripsDone === 2, text: `Subtrair 2ª faixa de Antimatéria (gera dupla aniquilação)` },
+            { done: restoreDone, text: `Repor Matéria (${ch.pieces[2].label}) na quina sobreposta` }
+          ];
+          checklistEl.innerHTML = items.map(it =>
+            `<li class="checklist-li${it.done ? ` is-complete` : ``}">${it.done ? `✓` : `○`} ${it.text}</li>`
+          ).join(``);
+        }
+        if (bannerText && bannerEl) {
+          if (wbState.solved) {
+            bannerEl.classList.add(`is-success`);
+            bannerText.textContent = `Dupla aniquilação corrigida! ${ch.resultIdentity}.`;
+          } else if (wbState.doubleOverlapDetected) {
+            bannerEl.classList.add(`is-alert`);
+            bannerText.textContent = `⚠️ Dupla Aniquilação detectada na quina! Arraste ${ch.pieces[2].label} para repor a área.`;
+          } else {
+            bannerText.textContent = `Encaixe as duas faixas de Antimatéria (${ch.pieces[0].label}) sobre a placa ${ch.baseSquare.label}.`;
+          }
+        }
+      } else if (ch.mode === `produto`) {
+        const posPiece = wbState.pieces.find(p => p.id === ch.annihilatePair.posId);
+        const negPiece = wbState.pieces.find(p => p.id === ch.annihilatePair.negId);
+        const slotsDone = wbState.pieces.filter(p => p.role === `slot` && p.placed).length;
+        const posPlaced = posPiece && (posPiece.placed || posPiece.annihilated);
+        if (liveEq) {
+          if (wbState.solved) liveEq.textContent = ch.resultIdentity;
+          else if (wbState.annihilated) liveEq.textContent = `${ch.expr} = ${ch.pieces[0].label} + 0 + ${ch.pieces[3].label}`;
+          else liveEq.textContent = `${ch.expr} = ${ch.pieces[0].label} + (${posPiece.label}) + (${negPiece.label}) + (${ch.pieces[3].label})`;
+        }
+        if (checklistEl) {
+          const items = [
+            { done: slotsDone >= 1, text: `Posicionar quadrado principal (${ch.pieces[0].label})` },
+            { done: Boolean(posPlaced), text: `Posicionar peça positiva (${posPiece.label})` },
+            { done: wbState.annihilated, text: `Sobrepor ${negPiece.label} sobre ${posPiece.label} (Princípio do Zero)` },
+            { done: slotsDone === 2, text: `Encaixar quadrado subtrativo (${ch.pieces[3].label})` }
+          ];
+          checklistEl.innerHTML = items.map(it =>
+            `<li class="checklist-li${it.done ? ` is-complete` : ``}">${it.done ? `✓` : `○`} ${it.text}</li>`
+          ).join(``);
+        }
+        if (bannerText && bannerEl) {
+          if (wbState.solved) {
+            bannerEl.classList.add(`is-success`);
+            bannerText.textContent = `Princípio do Zero aplicado! Pares simétricos anulados: ${ch.resultIdentity}.`;
+          } else if (wbState.annihilated) {
+            bannerText.textContent = `Par simétrico zerado! Conclua os encaixes restantes no Tear.`;
+          } else if (posPlaced) {
+            bannerText.textContent = `Agora gire ${negPiece.label} para 0° e arraste exatamente sobre ${posPiece.label} para anulá-los!`;
+          } else {
+            bannerText.textContent = `Encaixe ${ch.pieces[0].label}, ${posPiece.label} e ${ch.pieces[3].label} no Tear.`;
+          }
+        }
+      } else if (ch.mode === `fatoracao`) {
+        const commonCount = wbState.pieces.filter(p => p.placed && p.slotId && p.slotId.startsWith(`sv`)).length;
+        const orthCount = wbState.pieces.filter(p => p.placed && p.slotId && p.slotId.startsWith(`sh`)).length;
+        if (liveEq) {
+          if (wbState.areasRevealed) liveEq.textContent = ch.resultIdentity;
+          else if (commonCount === 2) liveEq.textContent = `${ch.expr} = ${ch.commonFactor} · ( … )`;
+          else liveEq.textContent = `${ch.expr} = (?) · ( … )`;
+        }
+        if (checklistEl) {
+          const items = [
+            { done: commonCount === 2, text: `Juntar as 2 hastes de mesmo valor (${ch.commonFactor}) em evidência no eixo vertical` },
+            { done: orthCount === 2, text: `Alinhar as hastes (${ch.sumFactor}) no eixo horizontal` },
+            { done: wbState.areasRevealed, text: `Revelação automática das áreas e retângulo completo` }
+          ];
+          checklistEl.innerHTML = items.map(it =>
+            `<li class="checklist-li${it.done ? ` is-complete` : ``}">${it.done ? `✓` : `○`} ${it.text}</li>`
+          ).join(``);
+        }
+        if (bannerText && bannerEl) {
+          if (wbState.areasRevealed) {
+            bannerEl.classList.add(`is-success`);
+            bannerText.textContent = `Evidência concluída! As áreas emergiram revelando ${ch.resultIdentity}.`;
+          } else {
+            bannerText.textContent = `Sem peças de área! Gire e junte as hastes de mesmo valor (${ch.commonFactor}) no Conector T vertical.`;
+          }
+        }
+      }
+
+      if (wbState.solved && bannerEl) {
+        bannerEl.classList.add(`is-success`);
+      }
+    }
+
+    /* =========================================================================
+       POINTER DRAG, ROTATION 90° & MAGNETIC SNAP ENGINE
+       ========================================================================= */
+    function clientToSvgCoords(clientX, clientY) {
+      const svg = document.getElementById(`loom-svg`);
+      if (!svg) return { x: 0, y: 0 };
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 560,
+        y: ((clientY - rect.top) / rect.height) * 556
+      };
+    }
+
+    function setupLoomPointerEvents() {
+      const svg = document.getElementById(`loom-svg`);
+      if (!svg) return;
+
+      let lastTapId = null;
+      let lastTapTime = 0;
+
+      svg.addEventListener(`pointerdown`, function (e) {
+        if (wbState.solved) return;
+        const target = e.target.closest(`[data-piece-id]`);
+        if (!target) return;
+        const pid = target.getAttribute(`data-piece-id`);
+        const piece = wbState.pieces.find(p => p.id === pid);
+        if (!piece || piece.placed || piece.annihilated) return;
+
+        e.preventDefault();
+        svg.setPointerCapture(e.pointerId);
+
+        const now = Date.now();
+        if (lastTapId === pid && now - lastTapTime < 300) {
+          // Double tap rotates 90° immediately!
+          wbState.selectedId = pid;
+          rotatePiece(piece);
+          lastTapId = null;
+          return;
+        }
+        lastTapId = pid;
+        lastTapTime = now;
+
+        wbState.selectedId = pid;
+        sfxSelect();
+        const pt = clientToSvgCoords(e.clientX, e.clientY);
+        wbState.dragging = {
+          id: pid,
+          pointerId: e.pointerId,
+          offsetX: pt.x - piece.x,
+          offsetY: pt.y - piece.y,
+          startX: piece.x,
+          startY: piece.y
+        };
+        renderWorkbench();
+      });
+
+      svg.addEventListener(`pointermove`, function (e) {
+        if (!wbState.dragging) return;
+        const piece = wbState.pieces.find(p => p.id === wbState.dragging.id);
+        if (!piece) return;
+
+        const pt = clientToSvgCoords(e.clientX, e.clientY);
+        const dims = getPieceDims(piece);
+        let nx = pt.x - wbState.dragging.offsetX;
+        let ny = pt.y - wbState.dragging.offsetY;
+
+        nx = Math.max(4, Math.min(556 - dims.w, nx));
+        ny = Math.max(4, Math.min(550 - dims.h, ny));
+
+        piece.x = nx;
+        piece.y = ny;
+
+        // Subtle live magnetic preview pull
+        const snapPreview = findMagneticSnap(piece, true);
+        if (snapPreview) {
+          piece.x = snapPreview.x;
+          piece.y = snapPreview.y;
+        }
+
+        const el = svg.querySelector(`[data-piece-id="${piece.id}"]`);
+        if (el) {
+          const rectEl = el.querySelector(`rect`);
+          const texts = el.querySelectorAll(`text`);
+          if (rectEl) {
+            rectEl.setAttribute(`x`, piece.x);
+            rectEl.setAttribute(`y`, piece.y);
+          }
+          if (texts.length > 0) {
+            texts[0].setAttribute(`x`, piece.x + dims.w / 2);
+            texts[0].setAttribute(`y`, piece.y + dims.h / 2 + (piece.kind === `rod` ? 5 : 6));
+          }
+          if (texts.length > 1) {
+            texts[1].setAttribute(`x`, piece.x + dims.w - 8);
+            texts[1].setAttribute(`y`, piece.y + 14);
+          }
+        }
+      });
+
+      function endDrag() {
+        if (!wbState.dragging) return;
+        const dragInfo = wbState.dragging;
+        const piece = wbState.pieces.find(p => p.id === dragInfo.id);
+        wbState.dragging = null;
+        if (!piece) {
+          renderWorkbench();
+          return;
+        }
+
+        const movedDist = Math.hypot(piece.x - dragInfo.startX, piece.y - dragInfo.startY);
+        if (movedDist > 4) {
+          wbState.moves += 1;
+        }
+
+        applyDropSnap(piece);
+        renderWorkbench();
+      }
+
+      svg.addEventListener(`pointerup`, endDrag);
+      svg.addEventListener(`pointercancel`, endDrag);
+    }
+
+    function rotateSelectedPiece() {
+      if (wbState.solved) return;
+      let piece = wbState.pieces.find(p => p.id === wbState.selectedId && !p.placed && !p.annihilated);
+      if (!piece) {
+        piece = wbState.pieces.find(p => !p.placed && !p.annihilated);
+        if (piece) wbState.selectedId = piece.id;
+      }
+      if (!piece) return;
+      rotatePiece(piece);
+    }
+
+    function rotatePiece(piece) {
+      const oldDims = getPieceDims(piece);
+      const cx = piece.x + oldDims.w / 2;
+      const cy = piece.y + oldDims.h / 2;
+
+      if (piece.kind === `rod`) {
+        piece.rot = (piece.rot === 0) ? 90 : 0;
+      } else {
+        piece.rot = (piece.rot + 90) % 360;
+      }
+
+      const newDims = getPieceDims(piece);
+      piece.x = Math.max(8, Math.min(552 - newDims.w, cx - newDims.w / 2));
+      piece.y = Math.max(8, Math.min(548 - newDims.h, cy - newDims.h / 2));
+
+      wbState.moves += 1;
+      sfxRotate();
+      applyDropSnap(piece);
+      renderWorkbench();
+    }
+
+    function orientationMatches(pieceRot, targetRot, w, h) {
+      if (w === h) return true; // squares match in any 90° multiple
+      return (pieceRot % 180) === (targetRot % 180);
+    }
+
+    function findMagneticSnap(piece, previewOnly) {
+      const ch = wbState.challenge;
+      if (!ch) return null;
+      const SNAP_RADIUS = previewOnly ? 24 : 44;
+
+      if (ch.mode === `fatoracao`) {
+        for (let i = 0; i < ch.slots.length; i++) {
+          const s = ch.slots[i];
+          const occupied = wbState.pieces.some(other => other.id !== piece.id && other.placed && other.slotId === s.id);
+          if (occupied) continue;
+          if (piece.value !== s.value) continue;
+          if ((piece.rot % 180) !== (s.reqRot % 180)) continue;
+
+          const dist = Math.hypot(piece.x - s.x, piece.y - s.y);
+          if (dist <= SNAP_RADIUS) {
+            return { x: s.x, y: s.y, slotId: s.id, type: `rodSlot` };
+          }
+        }
+        return null;
+      }
+
+      if (ch.mode === `diferenca` && piece.role === `restore` && !wbState.doubleOverlapDetected) {
+        return null; // +b² unlocks once the two -ab strips create the double overlap
+      }
+
+      if (ch.mode === `produto` && piece.role === `negOverlap`) {
+        const posPiece = wbState.pieces.find(p => p.id === ch.annihilatePair.posId);
+        if (posPiece && posPiece.placed && !posPiece.annihilated) {
+          if (orientationMatches(piece.rot, posPiece.targetRot, piece.w, piece.h)) {
+            const dist = Math.hypot(piece.x - posPiece.targetX, piece.y - posPiece.targetY);
+            if (dist <= SNAP_RADIUS + 8) {
+              return { x: posPiece.targetX, y: posPiece.targetY, type: `annihilate` };
+            }
+          }
+        }
+        return null;
+      }
+
+      // Standard Area Slot matching (allowing swap between identical pieces like ab and ab!)
+      const candidates = wbState.pieces.filter(p => p.label === piece.label && p.role === piece.role);
+      for (let i = 0; i < candidates.length; i++) {
+        const cand = candidates[i];
+        const taken = wbState.pieces.some(other => other.id !== piece.id && other.placed && other.x === cand.targetX && other.y === cand.targetY);
+        if (taken) continue;
+        if (!orientationMatches(piece.rot, cand.targetRot, piece.w, piece.h)) continue;
+        const dist = Math.hypot(piece.x - cand.targetX, piece.y - cand.targetY);
+        if (dist <= SNAP_RADIUS) {
+          return { x: cand.targetX, y: cand.targetY, type: `areaSlot` };
+        }
+      }
+
+      return null;
+    }
+
+    function applyDropSnap(piece) {
+      const ch = wbState.challenge;
+      if (!ch) return;
+      const snap = findMagneticSnap(piece, false);
+      if (!snap) return;
+
+      if (snap.type === `annihilate`) {
+        const posPiece = wbState.pieces.find(p => p.id === ch.annihilatePair.posId);
+        if (posPiece) posPiece.annihilated = true;
+        piece.annihilated = true;
+        piece.placed = true;
+        wbState.annihilated = true;
+        sfxAnnihilate();
+        selectNextAvailablePiece();
+        checkChallengeCompletion();
+        return;
+      }
+
+      piece.x = snap.x;
+      piece.y = snap.y;
+      piece.placed = true;
+      if (snap.slotId) piece.slotId = snap.slotId;
+      sfxSnap();
+
+      if (ch.mode === `diferenca`) {
+        const stripsDone = wbState.pieces.filter(p => p.role === `strip` && p.placed).length;
+        if (stripsDone === 2 && !wbState.doubleOverlapDetected) {
+          wbState.doubleOverlapDetected = true;
+          sfxAnnihilate();
+        }
+      }
+
+      selectNextAvailablePiece();
+      checkChallengeCompletion();
+    }
+
+    function selectNextAvailablePiece() {
+      const next = wbState.pieces.find(p => !p.placed && !p.annihilated);
+      wbState.selectedId = next ? next.id : null;
+    }
+
+    function checkChallengeCompletion() {
+      const ch = wbState.challenge;
+      if (!ch) return;
+
+      let allDone = false;
+      if (ch.mode === `fatoracao`) {
+        allDone = wbState.pieces.every(p => p.placed);
+        if (allDone) {
+          wbState.areasRevealed = true;
+        }
+      } else if (ch.mode === `produto`) {
+        allDone = wbState.annihilated && wbState.pieces.every(p => p.placed || p.annihilated);
+      } else {
+        allDone = wbState.pieces.every(p => p.placed);
+      }
+
+      if (allDone && !wbState.solved) {
+        wbState.solved = true;
+        sfxVictory();
+
+        const isNew = !appState.completedIds.includes(ch.id);
+        if (isNew) {
+          appState.completedIds.push(ch.id);
+          appState.coins += 30;
+        } else {
+          appState.coins += 10;
+        }
+
+        const stars = wbState.moves <= 8 ? `★★★` : (wbState.moves <= 14 ? `★★☆` : `★☆☆`);
+        appState.lastResult = {
+          challengeId: ch.id,
+          moves: wbState.moves,
+          stars: stars,
+          coinsEarned: isNew ? 30 : 10
+        };
+
+        const finishBtn = document.getElementById(`btn-finish-level`);
+        if (finishBtn) finishBtn.style.display = `inline-flex`;
+
+        updateHud();
+        persistState();
+      }
+    }
+
+    function toggleHint() {
+      sfxSelect();
+      wbState.hintVisible = !wbState.hintVisible;
+      const box = document.getElementById(`wb-hint-box`);
+      if (box) {
+        if (wbState.hintVisible) box.classList.add(`is-visible`);
+        else box.classList.remove(`is-visible`);
+      }
+    }
+
+    function resetCurrentLevel() {
+      sfxRotate();
+      if (wbState.challenge) {
+        initWorkbenchChallenge(wbState.challenge);
+      }
+    }
+
+    /* =========================================================================
+       SCREEN 4: RESULT SCREEN
+       ========================================================================= */
+    function goToResultScreen() {
+      sfxSelect();
+      const ch = wbState.challenge;
+      if (!ch) return;
+
+      const modeChip = document.getElementById(`result-mode-chip`);
+      if (modeChip) modeChip.textContent = `${MODES_META[ch.mode].name} · ${ch.kind}`;
+
+      const heading = document.getElementById(`result-heading`);
+      if (heading) heading.textContent = ch.title;
+
+      const identity = document.getElementById(`result-identity`);
+      if (identity) identity.textContent = ch.resultIdentity;
+
+      const summary = document.getElementById(`result-summary`);
+      if (summary) summary.textContent = ch.summary;
+
+      const res = appState.lastResult || { moves: wbState.moves, stars: `★★★`, coinsEarned: 30 };
+      const movesEl = document.getElementById(`res-moves`);
+      if (movesEl) movesEl.textContent = String(res.moves);
+
+      const starsEl = document.getElementById(`res-stars`);
+      if (starsEl) starsEl.textContent = res.stars;
+
+      const coinsEl = document.getElementById(`res-coins`);
+      if (coinsEl) coinsEl.textContent = `+${res.coinsEarned}`;
+
+      /* Clone clean SVG view into Result Diagram (cropped to the Loom area) */
+      const loomSvg = document.getElementById(`loom-svg`);
+      const resSvg = document.getElementById(`result-svg`);
+      if (loomSvg && resSvg) {
+        resSvg.setAttribute(`viewBox`, `48 16 376 322`);
+        resSvg.innerHTML = loomSvg.innerHTML;
+      }
+
+      const idx = CHALLENGES.findIndex(c => c.id === ch.id);
+      const nextBtn = document.getElementById(`btn-next-challenge`);
+      if (nextBtn) {
+        nextBtn.textContent = idx < CHALLENGES.length - 1 ? `Próximo Desafio →` : `Concluir Ciclo →`;
+      }
+
+      showScreen(`result`);
+    }
+
+    function goNextChallenge() {
+      sfxSelect();
+      const ch = wbState.challenge;
+      const idx = ch ? CHALLENGES.findIndex(c => c.id === ch.id) : -1;
+      const next = CHALLENGES[(idx + 1) % CHALLENGES.length];
+      appState.activeMode = next.mode;
+      appState.activeChallengeId = next.id;
+      initWorkbenchChallenge(next);
+      showScreen(`workbench`);
+      persistState();
+    }
+
+    function replayCurrentLevel() {
+      sfxSelect();
+      if (wbState.challenge) {
+        initWorkbenchChallenge(wbState.challenge);
+        showScreen(`workbench`);
+      }
+    }
+
+    /* Keyboard shortcut support on Desktop */
+    document.addEventListener(`keydown`, function (e) {
+      const wbScreen = document.getElementById(`screen-workbench`);
+      if (!wbScreen || !wbScreen.classList.contains(`is-active`)) return;
+      if (e.key === `r` || e.key === `R`) {
+        rotateSelectedPiece();
+      }
+    });
+
+    /* =========================================================================
+       BOOT SEQUENCE
+       ========================================================================= */
+    async function bootstrapApp() {
+      initStarfield();
+      setupLoomPointerEvents();
+      await restoreState();
+      updateHud();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    bootstrapApp();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

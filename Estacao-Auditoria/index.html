@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estação de Auditoria — Controle de Qualidade Matemática</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-shake {
+      animation: shakeError 0.38s ease-in-out;
+    }
+  </style>
+</head>
+<body class="dark bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- CABEÇALHO DA ESTAÇÃO DE AUDITORIA -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur-md sticky top-0 z-30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-display font-black text-lg sm:text-xl shadow-md">
+          🔍
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-lg tracking-wide text-emerald-400">
+              ESTAÇÃO DE AUDITORIA
+            </h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              CONTROLE DE QUALIDADE • PRECISÃO LÓGICA
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Montagem de Solução em 4 Passos & Veredito de Sutilezas</p>
+        </div>
+      </div>
+
+      <!-- Controles do Regente -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openRegentVaultModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+          <span>🔐</span>
+          <span>Cofre do Regente (Resultados & Sorteio)</span>
+        </button>
+
+        <button onclick="openEditorModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+          <span>📜</span>
+          <span class="hidden sm:inline">Editor de Casos</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DE IDENTIFICAÇÃO DA BANCADA E FILTRO TEMÁTICO -->
+    <div class="bg-slate-950/90 border-t border-slate-800/80 px-3 sm:px-6 py-2.5">
+      <div class="max-w-6xl mx-auto space-y-2.5">
+        
+        <!-- Linha 1: Seletor Direto em Pílulas dos 6 Clãs Ativos -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-extrabold mr-1">🛡️ Clã na Bancada:</span>
+            <div id="clanPillsContainer" class="flex flex-wrap items-center gap-1.5">
+              <!-- Botões diretos dos clãs gerados via JS -->
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="clanCasesCompletedBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-emerald-500/30 font-mono text-xs font-bold text-emerald-300">
+              0/12 Auditados
+            </span>
+            <select id="themeFilterSelect" onchange="filterCasesByTheme()"
+              class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:outline-none">
+              <option value="ALL">🌐 Todos os Temas (6)</option>
+              <option value="CIRC">⭕ Circunferência (2)</option>
+              <option value="MED">📐 Medidas & Proporção (2)</option>
+              <option value="ALG">⚖️ Álgebra & Expressões (2)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Linha 2: Botões Grandes de Troca entre Fase 1 e Fase 2 -->
+        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/70">
+          <button id="modeThreeBtn" onclick="setAuditMode('three')"
+            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 shadow-md">
+            <span>⚖️ Fase 1: 3 Respostas (Sutilezas de Erro)</span>
+          </button>
+          <button id="modeStepsBtn" onclick="setAuditMode('steps')"
+            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">
+            <span>🧱 Fase 2: Montagem em 4 Passos</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE FEEDBACK -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-[94%] max-w-lg">
+    <div id="toastCard" class="px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md flex items-center gap-3">
+      <span id="toastIcon" class="text-xl">🔍</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-xs sm:text-sm"></p>
+        <p id="toastMsg" class="text-xs opacity-90"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- COLUNA ESQUERDA: DOSSIÊ DO CASO & MONTAGEM DE SOLUÇÃO (8 cols) -->
+    <section class="lg:col-span-8 space-y-4">
+
+      <!-- DOSSIÊ DO PROBLEMA -->
+      <div id="auditWorkspaceCard" class="rounded-3xl bg-slate-900/95 border border-slate-800 p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span id="caseThemeBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              CIRCUNFERÊNCIA & ELEMENTOS
+            </span>
+            <span id="caseNumberLabel" class="font-mono text-xs text-slate-400 font-bold">
+              DOSSIÊ #01
+            </span>
+          </div>
+
+          <!-- Indicador Sigiloso de Tentativas (Sem revelar número ao aluno!) -->
+          <div id="stealthCounterBadge" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400">
+            <span>🔒</span>
+            <span>Tentativas em sigilo (Menor nº = Maior nota)</span>
+          </div>
+        </div>
+
+        <!-- Enunciado do Problema -->
+        <div class="mt-4 p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
+          <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block mb-1">📋 Situação-Problema sob Auditoria</span>
+          <p id="casePromptText" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">
+            Carregando dossiê...
+          </p>
+        </div>
+
+        <!-- MODO A: MONTAGEM EM 4 PASSOS (3 POSSIBILIDADES POR PASSO) -->
+        <div id="stepsBuilderContainer" class="hidden mt-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              🧱 Fase 2 — Monte a Cadeia Lógica (Escolha 1 opção em cada um dos 4 passos):
+            </span>
+          </div>
+
+          <div id="stepsList" class="space-y-3">
+            <!-- 4 passos renderizados via JS -->
+          </div>
+        </div>
+
+        <!-- MODO B: 3 RESPOSTAS COMPLETAS COM SUTILEZA DE ERRO -->
+        <div id="threeOptionsContainer" class="mt-5 space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400 block">
+            ⚖️ Fase 1 — Analise as 3 resoluções abaixo (duas contêm sutilezas de erro):
+          </span>
+          <div id="threeSolutionsList" class="space-y-2.5">
+            <!-- 3 soluções renderizadas via JS -->
+          </div>
+        </div>
+
+        <!-- PAINEL DE VEREDICTO / FEEDBACK DE AUDITORIA -->
+        <div id="auditFeedbackBox" class="hidden mt-4 p-4 rounded-2xl border animate-pop">
+          <!-- Preenchido após confirmar solução -->
+        </div>
+
+        <!-- BOTÕES DE CONFIRMAÇÃO E NAVEGAÇÃO -->
+        <div class="mt-5 pt-4 border-t border-slate-800 space-y-3">
+          <button id="confirmAuditBtn" onclick="submitAuditSolution()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-black text-sm sm:text-base tracking-wide shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
+            ⚖️ CONFIRMAR SOLUÇÃO DO CLÃ
+          </button>
+
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="prevCase()"
+              class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold transition">
+              ← Dossiê Anterior
+            </button>
+            <span id="caseCounterText" class="font-mono text-xs text-slate-400 font-bold">1 / 6</span>
+            <button onclick="nextCase()"
+              class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold transition">
+              Próximo Dossiê →
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COLUNA DIREITA: STATUS DOS CLÃS E PROTOCOLO DE AUDITORIA (4 cols) -->
+    <aside class="lg:col-span-4 space-y-4">
+
+      <!-- Mapa de Progresso dos Dossiês do Clã Atual -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-800 p-4 shadow-xl">
+        <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+          <h3 id="clanCasesGridTitle" class="font-display font-bold text-xs sm:text-sm text-emerald-400">
+            📂 DOSSIÊS — FASE 1
+          </h3>
+          <span id="sigilStatusTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            🔒 CONTADOR OCULTO
+          </span>
+        </div>
+
+        <div id="clanCasesGrid" class="mt-3 grid grid-cols-3 gap-2">
+          <!-- Cards de status dos dossiês -->
+        </div>
+
+        <p class="mt-3 text-[11px] text-slate-400 leading-relaxed">
+          ⚠️ <strong class="text-slate-200">Regra de Eficiência:</strong> Cada clique em <em>Confirmar Solução</em> com erro fica registrado em sigilo. Ao concluir todos os dossiês, o Regente abrirá o Cofre para revelar as pontuações e sortear as defesas orais.
+        </p>
+      </div>
+
+      <!-- Protocolo de Defesa Oral -->
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-4 text-xs text-slate-400 space-y-2">
+        <h4 class="font-bold text-amber-400 uppercase tracking-wider text-[11px]">🎙️ Protocolo Anti-Chute</h4>
+        <ul class="space-y-1.5 leading-relaxed">
+          <li>• <strong class="text-slate-200">1ª Tentativa (Glória):</strong> 100 pts de eficiência.</li>
+          <li>• <strong class="text-slate-200">2ª Tentativa:</strong> 75 pts (após identificar a falha).</li>
+          <li>• <strong class="text-slate-200">3ª+ Tentativas:</strong> 50 pts (recuperação concluída).</li>
+          <li>• <strong class="text-emerald-300">Defesa na Lousa:</strong> O Regente sorteia um dossiê concluído para o Clã explicar passo a passo como validou a solução.</li>
+        </ul>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- MODAL: COFRE DO REGENTE (REVELAR RESULTADOS OCULTOS E SORTEAR DEFESA ORAL) -->
+  <div id="regentVaultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3">
+    <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display font-extrabold text-base sm:text-lg text-amber-400">
+            🔐 COFRE DO REGENTE — RELATÓRIO DE EFICIÊNCIA & SORTEIO ORAL
+          </h3>
+          <p class="text-xs text-slate-400">Ranking calculado automaticamente pelo menor número de tentativas e sorteio de arguição.</p>
+        </div>
+        <button onclick="closeRegentVaultModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+
+      <!-- Tabela de Eficiência dos 6 Clãs -->
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+              <th class="py-2 px-2">Pos</th>
+              <th class="py-2 px-2">Clã (ON/OFF)</th>
+              <th class="py-2 px-2 text-center">Fase 1 (3 Sol.)</th>
+              <th class="py-2 px-2 text-center">Fase 2 (4 Passos)</th>
+              <th class="py-2 px-2 text-center">Tentativas Totais</th>
+              <th class="py-2 px-2 text-right">Pontuação Final</th>
+            </tr>
+          </thead>
+          <tbody id="vaultLeaderboardBody" class="divide-y divide-slate-800/70">
+            <!-- Gerado via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sorteador de Defesa Oral -->
+      <div class="mt-5 p-4 rounded-2xl bg-slate-950 border border-emerald-500/40 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-display font-bold text-sm text-emerald-400">🎲 SORTEADOR DE DEFESA ORAL NA LOUSA</h4>
+            <p class="text-[11px] text-slate-400">Sorteia um Clã ativo e um Dossiê para o grupo explicar o raciocínio e as sutilezas evitadas.</p>
+          </div>
+          <button onclick="drawOralDefense()"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-extrabold text-xs shadow transition active:scale-95">
+            🎲 Sortear Clã + Questão
+          </button>
+        </div>
+
+        <div id="oralDrawResultBox" class="hidden p-3.5 rounded-xl bg-slate-900 border border-amber-400/50 animate-pop space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="oralDrawnClan" class="font-display font-black text-base text-amber-300">Clã Pitágoras</span>
+            <span id="oralDrawnCase" class="font-mono text-xs px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">DOSSIÊ #01</span>
+          </div>
+          <p id="oralDrawnPrompt" class="text-xs text-slate-200 leading-relaxed"></p>
+          <p id="oralDrawnFocus" class="text-[11px] text-amber-300/90 font-semibold pt-1"></p>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="resetAllAuditTelemetry()" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/50 text-rose-300 text-xs font-semibold">
+          ↺ Zerar Tentativas da Turma
+        </button>
+        <button onclick="closeRegentVaultModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">
+          Voltar à Arena
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITOR DE DOSSIÊS DO REGENTE -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-2xl w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display font-bold text-base text-emerald-400">📜 Adicionar Novo Dossiê de Auditoria</h3>
+          <p class="text-xs text-slate-400">Crie rapidamente um caso com 4 passos (cada passo com 1 opção correta e 2 sutilezas de erro).</p>
+        </div>
+        <button onclick="closeEditorModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+
+      <div class="mt-3 space-y-2.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="newCaseTheme" type="text" placeholder="Tema (ex: CIRCUNFERÊNCIA)"
+            class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" />
+          <input id="newCaseFocus" type="text" placeholder="Ponto-chave da defesa oral (ex: Diâmetro vs Raio)"
+            class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" />
+        </div>
+        <textarea id="newCasePrompt" rows="2" placeholder="Enunciado da situação-problema..."
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100"></textarea>
+
+        <p class="text-[11px] text-amber-300 font-semibold">Preencha os 4 passos (Formato por linha: <code class="text-white">CORRETA | ERRO SUTIL 1 | ERRO SUTIL 2</code>):</p>
+        <input id="newStep1" type="text" placeholder="Passo 1 (Identificação): Correta | Erro 1 | Erro 2"
+          class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-mono text-[11px]" />
+        <input id="newStep2" type="text" placeholder="Passo 2 (Relação/Fórmula): Correta | Erro 1 | Erro 2"
+          class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-mono text-[11px]" />
+        <input id="newStep3" type="text" placeholder="Passo 3 (Cálculo): Correta | Erro 1 | Erro 2"
+          class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-mono text-[11px]" />
+        <input id="newStep4" type="text" placeholder="Passo 4 (Conclusão/Unidade): Correta | Erro 1 | Erro 2"
+          class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-mono text-[11px]" />
+      </div>
+
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closeEditorModal()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="addCustomAuditCase()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">✓ Inserir Dossiê</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BANCO OFICIAL DE DOSSIÊS DE AUDITORIA (LIVRE DE SÉRIES/BIMESTRES)
+     * Cada dossiê contém:
+     * - 4 Passos (cada passo com 3 possibilidades: 1 rigorosa e 2 com sutilezas de erro)
+     * - 3 Soluções completas (para o Modo B de Veredito Rápido)
+     */
+    const AUDIT_CASES = [
+      {
+        id: "AUD-01",
+        deck: "CIRC",
+        theme: "CIRCUNFERÊNCIA & ELEMENTOS",
+        oralFocus: "Distinção entre diâmetro (d = 2r) e raio (r), além de unidade linear (m) vs área (m²).",
+        prompt: "Uma pista circular de caminhada possui 20 metros de diâmetro. Um engenheiro deseja instalar uma cerca contornando exatamente toda a borda externa da pista. Usando π = 3,14, qual deve ser o comprimento total da cerca?",
+        steps: [
+          {
+            title: "Passo 1 — Identificação da Medida Central",
+            options: [
+              { text: "Se o diâmetro mede 20 m, o raio vale r = 10 m.", correct: true },
+              { text: "O raio da pista já foi informado e vale r = 20 m.", correct: false },
+              { text: "O raio equivale ao dobro do diâmetro, logo r = 40 m.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 2 — Escolha do Critério Geométrico",
+            options: [
+              { text: "Cercar a borda exige o comprimento da circunferência: C = 2 · π · r.", correct: true },
+              { text: "Cercar a borda exige a superfície do círculo: A = π · r².", correct: false },
+              { text: "Cercar a borda equivale à metade do contorno: C = π · r.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 3 — Desenvolvimento Numérico",
+            options: [
+              { text: "Substituindo os valores: C = 2 · 3,14 · 10 = 62,8.", correct: true },
+              { text: "Substituindo os valores: C = 2 · 3,14 · 20 = 125,6.", correct: false },
+              { text: "Substituindo os valores: C = 3,14 · 10² = 314.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 4 — Parecer Final & Grandeza",
+            options: [
+              { text: "Serão necessários 62,8 metros lineares (m) de cerca.", correct: true },
+              { text: "Serão necessários 62,8 metros quadrados (m²) de cerca.", correct: false },
+              { text: "Serão necessários 125,6 metros lineares (m) de cerca.", correct: false }
+            ]
+          }
+        ],
+        threeSolutions: [
+          {
+            label: "Proposta Alfa",
+            text: "Como o diâmetro é 20 m, o raio mede 10 m. Aplicando o comprimento da circunferência C = 2 · 3,14 · 10, obtemos 62,8 metros lineares de cerca.",
+            correct: true,
+            flawNote: ""
+          },
+          {
+            label: "Proposta Beta",
+            text: "Aplicando diretamente C = 2 · 3,14 · 20 com o valor informado no enunciado, obtemos 125,6 metros de cerca.",
+            correct: false,
+            flawNote: "Sutileza de erro: usou o diâmetro (20 m) no lugar do raio (r = 10 m) na fórmula 2πr."
+          },
+          {
+            label: "Proposta Gama",
+            text: "Com raio r = 10 m, calculamos 3,14 · 10² = 314 metros de cerca ao redor da pista.",
+            correct: false,
+            flawNote: "Sutileza de erro: calculou a área do disco (πr²) em vez do contorno da circunferência."
+          }
+        ]
+      },
+      {
+        id: "AUD-02",
+        deck: "CIRC",
+        theme: "CIRCUNFERÊNCIA & ELEMENTOS",
+        oralFocus: "Diferença estrutural entre corda, diâmetro, reta secante e reta tangente.",
+        prompt: "Durante uma inspeção técnica em um disco metálico de centro O, traçou-se um segmento interno AB de 14 cm passando exatamente pelo ponto O, e uma reta 's' que toca a borda do disco em um único ponto T.",
+        steps: [
+          {
+            title: "Passo 1 — Classificação do Segmento AB",
+            options: [
+              { text: "AB é uma corda especial chamada diâmetro, pois passa pelo centro O.", correct: true },
+              { text: "AB é um raio, pois une duas extremidades da borda passando por O.", correct: false },
+              { text: "AB é uma reta secante, pois está totalmente contido no interior.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 2 — Dedução do Raio do Disco",
+            options: [
+              { text: "Como o diâmetro AB = 14 cm, cada raio mede r = 7 cm.", correct: true },
+              { text: "Como o diâmetro AB = 14 cm, cada raio mede r = 14 cm.", correct: false },
+              { text: "Como o diâmetro AB = 14 cm, cada raio mede r = 28 cm.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 3 — Classificação da Reta 's'",
+            options: [
+              { text: "A reta 's' é tangente à circunferência, pois possui apenas 1 ponto em comum.", correct: true },
+              { text: "A reta 's' é secante à circunferência, pois encosta na linha externa.", correct: false },
+              { text: "A reta 's' é exterior, pois não atravessa o interior do disco.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 4 — Propriedade Angular no Ponto T",
+            options: [
+              { text: "No ponto de tangência T, o raio OT forma ângulo reto (90°) com a reta 's'.", correct: true },
+              { text: "No ponto T, o raio OT é paralelo à reta tangente 's'.", correct: false },
+              { text: "No ponto T, o raio OT forma ângulo raso (180°) com a reta 's'.", correct: false }
+            ]
+          }
+        ],
+        threeSolutions: [
+          {
+            label: "Proposta Alfa",
+            text: "AB é o diâmetro (maior corda, r = 7 cm) e a reta 's' é secante por tocar a borda externa.",
+            correct: false,
+            flawNote: "Sutileza de erro: reta secante corta em 2 pontos; com apenas 1 ponto de contato, a reta é tangente."
+          },
+          {
+            label: "Proposta Beta",
+            text: "AB é o diâmetro (logo o raio mede 7 cm), a reta 's' é tangente por tocar em 1 único ponto T e forma 90° com o raio OT.",
+            correct: true,
+            flawNote: ""
+          },
+          {
+            label: "Proposta Gama",
+            text: "AB é o raio de 14 cm e a reta 's' é tangente formando 90° no ponto T.",
+            correct: false,
+            flawNote: "Sutileza de erro: um segmento que liga dois pontos da borda passando pelo centro é o diâmetro (14 cm), não o raio."
+          }
+        ]
+      },
+      {
+        id: "AUD-03",
+        deck: "MED",
+        theme: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        oralFocus: "Acréscimos e descontos sucessivos não se anulam (base de cálculo muda).",
+        prompt: "Um equipamento custava R$ 200,00. Sofreu um aumento de 20% na segunda-feira e, na sexta-feira, recebeu um desconto de 20% sobre o novo preço. Qual é o valor final do equipamento?",
+        steps: [
+          {
+            title: "Passo 1 — Cálculo do Acréscimo Inicial (+20%)",
+            options: [
+              { text: "20% de R$ 200,00 equivale a R$ 40,00 de aumento.", correct: true },
+              { text: "20% de R$ 200,00 equivale a R$ 20,00 de aumento.", correct: false },
+              { text: "20% de R$ 200,00 equivale a R$ 10,00 de aumento.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 2 — Novo Preço Base após o Aumento",
+            options: [
+              { text: "O preço passa a ser R$ 200,00 + R$ 40,00 = R$ 240,00.", correct: true },
+              { text: "O preço passa a ser R$ 200,00 + R$ 20,00 = R$ 220,00.", correct: false },
+              { text: "O preço permanece R$ 200,00 aguardando o desconto.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 3 — Cálculo do Desconto (-20% sobre a nova base)",
+            options: [
+              { text: "20% de R$ 240,00 resulta em R$ 48,00 de desconto.", correct: true },
+              { text: "20% de desconto tira exatamente os mesmos R$ 40,00 anteriores.", correct: false },
+              { text: "20% de R$ 240,00 resulta em R$ 24,00 de desconto.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 4 — Parecer Financeiro Final",
+            options: [
+              { text: "O valor final é R$ 240,00 - R$ 48,00 = R$ 192,00 (ficou mais barato).", correct: true },
+              { text: "O valor final volta exatamente aos R$ 200,00 originais.", correct: false },
+              { text: "O valor final é R$ 240,00 - R$ 24,00 = R$ 216,00.", correct: false }
+            ]
+          }
+        ],
+        threeSolutions: [
+          {
+            label: "Proposta Alfa",
+            text: "Subiu 20% e depois caiu 20%, então as taxas se anulam e o preço final volta exatamente para R$ 200,00.",
+            correct: false,
+            flawNote: "Sutileza de erro: o desconto de 20% incide sobre R$ 240,00 (R$ 48,00), não sobre os R$ 200,00 iniciais."
+          },
+          {
+            label: "Proposta Beta",
+            text: "Com +20% sobre R$ 200,00 o preço vai para R$ 240,00. Tirando 20% de R$ 240,00 (R$ 48,00), o preço final é R$ 192,00.",
+            correct: true,
+            flawNote: ""
+          },
+          {
+            label: "Proposta Gama",
+            text: "20% de R$ 200,00 dá R$ 20,00 (vai para R$ 220,00), e 20% de R$ 220,00 dá R$ 44,00, fechando em R$ 176,00.",
+            correct: false,
+            flawNote: "Sutileza de erro: 20% de 200 é 40 (e não 20)."
+          }
+        ]
+      },
+      {
+        id: "AUD-04",
+        deck: "MED",
+        theme: "GRANDEZAS, MEDIDAS & PROPORÇÃO",
+        oralFocus: "Relação entre capacidade de ocupação (razão m²/pessoa) e área total do ambiente.",
+        prompt: "Uma sala retangular de 8 m de comprimento por 6 m de largura será organizada para uma oficina. A norma exige 2 m² livres por participante. Qual é a lotação máxima permitida?",
+        steps: [
+          {
+            title: "Passo 1 — Cálculo da Superfície Total",
+            options: [
+              { text: "A área retangular vale A = 8 m · 6 m = 48 m².", correct: true },
+              { text: "A área retangular vale A = 8 + 6 + 8 + 6 = 28 m².", correct: false },
+              { text: "A área retangular vale A = (8 · 6) / 2 = 24 m².", correct: false }
+            ]
+          },
+          {
+            title: "Passo 2 — Interpretação da Taxa de Ocupação",
+            options: [
+              { text: "Cada participante consome 2 m², logo dividimos a área total por 2.", correct: true },
+              { text: "Cada participante consome 2 m², logo multiplicamos a área total por 2.", correct: false },
+              { text: "Subtraímos 2 m² da área total para achar a lotação.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 3 — Operação de Razão",
+            options: [
+              { text: "Capacidade = 48 m² ÷ 2 m²/pessoa = 24.", correct: true },
+              { text: "Capacidade = 48 m² · 2 = 96.", correct: false },
+              { text: "Capacidade = 28 m² ÷ 2 = 14.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 4 — Parecer de Segurança",
+            options: [
+              { text: "A sala comporta no máximo 24 participantes.", correct: true },
+              { text: "A sala comporta no máximo 96 participantes.", correct: false },
+              { text: "A sala comporta no máximo 14 participantes.", correct: false }
+            ]
+          }
+        ],
+        threeSolutions: [
+          {
+            label: "Proposta Alfa",
+            text: "A área é 8 · 6 = 48 m². Como há 2 m² por pessoa, multiplicamos 48 · 2 = 96 participantes.",
+            correct: false,
+            flawNote: "Sutileza de erro: se cada pessoa precisa de 2 m², cabem MENOS pessoas que 48 (deve-se dividir por 2, não multiplicar)."
+          },
+          {
+            label: "Proposta Beta",
+            text: "Somando os lados 8 + 6 + 8 + 6 = 28 m² e dividindo por 2, cabem 14 participantes.",
+            correct: false,
+            flawNote: "Sutileza de erro: calculou o perímetro (28 m) no lugar da área (48 m²)."
+          },
+          {
+            label: "Proposta Gama",
+            text: "A área da sala é 8 · 6 = 48 m². Dividindo 48 m² por 2 m² por pessoa, a lotação máxima é de 24 participantes.",
+            correct: true,
+            flawNote: ""
+          }
+        ]
+      },
+      {
+        id: "AUD-05",
+        deck: "ALG",
+        theme: "ÁLGEBRA & EXPRESSÕES",
+        oralFocus: "Prioridade operatória e substituição de variáveis distintas em expressões algébricas.",
+        prompt: "O custo de produção de um lote é dado pela expressão C = 3x + 2y + 50, onde x = 15 e y = 20. Qual é o custo total C do lote?",
+        steps: [
+          {
+            title: "Passo 1 — Substituição das Variáveis",
+            options: [
+              { text: "Substituindo x por 15 e y por 20: C = 3·(15) + 2·(20) + 50.", correct: true },
+              { text: "Substituindo os valores: C = 3·(20) + 2·(15) + 50.", correct: false },
+              { text: "Concatenando os algarismos: C = 315 + 220 + 50.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 2 — Execução das Multiplicações",
+            options: [
+              { text: "Calculando os produtos: 3·15 = 45 e 2·20 = 40.", correct: true },
+              { text: "Somando antes de multiplicar: 3·(15 + 2) = 51.", correct: false },
+              { text: "Calculando os produtos: 3·15 = 35 e 2·20 = 40.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 3 — Soma das Parcelas",
+            options: [
+              { text: "Somando todas as partes: C = 45 + 40 + 50.", correct: true },
+              { text: "Esquecendo o termo fixo: C = 45 + 40.", correct: false },
+              { text: "Somando com troca: C = 60 + 30 + 50.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 4 — Parecer Contábil",
+            options: [
+              { text: "O custo total do lote é R$ 135,00.", correct: true },
+              { text: "O custo total do lote é R$ 140,00.", correct: false },
+              { text: "O custo total do lote é R$ 85,00.", correct: false }
+            ]
+          }
+        ],
+        threeSolutions: [
+          {
+            label: "Proposta Alfa",
+            text: "C = 3·(15) + 2·(20) + 50 = 45 + 40 + 50 = R$ 135,00.",
+            correct: true,
+            flawNote: ""
+          },
+          {
+            label: "Proposta Beta",
+            text: "C = 3·(20) + 2·(15) + 50 = 60 + 30 + 50 = R$ 140,00.",
+            correct: false,
+            flawNote: "Sutileza de erro: inverteu os valores atribuídos às variáveis x e y."
+          },
+          {
+            label: "Proposta Gama",
+            text: "C = 315 + 220 + 50 = R$ 585,00.",
+            correct: false,
+            flawNote: "Sutileza de erro: justapôs os algarismos em vez de multiplicar o coeficiente pela incógnita."
+          }
+        ]
+      },
+      {
+        id: "AUD-06",
+        deck: "ALG",
+        theme: "ÁLGEBRA & EXPRESSÕES",
+        oralFocus: "Notação científica exige coeficiente 1 ≤ a < 10 e ajuste correto do expoente.",
+        prompt: "A distância média entre dois satélites é de 45.000.000 metros. Como essa medida deve ser registrada em Notação Científica padrão?",
+        steps: [
+          {
+            title: "Passo 1 — Ajuste do Coeficiente Principal",
+            options: [
+              { text: "Deslocamos a vírgula para obter 4,5 (pois 1 ≤ 4,5 < 10).", correct: true },
+              { text: "Mantemos 45 como coeficiente principal (45 · 10⁶).", correct: false },
+              { text: "Usamos 0,45 como coeficiente principal (0,45 · 10⁸).", correct: false }
+            ]
+          },
+          {
+            title: "Passo 2 — Contagem das Casas Decimais",
+            options: [
+              { text: "De 45.000.000 até 4,5 a vírgula desloca-se 7 casas para a esquerda.", correct: true },
+              { text: "Contando apenas os zeros, desloca-se 6 casas.", correct: false },
+              { text: "De 45.000.000 até 4,5 desloca-se 8 casas.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 3 — Sinal do Expoente de Base 10",
+            options: [
+              { text: "Como é um número maior que 1, o expoente é positivo (+7).", correct: true },
+              { text: "Como deslocamos para a esquerda, o expoente é negativo (-7).", correct: false },
+              { text: "O expoente deve ser positivo (+6) pelo número de zeros.", correct: false }
+            ]
+          },
+          {
+            title: "Passo 4 — Registro Padronizado",
+            options: [
+              { text: "A medida oficial é 4,5 · 10⁷ metros.", correct: true },
+              { text: "A medida oficial é 45 · 10⁶ metros.", correct: false },
+              { text: "A medida oficial é 4,5 · 10⁻⁷ metros.", correct: false }
+            ]
+          }
+        ],
+        threeSolutions: [
+          {
+            label: "Proposta Alfa",
+            text: "Como há 6 zeros no número, escrevemos 45 · 10⁶ metros.",
+            correct: false,
+            flawNote: "Sutileza de erro: o coeficiente 45 não está entre 1 e 10 (viola a norma da Notação Científica)."
+          },
+          {
+            label: "Proposta Beta",
+            text: "Ajustando o coeficiente para 4,5 (1 ≤ 4,5 < 10) e contando 7 casas decimais, temos 4,5 · 10⁷ metros.",
+            correct: true,
+            flawNote: ""
+          },
+          {
+            label: "Proposta Gama",
+            text: "Deslocando 7 casas para a esquerda, escrevemos 4,5 · 10⁻⁷ metros.",
+            correct: false,
+            flawNote: "Sutileza de erro: expoente negativo representa números muito pequenos (0,00000045), não 45 milhões."
+          }
+        ]
+      }
+    ];
+
+    // 6 Clãs ativáveis
+    let clans = [
+      { id: 1, name: "Clã Pitágoras", active: true },
+      { id: 2, name: "Clã Euclides", active: true },
+      { id: 3, name: "Clã Hipátia", active: true },
+      { id: 4, name: "Clã Arquimedes", active: true },
+      { id: 5, name: "Clã Tales", active: true },
+      { id: 6, name: "Clã Emmy Noether", active: true }
+    ];
+
+    // Telemetria Oculta Separada por Clã, Fase ('three' | 'steps') e Dossiê:
+    // telemetry[clanId][mode][caseId] = { attempts: number, solved: boolean, score: number }
+    let telemetry = {};
+
+    let casesList = JSON.parse(JSON.stringify(AUDIT_CASES));
+    let filteredCases = [...casesList];
+    let currentCaseIdx = 0;
+    let activeClanId = 1;
+    let auditMode = 'three'; // Inicia na Fase 1 ('three') e alterna para Fase 2 ('steps')
+
+    // Seleções atuais na tela para o caso atual
+    let selectedStepIndices = [null, null, null, null];
+    let shuffledStepsOptions = []; // Armazena a ordem embaralhada das 3 opções de cada passo
+    let selectedThreeIdx = null;
+    let shuffledThreeOptions = [];
+
+    function initTelemetry() {
+      clans.forEach(c => {
+        if (!telemetry[c.id]) telemetry[c.id] = { three: {}, steps: {} };
+        if (!telemetry[c.id].three) telemetry[c.id].three = {};
+        if (!telemetry[c.id].steps) telemetry[c.id].steps = {};
+        casesList.forEach(cs => {
+          if (!telemetry[c.id].three[cs.id]) {
+            telemetry[c.id].three[cs.id] = { attempts: 0, solved: false, score: 0 };
+          }
+          if (!telemetry[c.id].steps[cs.id]) {
+            telemetry[c.id].steps[cs.id] = { attempts: 0, solved: false, score: 0 };
+          }
+        });
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setAuditMode(mode) {
+      auditMode = mode;
+      const btnSteps = document.getElementById('modeStepsBtn');
+      const btnThree = document.getElementById('modeThreeBtn');
+      const stepsCont = document.getElementById('stepsBuilderContainer');
+      const threeCont = document.getElementById('threeOptionsContainer');
+      const gridTitle = document.getElementById('clanCasesGridTitle');
+
+      if (mode === 'steps') {
+        btnSteps.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 shadow-md';
+        btnThree.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-slate-900 border border-slate-700 text-slate-300 hover:text-white';
+        stepsCont.classList.remove('hidden');
+        threeCont.classList.add('hidden');
+        if (gridTitle) gridTitle.textContent = '📂 DOSSIÊS — FASE 2 (4 PASSOS)';
+      } else {
+        btnThree.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 shadow-md';
+        btnSteps.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-slate-900 border border-slate-700 text-slate-300 hover:text-white';
+        threeCont.classList.remove('hidden');
+        stepsCont.classList.add('hidden');
+        if (gridTitle) gridTitle.textContent = '📂 DOSSIÊS — FASE 1 (3 RESPOSTAS)';
+      }
+      loadCase(currentCaseIdx);
+    }
+
+    function filterCasesByTheme() {
+      const val = document.getElementById('themeFilterSelect').value;
+      filteredCases = val === 'ALL' ? [...casesList] : casesList.filter(c => c.deck === val);
+      if (filteredCases.length === 0) filteredCases = [...casesList];
+      currentCaseIdx = 0;
+      loadCase(0);
+    }
+
+    function renderClanSelector() {
+      const container = document.getElementById('clanPillsContainer');
+      container.innerHTML = '';
+
+      const activeClans = clans.filter(c => c.active);
+      if (!activeClans.some(c => c.id === activeClanId) && activeClans[0]) {
+        activeClanId = activeClans[0].id;
+      }
+
+      activeClans.forEach(c => {
+        const isSelected = c.id === activeClanId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectActiveClan(c.id);
+        btn.className = isSelected
+          ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition active:scale-95'
+          : 'px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs transition active:scale-95';
+        btn.textContent = c.name;
+        container.appendChild(btn);
+      });
+
+      updateClanProgressGrid();
+    }
+
+    function selectActiveClan(clanId) {
+      activeClanId = clanId;
+      renderClanSelector();
+      loadCase(currentCaseIdx);
+    }
+
+    function loadCase(idx) {
+      currentCaseIdx = (idx + filteredCases.length) % filteredCases.length;
+      const cs = filteredCases[currentCaseIdx];
+      if (!cs) return;
+
+      selectedStepIndices = [null, null, null, null];
+      selectedThreeIdx = null;
+
+      // Embaralha as 3 opções de cada passo e as 3 soluções completas
+      shuffledStepsOptions = cs.steps.map(st => shuffleArray(st.options));
+      shuffledThreeOptions = shuffleArray(cs.threeSolutions);
+
+      document.getElementById('caseThemeBadge').textContent = cs.theme;
+      document.getElementById('caseNumberLabel').textContent = `DOSSIÊ #${String(currentCaseIdx + 1).padStart(2, '0')} (${cs.id})`;
+      document.getElementById('casePromptText').textContent = cs.prompt;
+      document.getElementById('caseCounterText').textContent = `${currentCaseIdx + 1} / ${filteredCases.length}`;
+
+      const feedbackBox = document.getElementById('auditFeedbackBox');
+      feedbackBox.classList.add('hidden');
+
+      const record = telemetry[activeClanId]?.[auditMode]?.[cs.id];
+      if (record && record.solved) {
+        const phaseLabel = auditMode === 'three' ? 'Fase 1 (3 Respostas)' : 'Fase 2 (4 Passos)';
+        feedbackBox.className = 'mt-4 p-4 rounded-2xl border border-emerald-400/60 bg-emerald-950/40 text-emerald-100 animate-pop';
+        feedbackBox.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-sm text-emerald-300">🏆 VALIDADO NA ${phaseLabel.toUpperCase()}!</span>
+            <span class="text-xs font-mono text-emerald-400">Eficiência registrada no Cofre</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1">Prepare a defesa oral caso este dossiê seja sorteado na lousa.</p>
+        `;
+        feedbackBox.classList.remove('hidden');
+      }
+
+      renderStepsUI();
+      renderThreeSolutionsUI();
+      updateClanProgressGrid();
+    }
+
+    function renderStepsUI() {
+      const cs = filteredCases[currentCaseIdx];
+      const container = document.getElementById('stepsList');
+      container.innerHTML = '';
+
+      cs.steps.forEach((step, sIdx) => {
+        const block = document.createElement('div');
+        block.className = 'p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between';
+        header.innerHTML = `
+          <span class="text-xs font-bold text-amber-300">${step.title}</span>
+          <span class="text-[10px] font-mono text-slate-500">${selectedStepIndices[sIdx] !== null ? '✓ Selecionado' : 'Pendente'}</span>
+        `;
+        block.appendChild(header);
+
+        const optsGrid = document.createElement('div');
+        optsGrid.className = 'grid grid-cols-1 gap-1.5';
+
+        const letters = ['1', '2', '3'];
+        shuffledStepsOptions[sIdx].forEach((opt, oIdx) => {
+          const isSelected = selectedStepIndices[sIdx] === oIdx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => {
+            selectedStepIndices[sIdx] = oIdx;
+            renderStepsUI();
+          };
+          btn.className = `w-full text-left p-2.5 rounded-xl border text-xs leading-relaxed transition flex items-start gap-2.5 ${
+            isSelected
+              ? 'border-emerald-400 bg-emerald-500/15 text-white font-semibold ring-1 ring-emerald-400'
+              : 'border-slate-800 bg-slate-900/90 hover:border-slate-600 text-slate-300'
+          }`;
+          btn.innerHTML = `
+            <span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center font-mono text-[11px] font-bold ${
+              isSelected ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+            }">${letters[oIdx]}</span>
+            <span>${opt.text}</span>
+          `;
+          optsGrid.appendChild(btn);
+        });
+
+        block.appendChild(optsGrid);
+        container.appendChild(block);
+      });
+    }
+
+    function renderThreeSolutionsUI() {
+      const container = document.getElementById('threeSolutionsList');
+      container.innerHTML = '';
+      const labels = ['A', 'B', 'C'];
+
+      shuffledThreeOptions.forEach((sol, idx) => {
+        const isSelected = selectedThreeIdx === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedThreeIdx = idx;
+          renderThreeSolutionsUI();
+        };
+        btn.className = `w-full text-left p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed transition flex items-start gap-3 ${
+          isSelected
+            ? 'border-sky-400 bg-sky-500/15 text-white font-semibold ring-1 ring-sky-400'
+            : 'border-slate-800 bg-slate-950/80 hover:border-slate-600 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 shrink-0 rounded-lg flex items-center justify-center font-mono text-xs font-extrabold mt-0.5 ${
+            isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+          }">${labels[idx]}</span>
+          <div>
+            <span class="text-[10px] uppercase tracking-wider font-bold block mb-0.5 ${isSelected ? 'text-sky-300' : 'text-slate-500'}">Resolução ${labels[idx]}</span>
+            <p>${sol.text}</p>
+          </div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * CONFIRMAÇÃO DA SOLUÇÃO + CONTADOR OCULTO SEPARADO POR FASE
+     */
+    function submitAuditSolution() {
+      const cs = filteredCases[currentCaseIdx];
+      const rec = telemetry[activeClanId][auditMode][cs.id];
+      const cardEl = document.getElementById('auditWorkspaceCard');
+      const feedbackBox = document.getElementById('auditFeedbackBox');
+
+      if (rec.solved) {
+        showToast('Etapa Já Concluída', 'Este Clã já validou este dossiê nesta fase. Avance para o próximo!', 'info');
+        return;
+      }
+
+      if (auditMode === 'steps') {
+        if (selectedStepIndices.some(v => v === null)) {
+          showToast('Montagem Incompleta', 'Selecione uma opção em cada um dos 4 passos antes de confirmar.', 'warn');
+          return;
+        }
+
+        rec.attempts++;
+
+        // Conta quantos passos estão corretos
+        let correctCount = 0;
+        selectedStepIndices.forEach((optIdx, stepIdx) => {
+          if (shuffledStepsOptions[stepIdx][optIdx].correct) {
+            correctCount++;
+          }
+        });
+
+        if (correctCount === 4) {
+          // GLÓRIA!
+          rec.solved = true;
+          rec.score = rec.attempts === 1 ? 100 : rec.attempts === 2 ? 75 : 50;
+
+          feedbackBox.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-950/60 text-emerald-100 animate-pop';
+          feedbackBox.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🏆</span>
+              <div>
+                <h4 class="font-display font-black text-base text-emerald-300">GLÓRIA NA AUDITORIA! SOLUÇÃO 100% ÍNTEGRA!</h4>
+                <p class="text-xs text-slate-200 mt-0.5">Todos os 4 passos da cadeia lógica foram validados sem falhas. Eficiência registrada no Cofre do Regente!</p>
+              </div>
+            </div>
+          `;
+          feedbackBox.classList.remove('hidden');
+          showToast('🏆 Glória! Solução Validada!', 'Eficiência registrada no Cofre do Regente.', 'success');
+        } else {
+          // QUEDA! O grupo precisa investigar onde errou
+          cardEl.classList.remove('animate-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake');
+
+          const errorsCount = 4 - correctCount;
+          feedbackBox.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-500/80 bg-rose-950/50 text-rose-100 animate-pop';
+          feedbackBox.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="text-2xl">⚠️</span>
+              <div>
+                <h4 class="font-display font-black text-sm sm:text-base text-rose-300">QUEDA NA AUDITORIA! FALHA DETECTADA!</h4>
+                <p class="text-xs text-slate-200 mt-1">
+                  A cadeia quebrou: <strong class="text-amber-300">${correctCount} de 4 passos</strong> estão íntegros, mas há <strong class="text-rose-300">${errorsCount} passo(s) com sutileza de erro</strong>.
+                </p>
+                <p class="text-[11px] text-slate-300 mt-1.5">
+                  🔍 Reaudite suas escolhas, identifique onde a premissa ou o cálculo falhou e confirme novamente. (Tentativa registrada em sigilo).
+                </p>
+              </div>
+            </div>
+          `;
+          feedbackBox.classList.remove('hidden');
+          showToast('⚠️ Falha Detectada!', `${errorsCount} passo(s) contêm erro. Investigue e tente novamente.`, 'warn');
+        }
+      } else {
+        // Modo 3 Soluções
+        if (selectedThreeIdx === null) {
+          showToast('Escolha uma Resolução', 'Selecione a proposta A, B ou C antes de confirmar.', 'warn');
+          return;
+        }
+
+        rec.attempts++;
+        const chosen = shuffledThreeOptions[selectedThreeIdx];
+
+        if (chosen.correct) {
+          rec.solved = true;
+          rec.score = rec.attempts === 1 ? 100 : rec.attempts === 2 ? 75 : 50;
+
+          feedbackBox.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-950/60 text-emerald-100 animate-pop';
+          feedbackBox.innerHTML = `
+            <h4 class="font-display font-black text-base text-emerald-300">🏆 GLÓRIA! RESOLUÇÃO ÍNTEGRA SELECIONADA!</h4>
+            <p class="text-xs text-slate-200 mt-1">O Clã descartou com sucesso as duas propostas com falhas sutis.</p>
+          `;
+          feedbackBox.classList.remove('hidden');
+          showToast('🏆 Glória! Resolução Validada!', 'Pontuação registrada em sigilo no Cofre.', 'success');
+        } else {
+          cardEl.classList.remove('animate-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake');
+
+          feedbackBox.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-500/80 bg-rose-950/50 text-rose-100 animate-pop';
+          feedbackBox.innerHTML = `
+            <h4 class="font-display font-black text-base text-rose-300">⚠️ QUEDA! ESSA PROPOSTA CONTÉM UMA SUTILEZA DE ERRO!</h4>
+            <p class="text-xs text-slate-200 mt-1">Releia os dados do enunciado, confira as unidades e fórmulas e escolha a solução rigorosa.</p>
+          `;
+          feedbackBox.classList.remove('hidden');
+          showToast('⚠️ Sutileza de Erro!', 'Reanalise as propostas e tente novamente.', 'warn');
+        }
+      }
+
+      updateClanProgressGrid();
+    }
+
+    function updateClanProgressGrid() {
+      const grid = document.getElementById('clanCasesGrid');
+      grid.innerHTML = '';
+      let solvedInCurrentPhase = 0;
+      let totalSolvedBothPhases = 0;
+
+      casesList.forEach((cs, idx) => {
+        const recPhase = telemetry[activeClanId]?.[auditMode]?.[cs.id] || { attempts: 0, solved: false };
+        const recThree = telemetry[activeClanId]?.three?.[cs.id];
+        const recSteps = telemetry[activeClanId]?.steps?.[cs.id];
+
+        if (recPhase.solved) solvedInCurrentPhase++;
+        if (recThree?.solved) totalSolvedBothPhases++;
+        if (recSteps?.solved) totalSolvedBothPhases++;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          document.getElementById('themeFilterSelect').value = 'ALL';
+          filteredCases = [...casesList];
+          loadCase(idx);
+        };
+
+        const isCurrent = filteredCases[currentCaseIdx]?.id === cs.id;
+        btn.className = `p-2 rounded-xl border text-center transition ${
+          recPhase.solved
+            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+            : recPhase.attempts > 0
+              ? 'bg-amber-500/15 border-amber-500/50 text-amber-200'
+              : 'bg-slate-950 border-slate-800 text-slate-400'
+        } ${isCurrent ? 'ring-2 ring-white' : ''}`;
+
+        btn.innerHTML = `
+          <span class="font-mono text-[11px] font-bold block">#${String(idx + 1).padStart(2, '0')}</span>
+          <span class="text-[10px] block mt-0.5">${recPhase.solved ? '🏆 OK' : recPhase.attempts > 0 ? '🔍 Em curso' : '🔒 Pendente'}</span>
+        `;
+        grid.appendChild(btn);
+      });
+
+      const totalTargets = casesList.length * 2;
+      document.getElementById('clanCasesCompletedBadge').textContent = `${totalSolvedBothPhases}/${totalTargets} Auditados`;
+    }
+
+    function nextCase() { loadCase(currentCaseIdx + 1); }
+    function prevCase() { loadCase(currentCaseIdx - 1); }
+
+    /**
+     * COFRE DO REGENTE: REVELA CONTADOR OCULTO SEPARADO POR FASE E SORTEIA DEFESA ORAL
+     */
+    function openRegentVaultModal() {
+      const tbody = document.getElementById('vaultLeaderboardBody');
+      tbody.innerHTML = '';
+
+      const summary = clans.map(c => {
+        let solvedThree = 0;
+        let solvedSteps = 0;
+        let totalAttempts = 0;
+        let totalScore = 0;
+        casesList.forEach(cs => {
+          const r1 = telemetry[c.id]?.three?.[cs.id];
+          const r2 = telemetry[c.id]?.steps?.[cs.id];
+          if (r1) {
+            totalAttempts += r1.attempts;
+            if (r1.solved) { solvedThree++; totalScore += r1.score; }
+          }
+          if (r2) {
+            totalAttempts += r2.attempts;
+            if (r2.solved) { solvedSteps++; totalScore += r2.score; }
+          }
+        });
+        return { ...c, solvedThree, solvedSteps, totalAttempts, totalScore };
+      }).sort((a, b) => {
+        if (a.active !== b.active) return a.active ? -1 : 1;
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.totalAttempts - b.totalAttempts;
+      });
+
+      summary.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = row.active ? 'text-slate-200' : 'text-slate-500 opacity-50';
+        tr.innerHTML = `
+          <td class="py-2.5 px-2 font-mono font-bold text-amber-400">${idx + 1}º</td>
+          <td class="py-2.5 px-2 flex items-center gap-2">
+            <button onclick="toggleClanActive(${row.id})" class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${row.active ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400'}">
+              ${row.active ? 'ON' : 'OFF'}
+            </button>
+            <span class="font-bold">${row.name}</span>
+          </td>
+          <td class="py-2.5 px-2 text-center font-mono text-sky-300">${row.solvedThree} / ${casesList.length}</td>
+          <td class="py-2.5 px-2 text-center font-mono text-emerald-300">${row.solvedSteps} / ${casesList.length}</td>
+          <td class="py-2.5 px-2 text-center font-mono text-amber-300 font-bold">${row.totalAttempts}</td>
+          <td class="py-2.5 px-2 text-right font-mono font-black text-sm text-emerald-400">${row.totalScore} pts</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('regentVaultModal').classList.remove('hidden');
+      document.getElementById('regentVaultModal').classList.add('flex');
+    }
+
+    function closeRegentVaultModal() {
+      document.getElementById('regentVaultModal').classList.add('hidden');
+      document.getElementById('regentVaultModal').classList.remove('flex');
+      renderClanSelector();
+    }
+
+    function toggleClanActive(id) {
+      const c = clans.find(x => x.id === id);
+      if (c) c.active = !c.active;
+      openRegentVaultModal();
+    }
+
+    function drawOralDefense() {
+      const activeClans = clans.filter(c => c.active);
+      if (activeClans.length === 0) return;
+
+      const drawnClan = activeClans[Math.floor(Math.random() * activeClans.length)];
+      // Prioriza dossiês concluídos em qualquer uma das duas fases; se nenhum, sorteia qualquer um
+      const solvedIds = casesList.filter(cs =>
+        telemetry[drawnClan.id]?.three?.[cs.id]?.solved ||
+        telemetry[drawnClan.id]?.steps?.[cs.id]?.solved
+      );
+      const pool = solvedIds.length > 0 ? solvedIds : casesList;
+      const drawnCase = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById('oralDrawnClan').textContent = `🛡️ ${drawnClan.name}`;
+      document.getElementById('oralDrawnCase').textContent = `${drawnCase.id} • ${drawnCase.theme}`;
+      document.getElementById('oralDrawnPrompt').textContent = drawnCase.prompt;
+      document.getElementById('oralDrawnFocus').textContent = `🎯 Ponto de Arguição do Regente: ${drawnCase.oralFocus}`;
+
+      document.getElementById('oralDrawResultBox').classList.remove('hidden');
+    }
+
+    function resetAllAuditTelemetry() {
+      telemetry = {};
+      initTelemetry();
+      openRegentVaultModal();
+      loadCase(currentCaseIdx);
+      showToast('Telemetria Zerada', 'Todas as tentativas e pontuações foram reiniciadas.', 'info');
+    }
+
+    /**
+     * MODAL EDITOR DE NOVOS DOSSIÊS
+     */
+    function openEditorModal() {
+      document.getElementById('editorModal').classList.remove('hidden');
+      document.getElementById('editorModal').classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+      document.getElementById('editorModal').classList.remove('flex');
+    }
+
+    function addCustomAuditCase() {
+      const theme = document.getElementById('newCaseTheme').value.trim().toUpperCase() || "TEMA PERSONALIZADO";
+      const focus = document.getElementById('newCaseFocus').value.trim() || "Justificar cada etapa da resolução.";
+      const prompt = document.getElementById('newCasePrompt').value.trim();
+      const rawSteps = [
+        document.getElementById('newStep1').value,
+        document.getElementById('newStep2').value,
+        document.getElementById('newStep3').value,
+        document.getElementById('newStep4').value
+      ];
+
+      if (!prompt || rawSteps.some(s => s.split('|').length < 3)) {
+        showToast('Campos Incompletos', 'Preencha o enunciado e os 4 passos com 3 opções separadas por |.', 'warn');
+        return;
+      }
+
+      const stepTitles = [
+        "Passo 1 — Identificação",
+        "Passo 2 — Relação / Critério",
+        "Passo 3 — Desenvolvimento",
+        "Passo 4 — Parecer Final"
+      ];
+
+      const stepsObj = rawSteps.map((line, i) => {
+        const parts = line.split('|').map(p => p.trim());
+        return {
+          title: stepTitles[i],
+          options: [
+            { text: parts[0], correct: true },
+            { text: parts[1], correct: false },
+            { text: parts[2], correct: false }
+          ]
+        };
+      });
+
+      const newId = `AUD-0${casesList.length + 1}`;
+      casesList.push({
+        id: newId,
+        deck: "CUSTOM",
+        theme,
+        oralFocus: focus,
+        prompt,
+        steps: stepsObj,
+        threeSolutions: [
+          { label: "Proposta Alfa", text: stepsObj.map(s => s.options[0].text).join(' '), correct: true, flawNote: "" },
+          { label: "Proposta Beta", text: `${stepsObj[0].options[1].text} ${stepsObj[1].options[0].text} ${stepsObj[3].options[1].text}`, correct: false, flawNote: "Erro na premissa inicial." },
+          { label: "Proposta Gama", text: `${stepsObj[0].options[0].text} ${stepsObj[2].options[2].text} ${stepsObj[3].options[2].text}`, correct: false, flawNote: "Erro no desenvolvimento." }
+        ]
+      });
+
+      initTelemetry();
+      filteredCases = [...casesList];
+      closeEditorModal();
+      loadCase(casesList.length - 1);
+      showToast('Dossiê Adicionado!', `${newId} pronto para auditoria.`, 'success');
+    }
+
+    let toastTimer = null;
+    function showToast(title, msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const card = document.getElementById('toastCard');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent = msg;
+
+      if (type === 'success') {
+        card.className = 'px-4 py-3 rounded-2xl border border-emerald-400/70 bg-emerald-950/95 text-emerald-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+        icon.textContent = '🏆';
+      } else if (type === 'warn') {
+        card.className = 'px-4 py-3 rounded-2xl border border-rose-500/70 bg-rose-950/95 text-rose-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+        icon.textContent = '⚠️';
+      } else {
+        card.className = 'px-4 py-3 rounded-2xl border border-amber-400/50 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md flex items-center gap-3';
+        icon.textContent = '🔍';
+      }
+
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-4');
+      }, 3400);
+    }
+
+    window.onload = function () {
+      initTelemetry();
+      renderClanSelector();
+      loadCase(0);
+    };
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

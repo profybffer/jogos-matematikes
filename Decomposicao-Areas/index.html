@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oficina de Decomposição de Áreas — 8º Ano</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — OFICINA TÁTIL EM MDF CLARO
+       ========================================================================= */
+    :root {
+      --bg-desk: #efe6d8;
+      --bg-desk-2: #e2d4be;
+      --mdf-frame: #cbb89a;
+      --panel-bg: rgba(253, 250, 245, 0.98);
+      --card-bg: #f7f1e7;
+      --card-border: #dfd1bc;
+
+      --text-main: #2a2118;
+      --text-muted: #5a4b3c;
+      --text-soft: #7c6b58;
+
+      --wine: #8f263b;
+      --wine-dark: #6d192a;
+      --wine-soft: #fdf1f4;
+      --wine-border: #eabac6;
+
+      --teal: #1b6d7c;
+      --teal-dark: #124e59;
+      --teal-soft: #edf7f9;
+      --teal-border: #add8e0;
+
+      --amber: #c77b18;
+      --amber-dark: #93570c;
+      --amber-soft: #fff7e8;
+      --amber-border: #f2cf8c;
+
+      --emerald: #1e824c;
+      --emerald-dark: #145d36;
+      --emerald-soft: #ebf9f1;
+      --emerald-border: #8dd8ae;
+
+      --coral: #d63031;
+      --coral-dark: #9c1f20;
+      --coral-soft: #fef2f2;
+      --coral-border: #f5b3b3;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-board: 0 12px 30px rgba(42, 33, 24, 0.14), 0 3px 8px rgba(42, 33, 24, 0.08);
+      --shadow-panel: 0 8px 24px rgba(42, 33, 24, 0.09);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 22% 16%, var(--bg-desk) 0%, var(--bg-desk-2) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL EM 100dvh (PC, PROJETOR E CELULAR)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 4px 12px rgba(42, 33, 24, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--wine) 0%, var(--amber) 55%, var(--teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(143, 38, 59, 0.25);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    /* 2 Abas Principais */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: #eee5d6;
+      border: 1px solid var(--mdf-frame);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.42rem 0.45rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active-p1):not(.active-p2) {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text-main);
+    }
+
+    .phase-tab.active-p1 {
+      background: linear-gradient(135deg, #a83249 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(143, 38, 59, 0.28);
+    }
+
+    .phase-tab.active-p2 {
+      background: linear-gradient(135deg, #279c5d 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(30, 130, 76, 0.28);
+    }
+
+    /* Área Principal: Canvas + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 54%;
+      min-height: 220px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-desk);
+      border: 3px solid var(--mdf-frame);
+      box-shadow: var(--shadow-board);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo de Status no Topo do Canvas */
+    .status-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.38rem 0.92rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      background: rgba(42, 33, 24, 0.91);
+      box-shadow: 0 6px 18px rgba(42, 33, 24, 0.22);
+      pointer-events: none;
+      z-index: 12;
+      max-width: 94%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .status-banner.ok { background: rgba(30, 130, 76, 0.96); }
+    .status-banner.fail { background: rgba(214, 48, 49, 0.96); }
+    .status-banner.teal { background: rgba(27, 109, 124, 0.95); }
+    .status-banner.wine { background: rgba(143, 38, 59, 0.95); }
+    .status-banner.amber { background: rgba(180, 106, 16, 0.95); }
+
+    /* Painel de Controles */
+    .control-panel {
+      flex: 1 1 46%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--mdf-frame);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(168, 147, 118, 0.44); border-radius: 999px; }
+
+    /* Breakpoint PC / Projetor / Paisagem */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.65rem 0.85rem;
+        gap: 0.6rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.48rem 0.9rem;
+      }
+
+      .brand-title { font-size: 1.02rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.95rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.8rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 368px;
+        width: 368px;
+        max-height: 100%;
+        padding: 0.88rem;
+        gap: 0.6rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 392px;
+        width: 392px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.54rem;
+    }
+
+    .section-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 0.22rem;
+    }
+
+    /* Seletor das 4 Figuras */
+    .shape-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.34rem;
+    }
+
+    .shape-btn {
+      border: 1.6px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 0.44rem 0.32rem;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .shape-btn:hover { background: #f6efe4; border-color: #b7a180; }
+    .shape-btn.active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #ffffff;
+      box-shadow: 0 3px 9px rgba(143, 38, 59, 0.26);
+    }
+
+    .shape-sub {
+      font-size: 0.63rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* Sub-seletor (2 métodos do Triângulo) */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #eee5d6;
+      border: 1px solid var(--mdf-frame);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.38rem 0.25rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+
+    .sub-tab:hover:not(.active) { background: rgba(255, 255, 255, 0.72); color: var(--text-main); }
+    .sub-tab.active {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(27, 109, 124, 0.25);
+    }
+
+    /* Slider Cards e Controles Numéricos */
+    .slider-card {
+      background: var(--card-bg);
+      border: 1.4px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.5rem 0.64rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 800;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .dims-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .dim-row-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.36rem 0.54rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .btn-step {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #cbb99e;
+      background: #faf6ef;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-step:hover { background: #efe7d8; }
+    .btn-step:active { transform: scale(0.94); }
+
+    input[type="range"] {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--wine);
+    }
+
+    input[type="range"].accent-teal { accent-color: var(--teal); }
+    input[type="range"].accent-amber { accent-color: var(--amber); }
+
+    /* Botões Principais */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.56rem 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #a83249 0%, var(--wine) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(143, 38, 59, 0.25);
+    }
+    .btn-wine:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #248596 0%, var(--teal) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(27, 109, 124, 0.25);
+    }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #279c5d 0%, var(--emerald) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(30, 130, 76, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #df912a 0%, var(--amber) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 11px rgba(199, 123, 24, 0.25);
+    }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--mdf-frame);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f5efe5; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Cartão de Dedução da Fórmula */
+    .formula-card {
+      background: var(--emerald-soft);
+      border: 1.6px solid var(--emerald-border);
+      border-radius: var(--radius-md);
+      padding: 0.54rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      text-align: center;
+    }
+
+    .formula-step {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+    }
+
+    .formula-eq {
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid var(--emerald-border);
+      border-radius: 8px;
+      padding: 0.3rem 0.45rem;
+    }
+
+    .formula-num {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--emerald-dark);
+    }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 0.62rem;
+      border-radius: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-row:hover { background: #efe7d8; }
+    .toggle-row.is-on-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald-dark); }
+    .toggle-row.is-on-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-dark); }
+
+    .switch-track {
+      width: 36px;
+      height: 19px;
+      border-radius: 999px;
+      background: #cbbba3;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-emerald .switch-track { background: var(--emerald); }
+    .toggle-row.is-on-amber .switch-track { background: var(--amber); }
+
+    .switch-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-emerald .switch-thumb,
+    .toggle-row.is-on-amber .switch-thumb {
+      transform: translateX(17px);
+    }
+
+    /* Cartões Informativos & Modo Detetive */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.7rem;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+    }
+
+    .info-card.tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .info-card.tone-coral { background: var(--coral-soft); border-color: var(--coral-border); }
+    .info-card.tone-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .info-card.tone-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+
+    .info-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge-wine { background: var(--wine-soft); color: var(--wine-dark); border: 1px solid var(--wine-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+
+    /* Botões de Resposta Rápida + Input no Detetive */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.34rem;
+    }
+
+    .quiz-btn {
+      border: 1.8px solid var(--mdf-frame);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 0.52rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-btn:hover:not(:disabled) {
+      background: #f6efe4;
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+    }
+
+    .quiz-btn.correct {
+      background: var(--emerald) !important;
+      border-color: var(--emerald) !important;
+      color: #ffffff !important;
+    }
+
+    .quiz-btn.wrong {
+      background: var(--coral) !important;
+      border-color: var(--coral) !important;
+      color: #ffffff !important;
+    }
+
+    .det-input-row {
+      display: flex;
+      gap: 0.38rem;
+      align-items: stretch;
+    }
+
+    .num-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 2px solid var(--mdf-frame);
+      border-radius: 11px;
+      padding: 0.46rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #ffffff;
+      text-align: center;
+      outline: none;
+    }
+
+    .num-input:focus { border-color: var(--emerald); }
+
+    .hint-box {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      background: var(--card-bg);
+      border: 1px dashed #cbb99e;
+      border-radius: 10px;
+      padding: 0.42rem 0.58rem;
+      line-height: 1.36;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.48rem 0.58rem; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5,19 9,5 21,5 17,19" fill="rgba(255,255,255,0.22)" />
+            <line x1="9" y1="5" x2="9" y2="19" stroke-dasharray="2.5 2.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Oficina de Decomposição de Áreas — 8º Ano</h1>
+          <p class="brand-sub">Dedução visual a partir do Retângulo (b &times; h) e Modo Detetive</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Modos da oficina">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active-p1">
+          1. Oficina de Decomposição
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          2. Detetive de Áreas
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="workspace">
+      <!-- PALCO CANVAS -->
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="boardCanvas" aria-label="Bancada Interativa de Decomposição de Áreas"></canvas>
+        <div id="statusBanner" class="status-banner wine" role="status" aria-live="polite">
+          Paralelogramo · Corte pela altura e deslize o triângulo!
+        </div>
+      </main>
+
+      <!-- PAINEL LATERAL / INFERIOR -->
+      <aside class="control-panel">
+        <!-- ===================== ABA 1: OFICINA DE DECOMPOSIÇÃO ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <div>
+            <div class="section-label">Escolha a Figura</div>
+            <div class="shape-grid" id="shapeGrid">
+              <button type="button" class="shape-btn active" data-shape="parallelogram">
+                <span>Paralelogramo</span><span class="shape-sub">Recorte &rarr; Retângulo</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="triangle">
+                <span>Triângulo</span><span class="shape-sub">Metade / Retângulo</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="trapezoid">
+                <span>Trapézio</span><span class="shape-sub">Dobro &rarr; Paralelogramo</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="rhombus">
+                <span>Losango</span><span class="shape-sub">Metade de D &times; d</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Seletor de Método (exclusivo do Triângulo) -->
+          <div id="triModeWrap" class="hidden">
+            <div class="section-label">Método de Decomposição do Triângulo</div>
+            <div class="sub-tabs" id="triModeTabs">
+              <button type="button" class="sub-tab active" data-mode="double">Duplicar (180°)</button>
+              <button type="button" class="sub-tab" data-mode="midcut">Cortar em h/2</button>
+            </div>
+          </div>
+
+          <!-- Slider Principal de Decomposição -->
+          <div class="slider-card">
+            <div class="slider-head">
+              <span id="lblDecomp">Transformar em Retângulo</span>
+              <span id="valDecomp" class="badge-pill badge-wine">0%</span>
+            </div>
+            <input id="sliderDecomp" type="range" min="0" max="100" step="1" value="0" aria-label="Progresso da decomposição da área" />
+            <div class="slider-ends">
+              <span>0% Original</span>
+              <span id="lblDecompEnd">100% Retângulo</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnP1Anim" type="button" class="btn btn-wine" style="flex:1.45;">
+              &#9986; Cortar e Remontar
+            </button>
+            <button id="btnP1Reset" type="button" class="btn btn-secondary" style="flex:0.8;">
+              &#8634; Resetar
+            </button>
+          </div>
+
+          <!-- Cartão de Dedução da Fórmula (oculto no Modo Visual Puro) -->
+          <div id="formulaCard" class="formula-card hidden">
+            <div id="formulaStep" class="formula-step">Mesma área do retângulo b &times; h</div>
+            <div id="formulaEq" class="formula-eq">A = b &times; h</div>
+            <div id="formulaNum" class="formula-num">A = 6 &times; 4 = 24 u²</div>
+          </div>
+
+          <!-- Controles das Dimensões da Figura Atual (gerados dinamicamente) -->
+          <div>
+            <div class="section-label">Dimensões na Malha (ou arraste os pinos)</div>
+            <div id="dimsContainer" class="dims-group"></div>
+          </div>
+
+          <!-- Interruptores -->
+          <div class="toggle-list">
+            <div id="togMeasures" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Mostrar Medidas e Fórmula</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togGrid" class="toggle-row is-on-amber" role="switch" aria-checked="true" tabindex="0">
+              <span>Malha Quadriculada (1 u²)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <div class="hint-box desktop-only">
+            <strong>Ideia-chave:</strong> nenhuma fórmula precisa ser decorada! Toda área nasce transformando a figura em um <strong>retângulo</strong> (ou na metade de um).
+          </div>
+        </div>
+
+        <!-- ===================== ABA 2: DETETIVE DE ÁREAS ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <div class="info-card tone-emerald">
+            <div class="info-title">
+              <span id="detTitle">Desafio 1 de 6</span>
+              <div style="display:flex; gap:0.28rem;">
+                <span id="detScoreBadge" class="badge-pill badge-emerald">Acertos: 0</span>
+                <span id="detStreakBadge" class="badge-pill badge-amber">Seq: 0</span>
+              </div>
+            </div>
+            <p id="detPrompt" class="info-text"></p>
+          </div>
+
+          <div>
+            <div class="section-label">Escolha rápida (em u²) ou digite</div>
+            <div id="detQuickGrid" class="quiz-grid"></div>
+          </div>
+
+          <div class="det-input-row">
+            <input id="detInput" type="number" inputmode="decimal" step="0.5" min="1" max="300" placeholder="Área (u²)" class="num-input" aria-label="Valor da área em unidades quadradas" />
+            <button id="btnDetVerify" type="button" class="btn btn-emerald" style="flex:0 0 auto; padding:0 0.95rem;">
+              Confirmar
+            </button>
+          </div>
+
+          <div id="detFeedbackCard" class="info-card hidden">
+            <div id="detFeedbackTitle" class="info-title"></div>
+            <p id="detFeedbackText" class="info-text"></p>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnDetHint" type="button" class="btn btn-amber" style="flex:0.95;">
+              &#128161; Decompor (Dica)
+            </button>
+            <button id="btnDetNext" type="button" class="btn btn-emerald" style="flex:1.25;">
+              Próximo Desafio &rarr;
+            </button>
+          </div>
+
+          <button id="btnDetReset" type="button" class="btn btn-secondary">
+            &#8634; Reiniciar Detetive
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * OFICINA DE DECOMPOSIÇÃO DE ÁREAS — 8º ANO
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (60fps, Retina/HiDPI) + Pointer Events unificados.
+     * - Aba 1 · Oficina de Decomposição (4 figuras):
+     *     1. Paralelogramo: corte pela altura h + translação do triângulo -> Retângulo b×h
+     *     2. Triângulo: Modo A (Duplicar 180° -> Paralelogramo) | Modo B (Cortar em h/2 -> Retângulo)
+     *     3. Trapézio: Duplicar e girar 180° -> Paralelogramo (B+b)×h
+     *     4. Losango: 4 triângulos girando 180° nos lados -> Retângulo circunscrito D×d
+     * - Aba 2 · Detetive de Áreas (6 desafios progressivos + infinito, incluindo
+     *     pegadinha de lado inclinado vs. altura e figuras compostas).
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      var stageWrap = document.getElementById('stageWrap');
+      var canvas = document.getElementById('boardCanvas');
+      var ctx = canvas.getContext('2d');
+      var statusBanner = document.getElementById('statusBanner');
+
+      var tabP1 = document.getElementById('tabP1');
+      var tabP2 = document.getElementById('tabP2');
+      var paneP1 = document.getElementById('paneP1');
+      var paneP2 = document.getElementById('paneP2');
+
+      // Aba 1
+      var shapeGrid = document.getElementById('shapeGrid');
+      var triModeWrap = document.getElementById('triModeWrap');
+      var triModeTabs = document.getElementById('triModeTabs');
+      var lblDecomp = document.getElementById('lblDecomp');
+      var valDecomp = document.getElementById('valDecomp');
+      var sliderDecomp = document.getElementById('sliderDecomp');
+      var lblDecompEnd = document.getElementById('lblDecompEnd');
+      var btnP1Anim = document.getElementById('btnP1Anim');
+      var btnP1Reset = document.getElementById('btnP1Reset');
+      var formulaCard = document.getElementById('formulaCard');
+      var formulaStep = document.getElementById('formulaStep');
+      var formulaEq = document.getElementById('formulaEq');
+      var formulaNum = document.getElementById('formulaNum');
+      var dimsContainer = document.getElementById('dimsContainer');
+      var togMeasures = document.getElementById('togMeasures');
+      var togGrid = document.getElementById('togGrid');
+
+      // Aba 2
+      var detTitle = document.getElementById('detTitle');
+      var detScoreBadge = document.getElementById('detScoreBadge');
+      var detStreakBadge = document.getElementById('detStreakBadge');
+      var detPrompt = document.getElementById('detPrompt');
+      var detQuickGrid = document.getElementById('detQuickGrid');
+      var detInput = document.getElementById('detInput');
+      var btnDetVerify = document.getElementById('btnDetVerify');
+      var detFeedbackCard = document.getElementById('detFeedbackCard');
+      var detFeedbackTitle = document.getElementById('detFeedbackTitle');
+      var detFeedbackText = document.getElementById('detFeedbackText');
+      var btnDetHint = document.getElementById('btnDetHint');
+      var btnDetNext = document.getElementById('btnDetNext');
+      var btnDetReset = document.getElementById('btnDetReset');
+
+      // =======================================================================
+      // CORES E TEXTURAS OFFSCREEN (MDF + HACHURA)
+      // =======================================================================
+      var WINE = '#8f263b';
+      var TEAL = '#1b6d7c';
+      var AMBER = '#c77b18';
+      var EMERALD = '#1e824c';
+      var CORAL = '#d63031';
+      var TWO_PI = Math.PI * 2;
+
+      var mdfPattern = null;
+      var tealHatch = null;
+
+      function buildPatterns() {
+        var off = document.createElement('canvas');
+        off.width = 140;
+        off.height = 140;
+        var octx = off.getContext('2d');
+        octx.fillStyle = '#f3ece1';
+        octx.fillRect(0, 0, 140, 140);
+        octx.strokeStyle = 'rgba(176, 152, 118, 0.14)';
+        octx.lineWidth = 1;
+        for (var y = 7; y < 140; y += 15) {
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(45, y + 2, 95, y - 2, 140, y + 1);
+          octx.stroke();
+        }
+        octx.fillStyle = 'rgba(155, 130, 96, 0.11)';
+        for (var i = 0; i < 42; i++) {
+          octx.fillRect((i * 43 + 11) % 140, (i * 67 + 19) % 140, 1.3, 1.3);
+        }
+        mdfPattern = ctx.createPattern(off, 'repeat');
+
+        var h = document.createElement('canvas');
+        h.width = 12;
+        h.height = 12;
+        var hctx = h.getContext('2d');
+        hctx.strokeStyle = 'rgba(27, 109, 124, 0.24)';
+        hctx.lineWidth = 1.3;
+        hctx.beginPath();
+        hctx.moveTo(0, 12); hctx.lineTo(12, 0);
+        hctx.moveTo(-6, 6); hctx.lineTo(6, -6);
+        hctx.moveTo(6, 18); hctx.lineTo(18, 6);
+        hctx.stroke();
+        tealHatch = ctx.createPattern(h, 'repeat');
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL
+      // =======================================================================
+      var state = {
+        phase: 1, // 1 = Oficina | 2 = Detetive
+        w: 640,
+        h: 500,
+        dpr: 1,
+
+        p1: {
+          shape: 'parallelogram', // 'parallelogram' | 'triangle' | 'trapezoid' | 'rhombus'
+          triMode: 'double',      // 'double' | 'midcut'
+          t: 0,                   // Progresso da decomposição (0..1)
+          anim: null,
+          showMeasures: false,    // Modo Visual Puro por padrão!
+          showGrid: true,
+
+          // Dimensões de cada figura (em unidades da malha)
+          para: { b: 6, h: 4, s: 2 },
+          tri:  { b: 6, h: 4, s: 2 },
+          trap: { B: 6, b: 3, h: 4, s: 1 },
+          rhom: { D: 8, d: 4 }
+        },
+
+        p2: {
+          idx: 0,
+          score: 0,
+          streak: 0,
+          chal: null,
+          answered: false,
+          userAns: null,
+          correct: false,
+          showHint: false
+        },
+
+        drag: null,
+        handles: [] // [{ id, x, y, r, cursor }]
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS MATEMÁTICOS
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function fmtNum(v) {
+        var r = Math.round(v * 10) / 10;
+        return Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1).replace('.', ',');
+      }
+
+      function rotatePt(pt, pivot, rad) {
+        var c = Math.cos(rad);
+        var s = Math.sin(rad);
+        var dx = pt.x - pivot.x;
+        var dy = pt.y - pivot.y;
+        return {
+          x: pivot.x + dx * c - dy * s,
+          y: pivot.y + dx * s + dy * c
+        };
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI
+      // =======================================================================
+      function resizeCanvas() {
+        var rect = stageWrap.getBoundingClientRect();
+        var w = Math.max(240, Math.floor(rect.width));
+        var h = Math.max(200, Math.floor(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO (MDF, MALHA, POLÍGONOS, COTAS E PINOS)
+      // =======================================================================
+      function drawMdfBoard() {
+        var w = state.w;
+        var h = state.h;
+        ctx.fillStyle = mdfPattern || '#f3ece1';
+        ctx.fillRect(0, 0, w, h);
+
+        var grad = ctx.createRadialGradient(w * 0.42, h * 0.28, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        grad.addColorStop(1, 'rgba(176, 152, 118, 0.16)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(138, 118, 92, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+      }
+
+      function drawGrid(ox, oy, cols, rows, u) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(124, 107, 88, 0.20)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var c = 0; c <= cols; c++) {
+          var sx = ox + c * u;
+          ctx.moveTo(sx, oy);
+          ctx.lineTo(sx, oy + rows * u);
+        }
+        for (var r = 0; r <= rows; r++) {
+          var sy = oy + r * u;
+          ctx.moveTo(ox, sy);
+          ctx.lineTo(ox + cols * u, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPoly(pts, opts) {
+        ctx.save();
+        ctx.beginPath();
+        for (var i = 0; i < pts.length; i++) {
+          if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+          else ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.closePath();
+
+        if (opts.shadow) {
+          ctx.shadowColor = 'rgba(42, 33, 24, 0.22)';
+          ctx.shadowBlur = 11;
+          ctx.shadowOffsetX = 2;
+          ctx.shadowOffsetY = 4;
+        }
+        if (opts.fill) {
+          ctx.fillStyle = opts.fill;
+          ctx.fill();
+        }
+        ctx.shadowColor = 'transparent';
+
+        if (opts.hatch) {
+          ctx.fillStyle = opts.hatch;
+          ctx.fill();
+        }
+
+        if (opts.dashed) ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = opts.stroke || WINE;
+        ctx.lineWidth = opts.lineWidth || 2.6;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      function drawCutLine(p1, p2, color) {
+        ctx.save();
+        ctx.strokeStyle = color || AMBER;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      function drawRightAngleMark(px, py, ux, uy, vx, vy, color) {
+        var sz = 11;
+        ctx.save();
+        ctx.strokeStyle = color || AMBER;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(px + ux * sz, py + uy * sz);
+        ctx.lineTo(px + (ux + vx) * sz, py + (uy + vy) * sz);
+        ctx.lineTo(px + vx * sz, py + vy * sz);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPill(x, y, text, borderColor, bg, fg) {
+        ctx.save();
+        ctx.font = '800 12px system-ui, -apple-system, sans-serif';
+        var tw = ctx.measureText(text).width;
+        var pw = tw + 14;
+        var ph = 22;
+        var rx = clamp(x, pw / 2 + 12, state.w - pw / 2 - 12);
+        var ry = clamp(y, ph / 2 + 42, state.h - ph / 2 - 12);
+        ctx.fillStyle = bg || 'rgba(255, 253, 249, 0.96)';
+        ctx.strokeStyle = borderColor || WINE;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(rx - pw / 2, ry - ph / 2, pw, ph, 11);
+        else ctx.rect(rx - pw / 2, ry - ph / 2, pw, ph);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = fg || borderColor || WINE;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, rx, ry + 0.5);
+        ctx.restore();
+      }
+
+      function drawHandle(id, x, y, color, cursor) {
+        var isDrag = state.drag && state.drag.id === id;
+        state.handles.push({ id: id, x: x, y: y, r: 26, cursor: cursor || 'grab' });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, isDrag ? 15 : 12, 0, TWO_PI);
+        ctx.fillStyle = isDrag ? 'rgba(199, 123, 24, 0.30)' : 'rgba(199, 123, 24, 0.18)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y, isDrag ? 8.5 : 7, 0, TWO_PI);
+        ctx.fillStyle = isDrag ? color : '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = color || AMBER;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBrassPivot(x, y) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, TWO_PI);
+        ctx.fillStyle = '#fde68a';
+        ctx.fill();
+        ctx.strokeStyle = '#93570c';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // CÁLCULO DE LAYOUT DE MALHA PARA A ABA 1
+      // =======================================================================
+      function getStageGridLayout(colsNeeded, rowsNeeded) {
+        var padX = 30;
+        var padTop = 52;
+        var padBot = 36;
+        var availW = Math.max(160, state.w - padX * 2);
+        var availH = Math.max(140, state.h - padTop - padBot);
+        var u = Math.max(18, Math.min(48, Math.floor(Math.min(availW / colsNeeded, availH / rowsNeeded))));
+        var gridW = colsNeeded * u;
+        var gridH = rowsNeeded * u;
+        var ox = Math.floor((state.w - gridW) / 2);
+        var oy = Math.floor(padTop + (availH - gridH) / 2);
+        return { u: u, ox: ox, oy: oy, cols: colsNeeded, rows: rowsNeeded };
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — ABA 1: AS 4 DECOMPOSIÇÕES DE ÁREA
+      // =======================================================================
+      function renderPhase1(now) {
+        var p1 = state.p1;
+        if (p1.anim) {
+          var raw = clamp((now - p1.anim.start) / p1.anim.duration, 0, 1);
+          p1.t = p1.anim.from + (p1.anim.to - p1.anim.from) * easeInOutCubic(raw);
+          var pct = Math.round(p1.t * 100);
+          sliderDecomp.value = String(pct);
+          valDecomp.textContent = pct + '%';
+          if (raw >= 1) {
+            p1.t = p1.anim.to;
+            p1.anim = null;
+            syncUI();
+          }
+        }
+
+        var t = p1.t;
+        var showM = p1.showMeasures;
+        var lay, toS;
+
+        // ---------------- 1. PARALELOGRAMO ----------------
+        if (p1.shape === 'parallelogram') {
+          var b = p1.para.b;
+          var h = p1.para.h;
+          var s = p1.para.s;
+          lay = getStageGridLayout(14, 8);
+          if (p1.showGrid) drawGrid(lay.ox, lay.oy, lay.cols, lay.rows, lay.u);
+
+          var baseLeft = Math.floor((lay.cols - (b + s)) / 2);
+          var baseBot = Math.floor((lay.rows + h) / 2);
+          toS = function (gx, gy) {
+            return { x: lay.ox + (baseLeft + gx) * lay.u, y: lay.oy + (baseBot - gy) * lay.u };
+          };
+
+          var P0 = toS(0, 0);
+          var P1 = toS(b, 0);
+          var P2 = toS(b + s, h);
+          var P3 = toS(s, h);
+          var CutBot = toS(s, 0);
+
+          // Silhueta original tracejada quando o triângulo começa a deslizar
+          if (t > 0.02) {
+            drawPoly([P0, P1, P2, P3], { stroke: 'rgba(143, 38, 59, 0.35)', lineWidth: 1.8, dashed: true });
+          }
+
+          // Corpo principal (trapézio retângulo fixo: CutBot -> P1 -> P2 -> P3)
+          drawPoly([CutBot, P1, P2, P3], {
+            fill: 'rgba(143, 38, 59, 0.16)',
+            stroke: WINE,
+            lineWidth: 2.8
+          });
+
+          // Triângulo recortado esquerdo (P0 -> CutBot -> P3) deslizando +b unidades para a direita!
+          var dxSlide = b * lay.u * t;
+          var triMoved = [
+            { x: P0.x + dxSlide, y: P0.y },
+            { x: CutBot.x + dxSlide, y: CutBot.y },
+            { x: P3.x + dxSlide, y: P3.y }
+          ];
+          drawPoly(triMoved, {
+            fill: 'rgba(27, 109, 124, 0.24)',
+            hatch: tealHatch,
+            stroke: TEAL,
+            lineWidth: 2.8,
+            shadow: t > 0.02 && t < 0.98
+          });
+
+          // Linha de corte da altura h + símbolo 90°
+          drawCutLine(P3, CutBot, AMBER);
+          drawRightAngleMark(CutBot.x, CutBot.y, 0, -1, 1, 0, AMBER);
+
+          // Contorno verde-esmeralda do Retângulo quando t ≈ 1
+          if (t > 0.96) {
+            var R1 = toS(s + b, 0);
+            drawPoly([CutBot, R1, P2, P3], { stroke: EMERALD, lineWidth: 3.4 });
+          }
+
+          // Cotas se Mostrar Medidas estiver ligado
+          if (showM) {
+            var baseCenterX = t > 0.5 ? (CutBot.x + P1.x + s * lay.u) / 2 : (P0.x + P1.x) / 2;
+            drawPill(baseCenterX, P0.y + 18, 'b = ' + b + ' u', WINE);
+            drawPill(CutBot.x - 26, (P3.y + CutBot.y) / 2, 'h = ' + h + ' u', AMBER);
+          }
+
+          // Alças táteis (base b e topo s/h)
+          state.p1.curGrid = { lay: lay, baseLeft: baseLeft, baseBot: baseBot };
+          drawHandle('para-b', P1.x, P1.y, WINE, 'ew-resize');
+          drawHandle('para-top', P3.x, P3.y, AMBER, 'move');
+          return;
+        }
+
+        // ---------------- 2. TRIÂNGULO ----------------
+        if (p1.shape === 'triangle') {
+          var tb = p1.tri.b;
+          var th = p1.tri.h;
+          var ts = p1.tri.s;
+          lay = getStageGridLayout(15, 8);
+          if (p1.showGrid) drawGrid(lay.ox, lay.oy, lay.cols, lay.rows, lay.u);
+
+          var tLeft = Math.floor((lay.cols - tb) / 2) - (p1.triMode === 'double' ? 1 : 0);
+          var tBot = Math.floor((lay.rows + th) / 2);
+          toS = function (gx, gy) {
+            return { x: lay.ox + (tLeft + gx) * lay.u, y: lay.oy + (tBot - gy) * lay.u };
+          };
+
+          var A = toS(0, 0);
+          var B = toS(tb, 0);
+          var C = toS(ts, th);
+          var H = toS(ts, 0);
+
+          if (p1.triMode === 'double') {
+            // MODO A: Duplicar e girar 180° em torno do ponto médio de BC -> Paralelogramo b × h
+            drawPoly([A, B, C], { fill: 'rgba(143, 38, 59, 0.17)', stroke: WINE, lineWidth: 2.8 });
+            drawCutLine(C, H, AMBER);
+            drawRightAngleMark(H.x, H.y, 0, -1, ts < tb ? 1 : -1, 0, AMBER);
+
+            var pivot = { x: (B.x + C.x) / 2, y: (B.y + C.y) / 2 };
+            if (t > 0.01) {
+              var ang = Math.PI * t;
+              var copyPts = [rotatePt(A, pivot, ang), rotatePt(B, pivot, ang), rotatePt(C, pivot, ang)];
+              drawPoly(copyPts, {
+                fill: 'rgba(27, 109, 124, 0.22)',
+                hatch: tealHatch,
+                stroke: TEAL,
+                lineWidth: 2.6,
+                shadow: t > 0.05 && t < 0.96
+              });
+            }
+            drawBrassPivot(pivot.x, pivot.y);
+
+            if (t > 0.96) {
+              var D = toS(tb + ts, th);
+              drawPoly([A, B, D, C], { stroke: EMERALD, lineWidth: 3.2 });
+            }
+
+            if (showM) {
+              drawPill((A.x + B.x) / 2, A.y + 18, 'b = ' + tb + ' u', WINE);
+              drawPill(H.x - 26, (C.y + H.y) / 2, 'h = ' + th + ' u', AMBER);
+            }
+          } else {
+            // MODO B: Cortar na metade da altura (h/2) -> Retângulo b × (h/2)
+            var midY = th / 2;
+            var M_AC = toS(ts / 2, midY);
+            var M_BC = toS((tb + ts) / 2, midY);
+            var M_H = toS(ts, midY);
+
+            // Base trapezoidal fixa (A -> B -> M_BC -> M_AC)
+            drawPoly([A, B, M_BC, M_AC], { fill: 'rgba(143, 38, 59, 0.17)', stroke: WINE, lineWidth: 2.8 });
+
+            // Duas abinhas do triângulo superior girando 180° em M_AC e M_BC
+            var angL = -Math.PI * t;
+            var angR = Math.PI * t;
+            var flapL = [rotatePt(C, M_AC, angL), rotatePt(M_H, M_AC, angL), M_AC];
+            var flapR = [rotatePt(C, M_BC, angR), M_BC, rotatePt(M_H, M_BC, angR)];
+
+            if (ts > 0.01) {
+              drawPoly(flapL, {
+                fill: 'rgba(27, 109, 124, 0.24)',
+                hatch: tealHatch,
+                stroke: TEAL,
+                lineWidth: 2.5,
+                shadow: t > 0.04 && t < 0.96
+              });
+            }
+            if (ts < tb - 0.01) {
+              drawPoly(flapR, {
+                fill: 'rgba(199, 123, 24, 0.24)',
+                hatch: tealHatch,
+                stroke: AMBER,
+                lineWidth: 2.5,
+                shadow: t > 0.04 && t < 0.96
+              });
+            }
+
+            drawCutLine(M_AC, M_BC, AMBER);
+            drawBrassPivot(M_AC.x, M_AC.y);
+            drawBrassPivot(M_BC.x, M_BC.y);
+
+            if (t > 0.96) {
+              var RT_L = toS(0, midY);
+              var RT_R = toS(tb, midY);
+              drawPoly([A, B, RT_R, RT_L], { stroke: EMERALD, lineWidth: 3.4 });
+            }
+
+            if (showM) {
+              drawPill((A.x + B.x) / 2, A.y + 18, 'b = ' + tb + ' u', WINE);
+              drawPill(B.x + 34, (B.y + M_BC.y) / 2, 'h/2 = ' + fmtNum(midY) + ' u', EMERALD);
+            }
+          }
+
+          state.p1.curGrid = { lay: lay, baseLeft: tLeft, baseBot: tBot };
+          drawHandle('tri-b', B.x, B.y, WINE, 'ew-resize');
+          drawHandle('tri-top', C.x, C.y, AMBER, 'move');
+          return;
+        }
+
+        // ---------------- 3. TRAPÉZIO ----------------
+        if (p1.shape === 'trapezoid') {
+          var B_maj = p1.trap.B;
+          var b_min = p1.trap.b;
+          var h_tr = p1.trap.h;
+          var s_tr = p1.trap.s;
+          lay = getStageGridLayout(16, 8);
+          if (p1.showGrid) drawGrid(lay.ox, lay.oy, lay.cols, lay.rows, lay.u);
+
+          var trLeft = Math.floor((lay.cols - (B_maj + b_min)) / 2);
+          var trBot = Math.floor((lay.rows + h_tr) / 2);
+          toS = function (gx, gy) {
+            return { x: lay.ox + (trLeft + gx) * lay.u, y: lay.oy + (trBot - gy) * lay.u };
+          };
+
+          var T0 = toS(0, 0);
+          var T1 = toS(B_maj, 0);
+          var T2 = toS(s_tr + b_min, h_tr);
+          var T3 = toS(s_tr, h_tr);
+          var TH = toS(s_tr, 0);
+
+          // Trapézio original
+          drawPoly([T0, T1, T2, T3], { fill: 'rgba(143, 38, 59, 0.17)', stroke: WINE, lineWidth: 2.8 });
+          drawCutLine(T3, TH, AMBER);
+          drawRightAngleMark(TH.x, TH.y, 0, -1, 1, 0, AMBER);
+
+          // Cópia girando 180° em torno do ponto médio do lado direito (T1 - T2)
+          var trPivot = { x: (T1.x + T2.x) / 2, y: (T1.y + T2.y) / 2 };
+          if (t > 0.01) {
+            var trAng = Math.PI * t;
+            var trCopy = [
+              rotatePt(T0, trPivot, trAng),
+              rotatePt(T1, trPivot, trAng),
+              rotatePt(T2, trPivot, trAng),
+              rotatePt(T3, trPivot, trAng)
+            ];
+            drawPoly(trCopy, {
+              fill: 'rgba(27, 109, 124, 0.22)',
+              hatch: tealHatch,
+              stroke: TEAL,
+              lineWidth: 2.6,
+              shadow: t > 0.04 && t < 0.96
+            });
+          }
+          drawBrassPivot(trPivot.x, trPivot.y);
+
+          // Destaque do Paralelogramo total (B + b) × h em t ≈ 1
+          if (t > 0.96) {
+            var TR_EndBot = toS(B_maj + b_min, 0);
+            var TR_EndTop = toS(s_tr + B_maj + b_min, h_tr);
+            drawPoly([T0, TR_EndBot, TR_EndTop, T3], { stroke: EMERALD, lineWidth: 3.2 });
+          }
+
+          if (showM) {
+            drawPill((T0.x + T1.x) / 2, T0.y + 18, 'B = ' + B_maj + ' u', WINE);
+            drawPill((T2.x + T3.x) / 2, T3.y - 16, 'b = ' + b_min + ' u', TEAL);
+            drawPill(TH.x - 24, (T3.y + TH.y) / 2, 'h = ' + h_tr + ' u', AMBER);
+            if (t > 0.85) {
+              drawPill((T1.x + toS(B_maj + b_min, 0).x) / 2, T0.y + 18, '+ b = ' + b_min, TEAL);
+            }
+          }
+
+          state.p1.curGrid = { lay: lay, baseLeft: trLeft, baseBot: trBot };
+          drawHandle('trap-B', T1.x, T1.y, WINE, 'ew-resize');
+          drawHandle('trap-top', T2.x, T2.y, TEAL, 'move');
+          return;
+        }
+
+        // ---------------- 4. LOSANGO ----------------
+        var D_maj = p1.rhom.D;
+        var d_min = p1.rhom.d;
+        lay = getStageGridLayout(14, 10);
+        if (p1.showGrid) drawGrid(lay.ox, lay.oy, lay.cols, lay.rows, lay.u);
+
+        var rCx = lay.ox + (lay.cols / 2) * lay.u;
+        var rCy = lay.oy + (lay.rows / 2) * lay.u;
+        var halfD = (D_maj / 2) * lay.u;
+        var halfd = (d_min / 2) * lay.u;
+
+        var O = { x: rCx, y: rCy };
+        var R_N = { x: rCx, y: rCy - halfd };
+        var R_E = { x: rCx + halfD, y: rCy };
+        var R_S = { x: rCx, y: rCy + halfd };
+        var R_W = { x: rCx - halfD, y: rCy };
+
+        // Moldura tracejada do Retângulo D × d
+        var BoxNW = { x: rCx - halfD, y: rCy - halfd };
+        var BoxNE = { x: rCx + halfD, y: rCy - halfd };
+        var BoxSE = { x: rCx + halfD, y: rCy + halfd };
+        var BoxSW = { x: rCx - halfD, y: rCy + halfd };
+        drawPoly([BoxNW, BoxNE, BoxSE, BoxSW], {
+          stroke: t > 0.95 ? EMERALD : 'rgba(42, 33, 24, 0.36)',
+          lineWidth: t > 0.95 ? 3.2 : 2,
+          dashed: t <= 0.95
+        });
+
+        // Os 4 triângulos retângulos internos do Losango
+        var quads = [
+          [O, R_N, R_E],
+          [O, R_E, R_S],
+          [O, R_S, R_W],
+          [O, R_W, R_N]
+        ];
+        for (var qi = 0; qi < 4; qi++) {
+          drawPoly(quads[qi], { fill: 'rgba(143, 38, 59, 0.19)', stroke: WINE, lineWidth: 2.5 });
+        }
+
+        // 4 triângulos-cópia girando 180° nos pontos médios dos 4 lados -> preenchem os 4 cantos vazios!
+        if (t > 0.01) {
+          var rAng = Math.PI * t;
+          var sides = [[R_N, R_E], [R_E, R_S], [R_S, R_W], [R_W, R_N]];
+          for (var si = 0; si < 4; si++) {
+            var pMid = { x: (sides[si][0].x + sides[si][1].x) / 2, y: (sides[si][0].y + sides[si][1].y) / 2 };
+            var triRot = [
+              rotatePt(O, pMid, rAng),
+              rotatePt(sides[si][0], pMid, rAng),
+              rotatePt(sides[si][1], pMid, rAng)
+            ];
+            drawPoly(triRot, {
+              fill: 'rgba(27, 109, 124, 0.22)',
+              hatch: tealHatch,
+              stroke: TEAL,
+              lineWidth: 2.2,
+              shadow: t > 0.05 && t < 0.95
+            });
+            drawBrassPivot(pMid.x, pMid.y);
+          }
+        }
+
+        // Diagonais tracejadas D e d
+        drawCutLine(R_W, R_E, AMBER);
+        drawCutLine(R_N, R_S, TEAL);
+        drawRightAngleMark(rCx, rCy, 1, 0, 0, -1, AMBER);
+
+        if (showM) {
+          drawPill(rCx, BoxSW.y + 18, 'D = ' + D_maj + ' u', AMBER);
+          drawPill(BoxNE.x + 28, rCy, 'd = ' + d_min + ' u', TEAL);
+        }
+
+        state.p1.curGrid = { lay: lay, rCx: rCx, rCy: rCy };
+        drawHandle('rhom-D', R_E.x, R_E.y, AMBER, 'ew-resize');
+        drawHandle('rhom-d', R_N.x, R_N.y, TEAL, 'ns-resize');
+      }
+
+      // =======================================================================
+      // ABA 2 · DETETIVE DE ÁREAS (6 DESAFIOS PROGRESSIVOS + INFINITO)
+      // =======================================================================
+      var FIXED_DET = [
+        {
+          kind: 'para',
+          b: 7, h: 4, s: 3, slant: 5,
+          answer: 28,
+          choices: [21, 28, 35, 42],
+          prompt: 'Calcule a área do paralelogramo. Atenção: use a ALTURA (perpendicular), e não o lado inclinado!',
+          hint: 'Recorte pela altura (4 u) e encaixe no outro lado: vira um retângulo de 7 × 4.'
+        },
+        {
+          kind: 'tri',
+          b: 8, h: 5, s: 2,
+          answer: 20,
+          choices: [13, 20, 32, 40],
+          prompt: 'Qual é a área deste triângulo desenhado na malha quadriculada?',
+          hint: 'Dois triângulos iguais formam um paralelogramo de 8 × 5 = 40 u². Divida por 2!'
+        },
+        {
+          kind: 'trap',
+          B: 8, b: 4, h: 5, s: 2,
+          answer: 30,
+          choices: [20, 30, 40, 60],
+          prompt: 'Descubra a área deste trapézio (base maior B = 8, base menor b = 4 e altura h = 5).',
+          hint: 'Juntando dois trapézios, a base vira (8 + 4) = 12 e a altura é 5. Depois divida por 2!'
+        },
+        {
+          kind: 'rhom',
+          D: 10, d: 6,
+          answer: 30,
+          choices: [16, 30, 45, 60],
+          prompt: 'As diagonais deste losango medem D = 10 u e d = 6 u. Qual é a sua área?',
+          hint: 'O retângulo em volta tem área 10 × 6 = 60 u². O losango ocupa exatamente metade!'
+        },
+        {
+          kind: 'house',
+          w: 6, hRect: 4, hRoof: 3,
+          answer: 33,
+          choices: [24, 30, 33, 42],
+          prompt: 'Figura Composta (Casa): decomponha em um retângulo (6 × 4) + telhado triangular (base 6, altura 3).',
+          hint: 'Retângulo = 6 × 4 = 24 u². Triângulo = (6 × 3) / 2 = 9 u². Some as duas partes!'
+        },
+        {
+          kind: 'lshape',
+          w1: 8, h1: 3, w2: 4, h2: 4,
+          answer: 40,
+          choices: [32, 36, 40, 48],
+          prompt: 'Figura Composta em L: divida a peça em dois retângulos e calcule a área total.',
+          hint: 'Base horizontal: 8 × 3 = 24 u². Torre superior: 4 × 4 = 16 u². Total = 24 + 16!'
+        }
+      ];
+
+      function generateRandomDet(idx) {
+        var modType = idx % 5;
+        var b, h, B, D, d, ans, prompt, hint;
+        function mkChoices(a) {
+          var set = [a];
+          var cands = [a * 2, Math.max(4, Math.round(a / 2)), a + 6, Math.max(2, a - 4), a + 10];
+          for (var i = 0; i < cands.length && set.length < 4; i++) {
+            if (set.indexOf(cands[i]) === -1) set.push(cands[i]);
+          }
+          return set.sort(function (x, y) { return x - y; });
+        }
+
+        if (modType === 0) {
+          b = 5 + (idx % 5); h = 3 + (idx % 4);
+          ans = b * h;
+          return { kind: 'para', b: b, h: h, s: 2, slant: h + 1, answer: ans, choices: mkChoices(ans),
+            prompt: 'Calcule a área deste paralelogramo (base ' + b + ' u e altura ' + h + ' u).',
+            hint: 'Área do paralelogramo = base × altura = ' + b + ' × ' + h + '.' };
+        }
+        if (modType === 1) {
+          b = 6 + (idx % 4) * 2; h = 3 + (idx % 4);
+          ans = (b * h) / 2;
+          return { kind: 'tri', b: b, h: h, s: 2, answer: ans, choices: mkChoices(ans),
+            prompt: 'Calcule a área deste triângulo (base ' + b + ' u e altura ' + h + ' u).',
+            hint: 'A = (base × altura) / 2 = (' + b + ' × ' + h + ') / 2.' };
+        }
+        if (modType === 2) {
+          B = 8 + (idx % 3) * 2; b = 4; h = 3 + (idx % 3);
+          ans = ((B + b) * h) / 2;
+          return { kind: 'trap', B: B, b: b, h: h, s: 2, answer: ans, choices: mkChoices(ans),
+            prompt: 'Calcule a área do trapézio (B = ' + B + ', b = ' + b + ', h = ' + h + ').',
+            hint: 'A = ((B + b) × h) / 2 = ((' + B + ' + ' + b + ') × ' + h + ') / 2.' };
+        }
+        if (modType === 3) {
+          D = 6 + (idx % 3) * 2; d = 4 + (idx % 2) * 2;
+          ans = (D * d) / 2;
+          return { kind: 'rhom', D: D, d: d, answer: ans, choices: mkChoices(ans),
+            prompt: 'Calcule a área do losango (diagonais D = ' + D + ' e d = ' + d + ').',
+            hint: 'Metade do retângulo D × d: (' + D + ' × ' + d + ') / 2.' };
+        }
+        var w = 6 + (idx % 2) * 2;
+        var hR = 3 + (idx % 2);
+        var hT = 2 + (idx % 3);
+        ans = w * hR + (w * hT) / 2;
+        return { kind: 'house', w: w, hRect: hR, hRoof: hT, answer: ans, choices: mkChoices(ans),
+          prompt: 'Decomponha a casa em retângulo (' + w + '×' + hR + ') + triângulo (base ' + w + ', altura ' + hT + ').',
+          hint: 'Some a área do retângulo (' + (w * hR) + ') com a do telhado (' + ((w * hT) / 2) + ').' };
+      }
+
+      function loadDetChallenge(idx) {
+        var p2 = state.p2;
+        p2.idx = idx;
+        p2.answered = false;
+        p2.userAns = null;
+        p2.correct = false;
+        p2.showHint = false;
+        p2.chal = idx < FIXED_DET.length ? FIXED_DET[idx] : generateRandomDet(idx);
+        detInput.value = '';
+      }
+
+      function renderPhase2() {
+        var p2 = state.p2;
+        if (!p2.chal) loadDetChallenge(0);
+        var ch = p2.chal;
+        var showDecomp = p2.showHint || p2.answered;
+
+        var lay = getStageGridLayout(14, 9);
+        drawGrid(lay.ox, lay.oy, lay.cols, lay.rows, lay.u);
+
+        function pt(gx, gy, offX, offY) {
+          return { x: lay.ox + (offX + gx) * lay.u, y: lay.oy + (offY - gy) * lay.u };
+        }
+
+        if (ch.kind === 'para') {
+          var ox = Math.floor((lay.cols - (ch.b + ch.s)) / 2);
+          var oy = Math.floor((lay.rows + ch.h) / 2);
+          var P0 = pt(0, 0, ox, oy), P1 = pt(ch.b, 0, ox, oy), P2 = pt(ch.b + ch.s, ch.h, ox, oy), P3 = pt(ch.s, ch.h, ox, oy);
+          var H = pt(ch.s, 0, ox, oy);
+          drawPoly([P0, P1, P2, P3], { fill: 'rgba(143, 38, 59, 0.17)', stroke: WINE, lineWidth: 2.8 });
+          drawCutLine(P3, H, AMBER);
+          drawRightAngleMark(H.x, H.y, 0, -1, 1, 0, AMBER);
+          if (showDecomp) {
+            drawPoly([P0, H, P3], { fill: 'rgba(27, 109, 124, 0.24)', hatch: tealHatch, stroke: TEAL, lineWidth: 2.2 });
+          }
+          drawPill((P0.x + P1.x) / 2, P0.y + 18, 'b = ' + ch.b + ' u', WINE);
+          drawPill(H.x - 24, (P3.y + H.y) / 2, 'h = ' + ch.h + ' u', AMBER);
+          drawPill((P1.x + P2.x) / 2 + 24, (P1.y + P2.y) / 2, ch.slant + ' u', '#7c6b58', '#faf6ef', '#7c6b58');
+        } else if (ch.kind === 'tri') {
+          var tx = Math.floor((lay.cols - ch.b) / 2);
+          var ty = Math.floor((lay.rows + ch.h) / 2);
+          var A = pt(0, 0, tx, ty), B = pt(ch.b, 0, tx, ty), C = pt(ch.s, ch.h, tx, ty), TH = pt(ch.s, 0, tx, ty);
+          if (showDecomp) {
+            var D = pt(ch.b + ch.s, ch.h, tx, ty);
+            drawPoly([B, D, C], { fill: 'rgba(27, 109, 124, 0.16)', hatch: tealHatch, stroke: TEAL, lineWidth: 2, dashed: true });
+          }
+          drawPoly([A, B, C], { fill: 'rgba(143, 38, 59, 0.18)', stroke: WINE, lineWidth: 2.8 });
+          drawCutLine(C, TH, AMBER);
+          drawRightAngleMark(TH.x, TH.y, 0, -1, 1, 0, AMBER);
+          drawPill((A.x + B.x) / 2, A.y + 18, 'b = ' + ch.b + ' u', WINE);
+          drawPill(TH.x - 24, (C.y + TH.y) / 2, 'h = ' + ch.h + ' u', AMBER);
+        } else if (ch.kind === 'trap') {
+          var rx = Math.floor((lay.cols - ch.B) / 2);
+          var ry = Math.floor((lay.rows + ch.h) / 2);
+          var T0 = pt(0, 0, rx, ry), T1 = pt(ch.B, 0, rx, ry), T2 = pt(ch.s + ch.b, ch.h, rx, ry), T3 = pt(ch.s, ch.h, rx, ry), TRH = pt(ch.s, 0, rx, ry);
+          drawPoly([T0, T1, T2, T3], { fill: 'rgba(143, 38, 59, 0.18)', stroke: WINE, lineWidth: 2.8 });
+          drawCutLine(T3, TRH, AMBER);
+          drawRightAngleMark(TRH.x, TRH.y, 0, -1, 1, 0, AMBER);
+          if (showDecomp) {
+            var T2H = pt(ch.s + ch.b, 0, rx, ry);
+            drawCutLine(T2, T2H, TEAL);
+          }
+          drawPill((T0.x + T1.x) / 2, T0.y + 18, 'B = ' + ch.B + ' u', WINE);
+          drawPill((T2.x + T3.x) / 2, T3.y - 16, 'b = ' + ch.b + ' u', TEAL);
+          drawPill(TRH.x - 24, (T3.y + TRH.y) / 2, 'h = ' + ch.h + ' u', AMBER);
+        } else if (ch.kind === 'rhom') {
+          var rcx = lay.ox + (lay.cols / 2) * lay.u;
+          var rcy = lay.oy + (lay.rows / 2) * lay.u;
+          var hD = (ch.D / 2) * lay.u;
+          var hd = (ch.d / 2) * lay.u;
+          var N = { x: rcx, y: rcy - hd }, E = { x: rcx + hD, y: rcy }, S = { x: rcx, y: rcy + hd }, W = { x: rcx - hD, y: rcy };
+          if (showDecomp) {
+            drawPoly([
+              { x: rcx - hD, y: rcy - hd }, { x: rcx + hD, y: rcy - hd },
+              { x: rcx + hD, y: rcy + hd }, { x: rcx - hD, y: rcy + hd }
+            ], { stroke: TEAL, lineWidth: 2.2, dashed: true });
+          }
+          drawPoly([N, E, S, W], { fill: 'rgba(143, 38, 59, 0.18)', stroke: WINE, lineWidth: 2.8 });
+          drawCutLine(W, E, AMBER);
+          drawCutLine(N, S, TEAL);
+          drawPill(rcx, S.y + 18, 'D = ' + ch.D + ' u', AMBER);
+          drawPill(E.x + 28, rcy, 'd = ' + ch.d + ' u', TEAL);
+        } else if (ch.kind === 'house') {
+          var hx = Math.floor((lay.cols - ch.w) / 2);
+          var hy = Math.floor((lay.rows + ch.hRect + ch.hRoof) / 2);
+          var H0 = pt(0, 0, hx, hy), H1 = pt(ch.w, 0, hx, hy), H2 = pt(ch.w, ch.hRect, hx, hy), H3 = pt(0, ch.hRect, hx, hy);
+          var Roof = pt(ch.w / 2, ch.hRect + ch.hRoof, hx, hy);
+          drawPoly([H0, H1, H2, Roof, H3], { fill: 'rgba(143, 38, 59, 0.16)', stroke: WINE, lineWidth: 2.8 });
+          if (showDecomp) {
+            drawPoly([H3, H2, Roof], { fill: 'rgba(27, 109, 124, 0.22)', hatch: tealHatch, stroke: TEAL, lineWidth: 2.2 });
+            drawCutLine(H3, H2, EMERALD);
+            drawCutLine(Roof, pt(ch.w / 2, ch.hRect, hx, hy), AMBER);
+          }
+          drawPill((H0.x + H1.x) / 2, H0.y + 18, ch.w + ' u', WINE);
+          drawPill(H0.x - 24, (H0.y + H3.y) / 2, ch.hRect + ' u', WINE);
+          drawPill(Roof.x + 34, (Roof.y + H2.y) / 2, 'h = ' + ch.hRoof + ' u', AMBER);
+        } else if (ch.kind === 'lshape') {
+          var lx = Math.floor((lay.cols - ch.w1) / 2);
+          var ly = Math.floor((lay.rows + ch.h1 + ch.h2) / 2);
+          var L0 = pt(0, 0, lx, ly), L1 = pt(ch.w1, 0, lx, ly), L2 = pt(ch.w1, ch.h1, lx, ly);
+          var L3 = pt(ch.w2, ch.h1, lx, ly), L4 = pt(ch.w2, ch.h1 + ch.h2, lx, ly), L5 = pt(0, ch.h1 + ch.h2, lx, ly);
+          drawPoly([L0, L1, L2, L3, L4, L5], { fill: 'rgba(143, 38, 59, 0.16)', stroke: WINE, lineWidth: 2.8 });
+          if (showDecomp) {
+            drawPoly([pt(0, ch.h1, lx, ly), L3, L4, L5], { fill: 'rgba(27, 109, 124, 0.22)', hatch: tealHatch, stroke: TEAL, lineWidth: 2.2 });
+            drawCutLine(pt(0, ch.h1, lx, ly), L3, EMERALD);
+          }
+          drawPill((L0.x + L1.x) / 2, L0.y + 18, ch.w1 + ' u', WINE);
+          drawPill(L1.x + 22, (L1.y + L2.y) / 2, ch.h1 + ' u', WINE);
+          drawPill((L4.x + L5.x) / 2, L4.y - 16, ch.w2 + ' u', TEAL);
+          drawPill(L5.x - 24, (pt(0, ch.h1, lx, ly).y + L5.y) / 2, ch.h2 + ' u', TEAL);
+        }
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI (CONTROLES DINÂMICOS + DEDUÇÃO DE FÓRMULAS)
+      // =======================================================================
+      function setToggleEl(el, isOn, cls) {
+        el.classList.remove('is-on-emerald', 'is-on-amber');
+        if (isOn) el.classList.add(cls);
+        el.setAttribute('aria-checked', String(isOn));
+      }
+
+      function buildDimControl(label, valText, min, max, step, val, accentCls, onChange) {
+        var card = document.createElement('div');
+        card.className = 'dim-row-card';
+        card.innerHTML =
+          '<div class="slider-head">' +
+            '<span>' + label + '</span>' +
+            '<span class="badge-pill badge-amber">' + valText + '</span>' +
+          '</div>' +
+          '<div class="step-row">' +
+            '<button type="button" class="btn-step" data-dir="-1">&minus;</button>' +
+            '<input type="range" class="' + accentCls + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" />' +
+            '<button type="button" class="btn-step" data-dir="1">+</button>' +
+          '</div>';
+
+        var inp = card.querySelector('input');
+        inp.addEventListener('input', function () { onChange(Number(inp.value)); });
+        card.querySelectorAll('.btn-step').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = clamp(val + Number(btn.dataset.dir) * step, min, max);
+            onChange(next);
+          });
+        });
+        return card;
+      }
+
+      function syncUI() {
+        var p = state.phase;
+        tabP1.className = 'phase-tab' + (p === 1 ? ' active-p1' : '');
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.className = 'phase-tab' + (p === 2 ? ' active-p2' : '');
+        tabP2.setAttribute('aria-selected', String(p === 2));
+
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+
+        if (p === 1) {
+          var p1 = state.p1;
+          shapeGrid.querySelectorAll('.shape-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.shape === p1.shape);
+          });
+
+          triModeWrap.classList.toggle('hidden', p1.shape !== 'triangle');
+          triModeTabs.querySelectorAll('.sub-tab').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.mode === p1.triMode);
+          });
+
+          var pct = Math.round(p1.t * 100);
+          sliderDecomp.value = String(pct);
+          valDecomp.textContent = pct + '%';
+
+          setToggleEl(togMeasures, p1.showMeasures, 'is-on-emerald');
+          setToggleEl(togGrid, p1.showGrid, 'is-on-amber');
+          formulaCard.classList.toggle('hidden', !p1.showMeasures);
+
+          dimsContainer.innerHTML = '';
+
+          if (p1.shape === 'parallelogram') {
+            var pa = p1.para;
+            lblDecomp.textContent = 'Cortar e Deslizar Triângulo';
+            lblDecompEnd.textContent = '100% Retângulo (b × h)';
+            btnP1Anim.innerHTML = pct >= 95 ? '&#8634; Voltar ao Paralelogramo' : '&#9986; Cortar e Deslizar';
+            formulaStep.textContent = 'Mesma área do Retângulo de base b e altura h:';
+            formulaEq.textContent = 'A = b × h';
+            formulaNum.textContent = 'A = ' + pa.b + ' × ' + pa.h + ' = ' + (pa.b * pa.h) + ' u²';
+            statusBanner.className = pct >= 95 ? 'status-banner ok' : 'status-banner wine';
+            statusBanner.textContent = pct >= 95 ? 'Retângulo formado! Mesma área = b × h' : 'Paralelogramo · Corte pela altura e deslize!';
+
+            dimsContainer.appendChild(buildDimControl('Base (b)', pa.b + ' u', 3, 9, 1, pa.b, '', function (v) {
+              pa.b = v; pa.s = Math.min(pa.s, pa.b); syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Altura (h)', pa.h + ' u', 2, 6, 1, pa.h, 'accent-amber', function (v) {
+              pa.h = v; syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Inclinação (s)', pa.s + ' u', 1, Math.min(4, pa.b), 1, pa.s, 'accent-teal', function (v) {
+              pa.s = v; syncUI();
+            }));
+          } else if (p1.shape === 'triangle') {
+            var tr = p1.tri;
+            var areaT = (tr.b * tr.h) / 2;
+            if (p1.triMode === 'double') {
+              lblDecomp.textContent = 'Duplicar e Girar 180°';
+              lblDecompEnd.textContent = '100% Paralelogramo (2×)';
+              btnP1Anim.innerHTML = pct >= 95 ? '&#8634; Recolher Cópia' : '&#8635; Duplicar e Girar 180°';
+              formulaStep.textContent = '2 Triângulos = 1 Paralelogramo (b × h):';
+              formulaEq.textContent = 'A = (b × h) / 2';
+            } else {
+              lblDecomp.textContent = 'Cortar na Metade da Altura (h/2)';
+              lblDecompEnd.textContent = '100% Retângulo (b × h/2)';
+              btnP1Anim.innerHTML = pct >= 95 ? '&#8634; Desdobrar Pontas' : '&#9986; Cortar em h/2 e Montar';
+              formulaStep.textContent = 'Remontado em Retângulo de base b e altura h/2:';
+              formulaEq.textContent = 'A = b × (h / 2) = (b × h) / 2';
+            }
+            formulaNum.textContent = 'A = (' + tr.b + ' × ' + tr.h + ') / 2 = ' + fmtNum(areaT) + ' u²';
+            statusBanner.className = pct >= 95 ? 'status-banner ok' : 'status-banner teal';
+            statusBanner.textContent = pct >= 95
+              ? (p1.triMode === 'double' ? '2 Triângulos = Paralelogramo (b × h)!' : 'Retângulo exato de base b e altura h/2!')
+              : 'Triângulo · Explore a decomposição da área!';
+
+            dimsContainer.appendChild(buildDimControl('Base (b)', tr.b + ' u', 4, 10, 1, tr.b, '', function (v) {
+              tr.b = v; tr.s = clamp(tr.s, 0, tr.b); syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Altura (h)', tr.h + ' u', 2, 6, 1, tr.h, 'accent-amber', function (v) {
+              tr.h = v; syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Posição do Topo (s)', tr.s + ' u', 0, tr.b, 1, tr.s, 'accent-teal', function (v) {
+              tr.s = v; syncUI();
+            }));
+          } else if (p1.shape === 'trapezoid') {
+            var tp = p1.trap;
+            var areaTp = ((tp.B + tp.b) * tp.h) / 2;
+            lblDecomp.textContent = 'Duplicar e Girar 180°';
+            lblDecompEnd.textContent = '100% Paralelogramo (B+b)×h';
+            btnP1Anim.innerHTML = pct >= 95 ? '&#8634; Recolher Cópia' : '&#8635; Duplicar e Girar 180°';
+            formulaStep.textContent = '2 Trapézios = Paralelogramo de base (B + b) e altura h:';
+            formulaEq.textContent = 'A = (B + b) × h / 2';
+            formulaNum.textContent = 'A = (' + tp.B + ' + ' + tp.b + ') × ' + tp.h + ' / 2 = ' + fmtNum(areaTp) + ' u²';
+            statusBanner.className = pct >= 95 ? 'status-banner ok' : 'status-banner wine';
+            statusBanner.textContent = pct >= 95 ? '2 Trapézios = Paralelogramo de base (B + b)!' : 'Trapézio · Duplique e gire 180° para ver (B + b)!';
+
+            dimsContainer.appendChild(buildDimControl('Base Maior (B)', tp.B + ' u', 4, 9, 1, tp.B, '', function (v) {
+              tp.B = v; tp.b = Math.min(tp.b, tp.B - 1); tp.s = clamp(tp.s, 0, tp.B - tp.b); syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Base Menor (b)', tp.b + ' u', 2, tp.B - 1, 1, tp.b, 'accent-teal', function (v) {
+              tp.b = v; tp.s = clamp(tp.s, 0, tp.B - tp.b); syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Altura (h)', tp.h + ' u', 2, 6, 1, tp.h, 'accent-amber', function (v) {
+              tp.h = v; syncUI();
+            }));
+          } else {
+            var rh = p1.rhom;
+            var areaR = (rh.D * rh.d) / 2;
+            lblDecomp.textContent = 'Dobrar 4 Triângulos na Moldura';
+            lblDecompEnd.textContent = '100% Retângulo (D × d)';
+            btnP1Anim.innerHTML = pct >= 95 ? '&#8634; Recolher Triângulos' : '&#8635; Preencher Retângulo D × d';
+            formulaStep.textContent = '2 Losangos preenchem exatamente o Retângulo D × d:';
+            formulaEq.textContent = 'A = (D × d) / 2';
+            formulaNum.textContent = 'A = (' + rh.D + ' × ' + rh.d + ') / 2 = ' + fmtNum(areaR) + ' u²';
+            statusBanner.className = pct >= 95 ? 'status-banner ok' : 'status-banner amber';
+            statusBanner.textContent = pct >= 95 ? 'O Losango é exatamente METADE do retângulo D × d!' : 'Losango · Compare os 4 triângulos internos com os externos!';
+
+            dimsContainer.appendChild(buildDimControl('Diagonal Maior (D)', rh.D + ' u', 4, 10, 2, rh.D, 'accent-amber', function (v) {
+              rh.D = v; syncUI();
+            }));
+            dimsContainer.appendChild(buildDimControl('Diagonal Menor (d)', rh.d + ' u', 2, 8, 2, rh.d, 'accent-teal', function (v) {
+              rh.d = v; syncUI();
+            }));
+          }
+        }
+
+        if (p === 2) {
+          var p2 = state.p2;
+          if (!p2.chal) loadDetChallenge(0);
+          var ch = p2.chal;
+
+          detTitle.textContent = p2.idx < FIXED_DET.length
+            ? 'Desafio ' + (p2.idx + 1) + ' de ' + FIXED_DET.length
+            : 'Desafio Extra #' + (p2.idx + 1);
+          detScoreBadge.textContent = 'Acertos: ' + p2.score;
+          detStreakBadge.textContent = 'Seq: ' + p2.streak;
+          detPrompt.textContent = ch.prompt;
+
+          detQuickGrid.innerHTML = '';
+          ch.choices.forEach(function (val) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'quiz-btn';
+            b.textContent = fmtNum(val);
+            b.disabled = p2.answered;
+            if (p2.answered) {
+              if (Math.abs(val - ch.answer) < 0.05) b.classList.add('correct');
+              else if (p2.userAns !== null && Math.abs(val - p2.userAns) < 0.05) b.classList.add('wrong');
+            }
+            b.addEventListener('click', function () {
+              detInput.value = String(val);
+              verifyDetAnswer(val);
+            });
+            detQuickGrid.appendChild(b);
+          });
+
+          if (p2.answered) {
+            detFeedbackCard.classList.remove('hidden');
+            detFeedbackCard.className = 'info-card ' + (p2.correct ? 'tone-emerald' : 'tone-coral');
+            detFeedbackTitle.textContent = p2.correct ? '✓ Acertou! Área = ' + fmtNum(ch.answer) + ' u²' : '✗ Resposta correta: ' + fmtNum(ch.answer) + ' u²';
+            detFeedbackText.textContent = ch.hint;
+            statusBanner.className = p2.correct ? 'status-banner ok' : 'status-banner fail';
+            statusBanner.textContent = p2.correct ? 'Acertou! Veja a decomposição destacada na malha.' : 'Observe as linhas de decomposição na malha.';
+          } else if (p2.showHint) {
+            detFeedbackCard.classList.remove('hidden');
+            detFeedbackCard.className = 'info-card tone-amber';
+            detFeedbackTitle.textContent = '💡 Dica de Decomposição';
+            detFeedbackText.textContent = ch.hint;
+            statusBanner.className = 'status-banner amber';
+            statusBanner.textContent = 'Decomposição destacada! Agora calcule a área total.';
+          } else {
+            detFeedbackCard.classList.add('hidden');
+            statusBanner.className = 'status-banner teal';
+            statusBanner.textContent = 'Calcule a área em u² usando decomposição!';
+          }
+        }
+      }
+
+      function verifyDetAnswer(forced) {
+        var p2 = state.p2;
+        if (p2.answered || !p2.chal) return;
+        var val = forced !== undefined ? forced : parseFloat(String(detInput.value).replace(',', '.'));
+        if (isNaN(val) || val <= 0) return;
+
+        p2.answered = true;
+        p2.userAns = val;
+        p2.correct = Math.abs(val - p2.chal.answer) < 0.1;
+        if (p2.correct) {
+          p2.score++;
+          p2.streak++;
+        } else {
+          p2.streak = 0;
+        }
+        syncUI();
+      }
+
+      // =======================================================================
+      // POINTER EVENTS NO CANVAS (ARRASTE DIRETO DOS PINOS NA ABA 1)
+      // =======================================================================
+      function getPtr(e) {
+        var rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (state.phase !== 1 || state.drag) return;
+        var pt = getPtr(e);
+        for (var i = state.handles.length - 1; i >= 0; i--) {
+          var h = state.handles[i];
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) {
+            state.p1.anim = null;
+            state.drag = { id: h.id, pointerId: e.pointerId };
+            if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        var pt = getPtr(e);
+        if (!state.drag) {
+          var cur = 'default';
+          if (state.phase === 1) {
+            for (var i = state.handles.length - 1; i >= 0; i--) {
+              var h = state.handles[i];
+              if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) { cur = h.cursor; break; }
+            }
+          }
+          canvas.style.cursor = cur;
+          return;
+        }
+
+        if (e.pointerId !== state.drag.pointerId) return;
+        var g = state.p1.curGrid;
+        if (!g) return;
+        var id = state.drag.id;
+        var lay = g.lay;
+
+        if (id === 'para-b') {
+          var nb = clamp(Math.round((pt.x - lay.ox) / lay.u - g.baseLeft), 3, 9);
+          if (nb !== state.p1.para.b) {
+            state.p1.para.b = nb;
+            state.p1.para.s = Math.min(state.p1.para.s, nb);
+            syncUI();
+          }
+        } else if (id === 'para-top') {
+          var ns = clamp(Math.round((pt.x - lay.ox) / lay.u - g.baseLeft), 1, Math.min(4, state.p1.para.b));
+          var nh = clamp(Math.round(g.baseBot - (pt.y - lay.oy) / lay.u), 2, 6);
+          if (ns !== state.p1.para.s || nh !== state.p1.para.h) {
+            state.p1.para.s = ns;
+            state.p1.para.h = nh;
+            syncUI();
+          }
+        } else if (id === 'tri-b') {
+          var tb = clamp(Math.round((pt.x - lay.ox) / lay.u - g.baseLeft), 4, 10);
+          if (tb !== state.p1.tri.b) {
+            state.p1.tri.b = tb;
+            state.p1.tri.s = clamp(state.p1.tri.s, 0, tb);
+            syncUI();
+          }
+        } else if (id === 'tri-top') {
+          var ts = clamp(Math.round((pt.x - lay.ox) / lay.u - g.baseLeft), 0, state.p1.tri.b);
+          var th = clamp(Math.round(g.baseBot - (pt.y - lay.oy) / lay.u), 2, 6);
+          if (ts !== state.p1.tri.s || th !== state.p1.tri.h) {
+            state.p1.tri.s = ts;
+            state.p1.tri.h = th;
+            syncUI();
+          }
+        } else if (id === 'trap-B') {
+          var nB = clamp(Math.round((pt.x - lay.ox) / lay.u - g.baseLeft), 4, 9);
+          if (nB !== state.p1.trap.B) {
+            state.p1.trap.B = nB;
+            state.p1.trap.b = Math.min(state.p1.trap.b, nB - 1);
+            state.p1.trap.s = clamp(state.p1.trap.s, 0, nB - state.p1.trap.b);
+            syncUI();
+          }
+        } else if (id === 'trap-top') {
+          var trH = clamp(Math.round(g.baseBot - (pt.y - lay.oy) / lay.u), 2, 6);
+          var rightX = Math.round((pt.x - lay.ox) / lay.u - g.baseLeft);
+          var newb = clamp(rightX - state.p1.trap.s, 2, state.p1.trap.B - 1);
+          if (trH !== state.p1.trap.h || newb !== state.p1.trap.b) {
+            state.p1.trap.h = trH;
+            state.p1.trap.b = newb;
+            syncUI();
+          }
+        } else if (id === 'rhom-D') {
+          var halfD = Math.round(Math.abs(pt.x - g.rCx) / lay.u);
+          var nD = clamp(halfD * 2, 4, 10);
+          if (nD !== state.p1.rhom.D) { state.p1.rhom.D = nD; syncUI(); }
+        } else if (id === 'rhom-d') {
+          var halfd = Math.round(Math.abs(pt.y - g.rCy) / lay.u);
+          var nd = clamp(halfd * 2, 2, 8);
+          if (nd !== state.p1.rhom.d) { state.p1.rhom.d = nd; syncUI(); }
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // LOOP DE RENDERIZAÇÃO 60FPS
+      // =======================================================================
+      function frame(now) {
+        try {
+          state.handles = [];
+          drawMdfBoard();
+          if (state.phase === 1) renderPhase1(now);
+          else renderPhase2();
+        } catch (err) {
+          console.error('Erro no loop da oficina:', err);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // EVENTOS DOS BOTÕES, ABAS E SLIDERS
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        state.p1.anim = null;
+        if (next === 2 && !state.p2.chal) loadDetChallenge(0);
+        syncUI();
+      }
+
+      tabP1.addEventListener('click', function () { switchPhase(1); });
+      tabP2.addEventListener('click', function () { switchPhase(2); });
+
+      shapeGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('.shape-btn');
+        if (!b) return;
+        state.p1.shape = b.dataset.shape;
+        state.p1.t = 0;
+        state.p1.anim = null;
+        syncUI();
+      });
+
+      triModeTabs.addEventListener('click', function (e) {
+        var b = e.target.closest('.sub-tab');
+        if (!b) return;
+        state.p1.triMode = b.dataset.mode;
+        state.p1.t = 0;
+        state.p1.anim = null;
+        syncUI();
+      });
+
+      sliderDecomp.addEventListener('input', function () {
+        state.p1.anim = null;
+        state.p1.t = Number(sliderDecomp.value) / 100;
+        syncUI();
+      });
+
+      btnP1Anim.addEventListener('click', function () {
+        var to = state.p1.t >= 0.95 ? 0 : 1;
+        state.p1.anim = { from: state.p1.t, to: to, start: performance.now(), duration: 950 };
+      });
+
+      btnP1Reset.addEventListener('click', function () {
+        state.p1.t = 0;
+        state.p1.anim = null;
+        state.p1.para = { b: 6, h: 4, s: 2 };
+        state.p1.tri = { b: 6, h: 4, s: 2 };
+        state.p1.trap = { B: 6, b: 3, h: 4, s: 1 };
+        state.p1.rhom = { D: 8, d: 4 };
+        syncUI();
+      });
+
+      function bindToggle(el, fn) {
+        el.addEventListener('click', function () { fn(); syncUI(); });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); syncUI(); }
+        });
+      }
+
+      bindToggle(togMeasures, function () { state.p1.showMeasures = !state.p1.showMeasures; });
+      bindToggle(togGrid, function () { state.p1.showGrid = !state.p1.showGrid; });
+
+      // Detetive
+      btnDetVerify.addEventListener('click', function () { verifyDetAnswer(); });
+      detInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); verifyDetAnswer(); }
+      });
+
+      btnDetHint.addEventListener('click', function () {
+        state.p2.showHint = !state.p2.showHint;
+        syncUI();
+      });
+
+      btnDetNext.addEventListener('click', function () {
+        if (!state.p2.answered) state.p2.streak = 0;
+        loadDetChallenge(state.p2.idx + 1);
+        syncUI();
+      });
+
+      btnDetReset.addEventListener('click', function () {
+        state.p2.score = 0;
+        state.p2.streak = 0;
+        loadDetChallenge(0);
+        syncUI();
+      });
+
+      // =======================================================================
+      // INICIALIZAÇÃO SEGURA
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      var initialized = false;
+      function initApp() {
+        if (initialized) return;
+        initialized = true;
+        try {
+          buildPatterns();
+          loadDetChallenge(0);
+          resizeCanvas();
+          syncUI();
+          requestAnimationFrame(frame);
+        } catch (err) {
+          console.error('Erro na inicialização:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+      window.addEventListener('load', initApp);
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

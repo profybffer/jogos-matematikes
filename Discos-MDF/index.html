@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>Laboratório Digital: Discos Fracionados de MDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-notebook: #faf7f2;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Semantic */
+      --positive: #136f3a;
+      --on-positive: #ffffff;
+      --warning: #9a7300;
+      --focus: #0055ff;
+
+      /* MDF material & fraction family chromatic coding */
+      --mdf-wood: #d8b589;
+      --mdf-rim: #8a6236;
+      --mdf-recess: #ebe3d5;
+      --fam-1: #1a1a1a;
+      --fam-2: #e63b2e;
+      --fam-3: #0055ff;
+      --fam-4: #ffcc00;
+      --fam-5: #1f8a4c;
+      --fam-6: #d96b18;
+      --fam-7: #6d3fb5;
+      --fam-8: #008294;
+      --fam-9: #b83276;
+      --fam-10: #3d5a80;
+      --fam-hybrid: #4b3fbf;
+      --fam-part-b: #d96b18;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --border-hair: 1px solid var(--outline-variant);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .lab-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+    }
+    .lab-shell * { min-width: 0; }
+
+    /* Top utility header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      border-bottom: var(--rule-heavy);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: var(--primary-container);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .topbar-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .topbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Stepper inside active phase */
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .step-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .step-btn[aria-current="step"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    /* Screens: strict single-view isolation */
+    .screen[hidden] {
+      display: none !important;
+    }
+    .screen {
+      animation: slideEnter var(--dur-short) var(--ease-out);
+    }
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Buttons (Bauhaus) */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    /* Bauhaus block containers */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .block-flat {
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    /* Hero / Section openings */
+    .menu-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+      margin-bottom: var(--space-xl);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .hero-title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      box-decoration-break: clone;
+    }
+    .hero-lede {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0;
+    }
+
+    .progress-box {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .progress-box-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .kicker-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .big-stat {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.75rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    /* Phase Menu Grid (Tela 1) */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .phase-card {
+      --card-accent: var(--primary);
+      border: var(--border-thick);
+      border-top: 8px solid var(--card-accent);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .phase-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--outline);
+    }
+    .phase-card--yellow { --card-accent: var(--primary-container); }
+    .phase-card--blue { --card-accent: var(--tertiary); }
+    .phase-card--red { --card-accent: var(--secondary); }
+    .phase-card--green { --card-accent: var(--fam-5); }
+    .phase-card--black { --card-accent: var(--primary); }
+
+    .phase-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .phase-num {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.875rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      letter-spacing: 0.08em;
+    }
+    .phase-done-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .phase-card h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .phase-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 50ch;
+    }
+    .phase-preview-math {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      background: var(--surface-container);
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      display: inline-block;
+      align-self: flex-start;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stacked Fraction Typography (Traço de Fração Limpo) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-inline: 0.15em;
+    }
+    .frac-num {
+      padding: 0 0.28em 0.14em;
+      border-bottom: 3px solid currentColor;
+      min-width: 1.35em;
+      text-align: center;
+    }
+    .frac-den {
+      padding: 0.18em 0.28em 0;
+      min-width: 1.35em;
+      text-align: center;
+    }
+    .frac-lg {
+      font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+    }
+    .frac-lg .frac-num {
+      border-bottom-width: 4px;
+    }
+    .mixed-whole {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.35em;
+      vertical-align: middle;
+      margin-right: 0.1em;
+    }
+    .math-op {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.35em;
+      vertical-align: middle;
+      margin-inline: 0.2em;
+    }
+    .math-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Screen 2: Aritmética (Livro / Caderno) */
+    .arith-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .subtab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .subtab-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .subtab-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .subtab-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .notebook-sheet {
+      background: var(--surface-notebook);
+      border: var(--border-thick);
+      border-left: 10px solid var(--secondary);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .notebook-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-medium);
+    }
+    .notebook-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      margin: 0;
+    }
+    .notebook-prompt {
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      max-width: 60ch;
+      margin: 0;
+    }
+    .notebook-equation-box {
+      background: var(--background);
+      border: var(--border-thick);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-md);
+    }
+    .notebook-concept-box {
+      border-top: var(--border-medium);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .concept-rule-card {
+      border: var(--border-thick);
+      border-top: 8px solid var(--tertiary);
+      background: var(--surface-container-low);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Free mode input panel */
+    .free-input-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-xs);
+      color: var(--on-surface);
+    }
+    .free-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .bauhaus-input {
+      flex: 1 1 220px;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 0;
+      border-bottom: 3px solid var(--outline);
+      border-top: 2px solid var(--outline-variant);
+      border-left: 2px solid var(--outline-variant);
+      border-right: 2px solid var(--outline-variant);
+      border-radius: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+    .bauhaus-input:focus {
+      border-bottom-color: var(--tertiary);
+    }
+    .keypad-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .key-chip {
+      min-width: 44px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-container);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .key-chip:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .error-banner {
+      border: var(--border-medium);
+      border-left: 6px solid var(--error);
+      background: var(--background);
+      color: var(--error);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+    }
+
+    /* Screen 3: Bancada de Discos Fracionados */
+    .bench-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .bench-stage-card {
+      border: var(--border-thick);
+      border-top: 8px solid var(--primary-container);
+      background: var(--surface-container-low);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .bench-target-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-medium);
+    }
+    .bench-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .disc-count-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Family selector (1/1 to 1/10 + Hybrid) */
+    .family-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .fam-btn {
+      min-height: 44px;
+      min-width: 54px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .fam-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .fam-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .fam-swatch {
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--outline);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .fam-btn--hybrid {
+      border-color: var(--tertiary);
+    }
+
+    /* Interactive Discs Grid (1 to 3 simultaneous discs) */
+    .discs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .disc-slot {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .disc-slot-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .disc-svg-wrap {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .disc-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+    .disc-wood-outer {
+      fill: var(--mdf-wood);
+      stroke: var(--outline);
+      stroke-width: 3;
+    }
+    .disc-wood-recess {
+      fill: var(--mdf-recess);
+      stroke: var(--mdf-rim);
+      stroke-width: 2;
+    }
+    .slice-wedge {
+      cursor: pointer;
+      stroke: var(--outline);
+      stroke-width: 1.8;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .slice-wedge--thin {
+      stroke-width: 1;
+    }
+    .slice-wedge:hover {
+      opacity: 0.85;
+    }
+    .slice-wedge--empty {
+      fill: var(--mdf-recess);
+    }
+    .slice-label {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 11px;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      fill: var(--on-surface);
+    }
+    .slice-label-bg {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      pointer-events: none;
+    }
+    .disc-hub {
+      fill: var(--mdf-wood);
+      stroke: var(--outline);
+      stroke-width: 2;
+      pointer-events: none;
+    }
+    .disc-slot-actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .mini-ctrl-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .mini-ctrl-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Family fill classes (no inline hex in HTML/JS) */
+    .fill-fam-1 { fill: var(--fam-1); }
+    .fill-fam-2 { fill: var(--fam-2); }
+    .fill-fam-3 { fill: var(--fam-3); }
+    .fill-fam-4 { fill: var(--fam-4); }
+    .fill-fam-5 { fill: var(--fam-5); }
+    .fill-fam-6 { fill: var(--fam-6); }
+    .fill-fam-7 { fill: var(--fam-7); }
+    .fill-fam-8 { fill: var(--fam-8); }
+    .fill-fam-9 { fill: var(--fam-9); }
+    .fill-fam-10 { fill: var(--fam-10); }
+    .fill-fam-hybrid { fill: var(--fam-hybrid); }
+    .fill-fam-part-b { fill: var(--fam-part-b); }
+
+    .swatch-1 { background: var(--fam-1); }
+    .swatch-2 { background: var(--fam-2); }
+    .swatch-3 { background: var(--fam-3); }
+    .swatch-4 { background: var(--fam-4); }
+    .swatch-5 { background: var(--fam-5); }
+    .swatch-6 { background: var(--fam-6); }
+    .swatch-7 { background: var(--fam-7); }
+    .swatch-8 { background: var(--fam-8); }
+    .swatch-9 { background: var(--fam-9); }
+    .swatch-10 { background: var(--fam-10); }
+    .swatch-hybrid { background: var(--fam-hybrid); }
+    .swatch-part-b { background: var(--fam-part-b); }
+
+    /* Concrete -> Symbolic Numerical Tray (Bancada Right Column) */
+    .symbolic-tray {
+      border: var(--border-thick);
+      border-top: 8px solid var(--tertiary);
+      background: var(--background);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .loose-digits-stage {
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: var(--space-md);
+    }
+    .digit-tile-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .digit-tile {
+      min-width: 56px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 2rem;
+      line-height: 1.05;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .clean-frac-bar {
+      width: 100%;
+      min-width: 72px;
+      height: 5px;
+      background: var(--primary);
+    }
+    .symbolic-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-cell {
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+    }
+    .metric-cell-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .metric-cell-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .match-status {
+      border: var(--border-medium);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      background: var(--surface-container);
+    }
+    .match-status--ok {
+      border-color: var(--positive);
+      border-left: 6px solid var(--positive);
+      background: var(--background);
+      color: var(--positive);
+    }
+
+    /* Quick Guided Helpers inside Bancada */
+    .bench-helpers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: var(--border-hair);
+    }
+
+    /* Screen 4: Resultado e Disco Ampliado */
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .solution-card {
+      border: var(--border-thick);
+      border-top: 8px solid var(--secondary);
+      background: var(--surface-notebook);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .step-item {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-item-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .step-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px 8px;
+      font-weight: 700;
+    }
+    .clickable-frac-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      box-shadow: var(--offset-shadow-sm);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .clickable-frac-chip:hover {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .clickable-frac-chip[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .clickable-frac-chip--answer {
+      border-width: 3px;
+      font-size: 1.25rem;
+    }
+
+    .enlarged-disc-card {
+      border: var(--border-thick);
+      border-top: 8px solid var(--tertiary);
+      background: var(--background);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+      text-align: left;
+    }
+    .enlarged-disc-head {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-sm);
+    }
+    .enlarged-discs-wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      justify-items: center;
+    }
+    .enlarged-svg-box {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+    }
+    .enlarged-legend {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--border-medium);
+      padding-top: var(--space-sm);
+    }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+
+    .action-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--border-thick);
+    }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 860px) {
+      .arith-grid,
+      .bench-layout,
+      .result-grid,
+      .menu-hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .lab-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+      }
+      .block,
+      .notebook-sheet,
+      .concept-rule-card,
+      .bench-stage-card,
+      .symbolic-tray,
+      .solution-card,
+      .enlarged-disc-card,
+      .phase-card {
+        padding: var(--space-md);
+      }
+      .topbar {
+        margin-bottom: var(--space-md);
+      }
+      .btn {
+        width: 100%;
+      }
+      .action-group {
+        width: 100%;
+      }
+      .step-nav {
+        width: 100%;
+      }
+      .step-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+            <circle cx="13" cy="13" r="11" class="disc-wood-outer" />
+            <path d="M 13 13 L 13 2 A 11 11 0 0 1 24 13 Z" class="fill-fam-2 slice-wedge" />
+            <path d="M 13 13 L 24 13 A 11 11 0 0 1 13 24 Z" class="fill-fam-3 slice-wedge" />
+          </svg>
+        </div>
+        <div>
+          <p class="topbar-title">Laboratório Digital: Discos Fracionados de MDF</p>
+          <p class="topbar-sub" id="topbar-context">Conjunto 1/2 a 1/10 · Modo Híbrido sob demanda</p>
+        </div>
+      </div>
+
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Navegação das telas" hidden>
+        <button type="button" class="step-btn" onclick="goToMenu()">← Menu</button>
+        <div class="step-nav" role="group" aria-label="Etapas da atividade">
+          <button type="button" class="step-btn" id="nav-step-arith" onclick="showScreen('arithmetic')">1. Aritmética</button>
+          <button type="button" class="step-btn" id="nav-step-bench" onclick="showScreen('bench')">2. Bancada</button>
+          <button type="button" class="step-btn" id="nav-step-result" onclick="showScreen('result')">3. Resultado</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- TELA 1: MENU DE SELEÇÃO DAS 5 FASES -->
+    <main>
+      <section id="screen-menu" class="screen" aria-labelledby="menu-heading">
+        <div class="menu-hero">
+          <div>
+            <h1 class="hero-title" id="menu-heading">
+              Explore frações com <mark>Discos de MDF</mark> na bancada digital
+            </h1>
+            <p class="hero-lede">
+              Escolha uma das 5 fases abaixo. Cada atividade segue um fluxo focado em três passos:
+              <strong>Caderno de Aritmética</strong>, <strong>Bancada Interativa de Discos</strong> e
+              <strong>Resultado Ampliado</strong>.
+            </p>
+          </div>
+          <aside class="progress-box" aria-label="Progresso no laboratório">
+            <div class="progress-box-top">
+              <span class="kicker">Seu Progresso</span>
+              <span class="big-stat" id="menu-progress-count">0/28</span>
+            </div>
+            <p class="topbar-sub" id="menu-progress-note">Desafios concluídos</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-progress" onclick="handleResetProgress(this)">
+              Reiniciar progresso
+            </button>
+          </aside>
+        </div>
+
+        <div class="phase-grid">
+          <article class="phase-card phase-card--yellow">
+            <div class="phase-card-head">
+              <span class="phase-num">FASE 01</span>
+              <span class="phase-done-tag" id="done-unidades">0/5 concluídos</span>
+            </div>
+            <h2>Unidades Fracionárias</h2>
+            <p>
+              Descubra que toda fração nasce da repetição da sua peça unitária, como
+              5 fatias de 1/6 formando 5/6.
+            </p>
+            <div class="phase-preview-math">5/6 = 5 × 1/6</div>
+            <button type="button" class="btn btn-primary" onclick="selectPhase('unidades')">
+              Abrir Unidades Fracionárias →
+            </button>
+          </article>
+
+          <article class="phase-card phase-card--blue">
+            <div class="phase-card-head">
+              <span class="phase-num">FASE 02</span>
+              <span class="phase-done-tag" id="done-operacoes">0/14 concluídos</span>
+            </div>
+            <h2>Operações com Frações</h2>
+            <p>
+              Adição, subtração, multiplicação e divisão em módulos separados,
+              incluindo denominador comum híbrido.
+            </p>
+            <div class="phase-preview-math">1/5 + 1/7 = 12/35</div>
+            <button type="button" class="btn btn-primary" onclick="selectPhase('operacoes')">
+              Abrir Operações →
+            </button>
+          </article>
+
+          <article class="phase-card phase-card--green">
+            <div class="phase-card-head">
+              <span class="phase-num">FASE 03</span>
+              <span class="phase-done-tag" id="done-equivalentes">0/5 concluídos</span>
+            </div>
+            <h2>Frações Equivalentes</h2>
+            <p>
+              Compare diferentes famílias do kit de MDF que cobrem exatamente a mesma
+              superfície do disco.
+            </p>
+            <div class="phase-preview-math">1/2 = 2/4 = 3/6 = 5/10</div>
+            <button type="button" class="btn btn-primary" onclick="selectPhase('equivalentes')">
+              Abrir Equivalentes →
+            </button>
+          </article>
+
+          <article class="phase-card phase-card--red">
+            <div class="phase-card-head">
+              <span class="phase-num">FASE 04</span>
+              <span class="phase-done-tag" id="done-tipos">0/4 concluídos</span>
+            </div>
+            <h2>Tipos de Fração</h2>
+            <p>
+              Classifique e monte frações próprias, impróprias, aparentes e mistas
+              usando até 3 discos simultâneos.
+            </p>
+            <div class="phase-preview-math">Própria · Imprópria · Aparente · Mista</div>
+            <button type="button" class="btn btn-primary" onclick="selectPhase('tipos')">
+              Abrir Tipos de Fração →
+            </button>
+          </article>
+
+          <article class="phase-card phase-card--black">
+            <div class="phase-card-head">
+              <span class="phase-num">FASE 05</span>
+              <span class="phase-done-tag" id="done-livre">Modo Livre</span>
+            </div>
+            <h2>Modo Livre (Prova ou Livro)</h2>
+            <p>
+              Digite qualquer fração ou conta do caderno e visualize nos discos MDF,
+              gerando divisões extras sob demanda.
+            </p>
+            <div class="phase-preview-math">Digite: a/b + c/d ou n/d</div>
+            <button type="button" class="btn btn-blue" onclick="selectPhase('livre')">
+              Abrir Modo Livre →
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- TELA 2: ARITMÉTICA (ESTILO LIVRO / CADERNO) -->
+      <section id="screen-arithmetic" class="screen" aria-labelledby="arith-heading" hidden>
+        <div id="arith-subtabs" class="subtab-row" hidden></div>
+        <div id="arith-challenges" class="subtab-row" hidden></div>
+
+        <div class="arith-grid">
+          <div class="notebook-sheet">
+            <div class="notebook-header">
+              <span class="kicker" id="arith-phase-kicker">FASE 01</span>
+              <span class="kicker kicker-yellow" id="arith-mode-badge">Kit MDF 1/2 a 1/10</span>
+            </div>
+
+            <h1 class="notebook-title" id="arith-heading">Caderno de Aritmética</h1>
+            <p class="notebook-prompt" id="arith-prompt"></p>
+
+            <!-- Expressão padrão do livro/caderno -->
+            <div id="arith-standard-view">
+              <div class="notebook-equation-box" id="arith-equation-box" aria-live="polite"></div>
+            </div>
+
+            <!-- Painel exclusivo do Modo Livre -->
+            <div id="arith-free-view" class="free-input-panel" hidden>
+              <div>
+                <label class="field-label" for="free-expr-input">
+                  Digite uma fração ou conta de prova/livro (ex.: 1/5 + 1/7, 7/4, 2 1/3, 3/4 ÷ 1/2)
+                </label>
+                <div class="free-input-row">
+                  <input
+                    type="text"
+                    id="free-expr-input"
+                    class="bauhaus-input"
+                    value="1/5 + 1/7"
+                    autocomplete="off"
+                    oninput="handleFreeInputChange(this.value)"
+                  />
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="clearFreeInput()">
+                    Limpar
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="field-label">Atalhos de símbolos</span>
+                <div class="keypad-row">
+                  <button type="button" class="key-chip" onclick="insertFreeToken('/')">/</button>
+                  <button type="button" class="key-chip" onclick="insertFreeToken(' + ')">+</button>
+                  <button type="button" class="key-chip" onclick="insertFreeToken(' - ')">−</button>
+                  <button type="button" class="key-chip" onclick="insertFreeToken(' × ')">×</button>
+                  <button type="button" class="key-chip" onclick="insertFreeToken(' ÷ ')">÷</button>
+                  <button type="button" class="key-chip" onclick="insertFreeToken(' = ')">=</button>
+                  <button type="button" class="key-chip" onclick="insertFreeToken(' ')">Espaço (Mista)</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="field-label">Exemplos rápidos de prova e livro</span>
+                <div class="keypad-row">
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('1/5 + 1/7')">1/5 + 1/7</button>
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('3/4 + 2/3')">3/4 + 2/3</button>
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('5/6 - 1/4')">5/6 − 1/4</button>
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('2/3 × 3/4')">2/3 × 3/4</button>
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('3/4 ÷ 1/2')">3/4 ÷ 1/2</button>
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('2 1/3')">2 1/3</button>
+                  <button type="button" class="subtab-btn" onclick="loadFreePreset('1/2 = 4/8')">1/2 = 4/8</button>
+                </div>
+              </div>
+
+              <div id="free-error-box" class="error-banner" hidden></div>
+              <div class="notebook-equation-box" id="free-preview-box"></div>
+            </div>
+
+            <div class="notebook-concept-box" id="arith-notebook-notes"></div>
+          </div>
+
+          <aside class="concept-rule-card">
+            <span class="kicker kicker-blue">Regra no Caderno</span>
+            <h2 id="arith-rule-title">Como pensar esta etapa</h2>
+            <p id="arith-rule-body"></p>
+            <div class="block-flat" id="arith-bench-plan"></div>
+            <button type="button" class="btn btn-primary" id="btn-go-bench" onclick="openBenchFromArithmetic()">
+              Ir para a Bancada de Discos →
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="goToMenu()">
+              ← Voltar ao Menu
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TELA 3: BANCADA DE DISCOS FRACIONADOS INTERATIVOS -->
+      <section id="screen-bench" class="screen" aria-labelledby="bench-heading" hidden>
+        <div class="bench-layout">
+          <div class="bench-stage-card">
+            <div class="bench-target-strip">
+              <div>
+                <span class="kicker" id="bench-phase-tag">Bancada MDF</span>
+                <h1 class="notebook-title" id="bench-heading">Bancada de Discos Fracionados</h1>
+              </div>
+              <div class="phase-preview-math" id="bench-goal-pill"></div>
+            </div>
+
+            <div class="bench-controls-row">
+              <div class="control-group">
+                <span class="field-label">Discos simultâneos (até 3 inteiros)</span>
+                <div class="disc-count-pills" role="group" aria-label="Quantidade de discos na bancada">
+                  <button type="button" class="subtab-btn" id="disc-cnt-1" onclick="setBenchDiscCount(1)">1 Disco</button>
+                  <button type="button" class="subtab-btn" id="disc-cnt-2" onclick="setBenchDiscCount(2)">2 Discos</button>
+                  <button type="button" class="subtab-btn" id="disc-cnt-3" onclick="setBenchDiscCount(3)">3 Discos</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="field-label">Ações rápidas da bancada</span>
+                <div class="disc-count-pills">
+                  <button type="button" class="mini-ctrl-btn" onclick="adjustTotalSlices(1)">+1 Fatia</button>
+                  <button type="button" class="mini-ctrl-btn" onclick="adjustTotalSlices(-1)">−1 Fatia</button>
+                  <button type="button" class="mini-ctrl-btn" onclick="clearAllDiscs()">Zerar Discos</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="field-label">Conjunto Base MDF (1/2 a 1/10) + Modo Híbrido sob demanda</span>
+              <div class="family-bar" id="bench-family-bar"></div>
+            </div>
+
+            <!-- Optional Hybrid Custom Subdivision for Exploration -->
+            <div class="bench-helpers" id="bench-guided-helpers"></div>
+
+            <!-- 1 to 3 Interactive SVG Discs -->
+            <div class="discs-grid" id="bench-discs-grid" aria-live="polite"></div>
+          </div>
+
+          <!-- Concrete -> Symbolic Numerical Area -->
+          <aside class="symbolic-tray" aria-label="Representação numérica concreto para simbólico">
+            <span class="kicker kicker-blue">Concreto → Simbólico</span>
+            <h2 class="notebook-title">Algarismos Soltos e Traço</h2>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Toque nas fatias dos discos para montar a fração. Os algarismos abaixo atualizam em tempo real.
+            </p>
+
+            <div class="loose-digits-stage" id="symbolic-digits-stage"></div>
+
+            <div class="symbolic-metrics" id="symbolic-metrics"></div>
+
+            <div class="match-status" id="bench-match-status" role="status"></div>
+
+            <button type="button" class="btn btn-primary" onclick="openResultFromBench()">
+              Ver Resultado e Disco Ampliado →
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="showScreen('arithmetic')">
+              ← Voltar à Aritmética
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TELA 4: RESULTADO (SOLUÇÃO ARITMÉTICA + DISCO-RESPOSTA AMPLIADO) -->
+      <section id="screen-result" class="screen" aria-labelledby="result-heading" hidden>
+        <div class="result-grid">
+          <div class="solution-card">
+            <div class="notebook-header">
+              <span class="kicker">Solução Aritmética</span>
+              <span class="kicker kicker-yellow" id="result-kit-badge">Kit Base MDF</span>
+            </div>
+            <h1 class="notebook-title" id="result-heading">Solução e Resposta Final</h1>
+            <p style="margin: 0; color: var(--on-surface-variant);" id="result-click-hint">
+              Toque em qualquer fração destacada abaixo para visualizá-la no disco-resposta ampliado ao lado.
+            </p>
+
+            <ol class="step-list" id="result-steps-list"></ol>
+          </div>
+
+          <aside class="enlarged-disc-card" aria-labelledby="enlarged-disc-title">
+            <div class="enlarged-disc-head">
+              <div>
+                <span class="kicker kicker-blue">Disco-Resposta Ampliado</span>
+                <h2 class="notebook-title" id="enlarged-disc-title" style="margin-top: 6px;">12/35</h2>
+              </div>
+              <div id="enlarged-frac-display"></div>
+            </div>
+
+            <div class="enlarged-discs-wrap" id="enlarged-discs-wrap"></div>
+
+            <div class="enlarged-legend" id="enlarged-legend"></div>
+
+            <div class="symbolic-metrics" style="width: 100%;" id="enlarged-metrics"></div>
+          </aside>
+        </div>
+
+        <div class="action-footer">
+          <div class="action-group">
+            <button type="button" class="btn btn-secondary" onclick="showScreen('bench')">
+              ← Ajustar na Bancada
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="showScreen('arithmetic')">
+              Ver Enunciado
+            </button>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-primary" id="btn-next-challenge" onclick="goToNextChallenge()">
+              Próximo Desafio →
+            </button>
+            <button type="button" class="btn btn-blue" onclick="goToMenu()">
+              Menu das 5 Fases
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       1. DATA & CURRICULUM (GROUNDED IN PORTUGUESE / PROVA RIO / MDF COMPENDIUM)
+       ========================================================================= */
+
+    var PHASES = {
+      unidades: {
+        id: 'unidades',
+        title: `Unidades Fracionárias`,
+        kicker: `FASE 01 · UNIDADES FRACIONÁRIAS`,
+        ruleTitle: `A fração é a soma repetida da sua unidade`,
+        ruleBody: `Em qualquer fração n/d, o denominador (d) define o tamanho da peça unitária (1/d) no disco de MDF, e o numerador (n) indica quantas peças de 1/d devemos juntar: n/d = n × 1/d.`
+      },
+      operacoes: {
+        id: 'operacoes',
+        title: `Operações com Frações`,
+        kicker: `FASE 02 · OPERAÇÕES`,
+        ruleTitle: `Cada operação tem uma ação física no disco`,
+        ruleBody: `Na adição e subtração, precisamos de fatias de mesmo tamanho (denominador comum, ativando o modo híbrido quando necessário). Na multiplicação, repetimos ou subdividimos partes. Na divisão, medimos quantas vezes uma fração cabe na outra.`
+      },
+      equivalentes: {
+        id: 'equivalentes',
+        title: `Frações Equivalentes`,
+        kicker: `FASE 03 · EQUIVALÊNCIA`,
+        ruleTitle: `Mesma área ocupada, cortes diferentes`,
+        ruleBody: `Frações equivalentes têm numeradores e denominadores diferentes, mas cobrem exatamente o mesmo ângulo e a mesma superfície no disco de MDF. Multiplicar ou dividir cima e baixo pelo mesmo número preserva o valor.`
+      },
+      tipos: {
+        id: 'tipos',
+        title: `Tipos de Fração`,
+        kicker: `FASE 04 · TIPOS DE FRAÇÃO`,
+        ruleTitle: `Comparando com o inteiro (1 disco)`,
+        ruleBody: `Própria (< 1 inteiro, cabe em 1 disco), Imprópria (> 1 inteiro, exige 2 ou 3 discos), Aparente (completa discos inteiros exatos) e Mista (combina discos inteiros + fração restante).`
+      },
+      livre: {
+        id: 'livre',
+        title: `Modo Livre (Prova ou Livro)`,
+        kicker: `FASE 05 · MODO LIVRE`,
+        ruleTitle: `Do caderno direto para a bancada híbrida`,
+        ruleBody: `Digite uma fração simples, mista, equivalência ou operação entre frações. Se a conta exigir denominadores maiores que 10 (como 35 avos), o sistema gera a divisão híbrida sob demanda.`
+      }
+    };
+
+    var OPERATION_SUBTABS = [
+      { id: `add`, label: `Adição (+)` },
+      { id: `sub`, label: `Subtração (−)` },
+      { id: `mul`, label: `Multiplicação (×)` },
+      { id: `div`, label: `Divisão (÷)` }
+    ];
+
+    var CHALLENGES = {
+      unidades: [
+        {
+          id: `u1`,
+          shortLabel: `5/6`,
+          title: `Cinco sextos (5/6)`,
+          prompt: `Pegue peças da família dos sextos (1/6) no conjunto de MDF. Mostre por que 5/6 equivale a repetir a unidade fracionária 1/6 cinco vezes.`,
+          kind: `unit`,
+          target: { n: 5, d: 6 },
+          note: `Cada fatia isolada mede 1/6 (60°). Ao reunir 5 peças iguais, formamos 5 × 1/6 = 5/6.`
+        },
+        {
+          id: `u2`,
+          shortLabel: `3/4`,
+          title: `Três quartos (3/4)`,
+          prompt: `Uma receita pede 3/4 de xícara. Monte essa quantidade usando apenas unidades fracionárias de 1/4.`,
+          kind: `unit`,
+          target: { n: 3, d: 4 },
+          note: `Cada peça de 1/4 ocupa um quarto do disco (90°). Três peças formam 3 × 1/4 = 3/4.`
+        },
+        {
+          id: `u3`,
+          shortLabel: `7/8`,
+          title: `Sete oitavos (7/8)`,
+          prompt: `Observe o disco fatiado em 8 partes iguais. Junte 7 unidades fracionárias de 1/8 na bancada.`,
+          kind: `unit`,
+          target: { n: 7, d: 8 },
+          note: `Falta apenas 1 peça de 1/8 para completar o disco inteiro (8/8). Portanto, 7/8 = 7 × 1/8.`
+        },
+        {
+          id: `u4`,
+          shortLabel: `9/10`,
+          title: `Nove décimos (9/10)`,
+          prompt: `Usando o disco de décimos (1/10) do kit MDF, separe 9 unidades fracionárias de 1/10.`,
+          kind: `unit`,
+          target: { n: 9, d: 10 },
+          note: `Nove peças de 1/10 somam 9 × 1/10 = 9/10, equivalente a 0,9 ou 90% do disco.`
+        },
+        {
+          id: `u5`,
+          shortLabel: `7/5`,
+          title: `Sete quintos (7/5)`,
+          prompt: `E quando juntamos mais unidades fracionárias do que cabe em um único disco? Monte 7 × 1/5 usando 2 discos simultâneos.`,
+          kind: `unit`,
+          target: { n: 7, d: 5 },
+          note: `5 peças de 1/5 completam 1 disco inteiro, e sobram 2 peças de 1/5 no segundo disco: 7 × 1/5 = 7/5 = 1 2/5.`
+        }
+      ],
+      operacoes: [
+        /* Adição */
+        {
+          id: `op_add_1`,
+          opTab: `add`,
+          shortLabel: `1/5 + 1/7`,
+          title: `Adição Híbrida: 1/5 + 1/7`,
+          prompt: `Some 1/5 + 1/7. Como 5 e 7 são denominadores diferentes, os discos do kit base precisam ser subdivididos em 35 avos no Modo Híbrido.`,
+          kind: `operation`,
+          op: `+`,
+          left: { n: 1, d: 5 },
+          right: { n: 1, d: 7 },
+          note: `MMC(5, 7) = 35. Assim, 1/5 = 7/35 e 1/7 = 5/35. Somando as fatias iguais: 7/35 + 5/35 = 12/35.`
+        },
+        {
+          id: `op_add_2`,
+          opTab: `add`,
+          shortLabel: `1/2 + 1/3`,
+          title: `Adição no Kit Base: 1/2 + 1/3`,
+          prompt: `Qual é o resultado de 1/2 + 1/3? Converta as duas frações para a família dos sextos (1/6) para somar fatias do mesmo tamanho.`,
+          kind: `operation`,
+          op: `+`,
+          left: { n: 1, d: 2 },
+          right: { n: 1, d: 3 },
+          note: `1/2 equivale a 3/6 e 1/3 equivale a 2/6. Juntando na bancada de sextos: 3/6 + 2/6 = 5/6.`
+        },
+        {
+          id: `op_add_3`,
+          opTab: `add`,
+          shortLabel: `3/4 + 2/4`,
+          title: `Adição > 1 Inteiro: 3/4 + 2/4`,
+          prompt: `Some 3/4 + 2/4. Como o denominador já é igual (quartos), basta reunir as fatias em 2 discos na bancada.`,
+          kind: `operation`,
+          op: `+`,
+          left: { n: 3, d: 4 },
+          right: { n: 2, d: 4 },
+          note: `3 quartos + 2 quartos = 5 quartos (5/4), que completam 1 disco inteiro e mais 1/4 do segundo disco.`
+        },
+        {
+          id: `op_add_4`,
+          opTab: `add`,
+          shortLabel: `2/3 + 3/4`,
+          title: `Adição Híbrida > 1: 2/3 + 3/4`,
+          prompt: `Some 2/3 + 3/4. Encontre o denominador comum (12 avos) e use 2 discos simultâneos para representar a soma.`,
+          kind: `operation`,
+          op: `+`,
+          left: { n: 2, d: 3 },
+          right: { n: 3, d: 4 },
+          note: `MMC(3, 4) = 12. Então 2/3 = 8/12 e 3/4 = 9/12, totalizando 17/12 = 1 5/12.`
+        },
+        /* Subtração */
+        {
+          id: `op_sub_1`,
+          opTab: `sub`,
+          shortLabel: `5/6 − 1/3`,
+          title: `Subtração no Kit Base: 5/6 − 1/3`,
+          prompt: `De um disco com 5/6 preenchidos, retire 1/3. Transforme 1/3 em sextos para descobrir o que resta.`,
+          kind: `operation`,
+          op: `-`,
+          left: { n: 5, d: 6 },
+          right: { n: 1, d: 3 },
+          note: `1/3 equivale a 2/6. Retirando 2/6 de 5/6, sobram 3/6, que equivale exatamente à metade do disco (1/2).`
+        },
+        {
+          id: `op_sub_2`,
+          opTab: `sub`,
+          shortLabel: `3/4 − 1/5`,
+          title: `Subtração Híbrida: 3/4 − 1/5`,
+          prompt: `Calcule 3/4 − 1/5 convertendo os dois termos para o denominador comum 20 avos.`,
+          kind: `operation`,
+          op: `-`,
+          left: { n: 3, d: 4 },
+          right: { n: 1, d: 5 },
+          note: `MMC(4, 5) = 20. Logo 3/4 = 15/20 e 1/5 = 4/20. A diferença é 15/20 − 4/20 = 11/20.`
+        },
+        {
+          id: `op_sub_3`,
+          opTab: `sub`,
+          shortLabel: `7/8 − 3/8`,
+          title: `Subtração Direta: 7/8 − 3/8`,
+          prompt: `Em um disco dividido em 8 partes, você tem 7/8 e retira 3/8. Quanto resta na bancada?`,
+          kind: `operation`,
+          op: `-`,
+          left: { n: 7, d: 8 },
+          right: { n: 3, d: 8 },
+          note: `7 oitavos menos 3 oitavos resulta em 4/8, que simplificado equivale a 1/2.`
+        },
+        /* Multiplicação */
+        {
+          id: `op_mul_1`,
+          opTab: `mul`,
+          shortLabel: `3 × 2/5`,
+          title: `Multiplicação por Inteiro: 3 × 2/5`,
+          prompt: `Repita a fração 2/5 três vezes seguidas. Use 2 discos de quintos na bancada para acomodar o resultado.`,
+          kind: `operation`,
+          op: `*`,
+          left: { n: 3, d: 1 },
+          right: { n: 2, d: 5 },
+          note: `3 × 2/5 = 6/5. Um disco de 5/5 fica completo e sobra 1/5 no segundo disco (1 1/5).`
+        },
+        {
+          id: `op_mul_2`,
+          opTab: `mul`,
+          shortLabel: `1/2 × 1/3`,
+          title: `Fração de Fração: 1/2 × 1/3`,
+          prompt: `Quanto é a metade (1/2) de um terço (1/3)? Subdividir 1/3 em duas partes iguais leva à família dos sextos.`,
+          kind: `operation`,
+          op: `*`,
+          left: { n: 1, d: 2 },
+          right: { n: 1, d: 3 },
+          note: `Multiplicamos numeradores e denominadores: (1 × 1)/(2 × 3) = 1/6.`
+        },
+        {
+          id: `op_mul_3`,
+          opTab: `mul`,
+          shortLabel: `2/3 × 3/4`,
+          title: `Multiplicação Híbrida: 2/3 × 3/4`,
+          prompt: `Calcule 2/3 de 3/4. Visualize o produto bruto em 12 avos e sua forma simplificada.`,
+          kind: `operation`,
+          op: `*`,
+          left: { n: 2, d: 3 },
+          right: { n: 3, d: 4 },
+          note: `(2 × 3)/(3 × 4) = 6/12. Simplificando por 6, obtemos 1/2 do disco.`
+        },
+        /* Divisão */
+        {
+          id: `op_div_1`,
+          opTab: `div`,
+          shortLabel: `1/2 ÷ 1/4`,
+          title: `Quantos cabem? 1/2 ÷ 1/4`,
+          prompt: `Quantas peças de 1/4 cabem exatamente dentro da metade (1/2) de um disco?`,
+          kind: `operation`,
+          op: `/`,
+          left: { n: 1, d: 2 },
+          right: { n: 1, d: 4 },
+          note: `1/2 ÷ 1/4 = 1/2 × 4/1 = 4/2 = 2 inteiros (ou seja, cabem 2 peças de 1/4 dentro de 1/2).`
+        },
+        {
+          id: `op_div_2`,
+          opTab: `div`,
+          shortLabel: `3/4 ÷ 1/2`,
+          title: `Divisão > 1 Inteiro: 3/4 ÷ 1/2`,
+          prompt: `Calcule 3/4 ÷ 1/2 invertendo a segunda fração e multiplicando.`,
+          kind: `operation`,
+          op: `/`,
+          left: { n: 3, d: 4 },
+          right: { n: 1, d: 2 },
+          note: `3/4 × 2/1 = 6/4 = 3/2 = 1 1/2. Cabem 1 inteiro e metade de outro.`
+        },
+        {
+          id: `op_div_3`,
+          opTab: `div`,
+          shortLabel: `2/3 ÷ 2`,
+          title: `Repartir em Partes: 2/3 ÷ 2`,
+          prompt: `Divida 2/3 igualmente entre 2 pessoas. Quanto cada uma recebe no disco de terços?`,
+          kind: `operation`,
+          op: `/`,
+          left: { n: 2, d: 3 },
+          right: { n: 2, d: 1 },
+          note: `2/3 ÷ 2/1 = 2/3 × 1/2 = 2/6 = 1/3.`
+        },
+        {
+          id: `op_div_4`,
+          opTab: `div`,
+          shortLabel: `3/5 ÷ 2`,
+          title: `Divisão com Subdivisão: 3/5 ÷ 2`,
+          prompt: `Qual é a metade de 3/5? Como 3 não é divisível por 2 diretamente, subdividimos os quintos em décimos.`,
+          kind: `operation`,
+          op: `/`,
+          left: { n: 3, d: 5 },
+          right: { n: 2, d: 1 },
+          note: `3/5 × 1/2 = 3/10. Cada quinto cortado ao meio vira 2/10, e metade de 6/10 é 3/10.`
+        }
+      ],
+      equivalentes: [
+        {
+          id: `eq_1`,
+          shortLabel: `1/2 = 2/4`,
+          title: `Desafio do Simulado: 1/2 e 2/4`,
+          prompt: `Ana consumiu 1/2 de uma barra e Bruno consumiu 2/4 de uma barra igual. Monte 2/4 na bancada e verifique se ocupa a mesma área que 1/2.`,
+          kind: `equivalence`,
+          base: { n: 1, d: 2 },
+          target: { n: 2, d: 4 },
+          note: `Multiplicando numerador e denominador de 1/2 por 2 obtemos 2/4. Ambos representam metade (50%).`
+        },
+        {
+          id: `eq_2`,
+          shortLabel: `1/2 = 5/10`,
+          title: `Metade em Décimos: 1/2 = 5/10`,
+          prompt: `Use a família dos décimos (1/10) no conjunto MDF para cobrir exatamente a mesma metade de 1/2.`,
+          kind: `equivalence`,
+          base: { n: 1, d: 2 },
+          target: { n: 5, d: 10 },
+          note: `1/2 = 2/4 = 3/6 = 4/8 = 5/10. Todos formam um ângulo raso de 180° no disco.`
+        },
+        {
+          id: `eq_3`,
+          shortLabel: `2/3 = 6/9`,
+          title: `Terços e Nonos: 2/3 = 6/9`,
+          prompt: `Cada peça de 1/3 pode ser dividida em 3 peças de 1/9. Mostre na bancada que 6/9 equivale a 2/3.`,
+          kind: `equivalence`,
+          base: { n: 2, d: 3 },
+          target: { n: 6, d: 9 },
+          note: `2/3 × (3/3) = 6/9. O ângulo ocupado é exatamente 240° nos dois discos.`
+        },
+        {
+          id: `eq_4`,
+          shortLabel: `3/4 = 6/8`,
+          title: `Quartos e Oitavos: 3/4 = 6/8`,
+          prompt: `Quantas fatias de 1/8 são necessárias para igualar 3/4 do disco de MDF?`,
+          kind: `equivalence`,
+          base: { n: 3, d: 4 },
+          target: { n: 6, d: 8 },
+          note: `Como 1/4 = 2/8, então 3/4 = 6/8 (270° ou 75% do disco).`
+        },
+        {
+          id: `eq_5`,
+          shortLabel: `2/5 = 4/10`,
+          title: `Quintos e Décimos: 2/5 = 4/10`,
+          prompt: `Transforme 2/5 em décimos dobrando a quantidade de cortes do disco.`,
+          kind: `equivalence`,
+          base: { n: 2, d: 5 },
+          target: { n: 4, d: 10 },
+          note: `2/5 = 4/10 = 40% do disco inteiro.`
+        }
+      ],
+      tipos: [
+        {
+          id: `t_propria`,
+          shortLabel: `Própria (3/5)`,
+          title: `Fração Própria: 3/5`,
+          prompt: `Uma fração própria tem numerador menor que o denominador (3 < 5) e representa menos que 1 inteiro. Monte 3/5 em 1 disco.`,
+          kind: `type`,
+          fractionType: `Fração Própria`,
+          target: { n: 3, d: 5 },
+          note: `Sempre cabe dentro de 1 único disco de MDF (valor entre 0 e 1).`
+        },
+        {
+          id: `t_impropria`,
+          shortLabel: `Imprópria (7/4)`,
+          title: `Fração Imprópria: 7/4`,
+          prompt: `Uma fração imprópria tem numerador maior que o denominador (7 > 4) e ultrapassa 1 inteiro. Use 2 discos de quartos para montar 7/4.`,
+          kind: `type`,
+          fractionType: `Fração Imprópria`,
+          target: { n: 7, d: 4 },
+          note: `7/4 equivale a 1 disco completo (4/4) mais 3/4 de um segundo disco.`
+        },
+        {
+          id: `t_aparente`,
+          shortLabel: `Aparente (6/3)`,
+          title: `Fração Aparente: 6/3`,
+          prompt: `Uma fração aparente tem numerador múltiplo do denominador (6 é múltiplo de 3). Monte 6/3 usando 2 discos de terços.`,
+          kind: `type`,
+          fractionType: `Fração Aparente`,
+          target: { n: 6, d: 3 },
+          note: `6/3 preenche 2 discos inteiros sem sobrar nem faltar fatia alguma: 6 ÷ 3 = 2.`
+        },
+        {
+          id: `t_mista`,
+          shortLabel: `Mista (2 1/3)`,
+          title: `Fração Mista: 2 1/3`,
+          prompt: `Uma fração mista separa inteiros completos e fração restante. Monte 2 1/3 usando os 3 discos simultâneos da bancada.`,
+          kind: `type`,
+          fractionType: `Fração Mista`,
+          target: { n: 7, d: 3 },
+          displayMixed: { whole: 2, n: 1, d: 3 },
+          note: `2 discos inteiros (6/3) mais 1/3 no terceiro disco formam 2 1/3 = 7/3.`
+        }
+      ]
+    };
+
+    /* =========================================================================
+       2. EXACT RATIONAL MATH & FREE-MODE PARSER
+       ========================================================================= */
+
+    function gcd(a, b) {
+      var x = Math.abs(Math.round(a));
+      var y = Math.abs(Math.round(b));
+      while (y !== 0) {
+        var t = y;
+        y = x % y;
+        x = t;
+      }
+      return x === 0 ? 1 : x;
+    }
+
+    function lcm(a, b) {
+      return Math.abs((a * b) / gcd(a, b));
+    }
+
+    function simplifyFrac(n, d) {
+      if (d === 0) return { n: 0, d: 1 };
+      var sign = (n * d < 0) ? -1 : 1;
+      var an = Math.abs(n);
+      var ad = Math.abs(d);
+      var g = gcd(an, ad);
+      return { n: sign * (an / g), d: ad / g };
+    }
+
+    function classifyFraction(n, d) {
+      if (n === 0) return `Nula (0 inteiros)`;
+      var an = Math.abs(n);
+      if (an < d) return `Fração Própria`;
+      if (an % d === 0) return `Fração Aparente (= ${an / d} inteiro${an / d > 1 ? 's' : ''})`;
+      return `Fração Imprópria (Mista: ${Math.floor(an / d)} ${an % d}/${d})`;
+    }
+
+    function parseSingleTerm(raw) {
+      var s = raw.trim().replace(/,/g, '.');
+      if (!s) return { error: `Digite uma fração ou número válido.` };
+
+      /* Mixed number: "2 1/3" */
+      var mixedMatch = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+      if (mixedMatch) {
+        var whole = parseInt(mixedMatch[1], 10);
+        var mn = parseInt(mixedMatch[2], 10);
+        var md = parseInt(mixedMatch[3], 10);
+        if (md === 0) return { error: `O denominador não pode ser zero.` };
+        if (md > 60) return { error: `Use denominadores até 60 para manter as fatias legíveis.` };
+        return { n: whole * md + mn, d: md, isMixed: true, whole: whole, partN: mn };
+      }
+
+      /* Fraction: "5/6" */
+      var fracMatch = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (fracMatch) {
+        var fn = parseInt(fracMatch[1], 10);
+        var fd = parseInt(fracMatch[2], 10);
+        if (fd === 0) return { error: `O denominador não pode ser zero (divisão por zero não existe).` };
+        if (fd > 60) return { error: `Use denominadores até 60 para entrada direta (resultados até 120 avos são suportados).` };
+        return { n: fn, d: fd };
+      }
+
+      /* Whole integer: "2" */
+      var intMatch = s.match(/^(\d+)$/);
+      if (intMatch) {
+        var val = parseInt(intMatch[1], 10);
+        return { n: val, d: 1 };
+      }
+
+      return { error: `Formato não reconhecido em "${s}". Use formas como 5/6, 2 1/3 ou 1/5 + 1/7.` };
+    }
+
+    function parseFreeExpression(rawInput) {
+      var text = (rawInput || '').trim().replace(/\s*=\s*$/, '').trim();
+      if (!text) return { error: `Digite uma fração ou conta no campo acima.` };
+
+      var normalized = text
+        .replace(/×/g, '*')
+        .replace(/[xX](?=\s*\d)/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/:/g, '/');
+
+      /* Check binary operators spaced or explicit symbols: +, -, *, ÷, = */
+      /*Careful: '/' inside a fraction like 1/5 vs division like 3/4 / 1/2 */
+      var opMatch = null;
+      var explicitOpRegex = /^(.+?)\s*(\+|\-|\*|=)\s*(.+)$/;
+      var divSymbolRegex = /^(.+?)\s+(?:\/|÷)\s+(.+)$/;
+
+      if (text.indexOf('÷') !== -1 || text.indexOf(':') !== -1) {
+        var partsDiv = text.split(/[÷:]/);
+        if (partsDiv.length === 2) {
+          opMatch = [text, partsDiv[0], '÷', partsDiv[1]];
+        }
+      } else if (divSymbolRegex.test(text)) {
+        var mDiv = text.match(divSymbolRegex);
+        opMatch = [text, mDiv[1], '÷', mDiv[2]];
+      } else if (explicitOpRegex.test(normalized)) {
+        opMatch = normalized.match(explicitOpRegex);
+      }
+
+      if (opMatch) {
+        var leftTerm = parseSingleTerm(opMatch[1]);
+        if (leftTerm.error) return leftTerm;
+        var rightTerm = parseSingleTerm(opMatch[3]);
+        if (rightTerm.error) return rightTerm;
+
+        var opSymbol = opMatch[2];
+        if (opSymbol === '=') {
+          var isEq = (leftTerm.n * rightTerm.d) === (rightTerm.n * leftTerm.d);
+          return {
+            mode: `equivalence`,
+            rawText: text,
+            left: leftTerm,
+            right: rightTerm,
+            isEquivalent: isEq,
+            target: rightTerm
+          };
+        }
+
+        if (opSymbol === '÷' && rightTerm.n === 0) {
+          return { error: `Divisão por zero: o divisor (segunda fração) não pode valer 0.` };
+        }
+
+        var calc = computeOperation(leftTerm, rightTerm, opSymbol === '÷' ? '/' : opSymbol);
+        if (calc.result.d > 120 && calc.simplified.d > 120) {
+          return { error: `O denominador resultante (${calc.simplified.d}) excede o limite visual de 120 avos da bancada.` };
+        }
+        return {
+          mode: `operation`,
+          rawText: text,
+          op: opSymbol === '÷' ? '/' : opSymbol,
+          left: leftTerm,
+          right: rightTerm,
+          calc: calc
+        };
+      }
+
+      /* Single fraction */
+      var single = parseSingleTerm(text);
+      if (single.error) return single;
+      var ratio = single.n / single.d;
+      if (ratio > 3) {
+        return { error: `A bancada física suporta até 3 discos simultâneos (máximo 3 inteiros). Tente uma fração menor ou igual a 3.` };
+      }
+      return {
+        mode: `single`,
+        rawText: text,
+        target: single
+      };
+    }
+
+    function computeOperation(left, right, op) {
+      if (op === '+') {
+        var L = lcm(left.d, right.d);
+        var n1 = left.n * (L / left.d);
+        var n2 = right.n * (L / right.d);
+        var raw = { n: n1 + n2, d: L };
+        var simp = simplifyFrac(raw.n, raw.d);
+        return {
+          op: `+`,
+          commonD: L,
+          convLeft: { n: n1, d: L },
+          convRight: { n: n2, d: L },
+          result: raw,
+          simplified: simp,
+          isNegative: false
+        };
+      }
+      if (op === '-') {
+        var Ls = lcm(left.d, right.d);
+        var sn1 = left.n * (Ls / left.d);
+        var sn2 = right.n * (Ls / right.d);
+        var sraw = { n: sn1 - sn2, d: Ls };
+        var ssimp = simplifyFrac(sraw.n, sraw.d);
+        return {
+          op: `-`,
+          commonD: Ls,
+          convLeft: { n: sn1, d: Ls },
+          convRight: { n: sn2, d: Ls },
+          result: sraw,
+          simplified: ssimp,
+          isNegative: sraw.n < 0
+        };
+      }
+      if (op === '*') {
+        var mraw = { n: left.n * right.n, d: left.d * right.d };
+        var msimp = simplifyFrac(mraw.n, mraw.d);
+        return {
+          op: `*`,
+          result: mraw,
+          simplified: msimp,
+          isNegative: false
+        };
+      }
+      /* Division '/' */
+      var inverted = { n: right.d, d: right.n };
+      var draw = { n: left.n * inverted.n, d: left.d * inverted.d };
+      var dsimp = simplifyFrac(draw.n, draw.d);
+      return {
+        op: `/`,
+        invertedRight: inverted,
+        result: draw,
+        simplified: dsimp,
+        isNegative: false
+      };
+    }
+
+    /* =========================================================================
+       3. APPLICATION STATE & PERSISTENCE
+       ========================================================================= */
+
+    var appState = {
+      screen: `menu`,
+      phase: `unidades`,
+      opSubtab: `add`,
+      challengeIndex: {
+        unidades: 0,
+        operacoes: 0,
+        equivalentes: 0,
+        tipos: 0
+      },
+      freeInput: `1/5 + 1/7`,
+      freeParsed: null,
+      bench: {
+        discCount: 1,
+        denominator: 6,
+        discs: [
+          [true, true, true, true, true, false],
+          [],
+          []
+        ],
+        hybridDenominator: null
+      },
+      resultInspected: null,
+      completedIds: []
+    };
+
+    var ALL_CHALLENGE_IDS = (function () {
+      var list = [];
+      [`unidades`, `operacoes`, `equivalentes`, `tipos`].forEach(function (ph) {
+        CHALLENGES[ph].forEach(function (c) {
+          list.push(c.id);
+        });
+      });
+      return list;
+    })();
+
+    async function savePersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            completedIds: appState.completedIds,
+            phase: appState.phase,
+            opSubtab: appState.opSubtab,
+            challengeIndex: appState.challengeIndex,
+            freeInput: appState.freeInput
+          });
+        } catch (e) {
+          /* Ignore transient storage error */
+        }
+      }
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (Array.isArray(saved.completedIds)) {
+              appState.completedIds = saved.completedIds.filter(function (id) {
+                return ALL_CHALLENGE_IDS.indexOf(id) !== -1;
+              });
+            }
+            if (saved.challengeIndex && typeof saved.challengeIndex === 'object') {
+              [`unidades`, `operacoes`, `equivalentes`, `tipos`].forEach(function (ph) {
+                if (typeof saved.challengeIndex[ph] === 'number') {
+                  appState.challengeIndex[ph] = saved.challengeIndex[ph];
+                }
+              });
+            }
+            if (typeof saved.opSubtab === 'string') {
+              appState.opSubtab = saved.opSubtab;
+            }
+            if (typeof saved.freeInput === 'string' && saved.freeInput.trim()) {
+              appState.freeInput = saved.freeInput;
+            }
+          }
+        } catch (e) {
+          /* Fallback to fresh state */
+        }
+      }
+    }
+
+    /* =========================================================================
+       4. HELPERS FOR HTML FRACTIONS & COLOR FAMILIES
+       ========================================================================= */
+
+    function renderFracHTML(n, d, large) {
+      var cls = large ? `frac frac-lg` : `frac`;
+      if (d === 1) {
+        return `<span class="${cls}" style="padding: 0 0.2em;">${n}</span>`;
+      }
+      return `<span class="${cls}"><span class="frac-num">${n}</span><span class="frac-den">${d}</span></span>`;
+    }
+
+    function renderMixedOrFracHTML(n, d, large) {
+      if (d === 1) return renderFracHTML(n, 1, large);
+      if (Math.abs(n) > d) {
+        var sign = n < 0 ? `−` : ``;
+        var an = Math.abs(n);
+        var w = Math.floor(an / d);
+        var rem = an % d;
+        if (rem === 0) return `<span class="mixed-whole">${sign}${w}</span>`;
+        return `<span class="mixed-whole">${sign}${w}</span>${renderFracHTML(rem, d, large)}`;
+      }
+      return renderFracHTML(n, d, large);
+    }
+
+    function getFamilyFillClass(d) {
+      if (d >= 1 && d <= 10) return `fill-fam-${d}`;
+      return `fill-fam-hybrid`;
+    }
+
+    function getFamilySwatchClass(d) {
+      if (d >= 1 && d <= 10) return `swatch-${d}`;
+      return `swatch-hybrid`;
+    }
+
+    function getFamilyName(d) {
+      var names = {
+        1: `Inteiro (1/1)`,
+        2: `Meios (1/2)`,
+        3: `Terços (1/3)`,
+        4: `Quartos (1/4)`,
+        5: `Quintos (1/5)`,
+        6: `Sextos (1/6)`,
+        7: `Sétimos (1/7)`,
+        8: `Oitavos (1/8)`,
+        9: `Nonos (1/9)`,
+        10: `Décimos (1/10)`
+      };
+      return names[d] || `Modo Híbrido (1/${d})`;
+    }
+
+    function opSymbolPretty(op) {
+      if (op === '*') return `×`;
+      if (op === '/') return `÷`;
+      if (op === '-') return `−`;
+      return op;
+    }
+
+    function getActiveChallenge() {
+      var ph = appState.phase;
+      if (ph === `livre`) return null;
+      if (ph === `operacoes`) {
+        var filtered = CHALLENGES.operacoes.filter(function (c) {
+          return c.opTab === appState.opSubtab;
+        });
+        var idx = appState.challengeIndex.operacoes || 0;
+        if (idx >= filtered.length) idx = 0;
+        return filtered[idx];
+      }
+      var list = CHALLENGES[ph] || [];
+      var idx2 = appState.challengeIndex[ph] || 0;
+      if (idx2 >= list.length) idx2 = 0;
+      return list[idx2];
+    }
+
+    function getChallengeTargetInfo() {
+      if (appState.phase === `livre`) {
+        var parsed = appState.freeParsed || parseFreeExpression(appState.freeInput);
+        if (parsed.error) {
+          return { n: 1, d: 2, benchD: 2, isHybrid: false, label: `1/2`, parsed: parsed };
+        }
+        if (parsed.mode === `single`) {
+          return {
+            n: parsed.target.n,
+            d: parsed.target.d,
+            benchD: parsed.target.d,
+            isHybrid: parsed.target.d > 10,
+            label: `${parsed.target.n}/${parsed.target.d}`,
+            parsed: parsed
+          };
+        }
+        if (parsed.mode === `equivalence`) {
+          return {
+            n: parsed.right.n,
+            d: parsed.right.d,
+            benchD: parsed.right.d,
+            isHybrid: parsed.right.d > 10,
+            label: `${parsed.left.n}/${parsed.left.d} = ${parsed.right.n}/${parsed.right.d}`,
+            parsed: parsed
+          };
+        }
+        var res = parsed.calc.result;
+        var simp = parsed.calc.simplified;
+        var useD = res.d <= 120 ? res.d : simp.d;
+        var useN = res.d <= 120 ? Math.abs(res.n) : Math.abs(simp.n);
+        return {
+          n: useN,
+          signedN: res.n,
+          isNegative: parsed.calc.isNegative,
+          d: useD,
+          benchD: useD,
+          simpN: Math.abs(simp.n),
+          simpD: simp.d,
+          isHybrid: useD > 10,
+          label: parsed.rawText,
+          parsed: parsed
+        };
+      }
+
+      var ch = getActiveChallenge();
+      if (!ch) return { n: 1, d: 2, benchD: 2, isHybrid: false, label: `1/2` };
+
+      if (ch.kind === `operation`) {
+        var c = computeOperation(ch.left, ch.right, ch.op);
+        return {
+          n: c.result.n,
+          d: c.result.d,
+          benchD: c.result.d,
+          simpN: c.simplified.n,
+          simpD: c.simplified.d,
+          isHybrid: c.result.d > 10,
+          label: ch.shortLabel,
+          calc: c,
+          challenge: ch
+        };
+      }
+
+      return {
+        n: ch.target.n,
+        d: ch.target.d,
+        benchD: ch.target.d,
+        isHybrid: ch.target.d > 10,
+        label: ch.shortLabel,
+        challenge: ch
+      };
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & SCREEN SWITCHING (SINGLE VIEW AT A TIME)
+       ========================================================================= */
+
+    function showScreen(screenName) {
+      appState.screen = screenName;
+      var screens = [`menu`, `arithmetic`, `bench`, `result`];
+      screens.forEach(function (name) {
+        var el = document.getElementById(`screen-${name}`);
+        if (el) el.hidden = (name !== screenName);
+      });
+
+      var topNav = document.getElementById(`topbar-nav`);
+      if (topNav) topNav.hidden = (screenName === `menu`);
+
+      var topContext = document.getElementById(`topbar-context`);
+      if (topContext) {
+        if (screenName === `menu`) {
+          topContext.textContent = `Conjunto 1/2 a 1/10 · Modo Híbrido sob demanda`;
+        } else {
+          topContext.textContent = PHASES[appState.phase].kicker;
+        }
+      }
+
+      var stepMap = {
+        arithmetic: `nav-step-arith`,
+        bench: `nav-step-bench`,
+        result: `nav-step-result`
+      };
+      [`arithmetic`, `bench`, `result`].forEach(function (st) {
+        var b = document.getElementById(stepMap[st]);
+        if (b) {
+          if (st === screenName) b.setAttribute(`aria-current`, `step`);
+          else b.removeAttribute(`aria-current`);
+        }
+      });
+
+      if (screenName === `menu`) renderMenu();
+      if (screenName === `arithmetic`) renderArithmeticScreen();
+      if (screenName === `bench`) renderBenchScreen();
+      if (screenName === `result`) renderResultScreen();
+
+      window.scrollTo(0, 0);
+    }
+
+    function goToMenu() {
+      showScreen(`menu`);
+    }
+
+    function selectPhase(phaseId) {
+      appState.phase = phaseId;
+      savePersistedState();
+      showScreen(`arithmetic`);
+    }
+
+    function setOperationSubtab(tabId) {
+      appState.opSubtab = tabId;
+      appState.challengeIndex.operacoes = 0;
+      savePersistedState();
+      renderArithmeticScreen();
+    }
+
+    function selectChallengeIndex(idx) {
+      if (appState.phase === `operacoes`) {
+        appState.challengeIndex.operacoes = idx;
+      } else {
+        appState.challengeIndex[appState.phase] = idx;
+      }
+      savePersistedState();
+      renderArithmeticScreen();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinício?`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar progresso`;
+      appState.completedIds = [];
+      appState.challengeIndex = { unidades: 0, operacoes: 0, equivalentes: 0, tipos: 0 };
+      savePersistedState();
+      renderMenu();
+    }
+
+    /* =========================================================================
+       6. TELA 1: MENU RENDER
+       ========================================================================= */
+
+    function renderMenu() {
+      var total = ALL_CHALLENGE_IDS.length;
+      var done = appState.completedIds.length;
+      var countEl = document.getElementById(`menu-progress-count`);
+      if (countEl) countEl.textContent = `${done}/${total}`;
+
+      [`unidades`, `operacoes`, `equivalentes`, `tipos`].forEach(function (ph) {
+        var list = CHALLENGES[ph];
+        var phDone = list.filter(function (c) {
+          return appState.completedIds.indexOf(c.id) !== -1;
+        }).length;
+        var el = document.getElementById(`done-${ph}`);
+        if (el) el.textContent = `${phDone}/${list.length} concluídos`;
+      });
+    }
+
+    /* =========================================================================
+       7. TELA 2: ARITMÉTICA (LIVRO / CADERNO)
+       ========================================================================= */
+
+    function renderArithmeticScreen() {
+      var phaseInfo = PHASES[appState.phase];
+      var kickerEl = document.getElementById(`arith-phase-kicker`);
+      if (kickerEl) kickerEl.textContent = phaseInfo.kicker;
+
+      var ruleTitleEl = document.getElementById(`arith-rule-title`);
+      var ruleBodyEl = document.getElementById(`arith-rule-body`);
+      if (ruleTitleEl) ruleTitleEl.textContent = phaseInfo.ruleTitle;
+      if (ruleBodyEl) ruleBodyEl.textContent = phaseInfo.ruleBody;
+
+      var subtabsEl = document.getElementById(`arith-subtabs`);
+      var challEl = document.getElementById(`arith-challenges`);
+      var stdView = document.getElementById(`arith-standard-view`);
+      var freeView = document.getElementById(`arith-free-view`);
+      var headingEl = document.getElementById(`arith-heading`);
+      var promptEl = document.getElementById(`arith-prompt`);
+      var eqBox = document.getElementById(`arith-equation-box`);
+      var notesBox = document.getElementById(`arith-notebook-notes`);
+      var modeBadge = document.getElementById(`arith-mode-badge`);
+      var benchPlan = document.getElementById(`arith-bench-plan`);
+
+      if (appState.phase === `livre`) {
+        if (subtabsEl) subtabsEl.hidden = true;
+        if (challEl) challEl.hidden = true;
+        if (stdView) stdView.hidden = true;
+        if (freeView) freeView.hidden = false;
+        if (headingEl) headingEl.textContent = `Modo Livre: Digite sua conta`;
+        if (promptEl) {
+          promptEl.textContent = `Digite uma fração ou operação de prova/livro para converter automaticamente para os Discos Fracionados de MDF.`;
+        }
+        updateFreePreview();
+        return;
+      }
+
+      if (stdView) stdView.hidden = false;
+      if (freeView) freeView.hidden = true;
+
+      /* Operation subtabs */
+      if (appState.phase === `operacoes` && subtabsEl) {
+        subtabsEl.hidden = false;
+        subtabsEl.innerHTML = OPERATION_SUBTABS.map(function (t) {
+          var active = t.id === appState.opSubtab;
+          return `<button type="button" class="subtab-btn" aria-pressed="${active}" onclick="setOperationSubtab('${t.id}')">${t.label}</button>`;
+        }).join(``);
+      } else if (subtabsEl) {
+        subtabsEl.hidden = true;
+      }
+
+      /* Challenge pills */
+      var list = appState.phase === `operacoes`
+        ? CHALLENGES.operacoes.filter(function (c) { return c.opTab === appState.opSubtab; })
+        : CHALLENGES[appState.phase];
+
+      var activeIdx = appState.phase === `operacoes`
+        ? (appState.challengeIndex.operacoes || 0)
+        : (appState.challengeIndex[appState.phase] || 0);
+      if (activeIdx >= list.length) activeIdx = 0;
+
+      if (challEl) {
+        challEl.hidden = false;
+        challEl.innerHTML = list.map(function (c, i) {
+          var isDone = appState.completedIds.indexOf(c.id) !== -1;
+          var pressed = (i === activeIdx);
+          return `<button type="button" class="subtab-btn" aria-pressed="${pressed}" onclick="selectChallengeIndex(${i})">${c.shortLabel}${isDone ? ' ✓' : ''}</button>`;
+        }).join(``);
+      }
+
+      var ch = list[activeIdx];
+      if (!ch) return;
+
+      if (headingEl) headingEl.textContent = ch.title;
+      if (promptEl) promptEl.textContent = ch.prompt;
+
+      var targetInfo = getChallengeTargetInfo();
+      if (modeBadge) {
+        modeBadge.textContent = targetInfo.isHybrid
+          ? `Modo Híbrido (${targetInfo.benchD} avos)`
+          : `Kit MDF Base (1/2 a 1/10)`;
+      }
+
+      /* Render notebook equation */
+      if (eqBox) {
+        if (ch.kind === `unit`) {
+          var sumParts = [];
+          for (var i = 0; i < ch.target.n; i++) {
+            sumParts.push(renderFracHTML(1, ch.target.d, false));
+          }
+          eqBox.innerHTML = `
+            <div class="math-row">
+              ${renderFracHTML(ch.target.n, ch.target.d, true)}
+              <span class="math-op">=</span>
+              ${sumParts.join(`<span class="math-op">+</span>`)}
+              <span class="math-op">=</span>
+              <span class="mixed-whole">${ch.target.n}</span>
+              <span class="math-op">×</span>
+              ${renderFracHTML(1, ch.target.d, true)}
+            </div>
+          `;
+        } else if (ch.kind === `operation`) {
+          eqBox.innerHTML = `
+            <div class="math-row">
+              ${renderFracHTML(ch.left.n, ch.left.d, true)}
+              <span class="math-op">${opSymbolPretty(ch.op)}</span>
+              ${renderFracHTML(ch.right.n, ch.right.d, true)}
+              <span class="math-op">=</span>
+              <span class="digit-tile">?</span>
+            </div>
+          `;
+        } else if (ch.kind === `equivalence`) {
+          eqBox.innerHTML = `
+            <div class="math-row">
+              ${renderFracHTML(ch.base.n, ch.base.d, true)}
+              <span class="math-op">=</span>
+              ${renderFracHTML(ch.target.n, ch.target.d, true)}
+              <span class="kicker kicker-yellow" style="margin-left: 8px;">Mesma área?</span>
+            </div>
+          `;
+        } else if (ch.kind === `type`) {
+          var leftDisp = ch.displayMixed
+            ? `<span class="mixed-whole">${ch.displayMixed.whole}</span>${renderFracHTML(ch.displayMixed.n, ch.displayMixed.d, true)}`
+            : renderFracHTML(ch.target.n, ch.target.d, true);
+          eqBox.innerHTML = `
+            <div class="math-row">
+              ${leftDisp}
+              <span class="kicker" style="margin-left: 8px;">${ch.fractionType}</span>
+            </div>
+          `;
+        }
+      }
+
+      if (notesBox) {
+        notesBox.innerHTML = `
+          <span class="field-label">Anotação no Caderno</span>
+          <p style="margin: 0;">${ch.note}</p>
+        `;
+      }
+
+      if (benchPlan) {
+        var neededDiscs = Math.max(1, Math.min(3, Math.ceil(targetInfo.n / targetInfo.d)));
+        benchPlan.innerHTML = `
+          <span class="field-label">Plano para a Bancada</span>
+          <p style="margin: 0;">
+            Discos recomendados: <strong>${neededDiscs} disco${neededDiscs > 1 ? 's' : ''}</strong> ·
+            Divisão: <strong>1/${targetInfo.benchD}</strong> ${targetInfo.isHybrid ? '(Híbrido sob demanda)' : '(Kit Base MDF)'}.
+          </p>
+        `;
+      }
+    }
+
+    function handleFreeInputChange(val) {
+      appState.freeInput = val;
+      savePersistedState();
+      updateFreePreview();
+    }
+
+    function insertFreeToken(tok) {
+      var input = document.getElementById(`free-expr-input`);
+      if (!input) return;
+      input.value = input.value + tok;
+      appState.freeInput = input.value;
+      input.focus();
+      savePersistedState();
+      updateFreePreview();
+    }
+
+    function loadFreePreset(expr) {
+      var input = document.getElementById(`free-expr-input`);
+      if (input) input.value = expr;
+      appState.freeInput = expr;
+      savePersistedState();
+      updateFreePreview();
+    }
+
+    function clearFreeInput() {
+      var input = document.getElementById(`free-expr-input`);
+      if (input) {
+        input.value = ``;
+        input.focus();
+      }
+      appState.freeInput = ``;
+      updateFreePreview();
+    }
+
+    function updateFreePreview() {
+      var parsed = parseFreeExpression(appState.freeInput);
+      appState.freeParsed = parsed;
+      var errBox = document.getElementById(`free-error-box`);
+      var prevBox = document.getElementById(`free-preview-box`);
+      var btnBench = document.getElementById(`btn-go-bench`);
+      var modeBadge = document.getElementById(`arith-mode-badge`);
+      var notesBox = document.getElementById(`arith-notebook-notes`);
+      var benchPlan = document.getElementById(`arith-bench-plan`);
+
+      if (parsed.error) {
+        if (errBox) {
+          errBox.hidden = false;
+          errBox.textContent = parsed.error;
+        }
+        if (prevBox) prevBox.innerHTML = `<span style="color: var(--on-surface-variant);">Aguardando expressão válida…</span>`;
+        if (btnBench) btnBench.disabled = true;
+        if (modeBadge) modeBadge.textContent = `Aguardando entrada`;
+        return;
+      }
+
+      if (errBox) errBox.hidden = true;
+      if (btnBench) btnBench.disabled = false;
+
+      var info = getChallengeTargetInfo();
+      if (modeBadge) {
+        modeBadge.textContent = info.isHybrid
+          ? `Modo Híbrido (1/${info.benchD})`
+          : `Kit MDF Base (1/2 a 1/10)`;
+      }
+
+      if (prevBox) {
+        if (parsed.mode === `single`) {
+          prevBox.innerHTML = `
+            <div class="math-row">
+              ${renderMixedOrFracHTML(parsed.target.n, parsed.target.d, true)}
+              <span class="kicker" style="margin-left: 8px;">${classifyFraction(parsed.target.n, parsed.target.d)}</span>
+            </div>
+          `;
+        } else if (parsed.mode === `equivalence`) {
+          prevBox.innerHTML = `
+            <div class="math-row">
+              ${renderFracHTML(parsed.left.n, parsed.left.d, true)}
+              <span class="math-op">=</span>
+              ${renderFracHTML(parsed.right.n, parsed.right.d, true)}
+              <span class="kicker kicker-yellow" style="margin-left: 8px;">${parsed.isEquivalent ? 'São Equivalentes' : 'Não são equivalentes'}</span>
+            </div>
+          `;
+        } else {
+          prevBox.innerHTML = `
+            <div class="math-row">
+              ${renderFracHTML(parsed.left.n, parsed.left.d, true)}
+              <span class="math-op">${opSymbolPretty(parsed.op)}</span>
+              ${renderFracHTML(parsed.right.n, parsed.right.d, true)}
+              <span class="math-op">=</span>
+              <span class="digit-tile">?</span>
+            </div>
+          `;
+        }
+      }
+
+      if (notesBox) {
+        notesBox.innerHTML = `
+          <span class="field-label">Leitura da Expressão</span>
+          <p style="margin: 0;">
+            ${parsed.mode === 'operation'
+              ? `Na bancada, você poderá montar as frações ou converter diretamente para <strong>1/${info.benchD}</strong> e depois conferir a solução ampliada.`
+              : `Expressão pronta para manipulação nos discos de MDF.`}
+          </p>
+        `;
+      }
+
+      if (benchPlan) {
+        var needed = Math.max(1, Math.min(3, Math.ceil(info.n / info.d)));
+        benchPlan.innerHTML = `
+          <span class="field-label">Plano para a Bancada</span>
+          <p style="margin: 0;">
+            Discos recomendados: <strong>${needed}</strong> · Divisão alvo: <strong>1/${info.benchD}</strong>
+            ${info.isHybrid ? ' (divisão extra gerada sob demanda)' : ''}.
+          </p>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       8. TELA 3: BANCADA DE DISCOS FRACIONADOS
+       ========================================================================= */
+
+    function initDiscArray(d, totalFilled) {
+      var needed = Math.max(1, Math.min(3, Math.ceil(totalFilled / d)));
+      if (totalFilled === 0) needed = 1;
+      appState.bench.discCount = needed;
+      appState.bench.denominator = d;
+      var remaining = Math.max(0, totalFilled);
+      for (var i = 0; i < 3; i++) {
+        var arr = [];
+        for (var s = 0; s < d; s++) {
+          if (i < needed && remaining > 0) {
+            arr.push(true);
+            remaining--;
+          } else {
+            arr.push(false);
+          }
+        }
+        appState.bench.discs[i] = arr;
+      }
+    }
+
+    function openBenchFromArithmetic() {
+      var info = getChallengeTargetInfo();
+      if (info.parsed && info.parsed.error) return;
+
+      appState.bench.hybridDenominator = info.benchD > 10 ? info.benchD : null;
+
+      /* Start bench constructively based on phase */
+      if (appState.phase === `unidades`) {
+        /* Start with 1 unit fraction placed so student completes to target */
+        initDiscArray(info.d, 1);
+      } else if (appState.phase === `operacoes`) {
+        /* Start on the first operand's native family or common denominator if hybrid */
+        var ch = info.challenge;
+        var leftD = ch ? ch.left.d : info.parsed.left.d;
+        var leftN = ch ? ch.left.n : info.parsed.left.n;
+        if (leftD <= 10 && leftN <= leftD * 3) {
+          initDiscArray(leftD, leftN);
+        } else {
+          initDiscArray(info.benchD, Math.min(info.n, info.benchD * 3));
+        }
+      } else if (appState.phase === `equivalentes`) {
+        var base = info.challenge ? info.challenge.base : info.parsed.left;
+        initDiscArray(base.d, base.n);
+      } else if (appState.phase === `tipos`) {
+        initDiscArray(info.d, Math.min(info.n, info.d * 3));
+      } else {
+        /* Modo Livre */
+        if (info.parsed.mode === `operation`) {
+          var l = info.parsed.left;
+          if (l.d <= 10 && l.n <= l.d * 3) {
+            initDiscArray(l.d, l.n);
+          } else {
+            initDiscArray(info.benchD, Math.min(info.n, info.benchD * 3));
+          }
+        } else {
+          initDiscArray(info.benchD, Math.min(info.n, info.benchD * 3));
+        }
+      }
+
+      showScreen(`bench`);
+    }
+
+    function setBenchDiscCount(cnt) {
+      appState.bench.discCount = cnt;
+      /* Ensure disc arrays match current denominator */
+      var d = appState.bench.denominator;
+      for (var i = 0; i < 3; i++) {
+        if (!appState.bench.discs[i] || appState.bench.discs[i].length !== d) {
+          var arr = [];
+          for (var s = 0; s < d; s++) arr.push(false);
+          appState.bench.discs[i] = arr;
+        }
+      }
+      renderBenchScreen();
+    }
+
+    function selectBenchDenominator(newD) {
+      /* Preserve approximate filled ratio or exact slice match when switching */
+      var currentTotal = countBenchFilled();
+      var oldD = appState.bench.denominator;
+      var newTotal = currentTotal;
+      if (oldD !== newD) {
+        var exactScaled = (currentTotal * newD) / oldD;
+        if (Math.abs(exactScaled - Math.round(exactScaled)) < 1e-9) {
+          newTotal = Math.round(exactScaled);
+        } else {
+          newTotal = Math.min(currentTotal, newD * appState.bench.discCount);
+        }
+      }
+      var keepCount = Math.max(appState.bench.discCount, Math.min(3, Math.ceil(newTotal / newD)));
+      if (newTotal === 0) keepCount = appState.bench.discCount;
+      initDiscArray(newD, Math.min(newTotal, newD * 3));
+      appState.bench.discCount = Math.min(3, Math.max(1, keepCount));
+      renderBenchScreen();
+    }
+
+    function toggleBenchSlice(discIdx, sliceIdx) {
+      var arr = appState.bench.discs[discIdx];
+      if (!arr || sliceIdx < 0 || sliceIdx >= arr.length) return;
+      arr[sliceIdx] = !arr[sliceIdx];
+      renderBenchScreen();
+    }
+
+    function fillBenchDisc(discIdx, full) {
+      var arr = appState.bench.discs[discIdx];
+      if (!arr) return;
+      for (var i = 0; i < arr.length; i++) arr[i] = full;
+      renderBenchScreen();
+    }
+
+    function adjustTotalSlices(delta) {
+      var d = appState.bench.denominator;
+      var cnt = appState.bench.discCount;
+      if (delta > 0) {
+        for (var i = 0; i < cnt; i++) {
+          for (var s = 0; s < d; s++) {
+            if (!appState.bench.discs[i][s]) {
+              appState.bench.discs[i][s] = true;
+              renderBenchScreen();
+              return;
+            }
+          }
+        }
+      } else if (delta < 0) {
+        for (var i2 = cnt - 1; i2 >= 0; i2--) {
+          for (var s2 = d - 1; s2 >= 0; s2--) {
+            if (appState.bench.discs[i2][s2]) {
+              appState.bench.discs[i2][s2] = false;
+              renderBenchScreen();
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    function clearAllDiscs() {
+      var d = appState.bench.denominator;
+      for (var i = 0; i < 3; i++) {
+        for (var s = 0; s < d; s++) {
+          appState.bench.discs[i][s] = false;
+        }
+      }
+      renderBenchScreen();
+    }
+
+    function applyBenchPreset(d, filledCount) {
+      if (d > 10) appState.bench.hybridDenominator = d;
+      initDiscArray(d, Math.min(Math.max(0, filledCount), d * 3));
+      renderBenchScreen();
+    }
+
+    function countBenchFilled() {
+      var sum = 0;
+      for (var i = 0; i < appState.bench.discCount; i++) {
+        var arr = appState.bench.discs[i] || [];
+        for (var s = 0; s < arr.length; s++) {
+          if (arr[s]) sum++;
+        }
+      }
+      return sum;
+    }
+
+    function buildDiscSVG(d, slicesState, discIdx, interactive, secondarySlicesCount) {
+      var cx = 120;
+      var cy = 120;
+      var r = 96;
+      var fillCls = getFamilyFillClass(d);
+      var thinCls = d > 16 ? ` slice-wedge--thin` : ``;
+      var wedgesMarkup = ``;
+
+      if (d === 1) {
+        var filled = slicesState[0] ? true : false;
+        var cls = filled ? fillCls : `slice-wedge--empty`;
+        var attrs = interactive
+          ? `tabindex="0" role="button" aria-pressed="${filled}" aria-label="Disco ${discIdx + 1}: 1 inteiro" onclick="toggleBenchSlice(${discIdx}, 0)" onkeydown="handleSliceKey(event, ${discIdx}, 0)"`
+          : ``;
+        wedgesMarkup = `<circle cx="${cx}" cy="${cy}" r="${r}" class="slice-wedge ${cls}" ${attrs} />`;
+        if (filled) {
+          wedgesMarkup += `
+            <rect x="96" y="108" width="48" height="24" class="slice-label-bg" />
+            <text x="${cx}" y="${cy}" class="slice-label">1/1</text>
+          `;
+        }
+      } else {
+        for (var i = 0; i < d; i++) {
+          var a0 = (-90 + (i * 360) / d) * Math.PI / 180;
+          var a1 = (-90 + ((i + 1) * 360) / d) * Math.PI / 180;
+          var x0 = (cx + r * Math.cos(a0)).toFixed(2);
+          var y0 = (cy + r * Math.sin(a0)).toFixed(2);
+          var x1 = (cx + r * Math.cos(a1)).toFixed(2);
+          var y1 = (cy + r * Math.sin(a1)).toFixed(2);
+          var isFilled = slicesState[i] ? true : false;
+          var wFill = `slice-wedge--empty`;
+          if (isFilled) {
+            if (typeof secondarySlicesCount === `number` && i >= secondarySlicesCount) {
+              wFill = `fill-fam-part-b`;
+            } else {
+              wFill = fillCls;
+            }
+          }
+          var iAttrs = interactive
+            ? `tabindex="0" role="button" aria-pressed="${isFilled}" aria-label="Disco ${discIdx + 1}, fatia ${i + 1} de ${d}" onclick="toggleBenchSlice(${discIdx}, ${i})" onkeydown="handleSliceKey(event, ${discIdx}, ${i})"`
+            : ``;
+          wedgesMarkup += `<path d="M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z" class="slice-wedge ${wFill}${thinCls}" ${iAttrs} />`;
+        }
+
+        /* Slice labels only for base kit d <= 10 so labels never overlap */
+        if (d <= 10) {
+          for (var j = 0; j < d; j++) {
+            var mid = (-90 + ((j + 0.5) * 360) / d) * Math.PI / 180;
+            var lr = d <= 4 ? 54 : 62;
+            var lx = (cx + lr * Math.cos(mid)).toFixed(1);
+            var ly = (cy + lr * Math.sin(mid)).toFixed(1);
+            wedgesMarkup += `
+              <rect x="${(parseFloat(lx) - 14).toFixed(1)}" y="${(parseFloat(ly) - 9).toFixed(1)}" width="28" height="18" class="slice-label-bg" />
+              <text x="${lx}" y="${ly}" class="slice-label">1/${d}</text>
+            `;
+          }
+        }
+      }
+
+      return `
+        <svg class="disc-svg" viewBox="0 0 240 240" role="img" aria-label="Disco de MDF dividido em ${d} partes">
+          <circle cx="120" cy="120" r="110" class="disc-wood-outer" />
+          <circle cx="120" cy="120" r="97" class="disc-wood-recess" />
+          ${wedgesMarkup}
+          ${d > 1 ? '<circle cx="120" cy="120" r="8" class="disc-hub" />' : ''}
+        </svg>
+      `;
+    }
+
+    function handleSliceKey(ev, discIdx, sliceIdx) {
+      if (ev.key === `Enter` || ev.key === ` `) {
+        ev.preventDefault();
+        toggleBenchSlice(discIdx, sliceIdx);
+      }
+    }
+
+    function renderBenchScreen() {
+      var info = getChallengeTargetInfo();
+      var phaseTag = document.getElementById(`bench-phase-tag`);
+      var goalPill = document.getElementById(`bench-goal-pill`);
+      if (phaseTag) phaseTag.textContent = PHASES[appState.phase].title;
+      if (goalPill) goalPill.textContent = `Alvo: ${info.label}`;
+
+      /* Update disc count buttons */
+      [1, 2, 3].forEach(function (c) {
+        var btn = document.getElementById(`disc-cnt-${c}`);
+        if (btn) btn.setAttribute(`aria-pressed`, String(appState.bench.discCount === c));
+      });
+
+      /* Family buttons: 1..10 + Hybrid if needed */
+      var famBar = document.getElementById(`bench-family-bar`);
+      if (famBar) {
+        var denoms = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        if (appState.bench.hybridDenominator && denoms.indexOf(appState.bench.hybridDenominator) === -1) {
+          denoms.push(appState.bench.hybridDenominator);
+        }
+        if (info.benchD > 10 && denoms.indexOf(info.benchD) === -1) {
+          denoms.push(info.benchD);
+        }
+        famBar.innerHTML = denoms.map(function (d) {
+          var isHybrid = d > 10;
+          var active = appState.bench.denominator === d;
+          var label = d === 1 ? `1/1` : `1/${d}`;
+          return `
+            <button type="button" class="fam-btn ${isHybrid ? 'fam-btn--hybrid' : ''}" aria-pressed="${active}" onclick="selectBenchDenominator(${d})">
+              <span class="fam-swatch ${getFamilySwatchClass(d)}" aria-hidden="true"></span>
+              <span>${isHybrid ? 'Híbrido ' + label : label}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      /* Guided helper buttons for operations / equivalence */
+      var helpersEl = document.getElementById(`bench-guided-helpers`);
+      if (helpersEl) {
+        var helpersHTML = ``;
+        if (appState.phase === `operacoes` || (info.parsed && info.parsed.mode === `operation`)) {
+          var chOp = info.challenge ? info.challenge : info.parsed;
+          var calc = info.calc || info.parsed.calc;
+          if (calc.op === `+` || calc.op === `-`) {
+            helpersHTML = `
+              <span class="field-label" style="width: 100%; margin: 0;">Atalhos de Bancada para esta conta:</span>
+              <button type="button" class="subtab-btn" onclick="applyBenchPreset(${calc.commonD}, ${calc.convLeft.n})">
+                1ª Parcela: ${calc.convLeft.n}/${calc.commonD}
+              </button>
+              <button type="button" class="subtab-btn" onclick="applyBenchPreset(${calc.commonD}, ${calc.convRight.n})">
+                2ª Parcela: ${calc.convRight.n}/${calc.commonD}
+              </button>
+              <button type="button" class="subtab-btn" onclick="applyBenchPreset(${calc.commonD}, ${Math.max(0, calc.result.n)})">
+                Montar Resultado: ${calc.result.n}/${calc.commonD}
+              </button>
+            `;
+          } else {
+            helpersHTML = `
+              <span class="field-label" style="width: 100%; margin: 0;">Atalhos de Bancada para esta conta:</span>
+              <button type="button" class="subtab-btn" onclick="applyBenchPreset(${chOp.left.d}, ${chOp.left.n})">
+                Ver ${chOp.left.n}/${chOp.left.d}
+              </button>
+              <button type="button" class="subtab-btn" onclick="applyBenchPreset(${info.benchD}, ${info.n})">
+                Montar Resultado: ${info.n}/${info.benchD}
+              </button>
+            `;
+          }
+        } else if (appState.phase === `equivalentes` || (info.parsed && info.parsed.mode === `equivalence`)) {
+          var leftEq = info.challenge ? info.challenge.base : info.parsed.left;
+          var rightEq = info.challenge ? info.challenge.target : info.parsed.right;
+          helpersHTML = `
+            <span class="field-label" style="width: 100%; margin: 0;">Comparar discos na bancada:</span>
+            <button type="button" class="subtab-btn" onclick="applyBenchPreset(${leftEq.d}, ${leftEq.n})">
+              Ver ${leftEq.n}/${leftEq.d}
+            </button>
+            <button type="button" class="subtab-btn" onclick="applyBenchPreset(${rightEq.d}, ${rightEq.n})">
+              Ver ${rightEq.n}/${rightEq.d}
+            </button>
+          `;
+        } else {
+          helpersHTML = `
+            <span class="field-label" style="width: 100%; margin: 0;">Toque nas fatias ou use o botão abaixo para montar a meta:</span>
+            <button type="button" class="subtab-btn" onclick="applyBenchPreset(${info.benchD}, ${info.n})">
+              Preencher ${info.n}/${info.benchD}
+            </button>
+          `;
+        }
+        helpersEl.innerHTML = helpersHTML;
+      }
+
+      /* Render 1..3 discs */
+      var gridEl = document.getElementById(`bench-discs-grid`);
+      var d = appState.bench.denominator;
+      if (gridEl) {
+        var slotsHTML = ``;
+        for (var i = 0; i < appState.bench.discCount; i++) {
+          var arr = appState.bench.discs[i] || [];
+          var cntInDisc = arr.filter(Boolean).length;
+          slotsHTML += `
+            <div class="disc-slot">
+              <div class="disc-slot-header">
+                <span>Disco ${i + 1}</span>
+                <span>${cntInDisc}/${d}</span>
+              </div>
+              <div class="disc-svg-wrap">
+                ${buildDiscSVG(d, arr, i, true, null)}
+              </div>
+              <div class="disc-slot-actions">
+                <button type="button" class="mini-ctrl-btn" onclick="fillBenchDisc(${i}, true)">Completar</button>
+                <button type="button" class="mini-ctrl-btn" onclick="fillBenchDisc(${i}, false)">Esvaziar</button>
+              </div>
+            </div>
+          `;
+        }
+        gridEl.innerHTML = slotsHTML;
+      }
+
+      /* Concrete -> Symbolic Numerical Tray */
+      var filledTotal = countBenchFilled();
+      var digitsStage = document.getElementById(`symbolic-digits-stage`);
+      if (digitsStage) {
+        var wholeCount = Math.floor(filledTotal / d);
+        var remCount = filledTotal % d;
+        var mixedBlock = ``;
+        if (filledTotal > d && remCount > 0) {
+          mixedBlock = `
+            <span class="math-op">=</span>
+            <div class="digit-tile-frac">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="digit-tile">${wholeCount}</span>
+                <div class="digit-tile-frac">
+                  <span class="digit-tile">${remCount}</span>
+                  <span class="clean-frac-bar"></span>
+                  <span class="digit-tile">${d}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        digitsStage.innerHTML = `
+          <div class="digit-tile-frac">
+            <span class="digit-tile">${filledTotal}</span>
+            <span class="clean-frac-bar"></span>
+            <span class="digit-tile">${d}</span>
+          </div>
+          ${mixedBlock}
+        `;
+      }
+
+      var metricsEl = document.getElementById(`symbolic-metrics`);
+      if (metricsEl) {
+        var pct = ((filledTotal / d) * 100).toFixed(1).replace('.', ',');
+        var simp = simplifyFrac(filledTotal, d);
+        var simpStr = simp.d === 1 ? `${simp.n} inteiro(s)` : `${simp.n}/${simp.d}`;
+        metricsEl.innerHTML = `
+          <div class="metric-cell">
+            <div class="metric-cell-label">Unidades</div>
+            <div class="metric-cell-val">${filledTotal} × 1/${d}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Simplificada</div>
+            <div class="metric-cell-val">${simpStr}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Porcentagem</div>
+            <div class="metric-cell-val">${pct}%</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Família</div>
+            <div class="metric-cell-val">${getFamilyName(d)}</div>
+          </div>
+        `;
+      }
+
+      /* Match feedback */
+      var statusEl = document.getElementById(`bench-match-status`);
+      if (statusEl) {
+        var targetValMatch = (filledTotal * info.d) === (info.n * d);
+        var exactDenomMatch = (filledTotal === info.n && d === info.d);
+        if (info.isNegative || info.n < 0) {
+          var negVal = info.signedN !== undefined ? info.signedN : info.n;
+          statusEl.className = `match-status`;
+          statusEl.textContent = `Esta subtração resulta em valor negativo (${negVal}/${info.d}). Veja a explicação completa no Resultado.`;
+        } else if (exactDenomMatch) {
+          statusEl.className = `match-status match-status--ok`;
+          statusEl.textContent = `Perfeito! Você montou exatamente ${filledTotal}/${d} na bancada.`;
+        } else if (targetValMatch) {
+          statusEl.className = `match-status match-status--ok`;
+          statusEl.textContent = `Equivalência exata! ${filledTotal}/${d} ocupa a mesma área que ${info.n}/${info.d}.`;
+        } else {
+          statusEl.className = `match-status`;
+          statusEl.textContent = `Montado: ${filledTotal}/${d}. Continue ajustando as fatias ou avance para conferir a solução ampliada.`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. TELA 4: RESULTADO E DISCO-RESPOSTA AMPLIADO
+       ========================================================================= */
+
+    function markActiveChallengeCompleted() {
+      if (appState.phase === `livre`) return;
+      var ch = getActiveChallenge();
+      if (!ch) return;
+      if (appState.completedIds.indexOf(ch.id) === -1) {
+        appState.completedIds.push(ch.id);
+        savePersistedState();
+      }
+    }
+
+    function openResultFromBench() {
+      markActiveChallengeCompleted();
+      var info = getChallengeTargetInfo();
+      /* Default inspected fraction is the final answer */
+      if (info.calc) {
+        var useN = Math.abs(info.calc.result.n);
+        var useD = info.calc.result.d;
+        var partSplit = (info.calc.op === `+` && useN <= useD) ? info.calc.convLeft.n : null;
+        appState.resultInspected = {
+          id: `final`,
+          n: useN,
+          d: useD,
+          label: `${info.calc.result.n}/${info.calc.result.d}`,
+          partSplit: partSplit,
+          partALabel: partSplit !== null ? `${info.calc.convLeft.n}/${info.calc.commonD}` : null,
+          partBLabel: partSplit !== null ? `${info.calc.convRight.n}/${info.calc.commonD}` : null
+        };
+      } else {
+        appState.resultInspected = {
+          id: `final`,
+          n: info.n,
+          d: info.d,
+          label: `${info.n}/${info.d}`,
+          partSplit: null
+        };
+      }
+      showScreen(`result`);
+    }
+
+    function inspectResultFraction(id, n, d, label, partSplit, partALabel, partBLabel) {
+      appState.resultInspected = {
+        id: id,
+        n: Math.abs(n),
+        d: d,
+        label: label,
+        partSplit: typeof partSplit === `number` ? partSplit : null,
+        partALabel: partALabel || null,
+        partBLabel: partBLabel || null
+      };
+      renderResultScreen();
+    }
+
+    function renderResultScreen() {
+      var info = getChallengeTargetInfo();
+      var kitBadge = document.getElementById(`result-kit-badge`);
+      var heading = document.getElementById(`result-heading`);
+      var stepsList = document.getElementById(`result-steps-list`);
+      var inspected = appState.resultInspected || { id: `final`, n: info.n, d: info.d, label: `${info.n}/${info.d}` };
+
+      if (kitBadge) {
+        kitBadge.textContent = info.isHybrid
+          ? `Modo Híbrido (1/${info.benchD} sob demanda)`
+          : `Kit MDF Base (1/2 a 1/10)`;
+      }
+
+      if (heading) {
+        heading.textContent = appState.phase === `livre`
+          ? `Solução: ${info.label}`
+          : info.challenge.title;
+      }
+
+      /* Build step-by-step arithmetic list with clickable fraction chips */
+      if (stepsList) {
+        var stepsHTML = ``;
+
+        if (info.calc || (info.parsed && info.parsed.mode === `operation`)) {
+          var calc = info.calc || info.parsed.calc;
+          var L = info.challenge ? info.challenge.left : info.parsed.left;
+          var R = info.challenge ? info.challenge.right : info.parsed.right;
+          var ansN = calc.result.n;
+          var ansD = calc.result.d;
+          var simp = calc.simplified;
+          var showSplit = (calc.op === `+` && ansN <= ansD) ? calc.convLeft.n : `null`;
+          var pALabel = calc.convLeft ? `${calc.convLeft.n}/${calc.commonD}` : ``;
+          var pBLabel = calc.convRight ? `${calc.convRight.n}/${calc.commonD}` : ``;
+
+          if (calc.op === `+` || calc.op === `-`) {
+            stepsHTML += `
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 1</span> Denominador Comum (MMC)</div>
+                <p style="margin: 0;">
+                  ${L.d === R.d
+                    ? `Os denominadores já são iguais (${L.d}). Mantemos a família <strong>1/${L.d}</strong>.`
+                    : `MMC(${L.d}, ${R.d}) = <strong>${calc.commonD}</strong>. ${calc.commonD > 10 ? 'O Modo Híbrido gera fatias de 1/' + calc.commonD + '.' : 'Usamos o conjunto base de ' + calc.commonD + ' avos.'}`}
+                </p>
+              </li>
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 2</span> Frações Convertidas (clique para ver no disco)</div>
+                <div class="math-row">
+                  <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'p1'}" onclick="inspectResultFraction('p1', ${calc.convLeft.n}, ${calc.commonD}, '${calc.convLeft.n}/${calc.commonD}', null)">
+                    ${renderFracHTML(calc.convLeft.n, calc.commonD, false)}
+                  </button>
+                  <span class="math-op">${opSymbolPretty(calc.op)}</span>
+                  <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'p2'}" onclick="inspectResultFraction('p2', ${calc.convRight.n}, ${calc.commonD}, '${calc.convRight.n}/${calc.commonD}', null)">
+                    ${renderFracHTML(calc.convRight.n, calc.commonD, false)}
+                  </button>
+                </div>
+              </li>
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 3</span> Resposta Final Clicável</div>
+                <div class="math-row">
+                  <button type="button" class="clickable-frac-chip clickable-frac-chip--answer" aria-pressed="${inspected.id === 'final'}" onclick="inspectResultFraction('final', ${Math.abs(ansN)}, ${ansD}, '${ansN}/${ansD}', ${showSplit}, '${pALabel}', '${pBLabel}')">
+                    ${renderFracHTML(ansN, ansD, false)}
+                  </button>
+                  ${(simp.d !== ansD) ? `
+                    <span class="math-op">=</span>
+                    <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'simp'}" onclick="inspectResultFraction('simp', ${Math.abs(simp.n)}, ${simp.d}, '${simp.n}/${simp.d}', null)">
+                      ${renderMixedOrFracHTML(simp.n, simp.d, false)} (simplificada)
+                    </button>
+                  ` : ''}
+                  ${(Math.abs(ansN) > ansD && simp.d === ansD) ? `
+                    <span class="math-op">=</span>
+                    <span>${renderMixedOrFracHTML(ansN, ansD, false)}</span>
+                  ` : ''}
+                </div>
+              </li>
+            `;
+          } else if (calc.op === `*`) {
+            stepsHTML += `
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 1</span> Produto Direto</div>
+                <div class="math-row">
+                  ${renderFracHTML(L.n, L.d, false)}
+                  <span class="math-op">×</span>
+                  ${renderFracHTML(R.n, R.d, false)}
+                  <span class="math-op">=</span>
+                  <button type="button" class="clickable-frac-chip clickable-frac-chip--answer" aria-pressed="${inspected.id === 'final'}" onclick="inspectResultFraction('final', ${ansN}, ${ansD}, '${ansN}/${ansD}', null)">
+                    ${renderFracHTML(ansN, ansD, false)}
+                  </button>
+                </div>
+              </li>
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 2</span> Simplificação e Forma Mista</div>
+                <div class="math-row">
+                  <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'simp'}" onclick="inspectResultFraction('simp', ${simp.n}, ${simp.d}, '${simp.n}/${simp.d}', null)">
+                    ${renderMixedOrFracHTML(simp.n, simp.d, false)}
+                  </button>
+                </div>
+              </li>
+            `;
+          } else {
+            /* Division */
+            stepsHTML += `
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 1</span> Inverter o Divisor e Multiplicar</div>
+                <div class="math-row">
+                  ${renderFracHTML(L.n, L.d, false)}
+                  <span class="math-op">÷</span>
+                  ${renderFracHTML(R.n, R.d, false)}
+                  <span class="math-op">=</span>
+                  ${renderFracHTML(L.n, L.d, false)}
+                  <span class="math-op">×</span>
+                  ${renderFracHTML(calc.invertedRight.n, calc.invertedRight.d, false)}
+                </div>
+              </li>
+              <li class="step-item">
+                <div class="step-item-head"><span class="step-badge">PASSO 2</span> Resposta Final Clicável</div>
+                <div class="math-row">
+                  <button type="button" class="clickable-frac-chip clickable-frac-chip--answer" aria-pressed="${inspected.id === 'final'}" onclick="inspectResultFraction('final', ${ansN}, ${ansD}, '${ansN}/${ansD}', null)">
+                    ${renderFracHTML(ansN, ansD, false)}
+                  </button>
+                  ${(simp.d !== ansD || ansN > ansD) ? `
+                    <span class="math-op">=</span>
+                    <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'simp'}" onclick="inspectResultFraction('simp', ${simp.n}, ${simp.d}, '${simp.n}/${simp.d}', null)">
+                      ${renderMixedOrFracHTML(simp.n, simp.d, false)}
+                    </button>
+                  ` : ''}
+                </div>
+              </li>
+            `;
+          }
+        } else if (appState.phase === `equivalentes` || (info.parsed && info.parsed.mode === `equivalence`)) {
+          var leftEq = info.challenge ? info.challenge.base : info.parsed.left;
+          var rightEq = info.challenge ? info.challenge.target : info.parsed.right;
+          var eqTrue = (leftEq.n * rightEq.d) === (rightEq.n * leftEq.d);
+          stepsHTML += `
+            <li class="step-item">
+              <div class="step-item-head"><span class="step-badge">PASSO 1</span> Verificação por Produto Cruzado</div>
+              <p style="margin: 0;">
+                ${leftEq.n} × ${rightEq.d} = <strong>${leftEq.n * rightEq.d}</strong> e
+                ${rightEq.n} × ${leftEq.d} = <strong>${rightEq.n * leftEq.d}</strong>.
+                Portanto, <strong>${eqTrue ? 'são equivalentes!' : 'não são equivalentes.'}</strong>
+              </p>
+            </li>
+            <li class="step-item">
+              <div class="step-item-head"><span class="step-badge">PASSO 2</span> Compare os Discos Ampliados</div>
+              <div class="math-row">
+                <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'eq1'}" onclick="inspectResultFraction('eq1', ${leftEq.n}, ${leftEq.d}, '${leftEq.n}/${leftEq.d}', null)">
+                  ${renderFracHTML(leftEq.n, leftEq.d, false)}
+                </button>
+                <span class="math-op">${eqTrue ? '=' : '≠'}</span>
+                <button type="button" class="clickable-frac-chip clickable-frac-chip--answer" aria-pressed="${inspected.id === 'final'}" onclick="inspectResultFraction('final', ${rightEq.n}, ${rightEq.d}, '${rightEq.n}/${rightEq.d}', null)">
+                  ${renderFracHTML(rightEq.n, rightEq.d, false)}
+                </button>
+              </div>
+            </li>
+          `;
+        } else if (appState.phase === `unidades`) {
+          stepsHTML += `
+            <li class="step-item">
+              <div class="step-item-head"><span class="step-badge">PASSO 1</span> Decomposição em Unidades Fracionárias</div>
+              <p style="margin: 0;">
+                Cada fatia unitária vale <strong>1/${info.d}</strong>. Juntando <strong>${info.n}</strong> peças iguais:
+              </p>
+              <div class="math-row">
+                <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'unit1'}" onclick="inspectResultFraction('unit1', 1, ${info.d}, '1/${info.d}', null)">
+                  ${renderFracHTML(1, info.d, false)} (unidade)
+                </button>
+                <span class="math-op">× ${info.n} =</span>
+                <button type="button" class="clickable-frac-chip clickable-frac-chip--answer" aria-pressed="${inspected.id === 'final'}" onclick="inspectResultFraction('final', ${info.n}, ${info.d}, '${info.n}/${info.d}', null)">
+                  ${renderFracHTML(info.n, info.d, false)}
+                </button>
+              </div>
+            </li>
+          `;
+        } else {
+          /* Tipos de Fração or Single Modo Livre */
+          var classif = classifyFraction(info.n, info.d);
+          var simpSingle = simplifyFrac(info.n, info.d);
+          stepsHTML += `
+            <li class="step-item">
+              <div class="step-item-head"><span class="step-badge">PASSO 1</span> Classificação Matemática</div>
+              <p style="margin: 0;"><strong>${classif}</strong></p>
+            </li>
+            <li class="step-item">
+              <div class="step-item-head"><span class="step-badge">PASSO 2</span> Fração no Disco Ampliado</div>
+              <div class="math-row">
+                <button type="button" class="clickable-frac-chip clickable-frac-chip--answer" aria-pressed="${inspected.id === 'final'}" onclick="inspectResultFraction('final', ${info.n}, ${info.d}, '${info.n}/${info.d}', null)">
+                  ${renderMixedOrFracHTML(info.n, info.d, false)}
+                </button>
+                ${(simpSingle.d !== info.d) ? `
+                  <span class="math-op">=</span>
+                  <button type="button" class="clickable-frac-chip" aria-pressed="${inspected.id === 'simp'}" onclick="inspectResultFraction('simp', ${simpSingle.n}, ${simpSingle.d}, '${simpSingle.n}/${simpSingle.d}', null)">
+                    ${renderMixedOrFracHTML(simpSingle.n, simpSingle.d, false)}
+                  </button>
+                ` : ''}
+              </div>
+            </li>
+          `;
+        }
+
+        stepsList.innerHTML = stepsHTML;
+      }
+
+      /* Render Enlarged Disc(s) */
+      var discTitle = document.getElementById(`enlarged-disc-title`);
+      var fracDisplay = document.getElementById(`enlarged-frac-display`);
+      var discsWrap = document.getElementById(`enlarged-discs-wrap`);
+      var legendEl = document.getElementById(`enlarged-legend`);
+      var metricsEl = document.getElementById(`enlarged-metrics`);
+
+      if (discTitle) discTitle.textContent = inspected.label;
+      if (fracDisplay) fracDisplay.innerHTML = renderMixedOrFracHTML(inspected.n, inspected.d, true);
+
+      var d = inspected.d;
+      var total = Math.min(inspected.n, d * 3);
+      var numDiscs = Math.max(1, Math.min(3, Math.ceil(total / d)));
+
+      if (discsWrap) {
+        var htmlDiscs = ``;
+        var rem = total;
+        for (var i = 0; i < numDiscs; i++) {
+          var arr = [];
+          for (var s = 0; s < d; s++) {
+            arr.push(rem > 0);
+            if (rem > 0) rem--;
+          }
+          var splitParam = (i === 0 && typeof inspected.partSplit === `number`) ? inspected.partSplit : null;
+          htmlDiscs += `
+            <div class="enlarged-svg-box">
+              ${buildDiscSVG(d, arr, i, false, splitParam)}
+            </div>
+          `;
+        }
+        discsWrap.innerHTML = htmlDiscs;
+      }
+
+      if (legendEl) {
+        if (typeof inspected.partSplit === `number` && inspected.partALabel && inspected.partBLabel) {
+          legendEl.innerHTML = `
+            <span class="legend-pill">
+              <span class="fam-swatch ${getFamilySwatchClass(d)}" aria-hidden="true"></span>
+              1ª Parcela: ${inspected.partALabel}
+            </span>
+            <span class="legend-pill">
+              <span class="fam-swatch swatch-part-b" aria-hidden="true"></span>
+              2ª Parcela: ${inspected.partBLabel}
+            </span>
+            <span class="legend-pill">
+              Soma: ${inspected.label}
+            </span>
+          `;
+        } else {
+          legendEl.innerHTML = `
+            <span class="legend-pill">
+              <span class="fam-swatch ${getFamilySwatchClass(d)}" aria-hidden="true"></span>
+              ${getFamilyName(d)} · ${inspected.n} de ${d} parte(s)
+            </span>
+          `;
+        }
+      }
+
+      if (metricsEl) {
+        var angle = ((inspected.n / d) * 360).toFixed(1).replace('.', ',');
+        var pct = ((inspected.n / d) * 100).toFixed(1).replace('.', ',');
+        metricsEl.innerHTML = `
+          <div class="metric-cell">
+            <div class="metric-cell-label">Ângulo Total</div>
+            <div class="metric-cell-val">${angle}°</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Proporção</div>
+            <div class="metric-cell-val">${pct}%</div>
+          </div>
+        `;
+      }
+
+      var nextBtn = document.getElementById(`btn-next-challenge`);
+      if (nextBtn) {
+        nextBtn.textContent = appState.phase === `livre`
+          ? `Digitar Nova Conta →`
+          : `Próximo Desafio →`;
+      }
+    }
+
+    function goToNextChallenge() {
+      if (appState.phase === `livre`) {
+        showScreen(`arithmetic`);
+        return;
+      }
+      if (appState.phase === `operacoes`) {
+        var filtered = CHALLENGES.operacoes.filter(function (c) {
+          return c.opTab === appState.opSubtab;
+        });
+        var nextIdx = ((appState.challengeIndex.operacoes || 0) + 1) % filtered.length;
+        appState.challengeIndex.operacoes = nextIdx;
+      } else {
+        var list = CHALLENGES[appState.phase];
+        var nextIdx2 = ((appState.challengeIndex[appState.phase] || 0) + 1) % list.length;
+        appState.challengeIndex[appState.phase] = nextIdx2;
+      }
+      savePersistedState();
+      showScreen(`arithmetic`);
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+
+    (async function initApp() {
+      await loadPersistedState();
+      var inputEl = document.getElementById(`free-expr-input`);
+      if (inputEl) inputEl.value = appState.freeInput;
+      appState.freeParsed = parseFreeExpression(appState.freeInput);
+      showScreen(`menu`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>

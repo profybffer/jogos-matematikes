@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Teorema de Tales: Proporções Cósmicas — 9º Ano</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — ENERGIA LÓGICA / SAGA DOS REINOS MATEMÁTICOS
+       ========================================================================= */
+    :root {
+      --bg-void: #05070e;
+      --bg-void-2: #0c1428;
+      --panel-bg: rgba(11, 18, 35, 0.96);
+      --card-bg: rgba(17, 29, 54, 0.86);
+      --border-glow: rgba(56, 189, 248, 0.28);
+
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --gold: #fbbf24;
+      --gold-bright: #fde68a;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --coral: #fb7185;
+      --coral-soft: rgba(251, 113, 133, 0.18);
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 26% 18%, #101e3a 0%, var(--bg-void-2) 48%, var(--bg-void) 100%);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL RESPONSIVO (100dvh, SEM SCROLL EXTERNO)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 0.45rem;
+      gap: 0.45rem;
+      position: relative;
+    }
+
+    /* Cabeçalho Compacto */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 0.4rem 0.65rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.52rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(56, 189, 248, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      display: none;
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* 3 Abas Principais */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 100%;
+      background: rgba(5, 7, 14, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .phase-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.42rem 0.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .phase-tab:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .phase-tab.active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(56, 189, 248, 0.24));
+      border-color: rgba(251, 191, 36, 0.65);
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.18);
+    }
+
+    /* Área Principal: Palco Canvas + Painel */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-wrap {
+      flex: 0 0 54%;
+      min-height: 220px;
+      min-width: 0;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-void);
+      border: 1.5px solid var(--border-glow);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    #cosmosCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: default;
+    }
+
+    /* Selo HUD no Topo do Canvas */
+    .hud-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.34rem 0.84rem;
+      border-radius: 999px;
+      background: rgba(5, 8, 18, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      z-index: 12;
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-pill.ok { border-color: rgba(52, 211, 153, 0.75); color: #a7f3d0; }
+    .hud-pill.warn { border-color: rgba(251, 113, 133, 0.8); color: #fecdd3; }
+
+    /* Painel de Controles (Fases 1 e 2) */
+    .control-panel {
+      flex: 1 1 46%;
+      min-height: 0;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      padding: 0.62rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+      overflow-y: auto;
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-track { background: transparent; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
+
+    /* Tela Completa da Fase 3 (Laboratório do x) */
+    .lab-screen {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem;
+    }
+
+    .lab-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--panel-bg);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 1rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Breakpoint PC / Projetor / Paisagem */
+    @media (min-width: 900px), (orientation: landscape) and (min-width: 760px) {
+      .app-shell {
+        padding: 0.65rem 0.85rem;
+        gap: 0.6rem;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.48rem 0.9rem;
+      }
+
+      .brand-title { font-size: 1.03rem; }
+      .brand-sub { display: block; }
+
+      .phase-tabs {
+        width: auto;
+        display: flex;
+      }
+
+      .phase-tab {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.88rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        gap: 0.8rem;
+        align-items: stretch;
+      }
+
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .control-panel {
+        flex: 0 0 368px;
+        width: 368px;
+        max-height: 100%;
+        padding: 0.88rem;
+        gap: 0.6rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .control-panel {
+        flex: 0 0 392px;
+        width: 392px;
+      }
+    }
+
+    /* =========================================================================
+       COMPONENTES DO PAINEL
+       ========================================================================= */
+    .phase-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .section-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 0.22rem;
+    }
+
+    /* Painel de Frações Equivalentes */
+    .ratio-panel {
+      background: rgba(8, 16, 32, 0.92);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.36rem;
+    }
+
+    .ratio-panel.broken {
+      border-color: rgba(251, 113, 133, 0.72);
+      background: rgba(46, 14, 26, 0.82);
+    }
+
+    .ratio-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+
+    .ratio-panel.broken .ratio-head { color: #fda4af; }
+
+    .frac-chain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      padding: 0.25rem 0;
+    }
+
+    .frac-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 48px;
+      padding: 0.2rem 0.42rem;
+      border-radius: 9px;
+      background: rgba(15, 26, 48, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-family: var(--mono);
+    }
+
+    .frac-box.emerald { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+    .frac-box.gold { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .frac-box.violet { border-color: rgba(167, 139, 250, 0.55); color: #ddd6fe; }
+    .frac-box.cyan { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; }
+
+    .frac-num {
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .frac-bar {
+      width: 100%;
+      height: 1.5px;
+      background: currentColor;
+      opacity: 0.7;
+      margin: 2px 0;
+    }
+
+    .frac-den {
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .frac-tag {
+      font-family: system-ui, sans-serif;
+      font-size: 0.58rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .eq-sign {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--emerald);
+    }
+
+    .ratio-panel.broken .eq-sign { color: var(--coral); }
+
+    /* Controles Numéricos (- val +) */
+    .step-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 11px;
+      padding: 0.44rem 0.54rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .btn-step {
+      width: 30px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-step:hover { border-color: var(--gold); color: var(--gold-bright); }
+    .btn-step:active { transform: scale(0.94); }
+
+    .step-val {
+      font-family: var(--mono);
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--emerald);
+    }
+
+    /* Presets da Fase 2 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-btn {
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border-radius: 11px;
+      padding: 0.5rem 0.36rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .preset-btn:hover { border-color: rgba(251, 191, 36, 0.55); color: #ffffff; }
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(56, 189, 248, 0.16));
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    .preset-ratio { font-family: var(--mono); font-size: 0.95rem; font-weight: 900; }
+    .preset-desc { font-size: 0.67rem; font-weight: 600; opacity: 0.9; }
+
+    /* Botões Principais */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 800;
+      padding: 0.58rem 0.74rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #09101f;
+      border-color: rgba(253, 230, 138, 0.72);
+      box-shadow: 0 4px 15px rgba(251, 191, 36, 0.28);
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.07); }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #041322;
+      border-color: rgba(125, 211, 252, 0.72);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.28);
+    }
+    .btn-cyan:hover:not(:disabled) { filter: brightness(1.07); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      color: #031d15;
+      border-color: rgba(167, 243, 208, 0.72);
+      box-shadow: 0 4px 15px rgba(52, 211, 153, 0.28);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.07); }
+
+    .btn-ghost {
+      background: rgba(20, 32, 58, 0.85);
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(30, 48, 84, 0.94); border-color: rgba(56, 189, 248, 0.5); }
+
+    .btn-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    /* Interruptores (Toggles) */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.44rem 0.64rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .toggle-row:hover { border-color: rgba(56, 189, 248, 0.46); }
+    .toggle-row.is-on-violet { background: rgba(66, 38, 114, 0.5); border-color: rgba(167, 139, 250, 0.65); color: #ede9fe; }
+    .toggle-row.is-on-coral { background: rgba(74, 18, 34, 0.62); border-color: rgba(251, 113, 133, 0.72); color: #fecdd3; }
+
+    .switch-track {
+      width: 36px;
+      height: 19px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.55);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-row.is-on-violet .switch-track { background: var(--violet); }
+    .toggle-row.is-on-coral .switch-track { background: var(--coral); }
+
+    .switch-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle-row.is-on-violet .switch-thumb,
+    .toggle-row.is-on-coral .switch-thumb { transform: translateX(17px); }
+
+    /* Slider de Inclinação (Quebrar Paralelismo) */
+    .tilt-box {
+      background: rgba(68, 18, 32, 0.55);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--coral);
+    }
+
+    /* Cartão Informativo */
+    .info-card {
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.7rem;
+      background: var(--card-bg);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .info-card.tone-gold { background: rgba(48, 36, 14, 0.6); border-color: rgba(251, 191, 36, 0.48); }
+    .info-card.tone-emerald { background: rgba(12, 46, 39, 0.65); border-color: rgba(52, 211, 153, 0.52); }
+
+    .info-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .info-text {
+      margin: 0.24rem 0 0;
+      font-size: 0.77rem;
+      line-height: 1.4;
+      color: #cbd5e1;
+    }
+
+    /* =========================================================================
+       FASE 3: LABORATÓRIO DO "x" (ENTRADA + OVERLAY GEOMÉTRICO)
+       ========================================================================= */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .slot-box {
+      background: rgba(15, 26, 48, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      border-radius: 13px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .slot-box.is-x {
+      border-color: var(--emerald);
+      background: rgba(10, 44, 36, 0.78);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.18);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .slot-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .btn-set-x {
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.12);
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 0.18rem 0.56rem;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slot-box.is-x .btn-set-x {
+      background: var(--emerald);
+      color: #041d15;
+    }
+
+    .lab-input {
+      width: 100%;
+      border: 1.8px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      background: rgba(5, 8, 18, 0.9);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 0.46rem 0.6rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .lab-input:focus { border-color: var(--gold); }
+
+    .x-display {
+      width: 100%;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1.8px dashed var(--emerald);
+      color: #6ee7b7;
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 0.42rem 0.6rem;
+      text-align: center;
+    }
+
+    .lab-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.36rem;
+    }
+
+    .lab-chip {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 26, 48, 0.85);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 0.3rem 0.68rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lab-chip:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+    .lab-error {
+      background: rgba(74, 18, 34, 0.85);
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+      border-radius: 10px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* OVERLAY CÓSMICO SOBREPOSTO */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 14, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .overlay-modal {
+      width: 100%;
+      max-width: 920px;
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: rgba(10, 17, 34, 0.98);
+      border: 1.8px solid rgba(56, 189, 248, 0.48);
+      border-radius: 18px;
+      padding: 0.9rem;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .overlay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding-bottom: 0.5rem;
+    }
+
+    .overlay-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .overlay-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 820px) {
+      .overlay-body {
+        grid-template-columns: 1.15fr 1fr;
+        align-items: stretch;
+      }
+    }
+
+    .overlay-canvas-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(56, 189, 248, 0.34);
+      background: var(--bg-void);
+      min-height: 260px;
+      position: relative;
+    }
+
+    #overlayCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+    }
+
+    .solution-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .result-hero {
+      background: rgba(10, 48, 38, 0.78);
+      border: 1.5px solid var(--emerald);
+      border-radius: 12px;
+      padding: 0.62rem 0.75rem;
+      text-align: center;
+    }
+
+    .result-hero-val {
+      font-family: var(--mono);
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: #6ee7b7;
+    }
+
+    .sol-step-card {
+      background: rgba(16, 28, 52, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 12px;
+      padding: 0.58rem 0.72rem;
+    }
+
+    .sol-step-card h4 {
+      margin: 0 0 0.28rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+
+    .sol-step-card p {
+      margin: 0.16rem 0;
+      font-size: 0.81rem;
+      line-height: 1.42;
+      color: #e2e8f0;
+      font-family: var(--mono);
+    }
+
+    .sol-step-card p.prose {
+      font-family: system-ui, sans-serif;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 899px) and (orientation: portrait) {
+      .desktop-only { display: none !important; }
+      .btn { padding: 0.5rem 0.6rem; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <line x1="2" y1="6" x2="22" y2="6" stroke="#38bdf8" stroke-width="2" />
+            <line x1="2" y1="12" x2="22" y2="12" stroke="#38bdf8" stroke-width="2" />
+            <line x1="2" y1="18" x2="22" y2="18" stroke="#38bdf8" stroke-width="2" />
+            <line x1="5" y1="2" x2="5" y2="22" stroke="#34d399" stroke-width="2" />
+            <line x1="12" y1="2" x2="18" y2="22" stroke="#fbbf24" stroke-width="2.2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Teorema de Tales: Proporções Cósmicas</h1>
+          <p class="brand-sub">9º Ano · Régua Ortogonal, Frações Equivalentes e Laboratório do x</p>
+        </div>
+      </div>
+
+      <nav class="phase-tabs" role="tablist" aria-label="Fases do Teorema de Tales">
+        <button id="tabP1" type="button" role="tab" aria-selected="true" class="phase-tab active">
+          1. Régua e Paralelas
+        </button>
+        <button id="tabP2" type="button" role="tab" aria-selected="false" class="phase-tab">
+          2. Quantas Vezes Cabe?
+        </button>
+        <button id="tabP3" type="button" role="tab" aria-selected="false" class="phase-tab">
+          3. Laboratório do x
+        </button>
+      </nav>
+    </header>
+
+    <!-- ÁREA DE TRABALHO (FASES 1 E 2) -->
+    <div id="workspaceCanvas" class="workspace">
+      <main class="stage-wrap" id="stageWrap">
+        <canvas id="cosmosCanvas" aria-label="Palco Cósmico do Teorema de Tales"></canvas>
+        <div id="hudPill" class="hud-pill ok" role="status" aria-live="polite">
+          r ∥ s ∥ u · O que acontece na vertical, acontece nas transversais!
+        </div>
+      </main>
+
+      <aside class="control-panel">
+        <!-- ===================== FASE 1: RÉGUA E PARALELAS ===================== -->
+        <div id="paneP1" class="phase-pane">
+          <!-- Painel de Frações Equivalentes -->
+          <div id="p1RatioPanel" class="ratio-panel">
+            <div class="ratio-head">
+              <span id="p1RatioTitle">Proporção Travada (r ∥ s ∥ u)</span>
+              <span id="p1RatioDec" style="font-family:var(--mono);">= 0,50</span>
+            </div>
+            <div id="p1FracChain" class="frac-chain"></div>
+          </div>
+
+          <!-- Distâncias Verticais Inteiras h1 e h2 -->
+          <div>
+            <div class="section-label">Distâncias Verticais (Inteiros · ou arraste ⇅ r, s, u)</div>
+            <div class="step-grid-2">
+              <div class="step-card">
+                <div class="step-head">
+                  <span>Faixa Superior (h₁)</span>
+                  <span style="color:var(--emerald);">r ↔ s</span>
+                </div>
+                <div class="step-row">
+                  <button type="button" class="btn-step" data-act="h1-dec" aria-label="Diminuir h1">&minus;</button>
+                  <span id="valH1" class="step-val">2 u</span>
+                  <button type="button" class="btn-step" data-act="h1-inc" aria-label="Aumentar h1">+</button>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-head">
+                  <span>Faixa Inferior (h₂)</span>
+                  <span style="color:var(--emerald);">s ↔ u</span>
+                </div>
+                <div class="step-row">
+                  <button type="button" class="btn-step" data-act="h2-dec" aria-label="Diminuir h2">&minus;</button>
+                  <span id="valH2" class="step-val">4 u</span>
+                  <button type="button" class="btn-step" data-act="h2-inc" aria-label="Aumentar h2">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interruptores e Ações -->
+          <div class="toggle-list">
+            <div id="togT2" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>2ª Transversal (t₂ · D–E–F)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+            <div id="togBreakPar" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+              <span>Quebrar Paralelismo (Inclinar s)</span>
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </div>
+
+          <!-- Slider de Inclinação de s (visível quando Quebrar Paralelismo está ligado) -->
+          <div id="p1TiltBox" class="tilt-box hidden">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:800; color:#fecdd3;">
+              <span>Inclinação da reta s</span>
+              <span id="valSTilt">+14°</span>
+            </div>
+            <input id="sliderSTilt" type="range" min="-20" max="20" step="1" value="14" aria-label="Inclinação da reta s" />
+          </div>
+
+          <div class="btn-row">
+            <button id="btnCrossX" type="button" class="btn btn-cyan" style="flex:1.2;">
+              &#10005; Cruzar em X (Ampulheta)
+            </button>
+            <button id="btnResetP1" type="button" class="btn btn-ghost" style="flex:0.8;">
+              &#8634; Resetar
+            </button>
+          </div>
+
+          <div class="info-card desktop-only">
+            <div class="info-title">Dica de Exploração</div>
+            <p class="info-text">
+              Incline a transversal dourada pelas alças <strong>↔</strong>: os comprimentos mudam para decimais, mas a <strong>fração equivalente</strong> continua idêntica à régua vertical!
+            </p>
+          </div>
+        </div>
+
+        <!-- ===================== FASE 2: QUANTAS VEZES CABE? ===================== -->
+        <div id="paneP2" class="phase-pane hidden">
+          <div>
+            <div class="section-label">Escolha a Razão Proporcional</div>
+            <div class="preset-grid" id="p2PresetGrid">
+              <button type="button" class="preset-btn active" data-preset="1_2">
+                <span class="preset-ratio">1 : 2</span>
+                <span class="preset-desc">O dobro (cabe 2×)</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="1_3">
+                <span class="preset-ratio">1 : 3</span>
+                <span class="preset-desc">O triplo (cabe 3×)</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="2_3">
+                <span class="preset-ratio">2 : 3</span>
+                <span class="preset-desc">2 partes por 3 partes</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="1_1">
+                <span class="preset-ratio">1 : 1</span>
+                <span class="preset-desc">Segmentos iguais</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="btnP2Pack" type="button" class="btn btn-gold">
+            &#9654; Encaixar Cópias (Vertical + Diagonal)
+          </button>
+
+          <div id="p2ExplainCard" class="info-card tone-gold">
+            <div id="p2ExplainTitle" class="info-title">Proporção 1 : 2 — O Dobro!</div>
+            <p id="p2ExplainText" class="info-text">
+              Na régua vertical, a parte de cima cabe exatamente <strong>2 vezes</strong> na de baixo. Na transversal inclinada, acontece exatamente a mesma coisa!
+            </p>
+          </div>
+
+          <div class="info-card tone-emerald">
+            <div class="info-title">
+              <span>Leitura ao Vivo</span>
+              <span id="p2LiveRatio" style="font-family:var(--mono); color:#6ee7b7;">1/2 = 0,50</span>
+            </div>
+            <p id="p2LiveSub" class="info-text">
+              Incline a transversal pelas alças <strong>↔</strong> mesmo com os blocos encaixados e veja que eles acompanham a inclinação!
+            </p>
+          </div>
+
+          <button id="btnResetP2" type="button" class="btn btn-ghost">
+            &#8634; Resetar Inclinação
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===================== FASE 3: LABORATÓRIO DO "x" ===================== -->
+    <section id="labScreen" class="lab-screen hidden" aria-label="Laboratório do x">
+      <div class="lab-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h2 style="margin:0; font-size:1.12rem; font-weight:900; color:var(--gold-bright);">
+              Laboratório do "x" — Projetor de Tales
+            </h2>
+            <p style="margin:0.18rem 0 0; font-size:0.8rem; color:var(--text-muted);">
+              Escolha onde fica a incógnita <strong>x</strong>, digite os outros 3 valores e projete a geometria em escala real.
+            </p>
+          </div>
+          <span style="font-family:var(--mono); font-size:0.84rem; font-weight:800; color:var(--cyan); background:var(--cyan-soft); padding:0.28rem 0.65rem; border-radius:999px; border:1px solid rgba(56,189,248,0.4);">
+            AB / BC = DE / EF
+          </span>
+        </div>
+
+        <!-- 4 Slots (AB, DE, BC, EF) -->
+        <div class="slot-grid" id="labSlotGrid">
+          <!-- Slot a (AB) -->
+          <div class="slot-box" data-slot="a">
+            <div class="slot-top">
+              <span class="slot-name" style="color:#fde68a;">AB (Esq. Superior)</span>
+              <button type="button" class="btn-set-x" data-setx="a">Definir x</button>
+            </div>
+            <input type="number" step="any" min="0.1" class="lab-input" id="inpA" value="4" aria-label="Medida do segmento AB" />
+            <div class="x-display hidden" id="xDispA">x</div>
+          </div>
+
+          <!-- Slot c (DE) -->
+          <div class="slot-box" data-slot="c">
+            <div class="slot-top">
+              <span class="slot-name" style="color:#ddd6fe;">DE (Dir. Superior)</span>
+              <button type="button" class="btn-set-x" data-setx="c">Definir x</button>
+            </div>
+            <input type="number" step="any" min="0.1" class="lab-input" id="inpC" value="6" aria-label="Medida do segmento DE" />
+            <div class="x-display hidden" id="xDispC">x</div>
+          </div>
+
+          <!-- Slot b (BC) -->
+          <div class="slot-box" data-slot="b">
+            <div class="slot-top">
+              <span class="slot-name" style="color:#fde68a;">BC (Esq. Inferior)</span>
+              <button type="button" class="btn-set-x" data-setx="b">Definir x</button>
+            </div>
+            <input type="number" step="any" min="0.1" class="lab-input" id="inpB" value="8" aria-label="Medida do segmento BC" />
+            <div class="x-display hidden" id="xDispB">x</div>
+          </div>
+
+          <!-- Slot d (EF) -->
+          <div class="slot-box is-x" data-slot="d">
+            <div class="slot-top">
+              <span class="slot-name" style="color:#ddd6fe;">EF (Dir. Inferior)</span>
+              <button type="button" class="btn-set-x" data-setx="d">É o x ✓</button>
+            </div>
+            <input type="number" step="any" min="0.1" class="lab-input hidden" id="inpD" value="12" aria-label="Medida do segmento EF" />
+            <div class="x-display" id="xDispD">x</div>
+          </div>
+        </div>
+
+        <!-- Exemplos Rápidos -->
+        <div>
+          <div class="section-label">Exemplos Prontos</div>
+          <div class="lab-presets" id="labPresets">
+            <button type="button" class="lab-chip" data-ex="4,8,6,x">Dobro (4, 8, 6, x)</button>
+            <button type="button" class="lab-chip" data-ex="3,9,5,x">Triplo (3, 9, 5, x)</button>
+            <button type="button" class="lab-chip" data-ex="x,10,6,15">x no topo (x, 10, 6, 15)</button>
+            <button type="button" class="lab-chip" data-ex="2.5,5,4,x">Decimais (2,5; 5; 4; x)</button>
+          </div>
+        </div>
+
+        <div id="labError" class="lab-error hidden"></div>
+
+        <button id="btnSolveLab" type="button" class="btn btn-emerald" style="padding:0.75rem; font-size:0.94rem;">
+          &#10024; Projetar Geometria e Resolver
+        </button>
+      </div>
+    </section>
+
+    <!-- OVERLAY CÓSMICO (GEOMETRIA EM ESCALA REAL + SOLUÇÃO PASSO A PASSO) -->
+    <div id="solutionOverlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+      <div class="overlay-modal">
+        <div class="overlay-head">
+          <h3 id="overlayTitle" class="overlay-title">Projeção Geométrica e Solução — Teorema de Tales</h3>
+          <button id="btnCloseOverlay" type="button" class="btn btn-ghost" style="padding:0.36rem 0.72rem;">
+            &#10005; Fechar e Testar Outros
+          </button>
+        </div>
+
+        <div class="overlay-body">
+          <div class="overlay-canvas-box">
+            <canvas id="overlayCanvas" aria-label="Desenho geométrico em escala real da proporção"></canvas>
+          </div>
+
+          <div class="solution-col">
+            <div class="result-hero">
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#a7f3d0; letter-spacing:0.06em;">
+                Valor Encontrado
+              </div>
+              <div id="ovResultVal" class="result-hero-val">x = 12</div>
+            </div>
+
+            <div class="sol-step-card">
+              <h4>1. Leitura Proporcional (Atalho Mental)</h4>
+              <p id="ovShortcutProse" class="prose"></p>
+              <p id="ovShortcutMath"></p>
+            </div>
+
+            <div class="sol-step-card">
+              <h4>2. Resolução Clássica (Produto Cruzado)</h4>
+              <p id="ovClassic1"></p>
+              <p id="ovClassic2"></p>
+              <p id="ovClassic3"></p>
+              <p id="ovClassic4" style="color:#6ee7b7; font-weight:800;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * TEOREMA DE TALES: PROPORÇÕES CÓSMICAS — 9º ANO
+     * =========================================================================
+     * - HTML5 Canvas 2D puro (60fps, Retina/HiDPI) + Pointer Events unificados.
+     * - Todas as retas (paralelas r, s, u, régua ortogonal fixa e transversais
+     *   t1, t2) estendem-se infinitamente até as bordas da tela, destacando os
+     *   segmentos entre as paralelas com energia luminosa reforçada.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // REFERÊNCIAS DE DOM
+      // =======================================================================
+      var stageWrap = document.getElementById('stageWrap');
+      var canvas = document.getElementById('cosmosCanvas');
+      var ctx = canvas.getContext('2d');
+      var hudPill = document.getElementById('hudPill');
+
+      var tabP1 = document.getElementById('tabP1');
+      var tabP2 = document.getElementById('tabP2');
+      var tabP3 = document.getElementById('tabP3');
+      var workspaceCanvas = document.getElementById('workspaceCanvas');
+      var paneP1 = document.getElementById('paneP1');
+      var paneP2 = document.getElementById('paneP2');
+      var labScreen = document.getElementById('labScreen');
+
+      // Fase 1
+      var p1RatioPanel = document.getElementById('p1RatioPanel');
+      var p1RatioTitle = document.getElementById('p1RatioTitle');
+      var p1RatioDec = document.getElementById('p1RatioDec');
+      var p1FracChain = document.getElementById('p1FracChain');
+      var valH1 = document.getElementById('valH1');
+      var valH2 = document.getElementById('valH2');
+      var togT2 = document.getElementById('togT2');
+      var togBreakPar = document.getElementById('togBreakPar');
+      var p1TiltBox = document.getElementById('p1TiltBox');
+      var valSTilt = document.getElementById('valSTilt');
+      var sliderSTilt = document.getElementById('sliderSTilt');
+      var btnCrossX = document.getElementById('btnCrossX');
+      var btnResetP1 = document.getElementById('btnResetP1');
+
+      // Fase 2
+      var p2PresetGrid = document.getElementById('p2PresetGrid');
+      var btnP2Pack = document.getElementById('btnP2Pack');
+      var p2ExplainTitle = document.getElementById('p2ExplainTitle');
+      var p2ExplainText = document.getElementById('p2ExplainText');
+      var p2LiveRatio = document.getElementById('p2LiveRatio');
+      var p2LiveSub = document.getElementById('p2LiveSub');
+      var btnResetP2 = document.getElementById('btnResetP2');
+
+      // Fase 3 + Overlay
+      var labSlotGrid = document.getElementById('labSlotGrid');
+      var inpA = document.getElementById('inpA');
+      var inpB = document.getElementById('inpB');
+      var inpC = document.getElementById('inpC');
+      var inpD = document.getElementById('inpD');
+      var xDispA = document.getElementById('xDispA');
+      var xDispB = document.getElementById('xDispB');
+      var xDispC = document.getElementById('xDispC');
+      var xDispD = document.getElementById('xDispD');
+      var labPresets = document.getElementById('labPresets');
+      var labError = document.getElementById('labError');
+      var btnSolveLab = document.getElementById('btnSolveLab');
+
+      var solutionOverlay = document.getElementById('solutionOverlay');
+      var btnCloseOverlay = document.getElementById('btnCloseOverlay');
+      var overlayCanvas = document.getElementById('overlayCanvas');
+      var octx = overlayCanvas.getContext('2d');
+      var ovResultVal = document.getElementById('ovResultVal');
+      var ovShortcutProse = document.getElementById('ovShortcutProse');
+      var ovShortcutMath = document.getElementById('ovShortcutMath');
+      var ovClassic1 = document.getElementById('ovClassic1');
+      var ovClassic2 = document.getElementById('ovClassic2');
+      var ovClassic3 = document.getElementById('ovClassic3');
+      var ovClassic4 = document.getElementById('ovClassic4');
+
+      // =======================================================================
+      // CONSTANTES DE COR E ESTRELAS DE FUNDO
+      // =======================================================================
+      var CYAN = '#38bdf8';
+      var GOLD = '#fbbf24';
+      var EMERALD = '#34d399';
+      var VIOLET = '#a78bfa';
+      var CORAL = '#fb7185';
+      var TWO_PI = Math.PI * 2;
+
+      var STARS = [];
+      for (var si = 0; si < 72; si++) {
+        STARS.push({
+          nx: ((si * 73 + 17) % 100) / 100,
+          ny: ((si * 41 + 29) % 100) / 100,
+          r: 0.6 + (si % 3) * 0.45,
+          phase: si * 0.8
+        });
+      }
+
+      var P2_PRESETS = {
+        '1_2': {
+          h1: 2, h2: 4, topCopies: 1, botCopies: 2,
+          title: 'Proporção 1 : 2 — O Dobro!',
+          text: 'Na vertical, o segmento de cima cabe exatamente 2 vezes no de baixo. Na transversal inclinada, o segmento AB também cabe 2 vezes em BC!'
+        },
+        '1_3': {
+          h1: 1, h2: 3, topCopies: 1, botCopies: 3,
+          title: 'Proporção 1 : 3 — O Triplo!',
+          text: 'Se na vertical a faixa de baixo é o triplo da de cima (cabe 3×), em qualquer transversal o segmento inferior será o triplo do superior!'
+        },
+        '2_3': {
+          h1: 2, h2: 3, topCopies: 2, botCopies: 3,
+          title: 'Proporção 2 : 3 — Blocos Iguais!',
+          text: 'Dividindo a parte de cima em 2 blocos iguais, exatamente 3 blocos do mesmo tamanho preenchem a parte de baixo — tanto na vertical quanto na diagonal!'
+        },
+        '1_1': {
+          h1: 3, h2: 3, topCopies: 1, botCopies: 1,
+          title: 'Proporção 1 : 1 — Segmentos Iguais!',
+          text: 'Quando as paralelas têm a mesma distância vertical (h₁ = h₂), qualquer transversal é cortada em dois segmentos exatamente iguais!'
+        }
+      };
+
+      // =======================================================================
+      // ESTADO GLOBAL
+      // =======================================================================
+      var state = {
+        phase: 1, // 1, 2 ou 3
+        w: 640,
+        h: 480,
+        dpr: 1,
+
+        p1: {
+          h1: 2,
+          h2: 4,
+          t1Top: 0.44, // fração da largura do canvas (0.22..0.90)
+          t1Bot: 0.58,
+          showT2: false,
+          t2Top: 0.78,
+          t2Bot: 0.68,
+          breakPar: false,
+          sTilt: 14,
+          curLay: null
+        },
+
+        p2: {
+          preset: '1_2',
+          t1Top: 0.46,
+          t1Bot: 0.64,
+          packActive: false,
+          packProgress: 0,
+          curLay: null
+        },
+
+        p3: {
+          xSlot: 'd', // 'a' (AB) | 'b' (BC) | 'c' (DE) | 'd' (EF)
+          lastSolution: null
+        },
+
+        drag: null,
+        handles: []
+      };
+
+      // =======================================================================
+      // UTILITÁRIOS MATEMÁTICOS
+      // =======================================================================
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b) {
+          var t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function fmt(val, dec) {
+        var d = dec !== undefined ? dec : 2;
+        var p = Math.pow(10, d);
+        var r = Math.round(val * p) / p;
+        if (Math.abs(r - Math.round(r)) < 0.005) return String(Math.round(r));
+        return r.toFixed(d).replace('.', ',');
+      }
+
+      function lineIntersection(p1, p2, p3, p4) {
+        var den = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+        if (Math.abs(den) < 1e-6) return { x: p1.x, y: p1.y };
+        var t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / den;
+        return {
+          x: p1.x + t * (p2.x - p1.x),
+          y: p1.y + t * (p2.y - p1.y)
+        };
+      }
+
+      // =======================================================================
+      // LAYOUT GEOMÉTRICO DA CENA (FASES 1 E 2)
+      // =======================================================================
+      function computeSceneLayout(h1, h2, breakPar, sTiltDeg) {
+        var w = state.w;
+        var h = state.h;
+        var topPad = 68;
+        var botPad = 56;
+        var availH = Math.max(120, h - topPad - botPad);
+        var totalH = h1 + h2;
+        var unitPx = Math.min(availH / Math.max(totalH, 4), 56);
+        var spanPx = totalH * unitPx;
+
+        var yR = Math.round(topPad + (availH - spanPx) / 2);
+        var yS = Math.round(yR + h1 * unitPx);
+        var yU = Math.round(yR + spanPx);
+
+        var rulerX = Math.max(58, Math.min(92, w * 0.13));
+        var lineL = 16;
+        var lineR = w - 16;
+        var midX = (rulerX + lineR) / 2;
+
+        var rL = { x: lineL, y: yR };
+        var rR = { x: lineR, y: yR };
+        var uL = { x: lineL, y: yU };
+        var uR = { x: lineR, y: yU };
+
+        var sL, sR;
+        if (breakPar && Math.abs(sTiltDeg) >= 0.5) {
+          var rad = (sTiltDeg * Math.PI) / 180;
+          var dyL = Math.tan(rad) * (lineL - midX);
+          var dyR = Math.tan(rad) * (lineR - midX);
+          sL = { x: lineL, y: yS + dyL };
+          sR = { x: lineR, y: yS + dyR };
+        } else {
+          sL = { x: lineL, y: yS };
+          sR = { x: lineR, y: yS };
+        }
+
+        return {
+          unitPx: unitPx,
+          yR: yR, yS: yS, yU: yU,
+          rulerX: rulerX, lineL: lineL, lineR: lineR,
+          rL: rL, rR: rR, sL: sL, sR: sR, uL: uL, uR: uR
+        };
+      }
+
+      function computeTransversalPoints(lay, topFrac, botFrac) {
+        var xTop = clamp(topFrac * state.w, lay.rulerX + 44, state.w - 26);
+        var xBot = clamp(botFrac * state.w, lay.rulerX + 44, state.w - 26);
+
+        var A = { x: xTop, y: lay.yR };
+        var C = { x: xBot, y: lay.yU };
+        var B = lineIntersection(A, C, lay.sL, lay.sR);
+
+        var dx = C.x - A.x;
+        var dy = C.y - A.y;
+        var len = Math.hypot(dx, dy) || 1;
+        var ux = dx / len;
+        var uy = dy / len;
+
+        var ext = 28;
+        var Ptop = { x: A.x - ux * ext, y: A.y - uy * ext };
+        var Pbot = { x: C.x + ux * ext, y: C.y + uy * ext };
+
+        var lenAB = Math.hypot(B.x - A.x, B.y - A.y) / lay.unitPx;
+        var lenBC = Math.hypot(C.x - B.x, C.y - B.y) / lay.unitPx;
+
+        return { A: A, B: B, C: C, Ptop: Ptop, Pbot: Pbot, lenAB: lenAB, lenBC: lenBC };
+      }
+
+      // =======================================================================
+      // PRIMITIVAS DE DESENHO CÓSMICO (ENERGIA LÓGICA + RETAS INFINITAS)
+      // =======================================================================
+      function drawCosmicBg(targetCtx, w, h, now) {
+        var g = targetCtx.createRadialGradient(w * 0.36, h * 0.28, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+        g.addColorStop(0, '#0f1d38');
+        g.addColorStop(0.55, '#091124');
+        g.addColorStop(1, '#05070e');
+        targetCtx.fillStyle = g;
+        targetCtx.fillRect(0, 0, w, h);
+
+        for (var i = 0; i < STARS.length; i++) {
+          var st = STARS[i];
+          var a = 0.14 + 0.22 * (0.5 + 0.5 * Math.sin(now * 0.0014 + st.phase));
+          targetCtx.fillStyle = 'rgba(203, 213, 225, ' + a.toFixed(3) + ')';
+          targetCtx.beginPath();
+          targetCtx.arc(st.nx * w, st.ny * h, st.r, 0, TWO_PI);
+          targetCtx.fill();
+        }
+      }
+
+      function drawEnergyBeam(targetCtx, p1, p2, color, width, glowW, dashed, alphaScale) {
+        var aMul = alphaScale !== undefined ? alphaScale : 1;
+        targetCtx.save();
+        targetCtx.lineCap = 'round';
+        if (dashed) targetCtx.setLineDash([7, 6]);
+
+        targetCtx.strokeStyle = color;
+        targetCtx.globalAlpha = 0.24 * aMul;
+        targetCtx.lineWidth = glowW || (width + 8);
+        targetCtx.beginPath();
+        targetCtx.moveTo(p1.x, p1.y);
+        targetCtx.lineTo(p2.x, p2.y);
+        targetCtx.stroke();
+
+        targetCtx.globalAlpha = 0.96 * aMul;
+        targetCtx.lineWidth = width || 2.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(p1.x, p1.y);
+        targetCtx.lineTo(p2.x, p2.y);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = '#ffffff';
+        targetCtx.globalAlpha = 0.45 * aMul;
+        targetCtx.lineWidth = Math.max(1, (width || 2.8) * 0.3);
+        targetCtx.beginPath();
+        targetCtx.moveTo(p1.x, p1.y);
+        targetCtx.lineTo(p2.x, p2.y);
+        targetCtx.stroke();
+
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+      }
+
+      // Estende qualquer reta até bem além das bordas da tela (sensação de infinitude)
+      function drawInfiniteBeam(targetCtx, p1, p2, color, width, glowW, w, h, alphaScale) {
+        var dx = p2.x - p1.x;
+        var dy = p2.y - p1.y;
+        var len = Math.hypot(dx, dy) || 1;
+        var ux = dx / len;
+        var uy = dy / len;
+        var far = Math.max(w, h) * 1.65;
+        drawEnergyBeam(
+          targetCtx,
+          { x: p1.x - ux * far, y: p1.y - uy * far },
+          { x: p2.x + ux * far, y: p2.y + uy * far },
+          color, width, glowW, false, alphaScale
+        );
+      }
+
+      function drawRightAngle90(targetCtx, x, y, color) {
+        var sz = 10;
+        targetCtx.save();
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = 1.7;
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + sz, y);
+        targetCtx.lineTo(x + sz, y + sz);
+        targetCtx.lineTo(x, y + sz);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      function drawGlowNode(targetCtx, x, y, label, color, r, dx, dy) {
+        var rad = r || 5.8;
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, rad * 2.1, 0, TWO_PI);
+        targetCtx.fillStyle = color;
+        targetCtx.globalAlpha = 0.24;
+        targetCtx.fill();
+        targetCtx.globalAlpha = 1;
+
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, rad, 0, TWO_PI);
+        targetCtx.fillStyle = color;
+        targetCtx.fill();
+        targetCtx.strokeStyle = '#ffffff';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.stroke();
+
+        if (label) {
+          var lx = x + (dx !== undefined ? dx : 13);
+          var ly = y + (dy !== undefined ? dy : -12);
+          targetCtx.font = '800 12px system-ui, sans-serif';
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(label, lx, ly);
+        }
+        targetCtx.restore();
+      }
+
+      function drawCosmicPill(targetCtx, x, y, text, borderColor, textColor, maxW, maxH) {
+        targetCtx.save();
+        targetCtx.font = '800 11.5px ui-monospace, Menlo, Consolas, monospace';
+        var tw = targetCtx.measureText(text).width;
+        var pw = tw + 14;
+        var ph = 22;
+        var rx = clamp(x, pw / 2 + 8, maxW - pw / 2 - 8);
+        var ry = clamp(y, ph / 2 + 40, maxH - ph / 2 - 8);
+
+        targetCtx.fillStyle = 'rgba(7, 13, 27, 0.92)';
+        targetCtx.strokeStyle = borderColor;
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        if (targetCtx.roundRect) targetCtx.roundRect(rx - pw / 2, ry - ph / 2, pw, ph, 11);
+        else targetCtx.rect(rx - pw / 2, ry - ph / 2, pw, ph);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = textColor || '#ffffff';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(text, rx, ry + 0.5);
+        targetCtx.restore();
+      }
+
+      function drawHandle(id, x, y, color, symbol, cursor) {
+        var isDrag = state.drag && state.drag.id === id;
+        state.handles.push({ id: id, x: x, y: y, r: 28, cursor: cursor || 'grab' });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, isDrag ? 17 : 13.5, 0, TWO_PI);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = isDrag ? 0.34 : 0.2;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.beginPath();
+        ctx.arc(x, y, isDrag ? 11.5 : 10, 0, TWO_PI);
+        ctx.fillStyle = isDrag ? color : '#0b1326';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.font = '800 11.5px system-ui, sans-serif';
+        ctx.fillStyle = isDrag ? '#050812' : color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol || '•', x, y + 0.5);
+        ctx.restore();
+      }
+
+      // Régua Ortogonal Fixa à esquerda (t0) — infinita + marcações unitárias
+      function drawOrthogonalRuler(targetCtx, lay, h1, h2, maxW, maxH, interactive) {
+        var rx = lay.rulerX;
+        drawInfiniteBeam(targetCtx, { x: rx, y: lay.yR }, { x: rx, y: lay.yU }, EMERALD, 1.9, 7, maxW, maxH, 0.55);
+        drawEnergyBeam(targetCtx, { x: rx, y: lay.yR }, { x: rx, y: lay.yU }, EMERALD, 3.3, 11, false, 1);
+
+        drawRightAngle90(targetCtx, rx, lay.yR, EMERALD);
+        drawRightAngle90(targetCtx, rx, lay.yS, EMERALD);
+
+        // Marcações de 1 em 1 unidade
+        targetCtx.save();
+        targetCtx.strokeStyle = '#a7f3d0';
+        targetCtx.lineWidth = 1.6;
+        for (var i = 0; i <= h1 + h2; i++) {
+          var ty = lay.yR + i * lay.unitPx;
+          var isPar = (i === 0 || i === h1 || i === h1 + h2);
+          var tickW = isPar ? 8 : 5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(rx - tickW, ty);
+          targetCtx.lineTo(rx + tickW, ty);
+          targetCtx.stroke();
+        }
+        targetCtx.fillStyle = '#6ee7b7';
+        targetCtx.font = '800 10.5px system-ui, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText('90°', rx, lay.yR - 14);
+        targetCtx.restore();
+
+        // Pílulas com distâncias verticais h1 e h2
+        drawCosmicPill(targetCtx, rx - 30, (lay.yR + lay.yS) / 2, h1 + ' u', EMERALD, '#6ee7b7', maxW, maxH);
+        drawCosmicPill(targetCtx, rx - 30, (lay.yS + lay.yU) / 2, h2 + ' u', EMERALD, '#6ee7b7', maxW, maxH);
+
+        // Alças verticais para subir/descer r, s, u na Fase 1
+        if (interactive) {
+          drawHandle('p1-yR', rx + 26, lay.yR, CYAN, '⇅', 'ns-resize');
+          drawHandle('p1-yS', rx + 26, lay.yS, state.p1.breakPar ? CORAL : CYAN, '⇅', 'ns-resize');
+          drawHandle('p1-yU', rx + 26, lay.yU, CYAN, '⇅', 'ns-resize');
+        }
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 1: RÉGUA E PARALELAS
+      // =======================================================================
+      function renderPhase1() {
+        var p1 = state.p1;
+        var lay = computeSceneLayout(p1.h1, p1.h2, p1.breakPar, p1.sTilt);
+
+        // 1. As 3 paralelas estendidas até as bordas da tela
+        drawInfiniteBeam(ctx, lay.rL, lay.rR, CYAN, 2.5, 10, state.w, state.h, 0.92);
+        drawInfiniteBeam(ctx, lay.sL, lay.sR, p1.breakPar ? CORAL : CYAN, 2.7, 11, state.w, state.h, 0.96);
+        drawInfiniteBeam(ctx, lay.uL, lay.uR, CYAN, 2.5, 10, state.w, state.h, 0.92);
+
+        // Rótulos r, s, u
+        ctx.save();
+        ctx.font = 'italic 800 15px Georgia, serif';
+        ctx.fillStyle = CYAN;
+        ctx.fillText('r', state.w - 20, lay.yR - 10);
+        ctx.fillStyle = p1.breakPar ? CORAL : CYAN;
+        ctx.fillText('s', state.w - 20, clamp(lay.sR.y - 10, 48, state.h - 14));
+        ctx.fillStyle = CYAN;
+        ctx.fillText('u', state.w - 20, lay.yU - 10);
+        ctx.restore();
+
+        // 2. Régua ortogonal fixa à esquerda
+        drawOrthogonalRuler(ctx, lay, p1.h1, p1.h2, state.w, state.h, true);
+
+        // 3. Transversal t1 (infinita + segmentos AB e BC em destaque)
+        var t1 = computeTransversalPoints(lay, p1.t1Top, p1.t1Bot);
+        drawInfiniteBeam(ctx, t1.A, t1.C, GOLD, 2.0, 8, state.w, state.h, 0.6);
+        drawEnergyBeam(ctx, t1.A, t1.C, GOLD, 3.6, 13, false, 1);
+
+        drawGlowNode(ctx, t1.A.x, t1.A.y, 'A', GOLD, 5.8, 14, -12);
+        drawGlowNode(ctx, t1.B.x, t1.B.y, 'B', GOLD, 5.8, 14, -12);
+        drawGlowNode(ctx, t1.C.x, t1.C.y, 'C', GOLD, 5.8, 14, -12);
+
+        drawCosmicPill(ctx, (t1.A.x + t1.B.x) / 2 + 28, (t1.A.y + t1.B.y) / 2, fmt(t1.lenAB, 2), GOLD, '#fde68a', state.w, state.h);
+        drawCosmicPill(ctx, (t1.B.x + t1.C.x) / 2 + 28, (t1.B.y + t1.C.y) / 2, fmt(t1.lenBC, 2), GOLD, '#fde68a', state.w, state.h);
+
+        drawHandle('p1-t1-top', clamp(t1.Ptop.x, 22, state.w - 22), clamp(t1.Ptop.y, 44, state.h - 22), GOLD, '↔', 'ew-resize');
+        drawHandle('p1-t1-bot', clamp(t1.Pbot.x, 22, state.w - 22), clamp(t1.Pbot.y, 44, state.h - 22), GOLD, '↔', 'ew-resize');
+
+        // 4. Transversal t2 opcional (infinita + segmentos DE e EF em destaque)
+        if (p1.showT2) {
+          var t2 = computeTransversalPoints(lay, p1.t2Top, p1.t2Bot);
+          drawInfiniteBeam(ctx, t2.A, t2.C, VIOLET, 2.0, 8, state.w, state.h, 0.6);
+          drawEnergyBeam(ctx, t2.A, t2.C, VIOLET, 3.4, 12, false, 1);
+
+          drawGlowNode(ctx, t2.A.x, t2.A.y, 'D', VIOLET, 5.6, -14, -12);
+          drawGlowNode(ctx, t2.B.x, t2.B.y, 'E', VIOLET, 5.6, -14, -12);
+          drawGlowNode(ctx, t2.C.x, t2.C.y, 'F', VIOLET, 5.6, -14, -12);
+
+          drawCosmicPill(ctx, (t2.A.x + t2.B.x) / 2 + 28, (t2.A.y + t2.B.y) / 2, fmt(t2.lenAB, 2), VIOLET, '#ddd6fe', state.w, state.h);
+          drawCosmicPill(ctx, (t2.B.x + t2.C.x) / 2 + 28, (t2.B.y + t2.C.y) / 2, fmt(t2.lenBC, 2), VIOLET, '#ddd6fe', state.w, state.h);
+
+          drawHandle('p1-t2-top', clamp(t2.Ptop.x, 22, state.w - 22), clamp(t2.Ptop.y, 44, state.h - 22), VIOLET, '↔', 'ew-resize');
+          drawHandle('p1-t2-bot', clamp(t2.Pbot.x, 22, state.w - 22), clamp(t2.Pbot.y, 44, state.h - 22), VIOLET, '↔', 'ew-resize');
+        }
+
+        p1.curLay = lay;
+      }
+
+      // =======================================================================
+      // RENDERIZAÇÃO — FASE 2: QUANTAS VEZES CABE?
+      // =======================================================================
+      function drawStackedBlocksAlongSegment(pStart, pEnd, count, progress, color, sideOffset) {
+        if (progress <= 0.01) return;
+        var dx = pEnd.x - pStart.x;
+        var dy = pEnd.y - pStart.y;
+        var len = Math.hypot(dx, dy) || 1;
+        var ang = Math.atan2(dy, dx);
+        var segLen = len / count;
+
+        ctx.save();
+        for (var i = 0; i < count; i++) {
+          var localP = clamp(progress * count - i, 0, 1);
+          if (localP <= 0) continue;
+
+          var s0x = pStart.x + (dx * i) / count;
+          var s0y = pStart.y + (dy * i) / count;
+
+          ctx.save();
+          ctx.translate(s0x, s0y);
+          ctx.rotate(ang);
+          var bh = 16;
+          var by = sideOffset >= 0 ? 7 : -(bh + 7);
+          var bw = Math.max(4, segLen * localP - 4);
+
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.28;
+          ctx.fillRect(2, by, bw, bh);
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(2, by, bw, bh);
+
+          if (localP > 0.65 && bw > 16) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 10.5px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(i + 1), 2 + bw / 2, by + bh / 2 + 0.5);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function renderPhase2(dt) {
+        var p2 = state.p2;
+        var targetP = p2.packActive ? 1 : 0;
+        p2.packProgress += (targetP - p2.packProgress) * Math.min(1, dt * 3.5);
+        if (Math.abs(targetP - p2.packProgress) < 0.004) p2.packProgress = targetP;
+
+        var pr = P2_PRESETS[p2.preset];
+        var lay = computeSceneLayout(pr.h1, pr.h2, false, 0);
+
+        // 3 Paralelas infinitas
+        drawInfiniteBeam(ctx, lay.rL, lay.rR, CYAN, 2.4, 9, state.w, state.h, 0.92);
+        drawInfiniteBeam(ctx, lay.sL, lay.sR, CYAN, 2.6, 10, state.w, state.h, 0.95);
+        drawInfiniteBeam(ctx, lay.uL, lay.uR, CYAN, 2.4, 9, state.w, state.h, 0.92);
+
+        ctx.save();
+        ctx.font = 'italic 800 15px Georgia, serif';
+        ctx.fillStyle = CYAN;
+        ctx.fillText('r', state.w - 20, lay.yR - 10);
+        ctx.fillText('s', state.w - 20, lay.yS - 10);
+        ctx.fillText('u', state.w - 20, lay.yU - 10);
+        ctx.restore();
+
+        drawOrthogonalRuler(ctx, lay, pr.h1, pr.h2, state.w, state.h, false);
+
+        // Transversal t1 infinita + segmentos em destaque
+        var t1 = computeTransversalPoints(lay, p2.t1Top, p2.t1Bot);
+        drawInfiniteBeam(ctx, t1.A, t1.C, GOLD, 2.0, 8, state.w, state.h, 0.6);
+        drawEnergyBeam(ctx, t1.A, t1.B, GOLD, 3.8, 13, false, 1);
+        drawEnergyBeam(ctx, t1.B, t1.C, VIOLET, 3.8, 13, false, 1);
+
+        // Empilhamento simultâneo de blocos na régua vertical E na diagonal!
+        var pTop = p2.packProgress;
+        drawStackedBlocksAlongSegment({ x: lay.rulerX, y: lay.yR }, { x: lay.rulerX, y: lay.yS }, pr.topCopies, pTop, GOLD, 1);
+        drawStackedBlocksAlongSegment({ x: lay.rulerX, y: lay.yS }, { x: lay.rulerX, y: lay.yU }, pr.botCopies, pTop, VIOLET, 1);
+        drawStackedBlocksAlongSegment(t1.A, t1.B, pr.topCopies, pTop, GOLD, -1);
+        drawStackedBlocksAlongSegment(t1.B, t1.C, pr.botCopies, pTop, VIOLET, -1);
+
+        drawGlowNode(ctx, t1.A.x, t1.A.y, 'A', GOLD, 5.8, -15, -12);
+        drawGlowNode(ctx, t1.B.x, t1.B.y, 'B', CYAN, 5.8, -15, -12);
+        drawGlowNode(ctx, t1.C.x, t1.C.y, 'C', VIOLET, 5.8, -15, -12);
+
+        drawCosmicPill(ctx, (t1.A.x + t1.B.x) / 2 + 34, (t1.A.y + t1.B.y) / 2, fmt(t1.lenAB, 2), GOLD, '#fde68a', state.w, state.h);
+        drawCosmicPill(ctx, (t1.B.x + t1.C.x) / 2 + 34, (t1.B.y + t1.C.y) / 2, fmt(t1.lenBC, 2), VIOLET, '#ddd6fe', state.w, state.h);
+
+        drawHandle('p2-t1-top', clamp(t1.Ptop.x, 22, state.w - 22), clamp(t1.Ptop.y, 44, state.h - 22), GOLD, '↔', 'ew-resize');
+        drawHandle('p2-t1-bot', clamp(t1.Pbot.x, 22, state.w - 22), clamp(t1.Pbot.y, 44, state.h - 22), VIOLET, '↔', 'ew-resize');
+
+        p2.curLay = lay;
+      }
+
+      // =======================================================================
+      // FASE 3 · OVERLAY GEOMÉTRICO EM ESCALA REAL (TODAS AS RETAS INFINITAS)
+      // =======================================================================
+      function drawOverlayGeometry(sol) {
+        var box = overlayCanvas.parentElement.getBoundingClientRect();
+        var w = Math.max(260, Math.floor(box.width));
+        var h = Math.max(260, Math.floor(box.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        overlayCanvas.width = Math.round(w * dpr);
+        overlayCanvas.height = Math.round(h * dpr);
+        octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawCosmicBg(octx, w, h, performance.now());
+
+        // Proporção vertical exata a / (a + b) com limite suave para boa legibilidade
+        var fracTop = clamp(sol.a / (sol.a + sol.b), 0.16, 0.84);
+        var topPad = 48;
+        var botPad = 44;
+        var span = h - topPad - botPad;
+        var yR = topPad;
+        var yS = Math.round(yR + span * fracTop);
+        var yU = yR + span;
+        var rx = 56;
+
+        // 3 Paralelas infinitas
+        drawInfiniteBeam(octx, { x: 0, y: yR }, { x: w, y: yR }, CYAN, 2.4, 9, w, h, 0.92);
+        drawInfiniteBeam(octx, { x: 0, y: yS }, { x: w, y: yS }, CYAN, 2.4, 9, w, h, 0.92);
+        drawInfiniteBeam(octx, { x: 0, y: yU }, { x: w, y: yU }, CYAN, 2.4, 9, w, h, 0.92);
+
+        octx.save();
+        octx.font = 'italic 800 14px Georgia, serif';
+        octx.fillStyle = CYAN;
+        octx.fillText('r', w - 18, yR - 8);
+        octx.fillText('s', w - 18, yS - 8);
+        octx.fillText('u', w - 18, yU - 8);
+        octx.restore();
+
+        // Régua ortogonal infinita à esquerda + segmento medido
+        drawInfiniteBeam(octx, { x: rx, y: yR }, { x: rx, y: yU }, EMERALD, 1.8, 6, w, h, 0.55);
+        drawEnergyBeam(octx, { x: rx, y: yR }, { x: rx, y: yU }, EMERALD, 2.8, 9, false, 1);
+        drawRightAngle90(octx, rx, yR, EMERALD);
+        drawRightAngle90(octx, rx, yS, EMERALD);
+        octx.fillStyle = '#6ee7b7';
+        octx.font = '800 10px system-ui, sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText('90°', rx, yR - 14);
+
+        // Transversal 1 (dourada — infinita + segmentos em destaque)
+        var A = { x: w * 0.34, y: yR };
+        var C = { x: w * 0.44, y: yU };
+        var B = { x: A.x + (C.x - A.x) * fracTop, y: yS };
+        drawInfiniteBeam(octx, A, C, GOLD, 1.9, 7, w, h, 0.6);
+        drawEnergyBeam(octx, A, C, GOLD, 3.2, 11, false, 1);
+
+        // Transversal 2 (violeta — infinita + segmentos em destaque)
+        var D = { x: w * 0.74, y: yR };
+        var F = { x: w * 0.64, y: yU };
+        var E = { x: D.x + (F.x - D.x) * fracTop, y: yS };
+        drawInfiniteBeam(octx, D, F, VIOLET, 1.9, 7, w, h, 0.6);
+        drawEnergyBeam(octx, D, F, VIOLET, 3.2, 11, false, 1);
+
+        // Segmento que era o "x" em verde-esmeralda destacado
+        var xSeg = sol.xSlot === 'a' ? [A, B] : (sol.xSlot === 'b' ? [B, C] : (sol.xSlot === 'c' ? [D, E] : [E, F]));
+        drawEnergyBeam(octx, xSeg[0], xSeg[1], EMERALD, 5, 16, false, 1);
+
+        drawGlowNode(octx, A.x, A.y, 'A', GOLD, 5, -13, -10);
+        drawGlowNode(octx, B.x, B.y, 'B', GOLD, 5, -13, -10);
+        drawGlowNode(octx, C.x, C.y, 'C', GOLD, 5, -13, -10);
+        drawGlowNode(octx, D.x, D.y, 'D', VIOLET, 5, 13, -10);
+        drawGlowNode(octx, E.x, E.y, 'E', VIOLET, 5, 13, -10);
+        drawGlowNode(octx, F.x, F.y, 'F', VIOLET, 5, 13, -10);
+
+        drawCosmicPill(octx, (A.x + B.x) / 2 - 28, (A.y + B.y) / 2, sol.xSlot === 'a' ? 'x = ' + fmt(sol.a, 2) : fmt(sol.a, 2), sol.xSlot === 'a' ? EMERALD : GOLD, sol.xSlot === 'a' ? '#6ee7b7' : '#fde68a', w, h);
+        drawCosmicPill(octx, (B.x + C.x) / 2 - 28, (B.y + C.y) / 2, sol.xSlot === 'b' ? 'x = ' + fmt(sol.b, 2) : fmt(sol.b, 2), sol.xSlot === 'b' ? EMERALD : GOLD, sol.xSlot === 'b' ? '#6ee7b7' : '#fde68a', w, h);
+        drawCosmicPill(octx, (D.x + E.x) / 2 + 28, (D.y + E.y) / 2, sol.xSlot === 'c' ? 'x = ' + fmt(sol.c, 2) : fmt(sol.c, 2), sol.xSlot === 'c' ? EMERALD : VIOLET, sol.xSlot === 'c' ? '#6ee7b7' : '#ddd6fe', w, h);
+        drawCosmicPill(octx, (E.x + F.x) / 2 + 28, (E.y + F.y) / 2, sol.xSlot === 'd' ? 'x = ' + fmt(sol.d, 2) : fmt(sol.d, 2), sol.xSlot === 'd' ? EMERALD : VIOLET, sol.xSlot === 'd' ? '#6ee7b7' : '#ddd6fe', w, h);
+      }
+
+      // =======================================================================
+      // SINCRONIZAÇÃO DA UI
+      // =======================================================================
+      function makeFracHtml(num, den, tag, colorCls) {
+        return (
+          '<div class="frac-box ' + colorCls + '">' +
+            '<span class="frac-num">' + num + '</span>' +
+            '<span class="frac-bar"></span>' +
+            '<span class="frac-den">' + den + '</span>' +
+            '<span class="frac-tag">' + tag + '</span>' +
+          '</div>'
+        );
+      }
+
+      function syncUI() {
+        var p = state.phase;
+
+        tabP1.classList.toggle('active', p === 1);
+        tabP1.setAttribute('aria-selected', String(p === 1));
+        tabP2.classList.toggle('active', p === 2);
+        tabP2.setAttribute('aria-selected', String(p === 2));
+        tabP3.classList.toggle('active', p === 3);
+        tabP3.setAttribute('aria-selected', String(p === 3));
+
+        workspaceCanvas.classList.toggle('hidden', p === 3);
+        labScreen.classList.toggle('hidden', p !== 3);
+        paneP1.classList.toggle('hidden', p !== 1);
+        paneP2.classList.toggle('hidden', p !== 2);
+
+        if (p === 1) {
+          var p1 = state.p1;
+          valH1.textContent = p1.h1 + ' u';
+          valH2.textContent = p1.h2 + ' u';
+
+          togT2.classList.toggle('is-on-violet', p1.showT2);
+          togT2.setAttribute('aria-checked', String(p1.showT2));
+          togBreakPar.classList.toggle('is-on-coral', p1.breakPar);
+          togBreakPar.setAttribute('aria-checked', String(p1.breakPar));
+          p1TiltBox.classList.toggle('hidden', !p1.breakPar);
+          sliderSTilt.value = String(p1.sTilt);
+          valSTilt.textContent = (p1.sTilt > 0 ? '+' : '') + p1.sTilt + '°';
+
+          var lay = computeSceneLayout(p1.h1, p1.h2, p1.breakPar, p1.sTilt);
+          var t1 = computeTransversalPoints(lay, p1.t1Top, p1.t1Bot);
+          var rVert = p1.h1 / p1.h2;
+          var rT1 = t1.lenAB / t1.lenBC;
+          var broken = p1.breakPar && Math.abs(rVert - rT1) > 0.03;
+
+          p1RatioPanel.classList.toggle('broken', broken);
+          p1RatioTitle.textContent = broken ? 'Paralelismo Quebrado (r ∦ s)' : 'Frações Equivalentes (r ∥ s ∥ u)';
+
+          var g = gcd(p1.h1, p1.h2);
+          var simpN = p1.h1 / g;
+          var simpD = p1.h2 / g;
+          p1RatioDec.textContent = broken ? 'Razões ≠' : '= ' + fmt(rVert, 2);
+
+          var eq = broken ? '≠' : '=';
+          var html = makeFracHtml(p1.h1, p1.h2, 'Vertical', 'emerald') +
+            '<span class="eq-sign">' + eq + '</span>' +
+            makeFracHtml(fmt(t1.lenAB, 2), fmt(t1.lenBC, 2), 'AB / BC', 'gold');
+
+          if (p1.showT2) {
+            var t2 = computeTransversalPoints(lay, p1.t2Top, p1.t2Bot);
+            html += '<span class="eq-sign">' + eq + '</span>' +
+              makeFracHtml(fmt(t2.lenAB, 2), fmt(t2.lenBC, 2), 'DE / EF', 'violet');
+          }
+          if (!broken) {
+            html += '<span class="eq-sign">=</span>' + makeFracHtml(simpN, simpD, 'Irredutível', 'cyan');
+          }
+          p1FracChain.innerHTML = html;
+
+          hudPill.className = 'hud-pill ' + (broken ? 'warn' : 'ok');
+          hudPill.textContent = broken
+            ? 'r ∦ s · Sem paralelismo, a proporção se quebra!'
+            : 'r ∥ s ∥ u · O que acontece na vertical, acontece nas transversais!';
+        }
+
+        if (p === 2) {
+          var p2 = state.p2;
+          var pr = P2_PRESETS[p2.preset];
+          p2PresetGrid.querySelectorAll('.preset-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.preset === p2.preset);
+          });
+          p2ExplainTitle.textContent = pr.title;
+          p2ExplainText.textContent = pr.text;
+          btnP2Pack.textContent = p2.packActive ? '↺ Recolher Cópias' : '▶ Encaixar Cópias (Vertical + Diagonal)';
+          var g2 = gcd(pr.h1, pr.h2);
+          p2LiveRatio.textContent = (pr.h1 / g2) + '/' + (pr.h2 / g2) + ' = ' + fmt(pr.h1 / pr.h2, 2);
+          hudPill.className = 'hud-pill ok';
+          hudPill.textContent = pr.title + ' · Teste inclinar a transversal!';
+        }
+
+        if (p === 3) {
+          var xSlot = state.p3.xSlot;
+          var map = {
+            a: [inpA, xDispA],
+            b: [inpB, xDispB],
+            c: [inpC, xDispC],
+            d: [inpD, xDispD]
+          };
+          labSlotGrid.querySelectorAll('.slot-box').forEach(function (box) {
+            var sl = box.dataset.slot;
+            var isX = sl === xSlot;
+            box.classList.toggle('is-x', isX);
+            var btn = box.querySelector('.btn-set-x');
+            btn.textContent = isX ? 'É o x ✓' : 'Definir x';
+            map[sl][0].classList.toggle('hidden', isX);
+            map[sl][1].classList.toggle('hidden', !isX);
+          });
+        }
+      }
+
+      // =======================================================================
+      // SOLUÇÃO DO LABORATÓRIO DO "x" (FASE 3)
+      // =======================================================================
+      function solveAndOpenOverlay() {
+        var xSlot = state.p3.xSlot;
+        var raw = {
+          a: parseFloat(String(inpA.value).replace(',', '.')),
+          b: parseFloat(String(inpB.value).replace(',', '.')),
+          c: parseFloat(String(inpC.value).replace(',', '.')),
+          d: parseFloat(String(inpD.value).replace(',', '.'))
+        };
+
+        var keys = ['a', 'b', 'c', 'd'];
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (k !== xSlot && (isNaN(raw[k]) || raw[k] <= 0)) {
+            labError.textContent = 'Preencha os 3 valores conhecidos com números maiores que zero.';
+            labError.classList.remove('hidden');
+            return;
+          }
+        }
+        labError.classList.add('hidden');
+
+        var a = raw.a, b = raw.b, c = raw.c, d = raw.d, xVal;
+        if (xSlot === 'a') { xVal = (b * c) / d; a = xVal; }
+        else if (xSlot === 'b') { xVal = (a * d) / c; b = xVal; }
+        else if (xSlot === 'c') { xVal = (a * d) / b; c = xVal; }
+        else { xVal = (b * c) / a; d = xVal; }
+
+        var sol = { xSlot: xSlot, a: a, b: b, c: c, d: d, xVal: xVal };
+        state.p3.lastSolution = sol;
+
+        ovResultVal.textContent = 'x = ' + fmt(xVal, 2);
+
+        // 1. Atalho Proporcional
+        var kVert = b / a;
+        var kHor = c / a;
+        if (Math.abs(kVert - Math.round(kVert)) < 0.02 && kVert >= 1) {
+          ovShortcutProse.textContent = 'De cima para baixo, o segmento multiplicou por ' + Math.round(kVert) + '×. Na outra transversal acontece o mesmo!';
+          ovShortcutMath.textContent = fmt(a, 2) + ' × ' + Math.round(kVert) + ' = ' + fmt(b, 2) + '   ⇒   ' + fmt(c, 2) + ' × ' + Math.round(kVert) + ' = ' + fmt(d, 2);
+        } else if (Math.abs(kHor - Math.round(kHor)) < 0.02 && kHor >= 1) {
+          ovShortcutProse.textContent = 'Da esquerda para a direita, multiplicou por ' + Math.round(kHor) + '×. Na faixa de baixo acontece o mesmo!';
+          ovShortcutMath.textContent = fmt(a, 2) + ' × ' + Math.round(kHor) + ' = ' + fmt(c, 2) + '   ⇒   ' + fmt(b, 2) + ' × ' + Math.round(kHor) + ' = ' + fmt(d, 2);
+        } else {
+          ovShortcutProse.textContent = 'A razão entre a parte superior e a inferior é constante nas duas transversais:';
+          ovShortcutMath.textContent = fmt(a, 2) + ' / ' + fmt(b, 2) + ' = ' + fmt(c, 2) + ' / ' + fmt(d, 2) + ' = ' + fmt(a / b, 2);
+        }
+
+        // 2. Resolução Clássica (produto cruzado)
+        var sA = xSlot === 'a' ? 'x' : fmt(a, 2);
+        var sB = xSlot === 'b' ? 'x' : fmt(b, 2);
+        var sC = xSlot === 'c' ? 'x' : fmt(c, 2);
+        var sD = xSlot === 'd' ? 'x' : fmt(d, 2);
+        ovClassic1.textContent = sA + ' / ' + sB + ' = ' + sC + ' / ' + sD;
+
+        if (xSlot === 'a') {
+          ovClassic2.textContent = fmt(d, 2) + ' · x = ' + fmt(b, 2) + ' · ' + fmt(c, 2);
+          ovClassic3.textContent = fmt(d, 2) + ' · x = ' + fmt(b * c, 2);
+          ovClassic4.textContent = 'x = ' + fmt(b * c, 2) + ' / ' + fmt(d, 2) + ' = ' + fmt(xVal, 2);
+        } else if (xSlot === 'b') {
+          ovClassic2.textContent = fmt(c, 2) + ' · x = ' + fmt(a, 2) + ' · ' + fmt(d, 2);
+          ovClassic3.textContent = fmt(c, 2) + ' · x = ' + fmt(a * d, 2);
+          ovClassic4.textContent = 'x = ' + fmt(a * d, 2) + ' / ' + fmt(c, 2) + ' = ' + fmt(xVal, 2);
+        } else if (xSlot === 'c') {
+          ovClassic2.textContent = fmt(b, 2) + ' · x = ' + fmt(a, 2) + ' · ' + fmt(d, 2);
+          ovClassic3.textContent = fmt(b, 2) + ' · x = ' + fmt(a * d, 2);
+          ovClassic4.textContent = 'x = ' + fmt(a * d, 2) + ' / ' + fmt(b, 2) + ' = ' + fmt(xVal, 2);
+        } else {
+          ovClassic2.textContent = fmt(a, 2) + ' · x = ' + fmt(b, 2) + ' · ' + fmt(c, 2);
+          ovClassic3.textContent = fmt(a, 2) + ' · x = ' + fmt(b * c, 2);
+          ovClassic4.textContent = 'x = ' + fmt(b * c, 2) + ' / ' + fmt(a, 2) + ' = ' + fmt(xVal, 2);
+        }
+
+        solutionOverlay.classList.remove('hidden');
+        requestAnimationFrame(function () {
+          drawOverlayGeometry(sol);
+        });
+      }
+
+      // =======================================================================
+      // REDIMENSIONAMENTO HiDPI E LOOP 60FPS
+      // =======================================================================
+      function resizeCanvas() {
+        if (state.phase === 3) {
+          if (!solutionOverlay.classList.contains('hidden') && state.p3.lastSolution) {
+            drawOverlayGeometry(state.p3.lastSolution);
+          }
+          return;
+        }
+        var rect = stageWrap.getBoundingClientRect();
+        var w = Math.max(240, Math.floor(rect.width));
+        var h = Math.max(200, Math.floor(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        state.w = w;
+        state.h = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      var lastFrame = performance.now();
+      function frame(now) {
+        var dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        try {
+          if (state.phase !== 3) {
+            state.handles = [];
+            drawCosmicBg(ctx, state.w, state.h, now);
+            if (state.phase === 1) renderPhase1();
+            else if (state.phase === 2) renderPhase2(dt);
+          }
+        } catch (err) {
+          console.error('Erro no loop:', err);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // POINTER EVENTS NO CANVAS
+      // =======================================================================
+      function getPtr(e) {
+        var rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (state.drag || state.phase === 3) return;
+        var pt = getPtr(e);
+        for (var i = state.handles.length - 1; i >= 0; i--) {
+          var h = state.handles[i];
+          if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) {
+            state.drag = { id: h.id, pointerId: e.pointerId };
+            if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        var pt = getPtr(e);
+        if (!state.drag) {
+          var cur = 'default';
+          for (var i = state.handles.length - 1; i >= 0; i--) {
+            var h = state.handles[i];
+            if (Math.hypot(pt.x - h.x, pt.y - h.y) <= h.r) { cur = h.cursor; break; }
+          }
+          canvas.style.cursor = cur;
+          return;
+        }
+        if (e.pointerId !== state.drag.pointerId) return;
+
+        var id = state.drag.id;
+        var fracX = clamp(pt.x / state.w, 0.22, 0.92);
+
+        if (id === 'p1-t1-top') { state.p1.t1Top = fracX; syncUI(); }
+        else if (id === 'p1-t1-bot') { state.p1.t1Bot = fracX; syncUI(); }
+        else if (id === 'p1-t2-top') { state.p1.t2Top = fracX; syncUI(); }
+        else if (id === 'p1-t2-bot') { state.p1.t2Bot = fracX; syncUI(); }
+        else if (id === 'p2-t1-top') { state.p2.t1Top = fracX; }
+        else if (id === 'p2-t1-bot') { state.p2.t1Bot = fracX; }
+        else if ((id === 'p1-yR' || id === 'p1-yS' || id === 'p1-yU') && state.p1.curLay) {
+          var lay = state.p1.curLay;
+          if (id === 'p1-yR') {
+            var nh1 = clamp(Math.round((lay.yS - pt.y) / lay.unitPx), 1, 6);
+            if (nh1 !== state.p1.h1) { state.p1.h1 = nh1; syncUI(); }
+          } else if (id === 'p1-yU') {
+            var nh2 = clamp(Math.round((pt.y - lay.yS) / lay.unitPx), 1, 6);
+            if (nh2 !== state.p1.h2) { state.p1.h2 = nh2; syncUI(); }
+          } else if (id === 'p1-yS') {
+            var total = state.p1.h1 + state.p1.h2;
+            var newH1 = clamp(Math.round((pt.y - lay.yR) / lay.unitPx), 1, Math.min(6, total - 1));
+            var newH2 = clamp(total - newH1, 1, 6);
+            if (newH1 !== state.p1.h1 || newH2 !== state.p1.h2) {
+              state.p1.h1 = newH1;
+              state.p1.h2 = newH2;
+              syncUI();
+            }
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (!state.drag || e.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+      }
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // =======================================================================
+      // EVENTOS DE ABAS, BOTÕES E INPUTS
+      // =======================================================================
+      function switchPhase(next) {
+        if (state.phase === next) return;
+        state.phase = next;
+        solutionOverlay.classList.add('hidden');
+        syncUI();
+        if (next !== 3) {
+          requestAnimationFrame(resizeCanvas);
+        }
+      }
+
+      tabP1.addEventListener('click', function () { switchPhase(1); });
+      tabP2.addEventListener('click', function () { switchPhase(2); });
+      tabP3.addEventListener('click', function () { switchPhase(3); });
+
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('.btn-step');
+        if (!b) return;
+        var act = b.dataset.act;
+        if (act === 'h1-dec') state.p1.h1 = clamp(state.p1.h1 - 1, 1, 6);
+        else if (act === 'h1-inc') state.p1.h1 = clamp(state.p1.h1 + 1, 1, 6);
+        else if (act === 'h2-dec') state.p1.h2 = clamp(state.p1.h2 - 1, 1, 6);
+        else if (act === 'h2-inc') state.p1.h2 = clamp(state.p1.h2 + 1, 1, 6);
+        syncUI();
+      });
+
+      function bindToggle(el, fn) {
+        el.addEventListener('click', function () { fn(); syncUI(); });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); syncUI(); }
+        });
+      }
+
+      bindToggle(togT2, function () { state.p1.showT2 = !state.p1.showT2; });
+      bindToggle(togBreakPar, function () { state.p1.breakPar = !state.p1.breakPar; });
+
+      sliderSTilt.addEventListener('input', function () {
+        state.p1.sTilt = Number(sliderSTilt.value);
+        syncUI();
+      });
+
+      btnCrossX.addEventListener('click', function () {
+        state.p1.showT2 = true;
+        state.p1.t1Top = 0.36;
+        state.p1.t1Bot = 0.78;
+        state.p1.t2Top = 0.78;
+        state.p1.t2Bot = 0.36;
+        syncUI();
+      });
+
+      btnResetP1.addEventListener('click', function () {
+        state.p1.h1 = 2;
+        state.p1.h2 = 4;
+        state.p1.t1Top = 0.44;
+        state.p1.t1Bot = 0.58;
+        state.p1.showT2 = false;
+        state.p1.t2Top = 0.78;
+        state.p1.t2Bot = 0.68;
+        state.p1.breakPar = false;
+        state.p1.sTilt = 14;
+        syncUI();
+      });
+
+      // Fase 2
+      p2PresetGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('.preset-btn');
+        if (!b) return;
+        state.p2.preset = b.dataset.preset;
+        state.p2.packActive = false;
+        state.p2.packProgress = 0;
+        syncUI();
+      });
+
+      btnP2Pack.addEventListener('click', function () {
+        state.p2.packActive = !state.p2.packActive;
+        syncUI();
+      });
+
+      btnResetP2.addEventListener('click', function () {
+        state.p2.t1Top = 0.46;
+        state.p2.t1Bot = 0.64;
+        syncUI();
+      });
+
+      // Fase 3
+      labSlotGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('.btn-set-x');
+        if (!b) return;
+        state.p3.xSlot = b.dataset.setx;
+        labError.classList.add('hidden');
+        syncUI();
+      });
+
+      labPresets.addEventListener('click', function (e) {
+        var b = e.target.closest('.lab-chip');
+        if (!b) return;
+        var parts = b.dataset.ex.split(',');
+        var slots = ['a', 'b', 'c', 'd'];
+        var inps = [inpA, inpB, inpC, inpD];
+        for (var i = 0; i < 4; i++) {
+          if (parts[i] === 'x') state.p3.xSlot = slots[i];
+          else inps[i].value = parts[i];
+        }
+        labError.classList.add('hidden');
+        syncUI();
+      });
+
+      btnSolveLab.addEventListener('click', solveAndOpenOverlay);
+      btnCloseOverlay.addEventListener('click', function () {
+        solutionOverlay.classList.add('hidden');
+      });
+      solutionOverlay.addEventListener('click', function (e) {
+        if (e.target === solutionOverlay) solutionOverlay.classList.add('hidden');
+      });
+
+      // =======================================================================
+      // INICIALIZAÇÃO SEGURA
+      // =======================================================================
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      var initialized = false;
+      function initApp() {
+        if (initialized) return;
+        initialized = true;
+        try {
+          resizeCanvas();
+          syncUI();
+          requestAnimationFrame(frame);
+        } catch (err) {
+          console.error('Erro na inicialização:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+      window.addEventListener('load', initApp);
+    })();
+  </script>
+<style>#autoriaBtn{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.75);color:#333;font:12px/20px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5}#autoriaBtn:hover,#autoriaBtn:focus{opacity:1}#autoriaTxt{position:fixed;left:6px;bottom:34px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none}#autoriaTxt.on{display:block}</style><button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')">©</button><div id="autoriaTxt" onclick="this.classList.remove('on')">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div>
+</body>
+</html>
