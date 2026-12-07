@@ -250,7 +250,7 @@ function applyScore(score, d){ return [Math.max(0, score[0]+d[0]), Math.max(0, s
 /* ------------------------------------------------------------------ */
 const LV = {1:[0,5], 2:[-3,5]};
 const S = {
-  screen:'menu', mode:'2p', nivel:6, fam:1, rl:1, target:5, secs:40,
+  screen:'menu', mode:'2p', nivel:7, fam:1, rl:1, target:5, secs:40,
   names:['Azul','Vermelho'], score:[0,0], applied:[0,0],
   deck:[[],[]], hand:[[],[]], tdeck:[[],[]], th:[[],[]],
   sel:[null,null], x:0, ev:null, lastEv:null, phase:'pick',
@@ -303,7 +303,44 @@ function startGame(){
   else if (S.names[1] === 'Computador') S.names[1] = 'Vermelho';
   S.seals = [0,1].map(() => ({sm:1, sa:1, sz:1}));
   { const o = shuffle(CMDS.slice()); S.cmd = [{c:o[0], used:false}, {c:o[1], used:false}]; }
-  deal(); newRound();
+  deal();
+  if (S.nivel >= 7) startDraft(); else newRound();
+}
+/* Nível 7, baralho do aluno: cada um recebe 6 cartas sorteadas e escolhe 3. As outras 3 viram o início do monte. */
+function startDraft(){
+  S.dr = {step:0, offer:[0,1].map(() => shuffle(pool()).slice(0,6)), pick:[[],[]]};
+  S.screen = 'draft';
+  if (S.mode === 'cpu'){
+    S.dr.pick[1] = shuffle([0,1,2,3,4,5]).slice(0,3);
+  }
+  render();
+}
+function dPick(i){
+  const d = S.dr, a = d.pick[d.step], k = a.indexOf(i);
+  if (k >= 0) a.splice(k, 1); else if (a.length < 3) a.push(i);
+  render();
+}
+function dConfirm(){
+  const d = S.dr;
+  if (d.pick[d.step].length !== 3) return;
+  const last = S.mode === 'cpu' ? 0 : 1;
+  if (d.step < last){ d.step++; render(); return; }
+  for (let p = 0; p < 2; p++){
+    const off = d.offer[p], ch = d.pick[p].map(i => off[i]), rest = off.filter((c, i) => !d.pick[p].includes(i));
+    S.hand[p] = ch;
+    const others = shuffle(pool().filter(c => !off.some(o => o.id === c.id)));
+    S.deck[p] = rest.concat(others);
+  }
+  S.screen = 'game'; newRound();
+}
+function draftHtml(){
+  const d = S.dr, p = d.step, a = d.pick[p];
+  let h = `<div class="menu"><h1 style="color:var(--p${p+1})">${esc(S.names[p])}: monte seu baralho</h1><div class="sub">Escolha 3 das 6 cartas. As outras 3 ficam no monte para repor. ${S.mode === 'cpu' ? '' : 'O outro jogador não deve olhar.'}</div><div class="hand" style="max-width:640px;margin:14px auto">`;
+  d.offer[p].forEach((c, i) => {
+    h += `<button class="card${a.includes(i) ? ' sel' : ''}" data-act="dpick" data-i="${i}"><div class="k">${c.k}</div><div class="f">${c.t}</div>${spark(c, true)}</button>`;
+  });
+  h += `</div><div class="sub">Escolhidas: ${a.length} de 3</div><button class="play" data-act="dok" ${a.length === 3 ? '' : 'disabled'}>${p === 0 && S.mode !== 'cpu' ? 'Pronto, passar para o próximo' : 'Começar a partida'}</button></div>`;
+  return h;
 }
 function newRound(){
   clearTimers();
@@ -496,17 +533,17 @@ function next(){
 }
 
 /* ------------------------------ visual ------------------------------ */
-function spark(c){
+function spark(c, nodot){
   const r = rng(), a = r[0], b = r[1], pts = [];
   for (let x = a; x <= b + 1e-9; x += 0.25){ const y = c.f(x); if (Number.isFinite(y)) pts.push([x, y]); }
   let ys = pts.map(p => p[1]);
-  const yx = c.f(S.x);
+  const yx = nodot ? NaN : c.f(S.x);
   if (Number.isFinite(yx)) ys = ys.concat([yx]);
   const lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), W = 120, H = 60;
   const px = x => 8 + (x-a)/(b-a)*(W-16);
   const py = y => hi === lo ? H/2 : H-8-(y-lo)/(hi-lo)*(H-16);
   const d = 'M' + pts.map(p => px(p[0]).toFixed(1)+' '+py(p[1]).toFixed(1)).join(' L');
-  let m = `<line x1="${px(S.x)}" y1="4" x2="${px(S.x)}" y2="${H-4}" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  let m = nodot ? '' : `<line x1="${px(S.x)}" y1="4" x2="${px(S.x)}" y2="${H-4}" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   if (Number.isFinite(yx)) m += `<circle cx="${px(S.x)}" cy="${py(yx)}" r="4.5" fill="#fff"/>`;
   return `<svg viewBox="0 0 120 60" aria-hidden="true"><path d="${d}" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${m}</svg>`;
 }
@@ -671,7 +708,7 @@ function menuHtml(){
     `<div class="row"><div class="lab">Quem joga</div>${pills('mode', S.mode, [['2p','2 jogadores (mesmo teclado)'],['cpu','Contra o computador'],['teams','Turma × turma (projetor)']])}</div>` +
     `<div class="names"><input class="a" id="n0" maxlength="14" value="${esc(S.names[0])}" aria-label="Nome do jogador 1">` +
     (S.mode !== 'cpu' ? `<input class="b" id="n1" maxlength="14" value="${esc(S.names[1] === 'Computador' ? 'Vermelho' : S.names[1])}" aria-label="Nome do jogador 2">` : '') + '</div>' +
-    `<div class="row"><div class="lab">Nível (dinâmicas)</div>${pills('nivel', S.nivel, [[1,'1 · Base'],[2,'2 · + Transformações'],[3,'3 · + Fenômenos'],[4,'4 · + Composição'],[5,'5 · + Selos Ocultos'],[6,'6 · + Comandantes']])}</div>` +
+    `<div class="row"><div class="lab">Nível (dinâmicas)</div>${pills('nivel', S.nivel, [[1,'1 · Base'],[2,'2 · + Transformações'],[3,'3 · + Fenômenos'],[4,'4 · + Composição'],[5,'5 · + Selos Ocultos'],[6,'6 · + Comandantes'],[7,'7 · + Baralho do aluno']])}</div>` +
     `<div class="row"><div class="lab">Funções</div>${pills('fam', S.fam, [[1,'1 · reta e parábola'],[2,'2 · + módulo e constante'],[3,'3 · + exponencial e log']])}</div>` +
     `<div class="row"><div class="lab">Valores do x</div>${pills('rl', S.rl, [[1,'0 a 5'],[2,'−3 a 5']])}</div>` +
     `<div class="row"><div class="lab">Primeiro a quantos pontos?</div>${pills('target', S.target, [[3,'3'],[5,'5'],[7,'7']])}</div>` +
@@ -688,6 +725,7 @@ function menuHtml(){
     '<p><b>Nível 4, composição f(g(x)):</b> jogue uma carta f e use outra da mão como entrada g. O valor de g no x sorteado vira o x de f, e as duas cartas são gastas. Só é permitido se esse valor estiver no domínio de f (por exemplo, o log só aceita valores positivos). Exemplo: f = x² e g = 2x + 1, em x = 3, dá g = 7 e f(7) = 49.</p>' +
     '<p><b>Nível 5, Selos Ocultos:</b> cada jogador tem 3 selos, um de cada tipo, e cada um só vale uma vez. Em cada rodada pode pôr 1 selo em segredo, e ele age sobre a carta do adversário na revelação. <b>Espelho de Simetria:</b> o adversário é calculado em −x. <b>Módulo:</b> o resultado do adversário vira positivo (ajuda se ele estava negativo!). <b>Divisor Zero:</b> carta de reta, módulo ou constante do adversário vale 0. Selo sem efeito também é gasto.</p>' +
     '<p><b>Nível 6, Comandantes:</b> cada jogador recebe um Comandante, que todos veem. Uma vez por partida, em segredo, pode ativar o poder dele junto com a jogada. <b>General (Carga):</b> se vencer a rodada, ganha +1 ponto extra. <b>Valquíria (Voo):</b> se a rodada empatar, ela vence. <b>Guardião (Escudo):</b> nessa rodada não perde pontos. <b>Arquiteto (Ponte):</b> se a carta não existir ou for eliminada, vale 0. Poder gasto sem efeito também conta como usado.</p>' +
+    '<p><b>Nível 7, baralho do aluno:</b> antes da partida, cada jogador recebe 6 cartas sorteadas e escolhe 3 para a mão inicial, sem o outro ver. As 3 que sobraram ficam no início do monte para repor as cartas gastas.</p>' +
     '<p><b>Funções 3:</b> na exponencial o x é o expoente (2³ = 8). O logaritmo só existe para x maior que 0: log₂ 8 = 3, porque 2³ = 8.</p>' +
     '<p style="color:#98a4c8;font-size:.9rem">Teclas: Jogador 1 = A S D (cartas), F (polaridade), R (transformação), E (composição), W (selo), C (comandante), Q (travar). Jogador 2 = J K L, H, U, O, P (selo), M (comandante), I. Espaço = próxima. O mouse também funciona. Dica para 2 jogadores: escolham sem olhar a tela do outro.</p></details>' +
     `<div class="rank">${top.length ? '<b>Ranking de vitórias:</b> ' + top.map(n => esc(n) + ' (' + rk[n] + ')').join(' · ') + ' <button class="ghost" data-act="clearrank">zerar</button>' : 'O ranking de vitórias aparece aqui depois da primeira partida.'}</div></div>`;
@@ -701,7 +739,7 @@ function endHtml(){
 function render(){
   const el = document.getElementById('app');
   el.className = S.mode === 'teams' ? 'team' : '';
-  el.innerHTML = S.screen === 'menu' ? menuHtml() : S.screen === 'game' ? gameHtml() : endHtml();
+  el.innerHTML = S.screen === 'menu' ? menuHtml() : S.screen === 'draft' ? draftHtml() : S.screen === 'game' ? gameHtml() : endHtml();
 }
 
 /* ------------------------------ entradas ------------------------------ */
@@ -714,6 +752,8 @@ document.addEventListener('click', function(e){
   else if (a === 'gi') selGi(p, i);
   else if (a === 'se') selSe(p, v);
   else if (a === 'cm') togCm(p);
+  else if (a === 'dpick') dPick(i);
+  else if (a === 'dok') dConfirm();
   else if (a === 'lock') lock(p);
   else if (a === 'fx') fxHide();
   else if (a === 'next') next();
