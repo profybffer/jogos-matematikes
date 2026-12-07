@@ -195,6 +195,29 @@ function evalCard(c, T, x, ev, g){
   if (ev && ev.id === 'pos' && v !== ND && v <= 0) return ND;
   return v;
 }
+/* Nível 5, Selos Ocultos: o selo de um jogador altera o valor do adversário. */
+const SEALS = [
+  {id:'sm', n:'Espelho de Simetria', d:'A carta do adversário é calculada em −x em vez de x (sem efeito se der número quebrado).'},
+  {id:'sa', n:'Módulo', d:'O resultado do adversário vira positivo (valor absoluto). Cuidado: ajuda se ele estiver negativo.'},
+  {id:'sz', n:'Divisor Zero', d:'Se a carta do adversário for reta, módulo ou constante, ela vale 0 nesta rodada.'}
+];
+function sealApply(id, c, T, x, ev, g, v){
+  if (v === ND) return {v:v, fired:false};
+  if (id === 'sm'){
+    const w = evalCard(c, T, -x, ev, g);
+    if (w === ND || Number.isInteger(w)) return {v:w, fired:true};
+    return {v:v, fired:false};
+  }
+  if (id === 'sa') return {v:Math.abs(v), fired:true};
+  if (id === 'sz'){
+    if (c.k === 'reta' || c.k === 'módulo' || c.k === 'constante'){
+      const z = (ev && ev.id === 'pos') ? ND : 0;
+      return {v:z, fired:true};
+    }
+    return {v:v, fired:false};
+  }
+  return {v:v, fired:false};
+}
 function cmpKey(v, ev){ if (v === ND) return null; return ev && ev.id === 'abs' ? Math.abs(v) : v; }
 /* Quem vence e quantos pontos mudam. pols[p] = 'M' (matéria) ou 'A' (antimatéria). */
 function judge(vals, pols, ev){
@@ -219,11 +242,11 @@ function applyScore(score, d){ return [Math.max(0, score[0]+d[0]), Math.max(0, s
 /* ------------------------------------------------------------------ */
 const LV = {1:[0,5], 2:[-3,5]};
 const S = {
-  screen:'menu', mode:'2p', nivel:4, fam:1, rl:1, target:5, secs:40,
+  screen:'menu', mode:'2p', nivel:5, fam:1, rl:1, target:5, secs:40,
   names:['Azul','Vermelho'], score:[0,0], applied:[0,0],
   deck:[[],[]], hand:[[],[]], tdeck:[[],[]], th:[[],[]],
   sel:[null,null], x:0, ev:null, lastEv:null, phase:'pick',
-  cs:[null,null], ts:[null,null], gs:[null,null], pols:['M','M'], vals:[ND,ND], res:null,
+  cs:[null,null], ts:[null,null], gs:[null,null], seals:[{},{}], sealRes:[null,null], pols:['M','M'], vals:[ND,ND], res:null,
   round:1, over:false, fx:false, left:0, winner:0
 };
 let timer = null, fxT = null, cpuT = null;
@@ -262,7 +285,7 @@ function deal(){
     S.th[p] = S.nivel >= 2 ? [S.tdeck[p].shift(), S.tdeck[p].shift()] : [];
   }
 }
-const mkSel = () => ({card:null, pol:'M', tr:null, gi:null, locked:false});
+const mkSel = () => ({card:null, pol:'M', tr:null, gi:null, se:null, locked:false});
 function clearTimers(){ clearInterval(timer); clearTimeout(cpuT); clearTimeout(fxT); }
 
 function startGame(){
@@ -270,6 +293,7 @@ function startGame(){
   S.screen = 'game'; S.score = [0,0]; S.applied = [0,0]; S.round = 1; S.over = false; S.lastEv = null;
   if (S.mode === 'cpu') S.names[1] = 'Computador';
   else if (S.names[1] === 'Computador') S.names[1] = 'Vermelho';
+  S.seals = [0,1].map(() => ({sm:1, sa:1, sz:1}));
   deal(); newRound();
 }
 function newRound(){
@@ -280,7 +304,7 @@ function newRound(){
     S.ev = opts[Math.floor(Math.random()*opts.length)];
   }
   S.lastEv = S.ev ? S.ev.id : null;
-  S.sel = [mkSel(), mkSel()]; S.phase = 'pick'; S.res = null; S.fx = false;
+  S.sel = [mkSel(), mkSel()]; S.phase = 'pick'; S.res = null; S.fx = false; S.sealRes = [null,null];
   if (S.mode === 'cpu') cpuPlan();
   if (S.mode === 'teams') startPickTimer();
   render();
@@ -316,6 +340,15 @@ function cycGi(p){
   for (; i < S.hand[p].length; i++) if (compOk(p, s.card, i, s.tr)) break;
   s.gi = i < S.hand[p].length ? i : null;
   render();
+}
+function selSe(p, id){
+  if (!canAct(p) || S.nivel < 5 || !S.seals[p][id]) return;
+  const s = S.sel[p]; s.se = s.se === id ? null : id; render();
+}
+function cycSe(p){
+  if (!canAct(p) || S.nivel < 5) return;
+  const s = S.sel[p], ids = [null].concat(SEALS.map(z => z.id).filter(id => S.seals[p][id]));
+  s.se = ids[(ids.indexOf(s.se) + 1) % ids.length]; render();
 }
 function selPol(p, v){ if (!canAct(p)) return; const s = S.sel[p]; s.pol = v || (s.pol === 'M' ? 'A' : 'M'); render(); }
 function selTr(p, i){
@@ -372,7 +405,12 @@ function cpuPlan(){
     let pick = opts[0];
     if (Math.random() < 0.25) pick = opts[Math.floor(Math.random()*opts.length)];
     const s = S.sel[1];
-    s.card = pick.ci; s.tr = pick.ti; s.gi = pick.gi === undefined ? null : pick.gi; s.pol = Math.random() < 0.4 ? 'A' : 'M'; s.locked = true;
+    s.card = pick.ci; s.tr = pick.ti; s.gi = pick.gi === undefined ? null : pick.gi; s.pol = Math.random() < 0.4 ? 'A' : 'M';
+    if (S.nivel >= 5 && Math.random() < 0.4){
+      const av = SEALS.filter(z => S.seals[1][z.id]);
+      if (av.length) s.se = av[Math.floor(Math.random()*av.length)].id;
+    }
+    s.locked = true;
     if (S.sel[0].locked) reveal(); else render();
   }, 900 + Math.random()*1400);
 }
@@ -386,6 +424,17 @@ function reveal(){
   S.gs = [0,1].map(p => S.sel[p].gi === null ? null : S.hand[p][S.sel[p].gi]);
   S.pols = [S.sel[0].pol, S.sel[1].pol];
   S.vals = [0,1].map(p => evalCard(S.cs[p], S.ts[p], S.x, S.ev, S.gs[p]));
+  S.sealRes = [null,null];
+  if (S.nivel >= 5){
+    const orig = S.vals.slice(), nv = S.vals.slice();
+    [0,1].forEach(p => {
+      const id = S.sel[p].se; if (!id) return;
+      const q = 1 - p, r = sealApply(id, S.cs[q], S.ts[q], S.x, S.ev, S.gs[q], orig[q]);
+      S.seals[p][id] = 0; S.sealRes[p] = {id:id, fired:r.fired};
+      if (r.fired) nv[q] = r.v;
+    });
+    S.vals = nv;
+  }
   S.res = judge(S.vals, S.pols, S.ev);
   const before = S.score.slice();
   S.score = applyScore(S.score, S.res.delta);
@@ -427,7 +476,7 @@ function spark(c){
   if (Number.isFinite(yx)) m += `<circle cx="${px(S.x)}" cy="${py(yx)}" r="4.5" fill="#fff"/>`;
   return `<svg viewBox="0 0 120 60" aria-hidden="true"><path d="${d}" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${m}</svg>`;
 }
-const KEYS = [{c:['A','S','D'], pol:'F', tr:'R', gi:'E', lock:'Q'}, {c:['J','K','L'], pol:'H', tr:'U', gi:'O', lock:'I'}];
+const KEYS = [{c:['A','S','D'], pol:'F', tr:'R', gi:'E', se:'W', lock:'Q'}, {c:['J','K','L'], pol:'H', tr:'U', gi:'O', se:'P', lock:'I'}];
 function panelPick(p){
   const s = S.sel[p];
   if (s.locked || isCpu(p)){
@@ -459,6 +508,13 @@ function panelPick(p){
     });
     h += `<span class="key" style="align-self:center">${K.gi}</span></div>`;
   }
+  if (S.nivel >= 5){
+    h += '<div class="lab2">Selo Oculto contra o adversário (opcional; cada selo vale uma vez)</div><div class="trs">';
+    SEALS.forEach(z => {
+      h += `<button class="tr${s.se === z.id ? ' on' : ''}" ${S.seals[p][z.id] ? '' : 'disabled'} data-act="se" data-p="${p}" data-v="${z.id}" title="${z.d}">${z.n}</button>`;
+    });
+    h += `<span class="key" style="align-self:center">${K.se}</span></div>`;
+  }
   h += `<button class="lock" data-act="lock" data-p="${p}" ${s.card === null ? 'disabled' : ''}>Travar jogada<span class="key">${K.lock}</span></button>`;
   return h;
 }
@@ -470,13 +526,20 @@ function panelResult(p){
   const vg = g ? val(g, xs) : null;
   const base = g ? comp(c, g, xs) : val(c, xs);
   let h = `<div class="card big"><div class="k">${c.k}</div><div class="f">${c.t}</div>` +
-    `<span class="tag ${S.pols[p]}">${S.pols[p] === 'M' ? 'Matéria' : 'Antimatéria'}</span>` + (t ? `<span class="tag T">${t.t}</span>` : '') + (g ? `<span class="tag T">entrada g: ${g.t}</span>` : '') + '</div>';
+    `<span class="tag ${S.pols[p]}">${S.pols[p] === 'M' ? 'Matéria' : 'Antimatéria'}</span>` + (t ? `<span class="tag T">${t.t}</span>` : '') + (g ? `<span class="tag T">entrada g: ${g.t}</span>` : '') + (S.sealRes[p] ? `<span class="tag T">Selo: ${SEALS.find(z => z.id === S.sealRes[p].id).n}</span>` : '') + '</div>';
   if (g) h += `<div class="line">g: ${show(g, xs)} = <b>${fmt(vg)}</b></div><div class="line">f: ${show(c, vg)} = <b>${fmt(base)}</b></div>`;
   else h += c.k === 'constante' ? `<div class="line">vale sempre <b>${fmt(base)}</b></div>` : `<div class="line">${show(c, xs)} = <b>${fmt(base)}</b></div>`;
   const fin = ap(c, t, xe, g);
   if (t && t.id !== 'sh' && fin !== ND) h += `<div class="line">${t.n} → <b>${fmt(fin)}</b></div>`;
-  if (S.vals[p] === ND && fin !== ND) h += '<div class="line badc">valor ≤ 0: eliminado</div>';
-  if (S.vals[p] === ND && fin === ND) h += '<div class="line badc">não existe: perde a rodada</div>';
+  const so = S.sealRes[1-p];
+  if (so){
+    const nm = SEALS.find(z => z.id === so.id).n;
+    h += so.fired ? `<div class="line badc">Selo ${nm} de ${esc(S.names[1-p])} → <b>${S.vals[p] === ND ? 'não existe' : fmt(S.vals[p])}</b></div>` : `<div class="line">Selo ${nm} de ${esc(S.names[1-p])}: sem efeito</div>`;
+  }
+  if (!(so && so.fired)){
+    if (S.vals[p] === ND && fin !== ND) h += '<div class="line badc">valor ≤ 0: eliminado</div>';
+    if (S.vals[p] === ND && fin === ND) h += '<div class="line badc">não existe: perde a rodada</div>';
+  }
   if (S.applied[p] !== 0) h += `<div class="line ${S.applied[p] > 0 ? 'okc' : 'badc'}">${S.applied[p] > 0 ? '+' : ''}${fmt(S.applied[p])} ponto${Math.abs(S.applied[p]) > 1 ? 's' : ''}</div>`;
   return h;
 }
@@ -502,11 +565,15 @@ function fxHtml(){
   const r = rng(), a = r[0]-0.5, b = r[1]+0.5, x0 = S.x, col = ['#4da3ff', '#ff6b6b'];
   const dxm = S.ev && S.ev.id === 'dx';
   const g = (p, t, loose) => {
-    const xe = dxm ? 2*t : t, G = S.gs[p];
+    const sr = S.sealRes[1-p], sid = sr && sr.fired ? sr.id : null;
+    const xe = (sid === 'sm' ? -1 : 1) * (dxm ? 2*t : t), G = S.gs[p];
     const lg = G ? G.k === 'logaritmo' : S.cs[p].k === 'logaritmo';
     if (lg && xe < 0.1 && !(S.ts[p] && S.ts[p].id === 'sh')) return NaN;
-    const v = ap(S.cs[p], S.ts[p], xe, G, loose);
-    return v === ND ? NaN : v;
+    let v = ap(S.cs[p], S.ts[p], xe, G, loose);
+    if (v === ND) return NaN;
+    if (sid === 'sa') v = Math.abs(v);
+    if (sid === 'sz') v = 0;
+    return v;
   };
   const N = Math.round((b-a)/0.05);
   const pts = [0,1].map(p => { const o = []; for (let i = 0; i <= N; i++){ const x = a + i*0.05, y = g(p, x, true); o.push(Number.isFinite(y) ? [x, y] : null); } return o; });
@@ -543,7 +610,7 @@ function fxHtml(){
   let cap = w >= 0 ? `Rodada de ${esc(S.names[w])}!` : ((S.vals[0] === ND && S.vals[1] === ND) ? 'Nenhuma carta vale nesse x.' : 'Empate: ninguém pontua.');
   const ch = [0,1].filter(p => S.applied[p] !== 0).map(p => `${esc(S.names[p])} ${S.applied[p] > 0 ? '+' : ''}${fmt(S.applied[p])}`).join(' · ');
   if (ch) cap += `<div class="sub">${ch}${S.pols.includes('A') && w >= 0 ? ' · antimatéria em jogo' : ''}</div>`;
-  const chips = [0,1].map(p => `<span style="color:${col[p]}">${esc(S.names[p])}: ${S.cs[p].t}${S.gs[p] ? ' ∘ ' + S.gs[p].t : ''}${S.ts[p] ? ' → ' + S.ts[p].n : ''}</span>`).join('');
+  const chips = [0,1].map(p => `<span style="color:${col[p]}">${esc(S.names[p])}: ${S.cs[p].t}${S.gs[p] ? ' ∘ ' + S.gs[p].t : ''}${S.ts[p] ? ' → ' + S.ts[p].n : ''}${S.sealRes[p] ? ' · Selo ' + SEALS.find(z => z.id === S.sealRes[p].id).n : ''}</span>`).join('');
   return `<div class="fx" data-act="fx"><div class="fxc"><div class="fxt">x = ${fmt(x0)}${dxm ? ' (vale ' + fmt(2*x0) + ')' : ''}</div><div class="chips">${chips}</div>` +
     `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico das duas jogadas no x sorteado"><defs><clipPath id="cf"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath></defs>${gr}<g clip-path="url(#cf)">${paths}</g>${dots}</svg>` +
     `<div class="fxcap">${cap}</div></div><div class="fxh">Espaço ou toque para continuar</div></div>`;
@@ -556,11 +623,11 @@ function menuHtml(){
   const rk = rankGet(), top = Object.keys(rk).sort((a,b) => rk[b]-rk[a]).slice(0,5);
   const on = c => c ? ' on' : '';
   const pills = (act, cur, items) => items.map(it => `<button class="pill${on(cur === it[0])}" data-act="${act}" data-v="${it[0]}">${it[1]}</button>`).join('');
-  return `<div class="menu"><h1>Os Desafios de Locvs 2</h1><div class="sub">Um número é sorteado. Agora as cartas também podem se compor: f(g(x)).</div>` +
+  return `<div class="menu"><h1>Os Desafios de Locvs 2</h1><div class="sub">Um número é sorteado. Cartas que se compõem, selos escondidos e muita estratégia.</div>` +
     `<div class="row"><div class="lab">Quem joga</div>${pills('mode', S.mode, [['2p','2 jogadores (mesmo teclado)'],['cpu','Contra o computador'],['teams','Turma × turma (projetor)']])}</div>` +
     `<div class="names"><input class="a" id="n0" maxlength="14" value="${esc(S.names[0])}" aria-label="Nome do jogador 1">` +
     (S.mode !== 'cpu' ? `<input class="b" id="n1" maxlength="14" value="${esc(S.names[1] === 'Computador' ? 'Vermelho' : S.names[1])}" aria-label="Nome do jogador 2">` : '') + '</div>' +
-    `<div class="row"><div class="lab">Nível (dinâmicas)</div>${pills('nivel', S.nivel, [[1,'1 · Base'],[2,'2 · + Transformações'],[3,'3 · + Fenômenos'],[4,'4 · + Composição']])}</div>` +
+    `<div class="row"><div class="lab">Nível (dinâmicas)</div>${pills('nivel', S.nivel, [[1,'1 · Base'],[2,'2 · + Transformações'],[3,'3 · + Fenômenos'],[4,'4 · + Composição'],[5,'5 · + Selos Ocultos']])}</div>` +
     `<div class="row"><div class="lab">Funções</div>${pills('fam', S.fam, [[1,'1 · reta e parábola'],[2,'2 · + módulo e constante'],[3,'3 · + exponencial e log']])}</div>` +
     `<div class="row"><div class="lab">Valores do x</div>${pills('rl', S.rl, [[1,'0 a 5'],[2,'−3 a 5']])}</div>` +
     `<div class="row"><div class="lab">Primeiro a quantos pontos?</div>${pills('target', S.target, [[3,'3'],[5,'5'],[7,'7']])}</div>` +
@@ -575,8 +642,9 @@ function menuHtml(){
     '<p><b>Nível 2:</b> cada um tem 2 cartas de transformação. Uma delas, opcional, muda o valor da carta jogada: +3, −2, ×2, espelho (troca o sinal), módulo, ou f(x + 1) (usa x + 1 no lugar de x).</p>' +
     '<p><b>Nível 3:</b> em algumas rodadas surge um fenômeno que muda a regra: inversão (vence o menor), só positivos, x em dobro, rodada dupla ou maior módulo.</p>' +
     '<p><b>Nível 4, composição f(g(x)):</b> jogue uma carta f e use outra da mão como entrada g. O valor de g no x sorteado vira o x de f, e as duas cartas são gastas. Só é permitido se esse valor estiver no domínio de f (por exemplo, o log só aceita valores positivos). Exemplo: f = x² e g = 2x + 1, em x = 3, dá g = 7 e f(7) = 49.</p>' +
+    '<p><b>Nível 5, Selos Ocultos:</b> cada jogador tem 3 selos, um de cada tipo, e cada um só vale uma vez. Em cada rodada pode pôr 1 selo em segredo, e ele age sobre a carta do adversário na revelação. <b>Espelho de Simetria:</b> o adversário é calculado em −x. <b>Módulo:</b> o resultado do adversário vira positivo (ajuda se ele estava negativo!). <b>Divisor Zero:</b> carta de reta, módulo ou constante do adversário vale 0. Selo sem efeito também é gasto.</p>' +
     '<p><b>Funções 3:</b> na exponencial o x é o expoente (2³ = 8). O logaritmo só existe para x maior que 0: log₂ 8 = 3, porque 2³ = 8.</p>' +
-    '<p style="color:#98a4c8;font-size:.9rem">Teclas: Jogador 1 = A S D (cartas), F (polaridade), R (transformação), E (composição), Q (travar). Jogador 2 = J K L, H, U, O, I. Espaço = próxima. O mouse também funciona. Dica para 2 jogadores: escolham sem olhar a tela do outro.</p></details>' +
+    '<p style="color:#98a4c8;font-size:.9rem">Teclas: Jogador 1 = A S D (cartas), F (polaridade), R (transformação), E (composição), W (selo), Q (travar). Jogador 2 = J K L, H, U, O, P (selo), I. Espaço = próxima. O mouse também funciona. Dica para 2 jogadores: escolham sem olhar a tela do outro.</p></details>' +
     `<div class="rank">${top.length ? '<b>Ranking de vitórias:</b> ' + top.map(n => esc(n) + ' (' + rk[n] + ')').join(' · ') + ' <button class="ghost" data-act="clearrank">zerar</button>' : 'O ranking de vitórias aparece aqui depois da primeira partida.'}</div></div>`;
 }
 function endHtml(){
@@ -599,6 +667,7 @@ document.addEventListener('click', function(e){
   else if (a === 'pol') selPol(p, v);
   else if (a === 'tr') selTr(p, i);
   else if (a === 'gi') selGi(p, i);
+  else if (a === 'se') selSe(p, v);
   else if (a === 'lock') lock(p);
   else if (a === 'fx') fxHide();
   else if (a === 'next') next();
@@ -630,12 +699,14 @@ document.addEventListener('keydown', function(e){
   else if (k === 'f') selPol(0);
   else if (k === 'r') cycTr(0);
   else if (k === 'e') cycGi(0);
+  else if (k === 'w') cycSe(0);
   else if (k === 'q') lock(0);
   else if (S.mode !== 'cpu'){
     if (k in c2) selCard(1, c2[k]);
     else if (k === 'h') selPol(1);
     else if (k === 'u') cycTr(1);
     else if (k === 'o') cycGi(1);
+    else if (k === 'p') cycSe(1);
     else if (k === 'i') lock(1);
   }
 });
