@@ -27,7 +27,7 @@ sup,sub{font-size:.6em;line-height:0}
 .p1 .nm{color:var(--p1)}.p2 .nm{color:var(--p2)}
 .sc{font-size:2.2rem;font-weight:900}
 .hand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.card{position:relative;background:var(--card);border:2px solid #ffffff22;border-radius:14px;padding:8px 4px 6px;text-align:center;min-height:150px}
+.card{position:relative;background:var(--card);border:2px solid #ffffff22;border-radius:14px;padding:8px 4px 6px;text-align:center;min-height:118px}
 button.card:hover{border-color:#fff}
 .card.sel{border-color:var(--gold);box-shadow:0 0 0 2px #fcd34d55}
 .card .k{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
@@ -39,16 +39,16 @@ button.card:hover{border-color:#fff}
 .big .f{font-size:2rem}
 .tag{display:inline-block;margin:6px 3px 0;border-radius:8px;padding:2px 9px;font-size:.8rem;font-weight:800}
 .tag.M{background:var(--mat);color:#052e29}.tag.A{background:var(--ant);color:#2a0a45}.tag.T{background:var(--gold);color:#241a00}
-.pol{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.polb{border:2px solid #ffffff2a;background:none;border-radius:12px;padding:8px 4px;font-weight:800;line-height:1.2}
-.polb small{display:block;font-weight:500;color:var(--mut);font-size:.72rem;margin-top:2px}
+.pol{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.polb{border:2px solid #ffffff2a;background:none;border-radius:12px;padding:5px 4px;font-weight:800;line-height:1.2}
+.polb small{display:block;font-weight:500;color:var(--mut);font-size:.68rem;margin-top:1px}
 .polb.M.on{border-color:var(--mat);background:#5eead41f;color:var(--mat)}
 .polb.A.on{border-color:var(--ant);background:#c084fc22;color:var(--ant)}
-.lab2{margin-top:10px;font-size:.8rem;color:var(--mut)}
-.trs{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
-.tr{border:2px solid #ffffff2a;background:none;border-radius:10px;padding:7px 12px;font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.lab2{margin-top:6px;font-size:.72rem;color:var(--mut)}
+.trs{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
+.tr{border:2px solid #ffffff2a;background:none;border-radius:10px;padding:4px 9px;font-size:.85rem;font-weight:800;font-family:ui-monospace,Consolas,monospace}
 .tr.on{border-color:var(--gold);background:#fcd34d22;color:var(--gold)}
-.lock{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:0;background:var(--gold);color:#241a00;font-weight:900}
+.lock{width:100%;margin-top:8px;padding:9px;border-radius:12px;border:0;background:var(--gold);color:#241a00;font-weight:900}
 .ready{margin-top:10px;text-align:center;color:var(--ok);font-weight:700}
 .wait{margin-top:12px;text-align:center;font-weight:700;color:var(--mut)}
 .line{margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:1rem;text-align:center}
@@ -526,7 +526,7 @@ function panelPick(p){
   h += `<div class="pol"><button class="polb M${s.pol === 'M' ? ' on' : ''}" data-act="pol" data-p="${p}" data-v="M">Matéria<small>segura: vencendo, +1</small></button>` +
        `<button class="polb A${s.pol === 'A' ? ' on' : ''}" data-act="pol" data-p="${p}" data-v="A">Antimatéria<small>vencendo, +1 e o outro −1; perdendo, você −1</small></button></div>`;
   if (S.nivel >= 2){
-    h += '<div class="lab2">Transformação (opcional)</div><div class="trs">';
+    h += '<div class="lab2">Transformação</div><div class="trs">';
     S.th[p].forEach((t, i) => {
       const dis = s.card !== null && (!canUse(S.hand[p][s.card], t, s.gi === null ? null : S.hand[p][s.gi]) || (s.gi !== null && !compOk(p, s.card, s.gi, i)));
       h += `<button class="tr${s.tr === i ? ' on' : ''}" ${dis ? 'disabled' : ''} data-act="tr" data-p="${p}" data-i="${i}" title="${t.d}">${t.t}</button>`;
@@ -534,7 +534,7 @@ function panelPick(p){
     h += `<span class="key" style="align-self:center">${K.tr}</span></div>`;
   }
   if (S.nivel >= 4){
-    h += '<div class="lab2">Composição f(g(x)): use outra carta como entrada (opcional)</div><div class="trs">';
+    h += '<div class="lab2">Composição f(g(x)): outra carta como entrada</div><div class="trs">';
     S.hand[p].forEach((g, i) => {
       if (i === s.card) return;
       const ok = s.card !== null && compOk(p, s.card, i, s.tr);
@@ -543,7 +543,7 @@ function panelPick(p){
     h += `<span class="key" style="align-self:center">${K.gi}</span></div>`;
   }
   if (S.nivel >= 5){
-    h += '<div class="lab2">Selo Oculto contra o adversário (opcional; cada selo vale uma vez)</div><div class="trs">';
+    h += '<div class="lab2">Selo Oculto (1 vez cada)</div><div class="trs">';
     SEALS.forEach(z => {
       h += `<button class="tr${s.se === z.id ? ' on' : ''}" ${S.seals[p][z.id] ? '' : 'disabled'} data-act="se" data-p="${p}" data-v="${z.id}" title="${z.d}">${z.n}</button>`;
     });
@@ -551,7 +551,7 @@ function panelPick(p){
   }
   if (S.nivel >= 6 && S.cmd[p]){
     const cd = S.cmd[p];
-    h += `<div class="lab2">Comandante (poder de uma vez só)</div><div class="trs"><button class="tr${s.cm ? ' on' : ''}" ${cd.used ? 'disabled' : ''} data-act="cm" data-p="${p}" title="${cd.c.d}">${cd.c.n}: ${cd.c.p}${cd.used ? ' (já usado)' : ''}</button><span class="key" style="align-self:center">${K.cm}</span></div><div class="lab2" style="margin-top:-2px">${cd.c.d}</div>`;
+    h += `<div class="lab2">Poder do Comandante (1 vez)</div><div class="trs"><button class="tr${s.cm ? ' on' : ''}" ${cd.used ? 'disabled' : ''} data-act="cm" data-p="${p}" title="${cd.c.d}">${cd.c.n}: ${cd.c.p}${cd.used ? ' (já usado)' : ''}</button><span class="key" style="align-self:center">${K.cm}</span></div>`;
   }
   h += `<button class="lock" data-act="lock" data-p="${p}" ${s.card === null ? 'disabled' : ''}>Travar jogada<span class="key">${K.lock}</span></button>`;
   return h;
