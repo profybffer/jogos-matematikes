@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm Aritmética (protótipo 25)</title>
+<meta name="claude:search" content="Protótipo jogável de um jogo de cartas e tabuleiro circular de aritmética para 2 a 4 jogadores no mesmo computador. Cartas com ataque, defesa e nível duelam em anéis até o Trono, onde acontece um quadrangular todos contra todos com efeitos de carta. Parece um jogo de tabuleiro em círculo, com cartas coloridas por jogador.">
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1f;--mut:#65656b;--card:#ffffff;--line:#d9d5cb;--p1:#1f5fbf;--p2:#c2410c;--p3:#0f766e;--p4:#a21caf;--ok:#15803d;--bad:#b91c1c;--acc:#6d28d9;--soft:#ece8de;--zm:#fbd9b4;--za:#c7d2ff;--tm:#b45309;--ta:#3730a3;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececf1;--mut:#a3a3ad;--card:#222228;--line:#3a3a44;--p1:#7db0ff;--p2:#ffa46b;--p3:#5eead4;--p4:#f0abfc;--ok:#4ade80;--bad:#f87171;--acc:#b794f6;--soft:#2b2b33;--zm:#5a3a1c;--za:#2c3566;--tm:#fdba74;--ta:#a5b4fc;--on:#101014}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:4px 16px}
+h1{font-size:1.15rem;margin:.1rem 0}
+h2{font-size:1.1rem;margin:.2rem 0 .6rem}
+.sub{color:var(--mut);margin:0 0 12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+button,select,input[type=text]{font:inherit;color:var(--fg)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--soft);padding:8px 14px;border-radius:8px}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.lab{font-weight:600}
+.lab.p1,.pan.p1 .lab{color:var(--p1)}.lab.p2{color:var(--p2)}.lab.p3{color:var(--p3)}.lab.p4{color:var(--p4)}
+.tag{font-size:.8rem;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.pan{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);margin:10px 0}
+.pan.p1{border-color:var(--p1)}.pan.p2{border-color:var(--p2)}.pan.p3{border-color:var(--p3)}.pan.p4{border-color:var(--p4)}
+.tray{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tc{min-width:54px;padding:6px 4px;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:1.15rem;line-height:1.15}
+.tc small{display:block;white-space:nowrap;font-weight:400;font-size:.68rem;color:var(--mut)}
+.tc.m{color:var(--tm);background:var(--zm)}.tc.a{color:var(--ta);background:var(--za)}
+.tc.sel{outline:3px solid var(--acc)}
+.tc.win small{color:var(--ok);font-weight:700}.tc.lose small{color:var(--bad)}
+.board svg{width:min(100%,760px,calc(100vh - 330px));min-width:280px;display:block;margin:0 auto}
+.cap{text-align:center;min-height:2.3em;font-size:.9rem;margin:2px 0}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0}
+.ctrl button{padding:6px 12px}
+.board text{font-family:inherit}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover{fill:var(--acc);fill-opacity:.25}
+.log{font-size:.9rem;max-height:170px;overflow:auto;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.log div{padding:1px 0}
+.log .w{font-weight:700}
+.leg{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:.74rem;color:var(--mut);justify-content:center;margin:4px 0}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+.win{color:var(--ok);font-weight:700}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.note{font-size:.85rem;color:var(--mut)}
+.ops{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.ops span{padding:3px 10px;border:1px solid var(--line);border-radius:99px;background:var(--soft);font-weight:600;font-size:.9rem}
+.ops span.cur{border-color:var(--acc);outline:2px solid var(--acc)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.tabs button{padding:5px 11px;border-radius:99px;font-size:.88rem}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.qv{margin:4px 0}
+.qtitle{font-weight:700;margin:2px 0 4px;font-size:.95rem}
+.qlab{font-size:.72rem;color:var(--mut);margin:7px 0 2px}
+.qrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qp{min-width:0;display:flex;gap:3px;border:1px dashed var(--line);border-radius:10px;padding:3px}
+.qc{flex:1;min-width:0;border-radius:8px;padding:3px 1px;text-align:center;font-size:.62rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;border:2px solid transparent;color:var(--on);overflow:hidden}
+.qc b{font-size:1.2rem;line-height:1.1}
+.qc.empty{color:var(--mut)}.qc.pm{background:var(--zm)}.qc.pa{background:var(--za)}
+.qc.half{border:2px dashed var(--on)}
+.qc.out{opacity:.35}
+.qc.hl{outline:3px solid var(--acc)}
+.qc.hot{outline:3px solid var(--acc);cursor:pointer}
+.qc em{font-style:normal;font-weight:700;background:rgba(0,0,0,.28);border-radius:4px;padding:0 3px;margin-top:2px;max-width:100%;font-size:1.05em;word-break:break-all}
+.qc em.pv{background:transparent;border:1px dashed var(--on);font-weight:600}
+.qc .fx{font-size:.95em}
+@media(min-width:600px){.qc{font-size:.72rem;min-height:52px}.qc b{font-size:1.3rem}}
+.tc small.wr{white-space:normal}
+.tc{max-width:122px;padding:4px 3px}.tc small{font-size:.64rem}
+.qd td,.qd th{text-align:center}.qd td:nth-child(2),.qd th:nth-child(2){text-align:left}
+.qd tr.top td{font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dominivm · Reino da Aritmética <span class="tag">protótipo 25</span></h1>
+  <p class="sub">Cartas com ATK, DEF e nível; cada anel tem um efeito sorteado (+, −, ×, ÷). No Trono as cartas ativam os efeitos e os campeões jogam um quadrangular.</p>
+  <div id="main"></div>
+  <details class="panel">
+    <summary>Regras desta versão de teste</summary>
+    <div id="rulesText"></div>
+  </details>
+  <p class="note" style="text-align:center">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda</p>
+</div>
+<script>
+const dv = (function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* ---------- Reinos: baralhos (contagem de cartas por ATK 1 a 9) e efeitos [mais comum, menos comum] ---------- */
+  const REINOS = [
+    {nome:'Adição',      cont:[1,1,3,5,6,6,5,3,2], fxM:['soma','dobra'],  fxA:['dim','inv']},
+    {nome:'Divisão',     cont:[1,3,5,6,6,5,3,2,1], fxM:['soma','troca'],  fxA:['raiz','meio']},
+    {nome:'Potenciação', cont:[0,1,1,3,5,7,7,5,3], fxM:['quad','dobra'],  fxA:['meio','dim']},
+    {nome:'Opostos',     cont:[1,2,4,6,6,6,4,2,1], fxM:['troca','dobra'], fxA:['inv','dim']}
+  ];
+  // efeitos do Trono: de matéria (age na própria carta) e de antimatéria (atinge o adversário)
+  const FXN={soma:'Soma',dobra:'Dobra',troca:'Troca',quad:'Quadrado',dim:'Diminui',meio:'Metade',inv:'Inverte',raiz:'Raiz'};
+  const FXT={soma:1,dobra:1,troca:1,quad:1,dim:-1,meio:-1,inv:-1,raiz:-1};
+  const FXD={soma:'ATK + DEF',dobra:'ATK × 2',troca:'o ATK vira a DEF',quad:'ATK × ATK ÷ nível',
+             dim:'tira o nível do ATK e da DEF do adversário',meio:'ATK do adversário ÷ 2',inv:'troca o ATK e a DEF do adversário',raiz:'o ATK do adversário vira a parte inteira da raiz quadrada'};
+  const fxName = c => (c.fx||[]).map(f=>FXN[f]).join(' + ');
+  const OPS = ['+','−','×','÷'];
+  const OPDESC = {'+':'mantém o ATK e a DEF','−':'troca o ATK pela DEF','×':'o ATK vira ATK × DEF','÷':'o ATK é dividido pelo nível'};
+  const STAGES = ['Anel 2','Anel 3','Anel 4','Trono'];
+  function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  /* ---------- frações exatas ---------- */
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a||1; }
+  function fr(n,d){ d = d===undefined ? 1 : d; if (d<0){ n=-n; d=-d; } const g=gcd(n,d); return {n:n/g, d:d/g}; }
+  const add=(a,b)=>fr(a.n*b.d+b.n*a.d, a.d*b.d), mul=(a,b)=>fr(a.n*b.n, a.d*b.d), dvf=(a,b)=>fr(a.n*b.d, a.d*b.n);
+  const cmp=(a,b)=>{ const x=a.n*b.d, y=b.n*a.d; return x<y?-1:(x>y?1:0); };
+  const fmt = f => f.d===1 ? String(f.n) : f.n+'/'+f.d;
+  const half = x => mul(x, fr(1,2));
+
+  /* ---------- polaridade, efeito do anel e duelo ---------- */
+  const pol = h => (h%2===0 ? 1 : -1);               // casa par = matéria, casa ímpar = antimatéria
+  const lvOf = m => m<=2 ? 1 : m<=4 ? 2 : m<=6 ? 3 : 4;
+  function inHouse(c,p){ return c.s===p ? {atk:c.atk, def:c.def} : {atk:half(c.atk), def:half(c.def)}; }
+  function withOp(c,p,op){
+    let {atk,def} = inHouse(c,p);
+    if (op==='−'){ const t=atk; atk=def; def=t; }
+    else if (op==='×') atk = mul(atk,def);
+    else if (op==='÷') atk = dvf(atk, fr(c.lv));
+    return {atk,def};
+  }
+  const OPLAB={'+':'ATK fica','−':'DEF vira ATK','×':'ATK × DEF','÷':'ATK ÷ nível'};
+  function calcStr(c,p,op){            // a conta que aparece na tela do quadrante
+    const e=inHouse(c,p), r=withOp(c,p,op).atk, half=c.s!==p;
+    let f;
+    if (op==='+') f='ATK '+fmt(e.atk); else if (op==='−') f='DEF '+fmt(e.def); else if (op==='×') f=fmt(e.atk)+' × '+fmt(e.def); else f=fmt(e.atk)+' ÷ '+c.lv;
+    return {lab:OPLAB[op], f, r:fmt(r), half};
+  }
+  const cmpDuel = (ca,pa,cb,pb,op) => cmp(withOp(ca,pa,op).atk, withOp(cb,pb,op).atk);
+  const evenWins = (cEven,cOdd,op) => cmpDuel(cEven,1,cOdd,-1,op) >= 0;   // empate: vence a casa de matéria
+
+  const POOL=[]; for (let m=1;m<=9;m++) for (const s of [1,-1]) POOL.push({atk:fr(m), def:fr(Math.max(1,Math.min(9,10-m))), lv:lvOf(m), s});
+  const pcache={};
+  function power(c,p,op){
+    const k=c.atk.n+'/'+c.atk.d+'.'+c.def.n+'/'+c.def.d+'.'+c.lv+'.'+c.s+'@'+p+op; if (pcache[k]!==undefined) return pcache[k];
+    let w=0; POOL.forEach(o=>{ const r=cmpDuel(c,p,o,-p,op); w += r>0?1:(r===0?.5:0); });
+    return pcache[k]=w/POOL.length;
+  }
+
+  /* ---------- montagem da rodada ---------- */
+  let uid=1;
+  function dealHand(reino,size){
+    const deck=[]; let t=0;
+    REINOS[reino].cont.forEach((k,i)=>{ for(let x=0;x<k;x++){
+      const m=i+1, noise=Math.floor(Math.random()*5)-2, d=Math.max(1,Math.min(9,10-m+noise));
+      const sg=(t%2===0?1:-1), L=sg===1?REINOS[reino].fxM:REINOS[reino].fxA;
+      deck.push({m, d, s:sg, fx:[Math.random()<.75?L[0]:L[1]]}); t++; } });
+    const M=shuffle(deck.filter(c=>c.s===1)), A=shuffle(deck.filter(c=>c.s===-1));
+    return M.slice(0,size/2).concat(A.slice(0,size/2)).map(c=>({id:uid++, atk:fr(c.m), def:fr(c.d), lv:lvOf(c.m), s:c.s, fx:c.fx})).sort((x,y)=>cmp(y.atk,x.atk));
+  }
+  // modo 'duelo': em cada quadrante jogam só os dois jogadores dos eixos vizinhos (inicia e responde)
+  // modo 'mesa' : todos os jogadores jogam em todos os quadrantes, em ordem sorteada de 1 a 4
+  function newRound(cfg){
+    const np=cfg.np, size=32/np, mode=cfg.mode||'duelo';
+    const G={cfg, np, mode, order:cfg.order ? cfg.order.slice() : shuffle(OPS.slice()), hands:[], quads:[], q:0, k:0, phase:mode==='mesa'?'free':'starter', pending:null, scores:Array(np).fill(0), joins:Array(np).fill(0), champ:[null,null,null,null], resolveQ:-1,
+      tstat:Array.from({length:np},()=>({v:0,e:0,d:0})), tTotal:0, tDone:0,
+      board:{r2:[],r3:[],r4:[],r5:[],tr:[null,null,null,null]}, stats:{pairTies:0, offered:0, joined:0, fused:0}};
+    for (let p=0;p<np;p++) G.hands.push(dealHand(cfg.reinos[p], size));
+    const base=shuffle(Array.from({length:np},(_,i)=>i)), sh=shuffle([0,1,2,3]);   // rodízio: cada jogador ocupa cada posição uma vez nos 4 quadrantes
+    for (let q=0;q<4;q++){
+      const a=np===4?q:q%2, b=np===4?(q+1)%4:1-q%2;
+      G.quads.push({a,b,s0:Math.random()<.5?a:b, ord:base.map((_,i)=>base[(i+sh[q])%np])});
+      G.board.r2.push(Array(8).fill(null)); G.board.r3.push(Array(4).fill(null)); G.board.r4.push(Array(2).fill(null)); G.board.r5.push([null]);
+    }
+    return G;
+  }
+  const nodeOf = (c,p,ring) => ({id:c.id, atk:c.atk, def:c.def, lv:c.lv, s:c.s, owner:p, comp:!!c.comp, ring, fx:c.fx});
+
+  /* ---------- colocação ---------- */
+  function actor(G){
+    if (G.mode==='mesa') return G.quads[G.q].ord[G.k % G.np];
+    const Q=G.quads[G.q], first=G.k%2===0 ? Q.s0 : (Q.s0===Q.a?Q.b:Q.a);
+    return G.phase==='starter' ? first : (first===Q.a?Q.b:Q.a);
+  }
+  function freeHouses(G){
+    const row=G.board.r2[G.q], out=[];
+    if (G.mode==='mesa'){ for (let i=0;i<8;i++) if (!row[i]) out.push(i); return out; }
+    if (G.phase==='responder') return [G.pending.house^1];
+    for (let j=0;j<4;j++) if (!row[2*j] && !row[2*j+1]) out.push(2*j,2*j+1);
+    return out;
+  }
+  function takeCard(G,p,id){ const i=G.hands[p].findIndex(c=>c.id===id); return i<0 ? null : G.hands[p].splice(i,1)[0]; }
+  function placeStarter(G,cardId,house){
+    if (G.phase!=='starter' || freeHouses(G).indexOf(house)<0) return false;
+    const p=actor(G), c=takeCard(G,p,cardId); if(!c) return false;
+    G.board.r2[G.q][house]=nodeOf(c,p,2); G.pending={house,card:c}; G.phase='responder'; return true;
+  }
+  function placeResponder(G,cardId){
+    if (G.phase!=='responder') return false;
+    const p=actor(G), c=takeCard(G,p,cardId); if(!c) return false;
+    G.board.r2[G.q][G.pending.house^1]=nodeOf(c,p,2); G.pending=null; G.phase='starter'; G.k++;
+    if (G.k===4) quadDone(G);
+    return true;
+  }
+  function placeFree(G,cardId,house){
+    if (G.phase!=='free' || freeHouses(G).indexOf(house)<0) return false;
+    const p=actor(G), c=takeCard(G,p,cardId); if(!c) return false;
+    G.board.r2[G.q][house]=nodeOf(c,p,2); G.k++;
+    if (G.k===8) quadDone(G);
+    return true;
+  }
+  // quadrante completo: resolve já, até o campeão; depois segue para o próximo quadrante ou para o Trono
+  function quadDone(G){ G.resolveQ=G.q; G.phase='resolveq'; }
+  function advanceQuad(G){
+    if (G.q===3){ G.phase='trono'; return; }
+    G.q++; G.k=0; G.phase = G.mode==='mesa' ? 'free' : 'starter';
+  }
+  function clearHl(G){ const B=G.board; [B.r2,B.r3,B.r4,B.r5].forEach(r=>r.forEach(row=>row.forEach(n=>{ if(n) n.hl=false; }))); B.tr.forEach(n=>{ if(n) n.hl=false; }); }
+  function respOutcome(G,card){     // 1 se a carta do respondedor vence o duelo do anel 2
+    const h1=G.pending.house, h2=h1^1, s=G.pending.card, op=G.order[0];
+    const evenWin = h1%2===0 ? evenWins(s,card,op) : evenWins(card,s,op);
+    return evenWin===(h2%2===0) ? 1 : -1;
+  }
+  // 1 se a carta c, colocada na casa h ao lado da carta x, vence; -1 se perde
+  function sideOutcome(G,c,h,x){
+    const op=G.order[0], evenWin = h%2===1 ? evenWins(x,c,op) : evenWins(c,x,op);
+    return evenWin===(h%2===0) ? 1 : -1;
+  }
+
+  /* ---------- combinação de efeitos ----------
+     Mesmo atributo (as duas de matéria ou as duas de antimatéria): o jogador escolhe um dos efeitos.
+     Atributos distintos: valem os dois (o de matéria em si mesma e o de antimatéria no adversário). */
+  function fxSets(cards){
+    const M=[], A=[];
+    cards.forEach(c=>c.fx.forEach(f=>{ const L=FXT[f]===1?M:A; if (L.indexOf(f)<0) L.push(f); }));
+    const out=[];
+    (M.length?M:[null]).forEach(m=>(A.length?A:[null]).forEach(a=>out.push([m,a].filter(Boolean))));
+    return out;
+  }
+
+  /* ---------- resolução ---------- */
+  function compOptions(a,b,ring,G){
+    const op=G.order[ring-2], adv = evenWins(a,b,op) ? a : b;
+    const base={atk:add(a.atk,b.atk), def:add(a.def,b.def), lv:Math.max(a.lv,b.lv), s:adv.s, comp:true};
+    const opts=[{id:'adv', label:'Avançar só a mais forte (ATK '+fmt(adv.atk)+', DEF '+fmt(adv.def)+', efeito '+fxName(adv)+')', card:adv}];
+    fxSets([a,b]).forEach((fx,k)=>{
+      const card=Object.assign({},base,{fx});
+      opts.push({id:'join'+k, label:'Juntar as duas: ATK '+fmt(a.atk)+'+'+fmt(b.atk)+' = '+fmt(card.atk)+', DEF '+fmt(a.def)+'+'+fmt(b.def)+' = '+fmt(card.def)+', nível '+card.lv+' · efeito '+fxName(card), card});
+    });
+    return opts;
+  }
+  function* resolveQuad(G,q){
+    const B=G.board, rings=[B.r2,B.r3,B.r4,B.r5]; clearHl(G); let hl=[];
+    const mark=(...ns)=>{ hl.forEach(n=>n.hl=false); hl=ns.filter(Boolean); hl.forEach(n=>n.hl=true); };
+    for (let ring=2; ring<=4; ring++){
+      const op=G.order[ring-2], S=rings[ring-2][q], D=rings[ring-1][q];
+      for (let j=0;j<S.length/2;j++){
+        const a=S[2*j], b=S[2*j+1];
+        if (a.owner===b.owner){
+          const opts=compOptions(a,b,ring,G);
+          if (G.joins[a.owner]>=1) opts.splice(1);      // só uma junção por jogador por rodada
+          let pick='adv';
+          if (opts.length>1){ G.stats.offered++; pick = yield {t:'choose', ring, q, j, player:a.owner, a, b, options:opts}; }
+          const o=opts.find(x=>x.id===pick) || opts[0];
+          if (o.id==='adv'){
+            (o.card===a?b:a).out=true; D[j]=nodeOf(o.card,a.owner,ring+1); mark(D[j]);
+            yield {t:'adv', ring, q, j, node:D[j]};
+          } else {
+            a.out=true; b.out=true; a.merged=b.merged=true; G.stats.joined++; G.joins[a.owner]++; D[j]=nodeOf(Object.assign({id:uid++},o.card),a.owner,ring+1); mark(D[j]);
+            yield {t:'join', ring, q, j, node:D[j], text:o.label};
+          }
+        } else {
+          const ea=withOp(a,1,op), eb=withOp(b,-1,op), c=cmp(ea.atk,eb.atk), tie=c===0, aw=c>=0;
+          a.calc=calcStr(a,1,op); b.calc=calcStr(b,-1,op);
+          if (tie) G.stats.pairTies++;
+          const w=aw?a:b, l=aw?b:a; l.out=true; l.outRing=ring; w.res=tie?'venceu (empate)':'venceu'; l.res='perdeu'; D[j]=nodeOf(w,w.owner,ring+1); mark(D[j]);
+          yield {t:'duel', ring, q, j, op, a, b, ea, eb, winA:aw, tie, node:D[j]};
+        }
+      }
+    }
+    G.champ[q]=B.r5[q][0]; mark(B.r5[q][0]); yield {t:'qend', q, node:B.r5[q][0]};
+  }
+  // efeitos do Trono: de matéria agem na própria carta, de antimatéria atingem o adversário
+  function fxOn(a,b){
+    const A={atk:a.atk,def:a.def,lv:a.lv,s:a.s}, B={atk:b.atk,def:b.def,lv:b.lv,s:b.s}, ta=[], tb=[];
+    const self=(X,c,t)=>{ c.fx.forEach(f=>{
+      if (f==='soma'){ const v=add(X.atk,X.def); t.push('Soma: ATK '+fmt(X.atk)+' + DEF '+fmt(X.def)+' = '+fmt(v)); X.atk=v; }
+      else if (f==='dobra'){ const v=mul(X.atk,fr(2)); t.push('Dobra: ATK '+fmt(X.atk)+' × 2 = '+fmt(v)); X.atk=v; }
+      else if (f==='troca'){ t.push('Troca: ATK '+fmt(X.atk)+' vira a DEF '+fmt(X.def)); X.atk=X.def; }
+      else if (f==='quad'){ const v=dvf(mul(X.atk,X.atk),fr(X.lv)); t.push('Quadrado: ATK '+fmt(X.atk)+' × '+fmt(X.atk)+' ÷ '+X.lv+' = '+fmt(v)); X.atk=v; } }); };
+    const hit=(Y,c,t)=>{ c.fx.forEach(f=>{
+      if (f==='dim'){ const k=fr(c.lv), na=cmp(Y.atk,k)>0?add(Y.atk,mul(k,fr(-1))):fr(0), nd=cmp(Y.def,k)>0?add(Y.def,mul(k,fr(-1))):fr(0);
+        t.push('sofre Diminui '+c.lv+': ATK '+fmt(Y.atk)+' → '+fmt(na)+', DEF '+fmt(Y.def)+' → '+fmt(nd)); Y.atk=na; Y.def=nd; }
+      else if (f==='meio'){ const v=half(Y.atk); t.push('sofre Metade: ATK '+fmt(Y.atk)+' → '+fmt(v)); Y.atk=v; }
+      else if (f==='inv'){ t.push('sofre Inverte: ATK '+fmt(Y.atk)+' e DEF '+fmt(Y.def)+' trocam'); const x=Y.atk; Y.atk=Y.def; Y.def=x; }
+      else if (f==='raiz'){ const v=fr(Math.floor(Math.sqrt(Y.atk.n/Y.atk.d))); t.push('sofre Raiz: ATK '+fmt(Y.atk)+' → '+fmt(v)); Y.atk=v; } }); };
+    self(A,a,ta); self(B,b,tb); hit(B,a,tb); hit(A,b,ta);
+    return {A,B,ta,tb};
+  }
+  function runnerUp(G,q,owner){   // o melhor finalista do outro jogador no quadrante q
+    const B=G.board; let best=null;
+    [B.r2,B.r3,B.r4].forEach(rg=>rg[q].forEach(n=>{ if (n && n.owner===owner && n.out && !n.merged && n.outRing!==undefined){
+      if (!best || n.outRing>best.outRing || (n.outRing===best.outRing && cmp(n.atk,best.atk)>0)) best=n; } }));
+    return best;
+  }
+  function* resolveTrono(G){
+    const B=G.board; clearHl(G); let hl=[];
+    const mark=(...ns)=>{ hl.forEach(n=>n.hl=false); hl=ns.filter(Boolean); hl.forEach(n=>n.hl=true); };
+    G.origOwners=G.champ.map(n=>n.owner);
+    const src=G.champ.slice(), swaps=[];
+    if (G.np===2){            // com 2 jogadores o Trono tem 2 campeões de cada: quem passou de 2 quadrantes cede os mais fracos ao vice do outro
+      for (const o of [0,1]){ const mine=[0,1,2,3].filter(q=>src[q].owner===o).sort((x,y)=>cmp(src[x].atk,src[y].atk));
+        for (let k=0;k<mine.length-2;k++){ const ru=runnerUp(G,mine[k],1-o); if (ru){ src[mine[k]]=ru; swaps.push(mine[k]); } } }
+    }
+    for (let q=0;q<4;q++) B.tr[q]=nodeOf(src[q],src[q].owner,6);
+    const owners=B.tr.map(n=>n.owner), single=owners.every(o=>o===owners[0]);
+    mark(); yield {t:'trono', swaps};
+    const op=G.order[3];
+    // quem venceu mais de um quadrante pode combinar a força e os efeitos dos seus campeões numa só carta
+    if (!single) for (let o=0;o<G.np;o++){
+      const qs=[0,1,2,3].filter(q=>owners[q]===o); if (qs.length<2) continue;
+      const nodes=qs.map(q=>B.tr[q]);
+      const best=nodes.slice().sort((x,y)=>cmp(y.atk,x.atk))[0];
+      const sa=nodes.reduce((t,n)=>add(t,n.atk),fr(0)), sd=nodes.reduce((t,n)=>add(t,n.def),fr(0));
+      const base={atk:half(sa), def:half(sd), lv:Math.max(...nodes.map(n=>n.lv)), s:best.s, comp:true};
+      const opts=[{id:'keep', label:'Manter os campeões separados (cada um com o seu efeito)'}];
+      fxSets(nodes).forEach((fx,k)=>{
+        const card=Object.assign({},base,{fx});
+        opts.push({id:'fuse'+k, card, label:'Combinar os '+qs.length+' campeões: ATK ('+nodes.map(n=>fmt(n.atk)).join('+')+')÷2 = '+fmt(card.atk)+', DEF ('+nodes.map(n=>fmt(n.def)).join('+')+')÷2 = '+fmt(card.def)+', nível '+card.lv+' · efeito '+fxName(card)});
+      });
+      const pick = yield {t:'tchoose', player:o, qs, nodes, options:opts};
+      const ch=opts.find(x=>x.id===pick);
+      if (ch && ch.id!=='keep'){
+        G.stats.fused++;
+        nodes.forEach(n=>n.out=true);
+        B.tr[qs[0]]=nodeOf(Object.assign({id:uid++},ch.card),o,6); mark(B.tr[qs[0]]);
+        yield {t:'tfuse', player:o, qs, node:B.tr[qs[0]], text:ch.label};
+      }
+    }
+    // quadrangular: todos contra todos entre campeões de donos diferentes
+    const pairs=[]; for (let x=0;x<4;x++) for (let y=x+1;y<4;y++){ const a=B.tr[x], b=B.tr[y]; if (a.owner!==b.owner && !a.out && !b.out) pairs.push([x,y]); }
+    G.tTotal=pairs.length; G.tDone=0;
+    for (const [x,y] of pairs){
+      const a=B.tr[x], b=B.tr[y];
+      const fo=fxOn(a,b), ea=withOp(fo.A,pol(x),op), eb=withOp(fo.B,pol(y),op), c=cmp(ea.atk,eb.atk);
+      a.calc=calcStr(fo.A,pol(x),op); b.calc=calcStr(fo.B,pol(y),op);
+      a.calc.lab=(fo.ta.length?fo.ta.join('; ')+' · ':'')+OPLAB[op]; b.calc.lab=(fo.tb.length?fo.tb.join('; ')+' · ':'')+OPLAB[op];
+      const sa=G.tstat[a.owner], sb=G.tstat[b.owner];
+      if (c>0){ G.scores[a.owner]++; sa.v++; sb.d++; } else if (c<0){ G.scores[b.owner]++; sb.v++; sa.d++; } else { sa.e++; sb.e++; }
+      G.tDone++;
+      a.res=c>0?'venceu':c<0?'perdeu':'empate'; b.res=c<0?'venceu':c>0?'perdeu':'empate';
+      mark(c>=0?a:b); yield {t:'tduel', op, x, y, a, b, ea, eb, c, n:G.tDone, total:G.tTotal};
+    }
+    let winners, tb=false;
+    if (single) winners=[owners[0]];
+    else {
+      const mx=Math.max(...G.scores); winners=G.scores.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
+      if (winners.length>1){   // desempate: mais quadrantes vencidos (campeões)
+        const cnt=winners.map(i=>G.origOwners.filter(o=>o===i).length), m=Math.max(...cnt), w2=winners.filter((_,k)=>cnt[k]===m);
+        if (w2.length<winners.length){ tb=true; winners=w2; }
+      }
+    }
+    mark(); yield {t:'end', winners, single, tb};
+  }
+
+  /* ---------- robôs (para simulação) ---------- */
+  function pickByPolicy(hand,op,pl){
+    const rk=hand.slice().sort((x,y)=>power(x,x.s,op)-power(y,y.s,op));
+    return pl==='strong'?rk[rk.length-1]:pl==='weak'?rk[0]:rk[Math.floor(rk.length/2)];
+  }
+  function botStarter(G,p,pl){
+    const hand=G.hands[p], row=G.board.r2[G.q], free=[], op=G.order[0];
+    for (let j=0;j<4;j++) if (!row[2*j]&&!row[2*j+1]) free.push(j);
+    const j=free[Math.floor(Math.random()*free.length)]; let c;
+    if (pl==='rand') c=hand[Math.floor(Math.random()*hand.length)]; else c=pickByPolicy(hand,op,pl);
+    placeStarter(G,c.id, pl==='rand' ? 2*j+Math.floor(Math.random()*2) : 2*j+(c.s===1?0:1));
+  }
+  function botResponder(G,p,pl){
+    const hand=G.hands[p], h2=G.pending.house^1, op=G.order[0]; let c;
+    if (pl==='rand') c=hand[Math.floor(Math.random()*hand.length)];
+    else { const sc=hand.map(x=>({x, w:respOutcome(G,x)>0, pw:power(x,pol(h2),op)})).sort((a,b)=>a.pw-b.pw), win=sc.filter(z=>z.w); c=(win.length?win[0]:sc[0]).x; }
+    placeResponder(G,c.id);
+  }
+  function botFree(G,p,pl,own){
+    const hand=G.hands[p], row=G.board.r2[G.q], op=G.order[0], free=freeHouses(G);
+    if (pl==='rand'){ placeFree(G, hand[Math.floor(Math.random()*hand.length)].id, free[Math.floor(Math.random()*free.length)]); return; }
+    let best=null, bs=-9;
+    free.forEach(h=>{ const par=row[h^1]; if (par && par.owner!==p) hand.forEach(c=>{
+      if (sideOutcome(G,c,h,par)>0){ const sc=power(par,pol(h^1),op)-power(c,pol(h),op); if (sc>bs){ bs=sc; best={c,h}; } } }); });
+    if (best){ placeFree(G,best.c.id,best.h); return; }
+    if (own!==false && G.joins[p]<1){ const own=free.filter(h=>row[h^1] && row[h^1].owner===p); if (own.length){ placeFree(G,pickByPolicy(hand,op,'mid').id,own[0]); return; } }
+    const open=free.filter(h=>!row[h^1]);
+    if (open.length){ const c=pickByPolicy(hand,op,pl), hs=open.filter(h=>pol(h)===c.s), pool=hs.length?hs:open; placeFree(G,c.id,pool[Math.floor(Math.random()*pool.length)]); return; }
+    let h0=free[0], mn=9;
+    free.forEach(h=>{ const par=row[h^1]; const v=par?power(par,pol(h^1),op):0; if (v<mn){ mn=v; h0=h; } });
+    const weak=hand.slice().sort((x,y)=>power(x,pol(h0),op)-power(y,pol(h0),op))[0];
+    placeFree(G,weak.id,h0);
+  }
+  function botChoice(ev,cp,G){
+    if (cp==='fuse'||cp==='nofuse') cp='smart';
+    if (cp==='adv') return 'adv';
+    if (cp==='rand') return ev.options[Math.floor(Math.random()*ev.options.length)].id;
+    const dp=pol(ev.j), op=G.order[ev.ring-1]; let best=null, bp=-1;
+    ev.options.forEach(o=>{ const pw=power(o.card,dp,op); if (pw>bp+1e-9){ bp=pw; best=o; } });
+    return best.id;
+  }
+  function botTChoice(ev,cp,G){
+    const fz=ev.options.filter(o=>o.id!=='keep');
+    if (cp==='fuse') return fz[0].id; if (cp==='nofuse'||cp==='adv') return 'keep';
+    if (cp==='rand') return Math.random()<.5 ? 'keep' : fz[Math.floor(Math.random()*fz.length)].id;
+    const op=G.order[3], sep=ev.nodes.reduce((t,n,i)=>t+power(n,pol(ev.qs[i]),op),0);
+    return power(fz[0].card,pol(ev.qs[0]),op) > sep ? fz[0].id : 'keep';
+  }
+  function playGame(cfg,pols){
+    const G=newRound(cfg); let end=null;
+    const run=gen=>{ let r=gen.next(); while(!r.done){ const e=r.value;
+      if (e.t==='choose') r=gen.next(botChoice(e,pols[e.player].comp,G));
+      else if (e.t==='tchoose') r=gen.next(botTChoice(e,pols[e.player].comp,G));
+      else { if (e.t==='end') end=e; r=gen.next(); } } };
+    for(;;){
+      while (G.phase==='free'||G.phase==='starter'||G.phase==='responder'){
+        const p=actor(G), pl=pols[p].pl;
+        if (G.phase==='free') botFree(G,p,pl,pols[p].own); else if (G.phase==='starter') botStarter(G,p,pl); else botResponder(G,p,pl);
+      }
+      run(resolveQuad(G,G.resolveQ)); advanceQuad(G); if (G.phase==='trono') break;
+    }
+    run(resolveTrono(G));
+    return {G,end};
+  }
+
+  /* ---------- tela ---------- */
+  const S={phase:'config', cfg:null, G:null, sel:null, cover:null, totals:[], round:1, gen:null, choice:null, log:[], auto:false, timer:null, curStage:-1, view:'cards', follow:true, stage:'quad', qdone:false,
+           names:['Jogador 1','Jogador 2','Jogador 3','Jogador 4'], reinos:[0,1,2,3], np:4, mode:'mesa', rounds:1, hide:true, hints:true, endEv:null};
+  const pn=p=>S.names[p], pc=p=>'p'+(p+1), sn=p=>esc(pn(p).replace(/^Jogador /,'J').slice(0,7));
+
+  const RG={1:[262,292],2:[222,260],3:[182,220],4:[142,180],5:[102,140],6:[42,100]};
+  const pt=(r,a)=>{ const t=a*Math.PI/180; return [+(r*Math.sin(t)).toFixed(2), +(-r*Math.cos(t)).toFixed(2)]; };
+  function arc(r0,r1,a0,a1){
+    const [x0,y0]=pt(r1,a0),[x1,y1]=pt(r1,a1),[x2,y2]=pt(r0,a1),[x3,y3]=pt(r0,a0), lg=(a1-a0)>180?1:0;
+    return 'M'+x0+','+y0+'A'+r1+','+r1+' 0 '+lg+' 1 '+x1+','+y1+'L'+x2+','+y2+'A'+r0+','+r0+' 0 '+lg+' 0 '+x3+','+y3+'Z';
+  }
+  // ficha cheia na cor do jogador, com o ATK que vale na casa
+  function houseSVG(ring,q,h,n,node,opts){
+    const w=90/n, a0=q*90+h*w, a1=a0+w, [r0,r1]=RG[ring], pp=pol(h);
+    let s='<path d="'+arc(r0,r1,a0+.4,a1-.4)+'" style="fill:'+(pp===1?'var(--zm)':'var(--za)')+';stroke:var(--line);stroke-width:1"/>';
+    if (node){
+      const e=inHouse(node,pp), halved=node.s!==pp, dim=node.out?';opacity:.35':'';
+      const [cx,cy]=pt((r0+r1)/2,(a0+a1)/2), fs=ring===2?19:22;
+      const stroke = node.hl ? 'var(--acc);stroke-width:6' : halved ? 'var(--on);stroke-width:2.5;stroke-dasharray:5 3' : 'var(--card);stroke-width:2';
+      s+='<path d="'+arc(r0+3,r1-3,a0+1.4,a1-1.4)+'" style="fill:var(--'+pc(node.owner)+');stroke:'+stroke+dim+'"/>';
+      s+='<text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+fs+'px;font-weight:700;fill:var(--on)'+dim+'">'+fmt(e.atk)+'</text>';
+    }
+    if (opts&&opts.hit) s+='<path class="hit" d="'+arc(r0,r1,a0+.4,a1-.4)+'" onclick="dv.house('+h+')"/>';
+    if (opts&&opts.glow) s+='<path d="'+arc(r0,r1,a0+.4,a1-.4)+'" style="fill:none;stroke:var(--acc);stroke-width:3;pointer-events:none"/>';
+    return s;
+  }
+  function boardSVG(){
+    const G=S.G,B=G.board; let s='<svg viewBox="-335 -335 670 670" role="img" aria-label="Tabuleiro circular">';
+    for (let q=0;q<4;q++) for (let h=0;h<16;h++){ const a0=q*90+h*90/16; s+='<path d="'+arc(RG[1][0],RG[1][1],a0+.3,a0+90/16-.3)+'" style="fill:none;stroke:var(--line);stroke-dasharray:2 3;opacity:.7"/>'; }
+    if (S.phase==='place') s+='<path d="'+arc(40,262,G.q*90+.5,G.q*90+89.5)+'" style="fill:var(--acc);opacity:.10;pointer-events:none"/>';
+    const hot=S.phase==='place'&&!S.cover ? freeHouses(G) : [];
+    const canHit=S.phase==='place'&&!S.cover&&(G.phase==='starter'||G.phase==='free')&&S.sel!==null;
+    [[2,8,B.r2],[3,4,B.r3],[4,2,B.r4],[5,1,B.r5]].forEach(([ring,n,arr])=>{ for (let q=0;q<4;q++) for (let h=0;h<n;h++){
+      const o = ring===2&&q===G.q&&S.phase==='place' ? {hit:canHit&&hot.indexOf(h)>=0, glow:hot.indexOf(h)>=0} : null;
+      s+=houseSVG(ring,q,h,n,arr[q][h],o);
+    }});
+    for (let q=0;q<4;q++) s+=houseSVG(6,q,0,1,B.tr[q],null);
+    s+='<g style="stroke:var(--mut);stroke-width:1.2;opacity:.55">';
+    for (let a=0;a<4;a++){ const [x,y]=pt(262,a*90),[x2,y2]=pt(42,a*90); s+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'"/>'; }
+    s+='</g>';
+    for (let a=0;a<4;a++){
+      const p=G.np===4?a:a%2, [x,y]=pt(304,a*90), nm=sn(p);
+      s+='<rect x="'+(x-34)+'" y="'+(y-12)+'" width="68" height="24" rx="12" style="fill:var(--card);stroke:var(--'+pc(p)+');stroke-width:2.5"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" style="font-size:13px;font-weight:700;fill:var(--'+pc(p)+')">'+nm+'</text>';
+    }
+    s+='<text x="0" y="-6" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Trono</text>';
+    s+='<text x="0" y="10" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--acc)">'+G.order[3]+'</text>';
+    for (let k=0;k<3;k++){ const r=RG[k+2]; const [x,y]=pt((r[0]+r[1])/2,0); s+='<text x="'+(x-1)+'" y="'+y+'" text-anchor="end" dominant-baseline="central" style="font-size:13px;font-weight:700;fill:var(--acc)">'+G.order[k]+'</text>'; }
+    return s+'</svg>';
+  }
+  function legend(){
+    const cr = S.G.phase==='trono' && S.G.board.tr[0] ? '<div class="note" style="font-size:.74rem;margin:0;line-height:1.25">Efeitos no Trono: '+S.G.board.tr.map((n,k)=>(n.out?'':'Q'+(k+1)+' '+esc(sn(n.owner))+' '+fxName(n))).filter(Boolean).join(' · ')+' (veja o Registro)</div>' : '';
+    if (cr) return cr;
+    return '<div class="leg"><span><i style="background:var(--zm)"></i>casa de matéria</span><span><i style="background:var(--za)"></i>casa de antimatéria</span><span>ficha com borda tracejada: fora do reino, vale metade</span><span>número: ATK na casa. Detalhes nas abas Q1 a Q4</span></div>';
+  }
+  /* quadrangular do Trono: classificação ao vivo */
+  function quadro(){
+    const G=S.G; if (!G.tTotal) return '';
+    const qc=p=>(G.origOwners||[]).filter(o=>o===p).length;
+    const ord=Array.from({length:G.np},(_,i)=>i).sort((a,b)=>G.scores[b]-G.scores[a] || qc(b)-qc(a));
+    let h='<div class="panel"><div class="qtitle">Quadrangular do Trono · duelo '+G.tDone+' de '+G.tTotal+'</div><table class="qd"><tr><th>#</th><th>Jogador</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pontos</th><th>Quadr.</th></tr>';
+    ord.forEach((p,i)=>{ const t=G.tstat[p]; h+='<tr'+(i===0?' class="top"':'')+'><td>'+(i+1)+'</td><td><span class="lab '+pc(p)+'">'+esc(pn(p))+'</span></td><td>'+(t.v+t.e+t.d)+'</td><td>'+t.v+'</td><td>'+t.e+'</td><td>'+t.d+'</td><td>'+G.scores[p]+'</td><td>'+qc(p)+'</td></tr>'; });
+    return h+'</table><div class="note">Vitória vale 1 ponto, empate e derrota valem 0. Empate nos pontos: vence quem ganhou mais quadrantes.</div></div>';
+  }
+
+  /* tela de contas de um quadrante (pirâmide invertida) */
+  function qcell(ring,q,h,node,o){
+    const G=S.G, pp=pol(h);
+    if (!node){
+      let info='';
+      if (o&&o.hot){ const par=G.board.r2[q][h^1]; info = par ? '<span>ao lado de '+sn(par.owner)+' ('+fmt(inHouse(par,pol(h^1)).atk)+')</span>' : '<span>par livre</span>'; }
+      return '<div class="qc empty '+(pp===1?'pm':'pa')+(o&&o.hot?' hot':'')+'"'+(o&&o.hot&&o.click?' onclick="dv.house('+h+')"':'')+(ring===4?' style="grid-column:span 2"':ring===5?' style="grid-column:2 / span 2"':'')+'>'+(pp===1?'matéria':'antimat.')+info+'</div>';
+    }
+    const e=inHouse(node,pp), halved=node.s!==pp, ringOp = (ring>=2&&ring<=4) ? G.order[ring-2] : null;
+    let cc=node.calc, pv=false;
+    if (!cc && ringOp && !node.out){ cc=calcStr(node,pp,ringOp); pv=true; }
+    const box = cc ? '<span class="fx">'+cc.f+'</span><em class="'+(pv?'pv':'')+'">= '+cc.r+'</em>' : '';
+    return '<div class="qc '+(halved?'half ':'')+(node.out?'out ':'')+(node.hl?'hl':'')+'" style="background:var(--'+pc(node.owner)+');'+(ring===4?'grid-column:span 2':ring===5?'grid-column:2 / span 2':'')+'">'
+      +'<b>'+fmt(e.atk)+'</b><span>D'+fmt(e.def)+' · N'+node.lv+'</span><span>'+(node.s===1?'matéria':'antimat.')+(halved?' ½':'')+(node.comp?' · junta':'')+'</span><span>'+fxName(node)+'</span>'
+      +box+'</div>';
+  }
+  function quadScreen(q){
+    const G=S.G,B=G.board;
+    const hotAll = S.phase==='place'&&!S.cover&&q===G.q ? freeHouses(G) : [];
+    const click = S.phase==='place'&&!S.cover&&q===G.q&&S.sel!==null&&(G.phase==='starter'||G.phase==='free');
+    let h='<div class="qv"><div class="qtitle">Quadrante '+(q+1)+(G.mode==='mesa'?' · ordem: '+G.quads[q].ord.map((p,i)=>(i+1)+'º <span class="lab '+pc(p)+'">'+esc(pn(p))+'</span>').join(' · '):' · '+esc(pn(G.quads[q].a))+' × '+esc(pn(G.quads[q].b)))+'</div>';
+    const rows=[[2,8,B.r2],[3,4,B.r3],[4,2,B.r4],[5,1,B.r5]];
+    rows.forEach(([ring,n,arr])=>{
+      h+='<div class="qlab">'+(ring===5?'Campeão do quadrante':'Anel '+ring+' · efeito '+G.order[ring-2]+' ('+OPDESC[G.order[ring-2]]+')')+'</div><div class="qrow">';
+      if (ring===2){
+        for (let j=0;j<4;j++){ h+='<div class="qp">'; for (let k=0;k<2;k++){ const i=2*j+k; h+=qcell(2,q,i,arr[q][i],{hot:hotAll.indexOf(i)>=0, click}); } h+='</div>'; }
+      } else for (let i=0;i<n;i++) h+=qcell(ring,q,i,arr[q][i],null);
+      h+='</div>';
+    });
+    return h+'</div>';
+  }
+
+  function tabsBar(){
+    const G=S.G, t=[];
+    if (S.phase==='place') t.push(['cards','Cartas']); else if (S.phase==='resolve'&&S.choice) t.push(['cards','Decisão']); else if (S.phase==='end') t.push(['cards','Resultado']);
+    t.push(['board','Tabuleiro']);
+    for (let q=0;q<4;q++) t.push(['q'+q,'Q'+(q+1)+(G.champ[q]?' ✓':(S.phase==='place'&&G.q===q?' ●':''))]);
+    t.push(['log','Registro']);
+    return '<div class="tabs">'+t.map(([id,l])=>'<button class="'+(S.view===id?'on':'')+'" onclick="dv.tab(\''+id+'\')">'+l+'</button>').join('')+'</div>';
+  }
+  function opsBar(){
+    const G=S.G;
+    return '<div class="ops"><span class="rd" style="border:none;background:none;color:var(--mut);font-weight:400;padding-left:0">Rodada '+S.round+'/'+S.cfg.rounds+'</span>'+G.order.map((o,i)=>'<span class="'+(S.curStage===i?'cur':'')+'">'+STAGES[i]+': '+o+'</span>').join('')+'</div>';
+  }
+  function cardFx(c){
+    const op=S.G.order[0];
+    return '<small class="wr">anel 2 ('+op+'): <b>'+fmt(withOp(c,c.s,op).atk)+'</b> · fora do reino: '+fmt(withOp(c,-c.s,op).atk)+'</small>';
+  }
+  function cardBtn(c,extra){
+    const win = extra&&extra.res!==undefined ? (extra.res>0?' win':' lose') : '';
+    return '<button class="tc '+(c.s===1?'m':'a')+(S.sel===c.id?' sel':'')+win+'" onclick="dv.sel('+c.id+')">'+fmt(c.atk)+'<small>DEF '+fmt(c.def)+' · Nv '+c.lv+'</small><small>'+(c.s===1?'matéria':'antimatéria')+' · '+fxName(c)+'</small>'+cardFx(c)+(extra&&extra.sub?'<small>'+extra.sub+'</small>':'')+'</button>';
+  }
+  function placePanel(){
+    const G=S.G, p=actor(G), mesa=G.mode==='mesa';
+    let head;
+    if (mesa) head='<h2>Quadrante '+(G.q+1)+' de 4 · jogada '+(G.k+1)+' de 8</h2><div class="note">Ordem sorteada neste quadrante: '+G.quads[G.q].ord.map((x,i)=>'<span class="lab '+pc(x)+'" style="'+(x===p?'text-decoration:underline':'')+'">'+(i+1)+'º '+esc(pn(x))+'</span>').join(' · ')+'</div>';
+    else { const Q=G.quads[G.q]; head='<h2>Quadrante '+(G.q+1)+' de 4 · '+esc(pn(Q.a))+' × '+esc(pn(Q.b))+' · par '+(G.k+1)+' de 4</h2>'; }
+    if (S.cover) return '<div class="panel">'+head+'<p>Passe o computador para <span class="lab '+pc(p)+'">'+esc(pn(p))+'</span>. As cartas da mão ficam escondidas até a pessoa confirmar.</p><button class="main" onclick="dv.uncover()">Sou '+esc(pn(p))+', mostrar minha mão</button></div>';
+    const hand=G.hands[p], op0=G.order[0];
+    let h='<div class="pan '+pc(p)+'">'+head+'<div class="lab '+pc(p)+'">'+esc(pn(p))+'</div>';
+    h+='<div class="note">Efeito do anel 2 neste duelo: <b>'+op0+'</b> ('+OPDESC[op0]+'). O efeito de cada carta só age no Trono.</div>';
+    if (mesa){
+      h+='<p>Sua vez. Escolha uma carta e uma casa livre. Ao lado de uma carta já colocada você duela com ela, então olhe o que os outros jogaram. Ao lado de uma carta sua, você pode juntar as duas depois (uma vez por rodada).</p>';
+      h+='<div class="tray">'+hand.map(c=>cardBtn(c)).join('')+'</div>';
+      h+='<div class="ctrl"><button class="main" onclick="dv.tab(\'q'+G.q+'\')" '+(S.sel===null?'disabled':'')+'>Escolher a casa →</button><button onclick="dv.tab(\'board\')">Só ver o tabuleiro</button></div>';
+    } else if (G.phase==='starter'){
+      const Q=G.quads[G.q], other=(p===Q.a?Q.b:Q.a);
+      h+='<p>Você <b>inicia</b> este par: 1) escolha uma carta, 2) vá ao tabuleiro e clique numa casa livre. '+esc(pn(other))+' responde na casa vizinha, de polaridade oposta.</p>';
+      h+='<div class="tray">'+hand.map(c=>cardBtn(c)).join('')+'</div>';
+      h+='<div class="ctrl"><button class="main" onclick="dv.tab(\'q'+G.q+'\')" '+(S.sel===null?'disabled':'')+'>Escolher a casa →</button><button onclick="dv.tab(\'board\')">Só ver o tabuleiro</button></div>';
+    } else {
+      const Q=G.quads[G.q], other=(p===Q.a?Q.b:Q.a), s=G.pending.card, h1=G.pending.house, h2=h1^1;
+      h+='<p>Você <b>responde</b>. '+esc(pn(other))+' colocou ATK <b>'+fmt(s.atk)+'</b> (DEF '+fmt(s.def)+', nível '+s.lv+') na casa de '+(pol(h1)===1?'matéria':'antimatéria')+'. Sua carta cai na casa vizinha, de '+(pol(h2)===1?'matéria':'antimatéria')+'.</p>';
+      h+='<div class="tray">'+hand.map(c=>{ const e=withOp(c,pol(h2),op0), r=respOutcome(G,c);
+        return cardBtn(c,{sub:'no duelo: '+fmt(e.atk)+(S.hints?(r>0?' · vence':' · perde'):''), res:S.hints?r:undefined}); }).join('')+'</div>';
+      h+='<div class="ctrl"><button class="main" onclick="dv.respond()" '+(S.sel===null?'disabled':'')+'>Colocar carta</button><button onclick="dv.tab(\'board\')">Ver o tabuleiro</button></div>';
+    }
+    return h+'</div>';
+  }
+  function evText(e){
+    const A=n=>'<span class="lab '+pc(n.owner)+'">'+esc(pn(n.owner))+'</span>';
+    const D=(n,x)=>'(ATK '+fmt(n.atk)+', DEF '+fmt(n.def)+', nível '+n.lv+(n.calc&&n.calc.half?', metade':'')+') '+(n.calc?n.calc.lab+': '+n.calc.f+' = <b>'+n.calc.r+'</b>':'<b>'+fmt(x.atk)+'</b>');
+    if (e.t==='duel'){ const w=e.winA?e.a:e.b;
+      return 'Anel '+e.ring+' ('+e.op+') · Q'+(e.q+1)+': '+A(e.a)+' '+D(e.a,e.ea)+' × '+A(e.b)+' '+D(e.b,e.eb)+' → <span class="w">vence '+esc(pn(w.owner))+'</span>'+(e.tie?' (empate: vence a casa de matéria)':''); }
+    if (e.t==='adv') return 'Anel '+e.ring+' · Q'+(e.q+1)+': '+A(e.node)+' avança a mais forte.';
+    if (e.t==='join') return 'Anel '+e.ring+' · Q'+(e.q+1)+': '+A(e.node)+' <span class="w">junta</span> as duas cartas ('+esc(e.text.replace('Juntar as duas: ',''))+').';
+    if (e.t==='qend') return '<span class="w">Quadrante '+(e.q+1)+' decidido:</span> campeão de '+A(e.node)+' (ATK '+fmt(e.node.atk)+', DEF '+fmt(e.node.def)+', nível '+e.node.lv+', efeito '+fxName(e.node)+').';
+    if (e.t==='tfuse') return 'Trono: '+A(e.node)+' <span class="w">combina</span> os campeões ('+esc(e.text.replace('Combinar os '+e.qs.length+' campeões: ',''))+').';
+    if (e.t==='trono' && e.swaps && e.swaps.length) return 'Campeões no Trono (efeito '+S.G.order[3]+'). Com 2 jogadores o Trono tem 2 campeões de cada: no(s) quadrante(s) '+e.swaps.map(q=>q+1).join(', ')+' entra o vice-campeão do outro jogador.';
+    if (e.t==='trono') return 'Os quatro campeões chegam ao Trono (efeito '+S.G.order[3]+'). Efeitos: '+S.G.board.tr.map((n,k)=>'Q'+(k+1)+' '+fxName(n)).join(', ')+'.';
+    if (e.t==='tduel'){ const r=e.c>0?'vence '+esc(pn(e.a.owner)):e.c<0?'vence '+esc(pn(e.b.owner)):'empate';
+      return 'Quadrangular, duelo '+e.n+' de '+e.total+' ('+e.op+'): '+A(e.a)+' '+D(e.a,e.ea)+' × '+A(e.b)+' '+D(e.b,e.eb)+' → <span class="w">'+r+'</span>'; }
+    return '';
+  }
+  function choicePanel(){
+    const c=S.choice;
+    let h;
+    if (c.t==='tchoose'){
+      h='<div class="panel"><h2>Decisão no Trono</h2><p><span class="lab '+pc(c.player)+'">'+esc(pn(c.player))+'</span> venceu '+c.qs.length+' quadrantes (campeões: '+c.nodes.map(n=>'ATK '+fmt(n.atk)+' com '+fxName(n)).join('; ')+'). Pode combinar os campeões numa só carta (ATK e DEF viram a média, nível mais alto) ou mantê-los separados. Na combinação, efeitos do mesmo atributo (matéria com matéria ou antimatéria com antimatéria): você escolhe um. Atributos distintos: valem os dois. A carta combinada duela só uma vez com cada adversário.</p>';
+    } else h='<div class="panel"><h2>Decisão no anel '+c.ring+'</h2><p><span class="lab '+pc(c.player)+'">'+esc(pn(c.player))+'</span> '+(c.ring===2?'tem as duas cartas do par':'venceu duas casas vizinhas')+' (quadrante '+(c.q+1)+'): ATK '+fmt(c.a.atk)+' ('+fxName(c.a)+') e ATK '+fmt(c.b.atk)+' ('+fxName(c.b)+'). O que fazer? Juntar só vale uma vez por rodada; efeitos do mesmo atributo: você escolhe um, de atributos distintos: valem os dois.</p>';
+    c.options.forEach(o=>{ h+='<button class="opt" onclick="dv.choose(\''+o.id+'\')">'+esc(o.label)+'</button>'; });
+    return h+(c.q!==undefined?'<div class="ctrl"><button onclick="dv.tab(\'q'+c.q+'\')">Ver o quadrante '+(c.q+1)+'</button></div>':'<div class="ctrl"><button onclick="dv.tab(\'board\')">Ver o tabuleiro</button></div>')+'</div>';
+  }
+  function logPanel(){
+    return '<div class="panel"><h2>Registro da resolução</h2><div class="log" style="max-height:calc(100vh - 330px)">'+S.log.slice().reverse().map(x=>'<div>'+x+'</div>').join('')+'</div></div>';
+  }
+  function endPanel(){
+    const e=S.endEv,G=S.G,n=G.np, wn=e.winners.map(i=>esc(pn(i))).join(' e ');
+    let h='<div class="panel"><h2>Fim da rodada '+S.round+' de '+S.cfg.rounds+'</h2>';
+    h+= e.single ? '<p>Os quatro campeões são do mesmo jogador, então ele vence sem duelos no Trono: <b>'+wn+'</b>.</p>' : '<p>'+(e.winners.length>1?'Empate no Trono entre ':'Vencedor da rodada: ')+'<b class="win">'+wn+'</b>.'+(e.tb?' Houve empate nos pontos do Trono; desempatou quem venceu mais quadrantes.':'')+'</p>';
+    h+='<table><tr><th>Jogador</th><th>V</th><th>E</th><th>D</th><th>Pontos no Trono</th><th>Rodadas ganhas</th></tr>';
+    for (let p=0;p<n;p++) h+='<tr><td><span class="lab '+pc(p)+'">'+esc(pn(p))+'</span></td><td>'+G.tstat[p].v+'</td><td>'+G.tstat[p].e+'</td><td>'+G.tstat[p].d+'</td><td>'+G.scores[p]+'</td><td>'+S.totals[p]+'</td></tr>';
+    h+='</table><div class="row">';
+    if (S.round<S.cfg.rounds) h+='<button class="main" onclick="dv.nextRound()">Próxima rodada</button>';
+    else { const mx=Math.max(...S.totals), top=S.totals.map((t,i)=>t===mx?i:-1).filter(i=>i>=0);
+      h+='<p style="width:100%">'+(top.length>1?'Empate geral entre <b>'+top.map(i=>esc(pn(i))).join(' e ')+'</b>.':'Vencedor geral: <b class="win">'+esc(pn(top[0]))+'</b>.')+'</p>';
+      if (top.length>1) h+='<button class="main" onclick="dv.nextRound()">Rodada de desempate</button>'; }
+    return h+'<button onclick="dv.reset()">Novo jogo</button></div></div>';
+  }
+  function configPanel(){
+    const np=S.np; let h='<div class="panel"><h2>Configurar</h2>';
+    h+='<div class="row"><span class="lab">Jogadores:</span><label><input type="radio" name="np" '+(np===2?'checked':'')+' onchange="dv.set(\'np\',2)"> 2 (16 cartas cada)</label><label><input type="radio" name="np" '+(np===4?'checked':'')+' onchange="dv.set(\'np\',4)"> 4 (8 cartas cada)</label></div>';
+    h+='<div class="row"><span class="lab">Quadrantes:</span><select id="mode" onchange="dv.set(\'mode\',this.value)"><option value="mesa"'+(S.mode==='mesa'?' selected':'')+'>Mesa cheia: todos jogam em todos, com rodízio de 1º a 4º</option><option value="duelo"'+(S.mode==='duelo'?' selected':'')+'>Duelo: só os dois jogadores dos eixos vizinhos</option></select></div>';
+    for (let p=0;p<np;p++) h+='<div class="row"><span class="lab '+pc(p)+'">Jogador '+(p+1)+'</span><input type="text" id="nm'+p+'" value="'+esc(S.names[p])+'" maxlength="12" onchange="dv.name('+p+',this.value)"><select id="rn'+p+'" onchange="dv.reino('+p+',this.value)">'+REINOS.map((r,i)=>'<option value="'+i+'"'+(S.reinos[p]===i?' selected':'')+'>Reino da '+r.nome+'</option>').join('')+'</select></div>';
+    h+='<p class="note">As quatro operações (+, −, ×, ÷) são sorteadas a cada rodada entre o anel 2, o anel 3, o anel 4 e o Trono, e aparecem antes de colocar as cartas.</p>';
+    h+='<div class="row"><span class="lab">Rodadas:</span><select id="rds" onchange="dv.set(\'rounds\',+this.value)">'+[1,3,5].map(k=>'<option value="'+k+'"'+(S.rounds===k?' selected':'')+'>'+k+'</option>').join('')+'</select></div>';
+    h+='<div class="row"><label><input type="checkbox" id="hide" '+(S.hide?'checked':'')+' onchange="dv.set(\'hide\',this.checked)"> Esconder a mão entre as jogadas (passar o computador)</label></div>';
+    h+='<div class="row"><label><input type="checkbox" id="hints" '+(S.hints?'checked':'')+' onchange="dv.set(\'hints\',this.checked)"> Mostrar a dica "vence/perde" ao responder (só no modo Duelo)</label></div>';
+    return h+'<button class="main" id="go" onclick="dv.start()">Começar</button></div>';
+  }
+  function barView(){
+    let cap='', ctl='';
+    if (S.phase==='place'){
+      const G=S.G;
+      cap = S.sel!==null && (G.phase==='starter'||G.phase==='free') ? 'Clique numa casa livre (borda roxa). Na aba Q'+(G.q+1)+' as casas são maiores e mostram quem está ao lado.' : 'O quadrante ativo está marcado com ●.';
+      ctl = '<button class="main" onclick="dv.tab(\'cards\')">Voltar às cartas</button>';
+    } else if (S.phase==='resolve'){
+      cap = S.log.length ? S.log[S.log.length-1] : '';
+      if (S.choice) ctl='<button class="main" onclick="dv.tab(\'cards\')">Voltar à decisão</button>';
+      else if (S.qdone) ctl='<button class="main" onclick="dv.next()">'+(S.G.q===3?'Ir ao Trono':'Continuar: colocar as cartas do quadrante '+(S.G.q+2))+'</button>';
+      else ctl='<button class="main" onclick="dv.step()">Próximo passo</button><button onclick="dv.toggleAuto()">'+(S.auto?'Pausar câmera lenta':'Câmera lenta ▶')+'</button><button onclick="dv.finish()">Ir ao final</button><button onclick="dv.toggleFollow()">'+(S.follow?'Seguindo a ação ✓':'Seguir a ação')+'</button>';
+    }
+    return '<div class="cap">'+cap+'</div><div class="ctrl">'+ctl+'</div>';
+  }
+  function render(){
+    const sub=document.querySelector('.sub'); if (sub) sub.style.display = S.phase==='config' ? '' : 'none';
+    let h='';
+    if (S.phase==='config') h=configPanel();
+    else if (S.phase==='place' && S.cover) h=placePanel();
+    else {
+      let v=S.view;
+      if (v==='cards' && S.phase==='resolve' && !S.choice) v='board';
+      if (v==='cards' && S.phase==='end' ) v='cards';
+      h+=opsBar()+tabsBar();
+      if (v==='cards') h+= S.phase==='place' ? placePanel() : S.phase==='resolve' ? choicePanel() : endPanel();
+      else if (v==='board') h+='<div class="board">'+boardSVG()+'</div>'+barView()+legend()+quadro();
+      else if (v==='log') h+=logPanel();
+      else h+=quadScreen(+v.slice(1))+barView();
+    }
+    $('main').innerHTML=h;
+  }
+
+  function startRound(){
+    const cfg={np:S.np, mode:S.mode, reinos:S.reinos.slice(0,S.np), rounds:S.rounds};
+    S.cfg=cfg; S.G=newRound(cfg); S.phase='place'; S.sel=null; S.log=[]; S.qdone=false; S.endEv=null; S.choice=null; S.auto=false; S.curStage=-1; S.follow=true; clearInterval(S.timer);
+    S.cover=S.hide?true:null; S.view='cards'; render();
+  }
+  function afterPlace(){
+    const G=S.G; S.sel=null;
+    if (G.phase==='resolveq'){
+      S.phase='resolve'; S.stage='quad'; S.cover=null; S.gen=resolveQuad(G,G.resolveQ); S.qdone=false; S.curStage=0; S.view='q'+G.resolveQ; S.follow=true;
+      S.log.push('Quadrante '+(G.resolveQ+1)+' completo. Começa a resolução, anel 2 (efeito '+G.order[0]+').');
+    } else { S.cover=S.hide?true:null; S.view='cards'; }
+    render();
+  }
+  function feed(r){
+    if (r.done) return; const e=r.value;
+    if (e.t==='choose' || e.t==='tchoose'){ S.choice=e; S.view='cards'; S.curStage=e.t==='tchoose'?3:e.ring-2; S.auto=false; clearInterval(S.timer); return; }
+    if (e.ring) S.curStage=e.ring-2; if (e.t==='trono'||e.t==='tduel'||e.t==='tfuse') S.curStage=3;
+    if (S.follow){ if (e.q!==undefined) S.view='q'+e.q; else if (e.t==='trono'||e.t==='tduel'||e.t==='tfuse') S.view='board'; }
+    const t=evText(e); if (t) S.log.push(t);
+    if (e.t==='qend'){ S.qdone=true; S.auto=false; clearInterval(S.timer); }
+    if (e.t==='end'){ S.endEv=e; S.phase='end'; S.view='cards'; S.auto=false; S.curStage=-1; clearInterval(S.timer); e.winners.forEach(i=>S.totals[i]++); }
+  }
+  function step(){ if (S.phase!=='resolve'||S.choice||S.qdone) return; feed(S.gen.next()); render(); }
+  function finish(){ if (S.phase!=='resolve') return; S.auto=false; clearInterval(S.timer); while (S.phase==='resolve'&&!S.choice&&!S.qdone) feed(S.gen.next()); render(); }
+  function choose(id){ if (!S.choice) return; const q=S.choice.q; S.choice=null; S.view=(S.follow&&q!==undefined)?'q'+q:'board'; feed(S.gen.next(id)); render(); }
+  function toggleAuto(){
+    S.auto=!S.auto; clearInterval(S.timer);
+    if (S.auto) S.timer=setInterval(()=>{ if (S.phase!=='resolve'||S.choice||S.qdone){ clearInterval(S.timer); S.auto=false; render(); return; } step(); },1300);
+    render();
+  }
+
+  const api={
+    REINOS, OPS, FXN, FXT, fr, fmt, add, mul, cmp, pol, shuffle, POOL, withOp, fxOn, fxSets, cmpDuel, power, newRound, resolveQuad, resolveTrono, advanceQuad, playGame, actor, freeHouses, placeStarter, placeResponder, placeFree, respOutcome, sideOutcome, S,
+    set(k,v){ S[k]=v; render(); },
+    name(p,v){ S.names[p]=v.trim()||('Jogador '+(p+1)); },
+    reino(p,v){ S.reinos[p]=+v; },
+    start(){ for (let p=0;p<S.np;p++){ const el=$('nm'+p); if (el) S.names[p]=el.value.trim()||('Jogador '+(p+1)); } S.totals=Array(S.np).fill(0); S.round=1; startRound(); },
+    nextRound(){ S.round++; startRound(); },
+    reset(){ S.phase='config'; S.G=null; clearInterval(S.timer); render(); },
+    uncover(){ S.cover=null; render(); },
+    tab(v){ S.view=v; if (S.phase==='resolve') S.follow=false; render(); },
+    next(){
+      const G=S.G; advanceQuad(G); S.qdone=false; S.sel=null;
+      if (G.phase==='trono'){ S.stage='trono'; S.gen=resolveTrono(G); S.curStage=3; S.view='board'; S.follow=true; S.cover=null; S.log.push('Todos os quadrantes têm campeão. Começa a disputa no Trono (efeito '+G.order[3]+').'); }
+      else { S.phase='place'; S.cover=S.hide?true:null; S.view='cards'; S.curStage=-1; }
+      render();
+    },
+    toggleFollow(){ S.follow=!S.follow; render(); },
+    sel(id){ S.sel=S.sel===id?null:id; render(); },
+    house(h){
+      const G=S.G; if (S.sel===null) return;
+      let ok=false;
+      if (G.phase==='free') ok=placeFree(G,S.sel,h); else if (G.phase==='starter') ok=placeStarter(G,S.sel,h);
+      if (ok){ S.sel=null; afterPlace(); }
+    },
+    respond(){ const G=S.G; if (S.sel===null||G.phase!=='responder') return; if (placeResponder(G,S.sel)) afterPlace(); },
+    step, finish, choose, toggleAuto
+  };
+  render();
+  $('rulesText').innerHTML =
+    '<ul>'+
+    '<li><b>Tabuleiro:</b> começa no anel 2 (32 casas); o anel 1 está fora desta versão. As abas Q1 a Q4 mostram as contas de cada quadrante, em pirâmide: 8 casas, 4, 2 e o campeão.</li>'+
+    '<li><b>Cartas:</b> ATK de 1 a 9, DEF (em geral maior quando o ATK é menor) e nível de 1 a 4 (ATK 1-2: nível 1; 3-4: 2; 5-6: 3; 7-9: 4). Cada carta é de matéria ou de antimatéria e tem um efeito. Cada jogador recebe 32÷jogadores cartas do seu Reino, metade de cada atributo.</li>'+
+    '<li><b>Modo mesa cheia:</b> todos jogam em todos os quadrantes. A ordem de 1 a 4 é sorteada no início da rodada e gira de quadrante para quadrante (rodízio). As jogadas seguem essa ordem em ciclo até as 8 casas estarem ocupadas. Cada um escolhe uma carta e qualquer casa livre. Duas casas vizinhas (par) duelam; quem coloca depois vê o que já está no tabuleiro.</li>'+
+    '<li><b>Modo duelo:</b> em cada quadrante jogam só os dois jogadores dos eixos vizinhos (com 2 jogadores, os dois). Um é sorteado, inicia um par (escolhe carta e casa) e o outro responde na casa vizinha; depois os papéis se invertem.</li>'+
+    '<li><b>Polaridade:</b> as casas alternam matéria e antimatéria. Carta na casa do seu atributo vale inteira; na casa oposta, ATK e DEF pela metade.</li>'+
+    '<li><b>Efeito do anel (sorteado a cada rodada, uma operação para cada estágio):</b> <b>+</b> mantém; <b>−</b> troca o ATK pela DEF; <b>×</b> o ATK vira ATK × DEF; <b>÷</b> o ATK é dividido pelo nível. Vale só no duelo daquele estágio.</li>'+
+    '<li><b>Duelo nos anéis 2 a 4:</b> vence o maior ATK (já com a metade e o efeito do anel); sem efeitos de carta. Empate: vence a carta da casa de matéria. A vencedora vai para a casa do anel seguinte; a derrotada fica.</li>'+
+    '<li><b>Juntar:</b> se o mesmo jogador tem as duas cartas de um par (no anel 2 por colocação, nos anéis 3 e 4 por vitória), ele pode, <b>uma única vez por rodada</b>, juntar as duas (soma de ATK, soma de DEF, maior nível) ou avançar só a mais forte.</li>'+
+    '<li><b>Efeitos das cartas (só valem no Trono).</b> Matéria age na própria carta: <b>Soma</b> (ATK + DEF), <b>Dobra</b> (ATK × 2), <b>Troca</b> (o ATK vira a DEF), <b>Quadrado</b> (ATK × ATK ÷ nível). Antimatéria atinge o adversário: <b>Diminui</b> (tira o nível da carta do ATK e da DEF dele), <b>Metade</b> (ATK dele ÷ 2), <b>Inverte</b> (troca o ATK e a DEF dele), <b>Raiz</b> (o ATK dele vira a parte inteira da raiz quadrada). Os efeitos de matéria acontecem primeiro, depois os de antimatéria, e por fim vale o efeito do anel do Trono.</li>'+
+    '<li><b>Efeitos por Reino (mais comum / menos comum):</b> Adição: Soma, Dobra / Diminui, Inverte. Divisão: Soma, Troca / Raiz, Metade. Potenciação: Quadrado, Dobra / Metade, Diminui. Opostos: Troca, Dobra / Inverte, Diminui.</li>'+
+    '<li><b>Combinar força e efeitos:</b> ao juntar cartas (nos anéis ou no Trono), soma-se (ou tira-se a média) da força. Efeitos do <b>mesmo atributo</b> (os dois de matéria ou os dois de antimatéria): o jogador escolhe um. Efeitos de <b>atributos distintos</b>: valem os dois, um de cada. Com mais de duas cartas, vale um efeito de matéria e um de antimatéria no máximo.</li>'+
+    '<li><b>Um quadrante de cada vez:</b> as cartas de um quadrante são colocadas e o quadrante é resolvido até o campeão antes de passar ao seguinte (✓ nas abas = decidido).</li>'+
+    '<li><b>Com 2 jogadores</b> o Trono tem 2 campeões de cada: quem venceu 3 ou 4 quadrantes cede os mais fracos ao vice-campeão do outro jogador.</li>'+
+    '<li><b>Trono em quadrangular:</b> quem venceu mais de um quadrante pode combinar seus campeões numa só carta (ATK e DEF viram a média, maior nível, efeitos pela regra acima), ou mantê-los separados. Depois todos os campeões de donos diferentes se enfrentam (com 4 jogadores são 6 duelos), com os efeitos das cartas e o efeito do anel do Trono. Vitória vale 1 ponto, empate e derrota valem 0. A classificação aparece ao vivo no Tabuleiro. Empate nos pontos: vence quem ganhou mais quadrantes; se continuar empatado, é empate.</li>'+
+    '<li><b>Fora desta versão:</b> efeitos de Reino com dado, as médias da segunda fase e o anel 1.</li>'+
+    '</ul>';
+  return api;
+})();
+</script>
+</body>
+</html>
