@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm Álgebra · Nível 5: Construir a raiz em 3 fases (protótipo 1)</title>
+<meta name="claude:search" content="Protótipo jogável de um jogo de cartas de álgebra em 3 fases para 2 a 4 jogadores no mesmo computador. O jogo mostra pontos de uma curva de raiz quadrada secreta; cada jogador escolhe em segredo as cartas dos coeficientes no painel y = a√(x − h) + k: só o k na fase 1, h e k na fase 2 e a, h e k na fase 3. As curvas nascem em câmera lenta: o a dá a forma, o h desloca o ponto inicial e o k o ancora. Vence a rodada quem acertar a curva esperada ou chegar mais perto, e mostra a conta testando as raízes inteiras.">
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1f;--mut:#65656b;--card:#ffffff;--line:#d9d5cb;--p1:#1f5fbf;--p2:#c2410c;--p3:#0f766e;--p4:#a21caf;--ok:#15803d;--bad:#b91c1c;--acc:#6d28d9;--soft:#ece8de;--grid:#e4e0d6;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececf1;--mut:#a3a3ad;--card:#222228;--line:#3a3a44;--p1:#7db0ff;--p2:#ffa46b;--p3:#5eead4;--p4:#f0abfc;--ok:#4ade80;--bad:#f87171;--acc:#b794f6;--soft:#2b2b33;--grid:#31313a;--on:#101014}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:4px 16px 24px}
+h1{font-size:1.15rem;margin:.1rem 0}
+h2{font-size:1.05rem;margin:.2rem 0 .5rem}
+.sub{color:var(--mut);margin:0 0 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+button,select,input[type=text]{font:inherit;color:var(--fg)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--soft);padding:8px 14px;border-radius:8px}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.lab{font-weight:700}
+.lab.p1{color:var(--p1)}.lab.p2{color:var(--p2)}.lab.p3{color:var(--p3)}.lab.p4{color:var(--p4)}
+.tag{font-size:.8rem;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.note{font-size:.85rem;color:var(--mut)}
+.pan{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);margin:10px 0}
+.pan.p1{border-color:var(--p1)}.pan.p2{border-color:var(--p2)}.pan.p3{border-color:var(--p3)}.pan.p4{border-color:var(--p4)}
+.tray{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cd{min-width:54px;padding:10px 8px;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:1.15rem}
+.cd.used{opacity:.35}
+.panelEq{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:1.15rem;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.slot{min-width:58px;padding:8px 6px;text-align:center;border:2px dashed var(--acc);border-radius:10px;background:var(--soft);font-weight:700}
+.slot.full{border-style:solid}
+.slot small{display:block;font-weight:400;font-size:.7rem;color:var(--mut);font-family:system-ui,sans-serif}
+.plane svg{width:100%;max-width:760px;display:block;margin:0 auto}
+.plane text{font-family:inherit}
+.sol{font-size:.92rem;margin:3px 0}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.par{border:2px dashed var(--acc);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+.win{color:var(--ok);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+.cap{text-align:center;min-height:2.4em;font-size:.95rem;margin:2px 0}
+.sc{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.sc span{padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:var(--soft);font-weight:600;font-size:.88rem}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dominivm · Reino da Álgebra <span class="tag">Nível 5: Construir a raiz · 3 fases · protótipo 1</span></h1>
+  <p class="sub">O jogo mostra pontos de uma curva de raiz secreta. Monte a sua no painel y = a√(x − h) + k, escolhendo 1, 2 ou 3 coeficientes conforme a fase, e veja as curvas nascerem em câmera lenta.</p>
+  <div id="main"></div>
+  <details class="panel">
+    <summary>Regras desta versão de teste</summary>
+    <div id="rulesText"></div>
+  </details>
+  <p class="note" style="text-align:center">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda</p>
+</div>
+<script>
+const dv = (function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const mn = n => String(n).replace('-','−');
+  const sg = n => n<0 ? '−'+(-n) : String(n);
+  const ri = (lo,hi) => lo+Math.floor(Math.random()*(hi-lo+1));
+  const shuffle=a=>{ for (let i=a.length-1;i>0;i--){ const j=ri(0,i); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
+  const isSq=d=>d>=0&&Number.isInteger(Math.sqrt(d));
+  function v5(c,x){ const d=x-c.h; return d<-1e-9?NaN:c.a*Math.sqrt(Math.max(0,d))+c.k; }
+  function pS5(c){
+    const a=c.a===1?'':c.a===-1?'−':sg(c.a);
+    const inner=c.h===0?'x':c.h>0?'x − '+c.h:'x + '+(-c.h);
+    const k=c.k===0?'':c.k>0?' + '+c.k:' − '+(-c.k);
+    return 'y = '+a+'√('+inner+')'+k;
+  }
+  const AR=[-6,-5,-4,-3,-2,-1,1,2,3,4,5,6], VR=[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6];
+  // quantas curvas y = a√(x − h) + k (coeficientes dados fixos, incógnitas de −6 a 6) passam por todas as pistas
+  function countSol(pts,fase,T){
+    const aa=fase>=3?AR:[T.a], hh=fase>=2?VR:[T.h], kk=VR; let n=0;
+    aa.forEach(a=>hh.forEach(h=>kk.forEach(k=>{ if (pts.every(p=>isSq(p.x-h)&&a*Math.sqrt(p.x-h)+k===p.y)) n++; })));
+    return n;
+  }
+  function makeT5(hard,fase){
+    for(;;){
+      const T={a:[-3,-2,-1,1,2,3][ri(0,5)], h:ri(-4,4), k:ri(-5,5)}; let ss;
+      if (!hard){ ss=[0].concat(shuffle([1,2,3]).slice(0,fase-1)); }
+      else if (fase===1) ss=[[1,2,3][ri(0,2)]];
+      else ss=shuffle([0,1,2,3]).slice(0,fase);
+      const pts=ss.map(s=>({x:T.h+s*s,y:T.a*s+T.k}));
+      if (pts.some(p=>p.x>XWc||Math.abs(p.y)>YWc)) continue;
+      pts.sort((p,q)=>p.x-q.x);
+      if (countSol(pts,fase,T)!==1) continue;
+      return {T,pts};
+    }
+  }
+  const XWc=10, YWc=10;
+  const rootTxt='Só dá y inteiro se √(x − h) for inteiro, então x − h tem de ser 0, 1, 4, 9, 16… (quadrado perfeito) e a curva só existe para x ≥ h.';
+  function solveS5(P,fase,T){
+    const L=[];
+    if (fase===1){
+      const p=P[0], A=T.a, s=Math.sqrt(p.x-T.h), k=p.y-A*s;
+      L.push('Dados: a = '+sg(A)+' e h = '+sg(T.h)+'. A curva é '+pS5({a:A,h:T.h,k:0}).replace(/$/,'')+' + k.');
+      L.push('O ponto ('+mn(p.x)+', '+mn(p.y)+') precisa satisfazer a equação: '+sg(A)+'·√('+sg(p.x)+' − ('+sg(T.h)+')) + k = '+sg(p.y));
+      L.push('A raiz: √'+(p.x-T.h)+' = '+s+'  →  '+sg(A*s)+' + k = '+sg(p.y)+'  →  k = '+sg(k));
+      if (s===0) L.push('Repare: este ponto é o ponto inicial da curva (x = h), e por isso y = k.');
+      L.push('Resposta: k = '+sg(k)+'  →  '+pS5({a:A,h:T.h,k}));
+      return {lines:L, a:A, h:T.h, k};
+    }
+    const [p1,p2,p3]=P, cands=[];
+    L.push((fase===2?'Dado: a = '+sg(T.a)+'. ':'')+rootTxt);
+    L.push('Vamos descobrir o h pelo primeiro ponto ('+mn(p1.x)+', '+mn(p1.y)+'): √('+sg(p1.x)+' − h) = s, com s inteiro, dá h = '+sg(p1.x)+' − s². Testamos cada s:');
+    let found=null;
+    for (let s1=0;s1<=4;s1++){
+      const h=p1.x-s1*s1; if (h<-6||h>6) continue;
+      let head='s = '+s1+'  →  h = '+sg(h);
+      if (fase===2){
+        const k=p1.y-T.a*s1; if (k<-6||k>6){ L.push(head+', k = '+sg(k)+' (fora das cartas, de −6 a 6) ✗'); continue; }
+        const d=p2.x-h; head+=', k = '+sg(p1.y)+' − ('+sg(T.a)+')·'+s1+' = '+sg(k)+'.  Ponto 2 ('+mn(p2.x)+', '+mn(p2.y)+'):';
+        if (d<0) L.push(head+' x = '+sg(p2.x)+' está à esquerda de h, a curva não existe ali ✗');
+        else if (!isSq(d)) L.push(head+' √('+d+') não é inteiro ✗');
+        else { const yv=T.a*Math.sqrt(d)+k; if (yv===p2.y){ L.push(head+' '+sg(T.a)+'·√'+d+' + ('+sg(k)+') = '+sg(yv)+' ✓'); found={h,k}; } else L.push(head+' '+sg(T.a)+'·√'+d+' + ('+sg(k)+') = '+sg(yv)+', mas o ponto pede '+sg(p2.y)+' ✗'); }
+      } else {
+        const d2=p2.x-h, d3=p3.x-h;
+        if (d2<0||d3<0) L.push(head+'. Algum ponto fica à esquerda de h: a curva não existe ali ✗');
+        else if (!isSq(d2)||!isSq(d3)) L.push(head+'. √('+(isSq(d2)?d3:d2)+') não é inteiro ✗');
+        else {
+          const s2=Math.sqrt(d2), s3=Math.sqrt(d3), r2=(p2.y-p1.y)/(s2-s1), r3=(p3.y-p1.y)/(s3-s1);
+          const txt=head+'. Raízes dos outros pontos: '+s2+' e '+s3+'. Inclinação pelo ponto 2: ('+sg(p2.y)+' − ('+sg(p1.y)+'))/('+s2+' − '+s1+') = '+mn(+r2.toFixed(3))+'; pelo ponto 3: ('+sg(p3.y)+' − ('+sg(p1.y)+'))/('+s3+' − '+s1+') = '+mn(+r3.toFixed(3));
+          if (r2!==r3) L.push(txt+' (diferentes) ✗');
+          else if (!Number.isInteger(r2)||r2===0||Math.abs(r2)>6) L.push(txt+' (a não é uma carta válida) ✗');
+          else { const k=p1.y-r2*s1; if (k<-6||k>6) L.push(txt+', k fora das cartas ✗'); else { L.push(txt+' (iguais) → a = '+sg(r2)+', k = '+sg(p1.y)+' − ('+sg(r2)+')·'+s1+' = '+sg(k)+' ✓'); found={a:r2,h,k}; } }
+        }
+      }
+    }
+    const a=fase===2?T.a:found.a;
+    L.push('Só um caso fecha com todas as pistas.');
+    L.push('Resposta: '+(fase===3?'a = '+sg(a)+', ':'')+'h = '+sg(found.h)+', k = '+sg(found.k)+'  →  '+pS5({a,h:found.h,k:found.k}));
+    return {lines:L, a, h:found.h, k:found.k};
+  }
+  const F={
+    keys:['a','h','k'], XW:10, YW:10, nonzero:['a'], sureDefault:false, word:'raiz',
+    val:v5, breakX:c=>c.h,
+    polyStr:pS5,
+    makeTarget:makeT5, solveSteps:solveS5, countSol,
+    panel:cell=>'<div class="panelEq"><span>y =</span>'+cell('a')+'<span>√(x −</span>'+cell('h')+'<span>) +</span>'+cell('k')+'</div>',
+    stageLbl:['', 'a: as raízes nascem na origem, y = a√x (a positivo sobe, a negativo desce)', 'h: o ponto inicial anda para os lados, y = a√(x − h) (a curva só existe à direita dele)', 'k: as curvas sobem ou descem e ancoram no ponto inicial (h, k)'],
+    anchor:c=>({x:c.h,y:c.k}),
+    faseLabels:['Fase 1: escolher só o k (a e h já vêm dados) · 1 pista','Fase 2: escolher h e k (a vem dado) · 2 pistas','Fase 3: escolher a, h e k · 3 pistas'],
+    easyLabel:'Fácil: uma das pistas é o ponto inicial da curva (onde x = h e y = k)', hardLabel:'Difícil: pontos quaisquer (sempre com uma única resposta)',
+    easyHint:fase=>'Uma das pistas é o ponto inicial da curva: ali x = h e y = k.',
+    zeroWarn:'O a não pode ser 0 (a curva deixaria de ser uma raiz). Escolha outra carta para o a.',
+    pickHelp:fase=>fase===1?'Nesta fase você escolhe <b>uma</b> carta, para o <b>k</b>; o a e o h já estão no painel.':fase===2?'Nesta fase você escolhe <b>duas</b> cartas: a primeira vai para o <b>h</b> e a segunda para o <b>k</b>; o a já está no painel.':'As cartas entram na ordem: a primeira vai para o <b>a</b>, depois o <b>h</b>, depois o <b>k</b>. O <b>a</b> não pode ser 0.',
+    rules:"<ul>\n<li><b>Tr\u00eas fases, uma inc\u00f3gnita a mais por vez:</b> <b>Fase 1</b>: voc\u00ea escolhe s\u00f3 o <b>k</b> (a e h v\u00eam dados) e h\u00e1 1 pista. <b>Fase 2</b>: escolhe <b>h</b> e <b>k</b> (a dado), 2 pistas. <b>Fase 3</b>: escolhe <b>a, h e k</b>, 3 pistas. Sempre h\u00e1 tantas pistas quantas inc\u00f3gnitas, ent\u00e3o a curva secreta \u00e9 \u00fanica e d\u00e1 para descobri-la com a conta.</li>\n<li><b>A raiz:</b> y = a\u221a(x \u2212 h) + k. A curva s\u00f3 existe para x \u2265 h e come\u00e7a num ponto inicial (h, k). O <b>a</b> diz se ela sobe (positivo) ou desce (negativo) e qu\u00e3o depressa, o <b>h</b> empurra o ponto inicial para os lados e o <b>k</b> para cima ou para baixo.</li>\n<li><b>Pistas:</b> s\u00e3o pontos (x, y) da curva secreta, sempre com \u221a(x \u2212 h) inteiro (x \u2212 h = 0, 1, 4 ou 9). No modo f\u00e1cil, uma das pistas \u00e9 o pr\u00f3prio ponto inicial (ali x = h e y = k). No dif\u00edcil, os pontos s\u00e3o quaisquer dessa forma.</li>\n<li><b>A m\u00e3o:</b> nas fases 1 e 2 a m\u00e3o sempre tem as cartas certas, misturadas com cartas \"pegadinha\" de erros comuns (o sinal trocado, um a mais, um a menos). Na fase 3 s\u00e3o 9 cartas de \u22126 a 6 e a m\u00e3o pode n\u00e3o ter alguma das certas (ent\u00e3o \u00e9 preciso aproximar). No modo aprender da fase 3 as certas sempre est\u00e3o na m\u00e3o.</li>\n<li><b>O painel y = a\u221a(x \u2212 h) + k:</b> os coeficientes dados aparecem fixos; nas casas com \"?\" voc\u00ea coloca as suas cartas, em segredo, na ordem do painel. O a n\u00e3o pode ser 0. No modo treino aparece uma pr\u00e9via da curva (ajuda a aprender, tira o desafio).</li>\n<li><b>C\u00e2mera lenta:</b> depois que todos escolhem, as curvas nascem juntas em tr\u00eas tempos. 1) O a: surge y = a\u221ax na origem. 2) O h: o ponto inicial anda para o lado. 3) O k: as curvas sobem ou descem e ancoram em (h, k). Se uma curva n\u00e3o passa por uma pista (porque a pista fica \u00e0 esquerda do ponto inicial, onde a curva n\u00e3o existe), esse ponto conta como erro grande.</li>\n<li><b>Pontos da rodada:</b> quem acerta a curva esperada (erro 0) leva 3 pontos. Se ningu\u00e9m acertar, a curva mais pr\u00f3xima leva 2 (empatados dividem). O erro \u00e9 a soma das dist\u00e2ncias verticais entre a curva e as pistas. Empate entre quem acertou \u00e9 normal e esperado: o objetivo \u00e9 aprender.</li>\n<li><b>Fim da partida:</b> em 3 ou 5 rodadas, vence quem somar mais pontos; no empate, o menor erro total. Ao fim das fases 1 e 2 aparece o bot\u00e3o para a fase seguinte.</li>\n<li><b>Confer\u00eancia:</b> ao final de cada rodada o jogo mostra a conta: testa os valores poss\u00edveis da raiz (s = 0, 1, 2\u2026) para achar o h e mostra qual deles fecha com todas as pistas.</li>\n<li><b>Janela:</b> o eixo x vai de \u221210 a 10 e o y de \u221210 a 10.</li>\n<li><b>N\u00edveis (planejados):</b> N1 retas, N2 m\u00f3dulo, N3 par\u00e1bolas, N4 c\u00fabicas, N5 ra\u00edzes (esta vers\u00e3o), N6 exponenciais, N7 logaritmos, N8 harm\u00f4nicas (1/x), N9 circulares.</li>\n</ul>"
+  };
+
+  const XW=F.XW, YW=F.YW, HANDN=F.handN||9, PH=0.7, PEX=3, PNEAR=2;
+  let uid=1;
+  const val=F.val, polyStr=F.polyStr, makeTarget=F.makeTarget, solveSteps=F.solveSteps;
+  const KEYS=F.keys, NK=KEYS.length;
+  const unknownKeys=fase=>KEYS.slice(NK-fase);          // por exemplo, com 3 coeficientes: fase 1 = só o último, fase 2 = os dois últimos, fase 3 = todos
+  // fases 1 e 2: a mão sempre tem as cartas certas, mais "pegadinhas" com erros típicos (sinal trocado, um a mais, um a menos)
+  // fase 3: 9 cartas de −6 a 6; cada coeficiente secreto entra na mão com 70% de chance (100% no modo aprender)
+  function dealHand(T,fase,sure){
+    fase=fase||NK;
+    if (fase<NK){
+      const need=unknownKeys(fase).map(k=>T[k]), h=need.slice(), have=new Set(need), size=3+2*fase;
+      need.forEach(v=>{ shuffle([-v,v+1,v-1,v+2,v-2].filter(x=>x!==v&&x>=-6&&x<=6&&!have.has(x))).slice(0,fase===1?3:2).forEach(x=>{ if (h.length<size){ h.push(x); have.add(x); } }); });
+      let guard=0; while (h.length<size&&guard++<200){ const x=ri(-6,6); if (!have.has(x)){ h.push(x); have.add(x); } }
+      while (h.length<size) h.push(ri(-6,6));
+      return shuffle(h).map(v=>({id:uid++, v}));
+    }
+    const ph=sure?1:PH, h=[]; for (let i=0;i<HANDN;i++) h.push(ri(-6,6));
+    const used=new Set();
+    KEYS.map(k=>T[k]).forEach(v=>{
+      let idx=h.findIndex((x,i)=>x===v&&!used.has(i));
+      if (idx<0 && Math.random()<ph){ const free=h.map((_,i)=>i).filter(i=>!used.has(i)); idx=free[ri(0,free.length-1)]; h[idx]=v; }
+      if (idx>=0) used.add(idx);
+    });
+    return h.map(v=>({id:uid++, v}));
+  }
+  function dealRound(np,hard,fase,sure){
+    fase=fase||NK;
+    const t=makeTarget(hard,fase), G={np, fase, T:t.T, pts:t.pts, hands:[], picks:Array(np).fill(null), given:{}};
+    KEYS.forEach(k=>{ if (unknownKeys(fase).indexOf(k)<0) G.given[k]=t.T[k]; });
+    for (let p=0;p<np;p++) G.hands.push(dealHand(t.T,fase,sure));
+    return G;
+  }
+  const errOf=(pick,pts)=>pts.reduce((s,p)=>{ const v=val(pick,p.x); return s+(isFinite(v)?Math.abs(v-p.y):99); },0);
+  function scoreRound(G){
+    const errs=G.picks.map(c=>errOf(c,G.pts)), exact=errs.map(e=>e===0), any=exact.some(x=>x);
+    const pts=Array(G.np).fill(0);
+    if (any) exact.forEach((e,i)=>{ if (e) pts[i]=PEX; });
+    else { const m=Math.min(...errs); errs.forEach((e,i)=>{ if (e===m) pts[i]=PNEAR; }); }
+    return {errs, exact, any, pts};
+  }
+  /* ---------- estado e tela ---------- */
+  const S={phase:'config', G:null, np:2, names:['Jogador 1','Jogador 2','Jogador 3','Jogador 4'], rounds:5, hard:false, fase:1, sure3:F.sureDefault, preview:false, hide:true,
+           round:1, totals:[], errTot:[], pp:0, slots:[null,null,null], cover:false, stage:0, t:1, res:null, auto:false, warn:''};
+  const pn=p=>S.names[p], pc=p=>'p'+(p+1), pl=p=>'<span class="lab '+pc(p)+'">'+esc(pn(p))+'</span>';
+  const W=680,H=420,L0=46,R0=664,T0=12,B0=396;
+  const sxp=x=>L0+(x+XW)*(R0-L0)/(2*XW), syp=y=>B0-(y+YW)*(B0-T0)/(2*YW);
+  function curvePath(c,style){
+    const xs=[]; for (let i=0;i<=20*XW;i++) xs.push(Math.round((-XW+i*0.1)*10)/10);
+    if (F.breakX){ const b=F.breakX(c); if (b!==null&&b>=-XW&&b<=XW&&xs.indexOf(b)<0){ xs.push(b); xs.sort((p,q)=>p-q); } }
+    const segs=[]; let cur=[];
+    xs.forEach(x=>{ const y=val(c,x); if (isFinite(y)) cur.push([x,y]); else if (cur.length){ segs.push(cur); cur=[]; } });
+    if (cur.length) segs.push(cur);
+    return segs.map(sg=>'<polyline points="'+sg.map(q=>sxp(q[0]).toFixed(1)+','+Math.max(-2000,Math.min(2000,syp(q[1]))).toFixed(1)).join(' ')+'" style="fill:none;'+style+'"/>').join('');
+  }
+  function planeSVG(o){
+    o=o||{};
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Plano cartesiano com os pontos e as curvas"><defs><clipPath id="cl"><rect x="'+L0+'" y="'+T0+'" width="'+(R0-L0)+'" height="'+(B0-T0)+'"/></clipPath></defs>';
+    for (let x=-XW;x<=XW;x++){ s+='<line x1="'+sxp(x)+'" y1="'+T0+'" x2="'+sxp(x)+'" y2="'+B0+'" style="stroke:var(--grid);stroke-width:1"/><text x="'+sxp(x)+'" y="'+(B0+16)+'" text-anchor="middle" style="font-size:11px;fill:var(--mut)">'+mn(x)+'</text>'; }
+    for (let y=-YW;y<=YW;y+=5){ s+='<line x1="'+L0+'" y1="'+syp(y)+'" x2="'+R0+'" y2="'+syp(y)+'" style="stroke:var(--grid);stroke-width:1"/><text x="'+(L0-6)+'" y="'+syp(y)+'" text-anchor="end" dominant-baseline="central" style="font-size:11px;fill:var(--mut)">'+mn(y)+'</text>'; }
+    s+='<line x1="'+L0+'" y1="'+syp(0)+'" x2="'+R0+'" y2="'+syp(0)+'" style="stroke:var(--mut);stroke-width:1.6"/><line x1="'+sxp(0)+'" y1="'+T0+'" x2="'+sxp(0)+'" y2="'+B0+'" style="stroke:var(--mut);stroke-width:1.6"/>';
+    s+='<text x="'+(R0-4)+'" y="'+(syp(0)-6)+'" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--mut)">x</text><text x="'+(sxp(0)+6)+'" y="'+(T0+12)+'" style="font-size:12px;font-weight:700;fill:var(--mut)">y</text>';
+    s+='<g clip-path="url(#cl)">';
+    if (o.target) s+=curvePath(o.target,'stroke:var(--fg);stroke-width:2.4;stroke-dasharray:3 6;stroke-linecap:round;opacity:.8');
+    (o.curves||[]).forEach(q=>{ if (q) s+=curvePath(q.c,'stroke:var(--'+pc(q.p)+');stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round'+(q.dash?';stroke-dasharray:8 6;opacity:.85':'')); });
+    s+='</g>';
+    (o.anchors||[]).forEach(q=>{ if (q && Math.abs(q.y)<=YW) s+='<circle cx="'+sxp(q.x||0)+'" cy="'+syp(q.y)+'" r="6" style="fill:var(--card);stroke:var(--'+pc(q.p)+');stroke-width:3"/>'; });
+    (o.pts||[]).forEach(p=>{ s+='<circle cx="'+sxp(p.x)+'" cy="'+syp(p.y)+'" r="7" style="fill:var(--fg);stroke:var(--card);stroke-width:2"/><text x="'+(sxp(p.x)+10)+'" y="'+(syp(p.y)-10)+'" style="font-size:12px;font-weight:700;fill:var(--fg)">('+mn(p.x)+', '+mn(p.y)+')</text>'; });
+    return s+'</svg>';
+  }
+  function head(){ return '<div class="sc"><span>Rodada '+S.round+'/'+S.rounds+'</span>'+S.totals.map((t,i)=>'<span style="color:var(--'+pc(i)+')">'+esc(pn(i))+': '+t+' pontos</span>').join('')+'</div>'; }
+  function coverPanel(who,msg){ return '<div class="panel"><p>Passe o computador para '+pl(who)+'. '+msg+'</p><button class="main" onclick="dv.uncover()">Sou '+esc(pn(who))+', continuar</button></div>'; }
+  function clueList(G){
+    const gv=KEYS.filter(k=>G.given[k]!==undefined).map(k=>k+' = '+mn(G.given[k]));
+    return '<div class="sol"><b>Pistas desta rodada:</b> a '+F.word+' secreta passa '+(G.pts.length>1?'pelos pontos ':'pelo ponto ')+G.pts.map(p=>'<span class="eq">('+mn(p.x)+', '+mn(p.y)+')</span>').join(', ')+'.'+(gv.length?' <b>Dados, iguais para todos:</b> '+gv.join(' e ')+'.':'')+(S.hard?'':' '+F.easyHint(G.fase))+'</div>';
+  }
+
+  function configPanel(){
+    const np=S.np; let h='<div class="panel"><h2>Configurar</h2>';
+    h+='<div class="row"><span class="lab">Jogadores:</span>'+[2,3,4].map(k=>'<label><input type="radio" name="np" '+(np===k?'checked':'')+' onchange="dv.set(\'np\','+k+')"> '+k+'</label>').join(' ')+'</div>';
+    for (let p=0;p<np;p++) h+='<div class="row"><span class="lab '+pc(p)+'">Jogador '+(p+1)+'</span><input type="text" id="nm'+p+'" value="'+esc(S.names[p])+'" maxlength="12" onchange="dv.name('+p+',this.value)"></div>';
+    h+='<div class="row"><span class="lab">Fase:</span><select id="fasesel" onchange="dv.set(\'fase\',+this.value)">'+F.faseLabels.map((t,i)=>[i+1,t]).map(f=>'<option value="'+f[0]+'"'+(S.fase===f[0]?' selected':'')+'>'+f[1]+'</option>').join('')+'</select></div>';
+    h+='<div class="row"><span class="lab">Rodadas:</span><select id="rds" onchange="dv.set(\'rounds\',+this.value)">'+[3,5].map(k=>'<option value="'+k+'"'+(S.rounds===k?' selected':'')+'>'+k+'</option>').join('')+'</select></div>';
+    h+='<div class="row"><span class="lab">Pistas:</span><select id="hardsel" onchange="dv.set(\'hard\',this.value===\'1\')"><option value="0"'+(S.hard?'':' selected')+'>'+F.easyLabel+'</option><option value="1"'+(S.hard?' selected':'')+'>'+F.hardLabel+'</option></select></div>';
+    h+='<div class="row"><label><input type="checkbox" id="hide" '+(S.hide?'checked':'')+' onchange="dv.set(\'hide\',this.checked)"> Esconder a mão entre as jogadas (passar o computador)</label></div>';
+    if (S.fase===NK) h+='<div class="row"><label><input type="checkbox" id="sure3" '+(S.sure3?'checked':'')+' onchange="dv.set(\'sure3\',this.checked)"> Última fase, modo aprender: a mão sempre tem as cartas certas (sem marcar, a mão pode não ter alguma e é preciso aproximar)</label></div>';
+    h+='<div class="row"><label><input type="checkbox" id="prev" '+(S.preview?'checked':'')+' onchange="dv.set(\'preview\',this.checked)"> Modo treino: mostrar uma prévia da curva enquanto escolhe as cartas</label></div>';
+    return h+'<button class="main" onclick="dv.start()">Começar</button></div>';
+  }
+  function slotsHtml(G,p){
+    const hand=G.hands[p], uk=unknownKeys(G.fase), byId=id=>hand.find(c=>c.id===id);
+    const cell=k=>{ if (G.given[k]!==undefined) return '<span class="slot full" style="border-style:solid;border-color:var(--line)">'+mn(G.given[k])+'<small>'+k+' · dado</small></span>';
+      const i=uk.indexOf(k), id=S.slots[i]; return '<button class="slot'+(id!==null?' full':'')+'" onclick="dv.clearSlot('+i+')" title="clique para tirar a carta">'+(id!==null?mn(byId(id).v):'?')+'<small>'+k+'</small></button>'; };
+    return F.panel(cell);
+  }
+  function pickPanel(){
+    const G=S.G, p=S.pp;
+    if (S.cover) return head()+coverPanel(p,'As suas cartas e a sua escolha ficam escondidas dos outros até todos escolherem.');
+    const hand=G.hands[p];
+    let curves=[];
+    if (S.preview){ const uk=unknownKeys(G.fase), v=k=>{ if (G.given[k]!==undefined) return G.given[k]; const id=S.slots[uk.indexOf(k)]; return id===null?0:hand.find(c=>c.id===id).v; }; const pc2={}; KEYS.forEach(k=>{ pc2[k]=v(k); }); curves=[{p,c:pc2,dash:true}]; }
+    let h=head()+'<div class="plane">'+planeSVG({pts:G.pts,curves})+'</div>'+clueList(G);
+    h+='<div class="pan '+pc(p)+'"><h2>'+pl(p)+': escolha as cartas do painel</h2>';
+    h+='<p class="note">'+F.pickHelp(G.fase)+' Clique numa casa do painel para devolver a carta à mão.'+(S.preview?' <b>Modo treino:</b> a curva tracejada mostra o que o painel dá agora.':' A curva só aparece quando todos revelarem.')+'</p>';
+    h+=slotsHtml(G,p);
+    h+='<div class="tray">'+hand.map(c=>'<button class="cd'+(S.slots.indexOf(c.id)>=0?' used':'')+'" onclick="dv.clickCard('+c.id+')">'+mn(c.v)+'</button>').join('')+'</div>';
+    if (S.warn) h+='<div class="note bad">'+esc(S.warn)+'</div>';
+    h+='<div class="ctrl"><button class="main" onclick="dv.confirm()" '+(S.slots.some(x=>x===null)?'disabled':'')+'>Confirmar as três cartas</button></div>';
+    return h+'</div>';
+  }
+  const LBL=F.stageLbl;
+  function shown(G,i){
+    const c=G.picks[i], st=S.stage, t=S.t, o={};
+    KEYS.forEach((k,q)=>{ const f=st>q+1?1:(st===q+1?t:0); o[k]=c[k]*f; });
+    return o;
+  }
+  const partial=(c,st)=>{ const o={}; KEYS.forEach((k,q)=>{ o[k]=q<st?c[k]:0; }); return o; };
+  function revealPanel(){
+    const G=S.G, s=S.stage;
+    const curves=s===0?[]:G.picks.map((_,i)=>({p:i,c:shown(G,i)}));
+    const anchors=(s===NK&&S.t>=1)?G.picks.map((c,i)=>Object.assign({p:i},F.anchor(c))):[];
+    let h=head()+'<div class="plane">'+planeSVG({pts:G.pts,curves,anchors})+'</div>'+clueList(G);
+    h+='<div class="cap">'+(s===0?'Todos escolheram. Aperte "Revelar o '+KEYS[0]+'" ou use a câmera lenta.':'<b>'+LBL[s]+'</b>')+'</div>';
+    if (s>0) h+='<div class="sc">'+G.picks.map((c,i)=>'<span class="eq" style="color:var(--'+pc(i)+')">'+esc(pn(i))+': '+esc(polyStr(partial(c,s)))+(s<NK?' ('+KEYS.slice(s).join(' e ')+' ainda não)':'')+'</span>').join('')+'</div>';
+    const done=s===NK&&S.t>=1;
+    h+='<div class="ctrl">';
+    if (s<NK) h+='<button class="main" onclick="dv.stageNext()">Revelar o '+KEYS[s]+'</button><button onclick="dv.toggleAuto()">'+(S.auto?'Pausar câmera lenta':'Câmera lenta ▶')+'</button>';
+    if (done) h+='<button class="main" onclick="dv.toResult()">Ver o resultado da rodada</button>';
+    else if (s>0&&s<NK) h+='<button onclick="dv.skip()">Ir ao final</button>';
+    return h+'</div>';
+  }
+  function resultPanel(){
+    const G=S.G, r=S.res, sol=solveSteps(G.pts,G.fase,G.T);
+    const curves=G.picks.map((c,i)=>({p:i,c}));
+    let h=head()+'<div class="plane">'+planeSVG({pts:G.pts,curves,target:G.T,anchors:G.picks.map((c,i)=>Object.assign({p:i},F.anchor(c)))})+'</div>';
+    h+='<div class="panel"><h2>Fim da rodada '+S.round+' de '+S.rounds+'</h2>';
+    h+='<p>A '+F.word+' esperada (tracejada preta) era <b class="eq">'+esc(polyStr(G.T))+'</b>.</p>';
+    h+='<table><tr><th>Jogador</th><th>Escolha</th>'+G.pts.map(p=>'<th>x = '+mn(p.x)+'</th>').join('')+'<th>Erro total</th><th>Pontos</th></tr>';
+    G.picks.forEach((c,i)=>{ h+='<tr><td>'+pl(i)+'</td><td class="eq">'+esc(polyStr(c))+'</td>'+G.pts.map(p=>{ const y=val(c,p.x), e=Math.abs(y-p.y); return '<td>'+(isFinite(y)?'y = '+mn(y):'não existe aqui')+(e===0?' <span class="win">✓</span>':' <span class="bad">'+(isFinite(e)?'(erro '+e+')':'(erro)')+'</span>')+'</td>'; }).join('')+'<td>'+r.errs[i]+(r.exact[i]?' <span class="win">acertou!</span>':'')+'</td><td><b>'+r.pts[i]+'</b></td></tr>'; });
+    h+='</table>';
+    h+='<p class="note">Erro total = soma das distâncias verticais entre a sua curva e os três pontos. '+(r.any?'Quem acertou a parábola esperada leva '+PEX+' pontos.':'Ninguém acertou; a curva mais próxima leva '+PNEAR+' pontos.')+'</p>';
+    h+='<details open><summary>A conta do sistema</summary>'+sol.lines.map(l=>'<div class="sol eq">'+esc(l)+'</div>').join('')+'</details>';
+    h+='<div class="note">Cartas que existiam na mão de cada um: '+G.hands.map((hd,i)=>esc(pn(i))+': '+hd.map(c=>mn(c.v)).join(' ')).join(' · ')+'.</div>';
+    h+='<div class="row">';
+    if (S.round<S.rounds) h+='<button class="main" onclick="dv.nextRound()">Próxima rodada</button>';
+    else { const m=Math.max(...S.totals), t=S.totals.map((c,i)=>c===m?i:-1).filter(i=>i>=0);
+      let w=t; if (t.length>1){ const me=Math.min(...t.map(i=>S.errTot[i])); w=t.filter(i=>S.errTot[i]===me); }
+      h+='<p style="width:100%">'+(w.length>1?'Empate geral entre <b>'+w.map(i=>esc(pn(i))).join(' e ')+'</b> ('+m+' pontos).':'Vencedor geral: <b class="win">'+esc(pn(w[0]))+'</b> com '+S.totals[w[0]]+' pontos'+(t.length>1?' (desempate pelo menor erro total: '+S.errTot[w[0]]+')':'')+'.')+'</p>'; }
+    if (S.round>=S.rounds && S.fase<NK) h+='<button class="main" onclick="dv.nextFase()">Ir para a Fase '+(S.fase+1)+'</button>';
+    return h+'<button onclick="dv.reset()">Novo jogo</button></div></div>';
+  }
+  function render(){
+    const sub=document.querySelector('.sub'); if (sub) sub.style.display=S.phase==='config'?'':'none';
+    let h='';
+    if (S.phase==='config') h=configPanel();
+    else if (S.phase==='pick') h=pickPanel();
+    else if (S.phase==='reveal') h=revealPanel();
+    else h=resultPanel();
+    $('main').innerHTML=h;
+  }
+  function startRound(){ S.G=dealRound(S.np,S.hard,S.fase,S.sure3); S.phase='pick'; S.pp=0; S.slots=Array(S.fase).fill(null); S.cover=S.hide; S.stage=0; S.t=1; S.res=null; S.auto=false; S.warn=''; render(); }
+  function go(s){
+    S.stage=s; S.t=0;
+    if (typeof requestAnimationFrame!=='function'){ S.t=1; render(); return; }
+    const t0=Date.now();
+    (function f(){ if (S.stage!==s||S.phase!=='reveal') return; S.t=Math.min(1,(Date.now()-t0)/1000); render(); if (S.t<1) requestAnimationFrame(f); })();
+  }
+  function autoStep(){
+    if (!S.auto||S.phase!=='reveal') return;
+    if (S.stage<NK){ go(S.stage+1); if (typeof setTimeout==='function') setTimeout(autoStep,1700); }
+    else { S.auto=false; render(); }
+  }
+  const api={
+    val, polyStr, unknownKeys, makeTarget, dealHand, dealRound, errOf, scoreRound, solveSteps, S, F, NK, PEX, PNEAR, HANDN, YW, XW,
+    set(k,v){ S[k]=v; render(); },
+    name(p,v){ S.names[p]=v.trim()||('Jogador '+(p+1)); },
+    start(){ for (let p=0;p<S.np;p++){ const el=$('nm'+p); if (el&&el.value) S.names[p]=el.value.trim()||('Jogador '+(p+1)); } S.totals=Array(S.np).fill(0); S.errTot=Array(S.np).fill(0); S.round=1; startRound(); },
+    nextRound(){ S.round++; startRound(); },
+    nextFase(){ S.fase=Math.min(NK,S.fase+1); api.start(); },
+    reset(){ S.phase='config'; S.G=null; S.auto=false; render(); },
+    uncover(){ S.cover=false; render(); },
+    clickCard(id){
+      const hand=S.G.hands[S.pp], i=S.slots.indexOf(id); S.warn='';
+      if (i>=0) S.slots[i]=null;
+      else { const free=S.slots.indexOf(null); if (free<0){ S.warn='O painel já está cheio. Clique numa casa para devolver uma carta.'; render(); return; }
+        const c=hand.find(x=>x.id===id); if (F.nonzero.indexOf(unknownKeys(S.G.fase)[free])>=0&&c.v===0){ S.warn=F.zeroWarn; render(); return; }
+        S.slots[free]=id; }
+      render();
+    },
+    clearSlot(i){ S.slots[i]=null; S.warn=''; render(); },
+    confirm(){
+      if (S.slots.some(x=>x===null)) return;
+      const G=S.G, hand=G.hands[S.pp], uk=unknownKeys(G.fase), pk=Object.assign({},G.given);
+      uk.forEach((k,i)=>{ pk[k]=hand.find(c=>c.id===S.slots[i]).v; });
+      G.picks[S.pp]=pk; S.slots=Array(S.G.fase).fill(null); S.warn=''; S.pp++;
+      if (S.pp>=S.np){ S.phase='reveal'; S.stage=0; S.t=1; S.cover=false; } else S.cover=S.hide;
+      render();
+    },
+    stageNext(){ if (S.phase!=='reveal'||S.stage>=NK) return; go(S.stage+1); },
+    skip(){ if (S.phase!=='reveal') return; S.auto=false; S.stage=NK; S.t=1; render(); },
+    toggleAuto(){ S.auto=!S.auto; if (S.auto) autoStep(); else render(); },
+    toResult(){
+      if (S.phase!=='reveal') return; S.stage=NK; S.t=1; S.res=scoreRound(S.G);
+      S.res.pts.forEach((c,i)=>{ S.totals[i]+=c; S.errTot[i]+=S.res.errs[i]; }); S.phase='result'; S.auto=false; render();
+    }
+  };
+  render();
+  $('rulesText').innerHTML = F.rules;
+  return api;
+})();
+</script>
+</body>
+</html>
