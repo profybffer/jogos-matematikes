@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duelo da Fronteira</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23211c;--mut:#6d685c;--line:#d8d2c3;--tri:#b8402e;--hex:#1f6d8c;--hi:#a97900}
+@media(prefers-color-scheme:dark){:root{--bg:#17181a;--card:#222427;--ink:#ece9e1;--mut:#a5a095;--line:#3b3e43;--tri:#e4705c;--hex:#5cb3d4;--hi:#e3b341}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:10px;min-height:100vh;display:flex;flex-direction:column;gap:8px}
+h1{font:600 21px Georgia,serif;margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#score{color:var(--mut);font-size:14px}
+svg{width:100%;max-height:62vh;background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:manipulation}
+#msg{background:var(--card);border-left:4px solid var(--hi);padding:10px 12px;border-radius:0 8px 8px 0;min-height:64px}
+#actions{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.35;cursor:default}
+button.main{border-color:var(--hi);border-width:2px}
+.pt{cursor:pointer}
+text{font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Duelo da Fronteira</h1><span id="score"></span></header>
+<svg id="arena" viewBox="-200 -200 400 400" role="img" aria-label="Arena do duelo: seis esconderijos ao redor do centro"></svg>
+<div id="msg" aria-live="polite"></div>
+<div id="actions"></div>
+<p style="text-align:center;font-size:12px;opacity:.7;margin:8px">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda<br><a href="../" style="color:inherit">Todos os jogos</a></p>
+</main>
+<script id="logic">
+// seis esconderijos: os vértices do triângulo ampliado por k = 2 e por k = −2
+const VERT={A:90,B:210,C:330};
+const SPOTS=[];
+for(const k of [2,-2])for(const v of 'ABC'){
+  const ang=(VERT[v]+(k<0?180:0))%360;
+  SPOTS.push({k,v,ang,turn:(ang+270)%360,name:v+(k>0?'′':'″')});
+}
+SPOTS.sort((a,b)=>a.turn-b.turn);
+// tiros = 3 + diferença de lados, no máximo 5
+const shotsFor=(big,small)=>Math.min(5,3+big-small);
+const SHOTS=shotsFor(6,3);
+</script>
+<script>
+const $=i=>document.getElementById(i);
+const R=60;
+let mode=null,human=null,phase='menu',hide=null,used=[],aim=0,allSlow=false,busy=false,run=0;
+const wins={tri:0,hex:0};
+const pos=(ang,r)=>[r*Math.cos(ang*Math.PI/180),-r*Math.sin(ang*Math.PI/180)];
+const P=(ang,r)=>pos(ang,r).map(n=>n.toFixed(1)).join(',');
+const triPts=k=>['A','B','C'].map(v=>P(VERT[v],R*k)).join(' ');
+const hexPts=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const [a,b]=pos(i*60,r);return (x+a).toFixed(1)+','+(y+b).toFixed(1)}).join(' ');
+const num=v=>String(v).replace('-','−');
+const spotText=s=>`${s.name} (k = ${num(s.k)}, vértice ${s.v})`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// o = {tri:k atual, piece:[x,y], shot:[x,y], arc:giro, secret:mostrar esconderijo, links:mostrar retas}
+function draw(o={}){
+  let g='';
+  for(let j=-5;j<=5;j++)for(let i=-9;i<=9;i++){const x=(i+j/2)*34.64,y=-j*30;if(Math.hypot(x,y)<=165)g+=`<circle cx="${x.toFixed(1)}" cy="${y}" r="1.8" fill="var(--line)"/>`;}
+  g+=`<circle r="170" fill="none" stroke="var(--line)" stroke-dasharray="3 6"/>`;
+  g+=`<polygon points="${triPts(1)}" fill="none" stroke="var(--tri)" stroke-opacity=".6" stroke-width="2"/>`;
+  for(const v of 'ABC'){const [x,y]=pos(VERT[v],R-15);g+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="var(--mut)">${v}</text>`;}
+  g+=`<circle r="3" fill="var(--ink)"/><text x="7" y="13" font-size="11" fill="var(--mut)">centro</text>`;
+  if(o.links&&hide){g+=`<polygon points="${triPts(hide.k)}" fill="var(--tri)" fill-opacity=".1" stroke="var(--tri)" stroke-width="2" stroke-dasharray="7 5"/>`;
+    for(const v of 'ABC'){const [x,y]=pos(VERT[v],R),[a,b]=pos(VERT[v],R*hide.k);g+=`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="var(--tri)" stroke-dasharray="2 5"/>`;}}
+  if(o.tri!=null)g+=`<polygon points="${triPts(o.tri)}" fill="var(--tri)" fill-opacity=".15" stroke="var(--tri)" stroke-width="3"/><text x="0" y="-18" text-anchor="middle" font-size="15" font-weight="700" fill="var(--tri)">k = ${num(o.tri.toFixed(1).replace('.',','))}</text>`;
+  for(const s of SPOTS){
+    const [x,y]=pos(s.ang,R*2),miss=used.includes(s.turn)&&!(o.links&&s===hide),[lx,ly]=pos(s.ang,R*2+27);
+    const can=(phase==='hide')||(phase==='shoot'&&!busy&&!used.includes(s.turn));
+    g+=`<g ${can?`class="pt" data-turn="${s.turn}"`:''}><circle cx="${x}" cy="${y}" r="21" fill="var(--card)" fill-opacity=".01" stroke="${can?'var(--hi)':'var(--line)'}" stroke-width="2"/>`;
+    g+=miss?`<path d="M${x-8},${y-8}l16,16M${x+8},${y-8}l-16,16" stroke="var(--hex)" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="4" fill="var(--mut)"/>`;
+    g+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${s.name}</text></g>`;
+  }
+  if(o.piece){const [x,y]=o.piece;g+=`<polygon points="${x},${y-16} ${x-14},${y+9} ${x+14},${y+9}" fill="var(--tri)" stroke="var(--card)" stroke-width="2"/>`;}
+  // o hexágono gira ao redor do centro
+  if(o.arc){const big=o.arc>180?1:0;g+=`<path d="M${P(90,100)} A100,100 0 ${big} 0 ${P(90+o.arc,100)}" fill="none" stroke="var(--hex)" stroke-width="3" stroke-dasharray="5 4"/>`;
+    const [tx,ty]=pos(90+o.arc/2,86);g+=`<text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--hex)">${Math.round(o.arc)}°</text>`;}
+  if(phase!=='menu'&&phase!=='hide'&&phase!=='pass'){const [x,y]=pos(90+aim,176);g+=`<polygon points="${hexPts(x,y,18)}" fill="var(--hex)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--card)">6</text>`;}
+  if(o.shot)g+=`<circle cx="${o.shot[0]}" cy="${o.shot[1]}" r="8" fill="var(--hex)"/>`;
+  $('arena').innerHTML=g;
+  $('score').textContent=`Triângulo ${wins.tri} × ${wins.hex} Hexágono`;
+}
+function btn(label,fn,cls,off){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.disabled=!!off;b.onclick=fn;$('actions').appendChild(b);}
+function say(t){$('msg').innerHTML=t;}
+function clear(){$('actions').innerHTML='';}
+function anim(ms,step){const id=run;if(reduce)ms=Math.min(ms,200);return new Promise(res=>{const t0=performance.now();(function f(t){if(id!==run)return;const u=Math.min(1,(t-t0)/ms);step(u<.5?2*u*u:1-2*(1-u)*(1-u));u<1?requestAnimationFrame(f):res();})(t0);});}
+const wait=ms=>{const id=run;return new Promise(res=>setTimeout(()=>{if(id===run)res();},ms));};
+
+function menu(){
+  run++;mode=null;phase='menu';hide=null;used=[];aim=0;busy=false;clear();draw();
+  say(`O <b style="color:var(--tri)">triângulo</b> se esconde em 1 de 6 pontos. O <b style="color:var(--hex)">hexágono</b> tem ${SHOTS} tiros, cada um apontado por um giro. Se errar todos, o triângulo vence.`);
+  btn('Sou o triângulo',()=>start('pc','tri'),'main');btn('Sou o hexágono',()=>start('pc','hex'),'main');btn('Duas pessoas',()=>start('duo',null));
+}
+function start(m,h){
+  run++;mode=m;human=h;used=[];aim=0;busy=false;hide=null;
+  if(m==='pc'&&h==='hex'){hide=SPOTS[Math.random()*6|0];shoot();return;}
+  phase='hide';clear();draw();
+  say((m==='duo'?'<b>Triângulo</b>, sem o outro olhar: ':'')+'toque no ponto onde vai se esconder. Os pontos A′, B′, C′ vêm de k = 2; os A″, B″, C″, de k = −2.');
+  btn('Voltar',menu);
+}
+function chosen(s){
+  hide=s;clear();draw({piece:pos(s.ang,R*2),links:true});
+  say(`Esconderijo: <b>${spotText(s)}</b>.`);
+  btn('Confirmar',()=>{if(mode==='duo'){phase='pass';clear();draw();say('Escondido. Passe o aparelho para o <b>hexágono</b>.');btn('Sou o hexágono, começar',shoot,'main');}else{shoot();}},'main');
+  btn('Trocar',()=>{hide=null;start(mode,human);});
+}
+function shoot(){
+  phase='shoot';clear();draw();
+  const n=used.length+1,auto=mode==='pc'&&human==='tri';
+  if(auto){say(`Tiro ${n} de ${SHOTS}. O hexágono está escolhendo o giro…`);
+    const free=SPOTS.filter(s=>!used.includes(s.turn));
+    draw({piece:pos(hide.ang,R*2)});wait(allSlow?900:500).then(()=>fire(free[Math.random()*free.length|0]));return;}
+  say(`<b>Tiro ${n} de ${SHOTS}${n===SHOTS?' (o último!)':''}.</b> Escolha o giro, a partir do topo, no sentido anti-horário, ou toque no ponto.`);
+  for(const s of SPOTS)btn(`Girar ${s.turn}°`,()=>fire(s),'',used.includes(s.turn));
+  camera();btn('Sair',menu);
+}
+function camera(){btn(allSlow?'Câmera: sempre lenta':'Câmera: lenta só no decisivo',()=>{allSlow=!allSlow;if(!busy)shoot();});}
+async function fire(s){
+  if(busy)return;busy=true;clear();
+  const last=used.length+1===SHOTS,slow=allSlow||last,show=mode==='pc'&&human==='tri'?pos(hide.ang,R*2):null;
+  say(last?'<b>Último tiro. Câmera lenta…</b>':`Girando ${s.turn}°…`);
+  const from=aim;
+  await anim(slow?2200:450,u=>{aim=from+(s.turn-from)*u;draw({arc:s.turn*u,piece:show});});
+  if(slow)await wait(500);
+  const a=pos(s.ang,176),b=pos(s.ang,R*2);
+  await anim(slow?1600:260,u=>draw({arc:s.turn,piece:show,shot:[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}));
+  used.push(s.turn);
+  if(s===hide)return finish('hex');
+  if(used.length===SHOTS)return finish('tri');
+  draw({piece:show});say(`Girou ${s.turn}°, mirou ${s.name}: <b>errou</b>.`);
+  await wait(slow?1400:700);busy=false;shoot();
+}
+// revela em câmera lenta: o triângulo passa de k = 1 até k = ±2 pelo centro
+async function reveal(){
+  const s=hide;
+  await anim(2400,u=>{const k=1+(s.k-1)*u;draw({tri:k,piece:pos((VERT[s.v]+(k<0?180:0))%360,R*Math.abs(k))});});
+  draw({piece:pos(s.ang,R*2),links:true});
+}
+async function finish(winner){
+  phase='end';wins[winner]++;clear();
+  say(winner==='hex'?'<b>Acertou!</b> Veja de onde o triângulo veio…':'<b>Errou todos!</b> Veja onde o triângulo estava…');
+  await wait(600);await reveal();
+  const s=hide,title=winner==='hex'?'<b style="color:var(--hex)">O hexágono venceu.</b>':'<b style="color:var(--tri)">O triângulo venceu.</b>';
+  const where=`O triângulo estava em <b>${spotText(s)}</b>: ${s.k<0?'com k negativo, a figura atravessa o centro e aparece invertida':'com k positivo, a figura cresce sem atravessar o centro'}.`;
+  const why=winner==='hex'
+    ?`Foi atingido no tiro ${used.length}, porque o giro de <b>${s.turn}°</b> aponta exatamente para ${s.name}.`
+    :`Para acertar era preciso girar <b>${s.turn}°</b>, justamente o giro que ficou sem usar.`;
+  say(`${title}<br>${where} ${why}<br><small>Com ${SHOTS} tiros em 6 pontos, a chance do hexágono é ${SHOTS}/6 e a do triângulo é ${6-SHOTS}/6.</small>`);
+  btn('Novo duelo',()=>start(mode,human),'main');btn('Rever em câmera lenta',async()=>{clear();await reveal();finishButtons();});btn('Trocar de lado',menu);
+  busy=false;
+}
+function finishButtons(){clear();btn('Novo duelo',()=>start(mode,human),'main');btn('Rever em câmera lenta',async()=>{clear();await reveal();finishButtons();});btn('Trocar de lado',menu);}
+$('arena').addEventListener('click',e=>{
+  const g=e.target.closest('[data-turn]');if(!g||busy)return;
+  const s=SPOTS.find(x=>x.turn===+g.dataset.turn);
+  if(phase==='hide')chosen(s);else if(phase==='shoot'&&!(mode==='pc'&&human==='tri'))fire(s);
+});
+menu();
+</script>
+</body>
+</html>
