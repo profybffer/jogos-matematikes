@@ -1,0 +1,247 @@
+<!doctype html>
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm: Lógica</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23211c;--mut:#6d685c;--line:#d8d2c3;--v:#2f7d4f;--f:#b8402e;--hi:#a97900;--b:#1f6d8c}
+@media(prefers-color-scheme:dark){:root{--bg:#17181a;--card:#222427;--ink:#ece9e1;--mut:#a5a095;--line:#3b3e43;--v:#5fbf85;--f:#e4705c;--hi:#e3b341;--b:#5cb3d4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:540px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+h1{font:700 21px Georgia,serif;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+#msg{border-left:4px solid var(--hi)}
+#field{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:2px;min-width:0;text-align:center}
+.g svg{width:100%;height:auto;display:block}
+.g span{display:block;font-size:12px;font-weight:700;min-height:18px}
+.g.out{opacity:.22}
+.g.now{border-color:var(--hi);box-shadow:0 0 12px var(--hi);opacity:1}
+.g.hit{border-color:var(--hi);box-shadow:0 0 16px var(--hi);background:color-mix(in srgb,var(--hi) 25%,var(--card))}
+.g.can{cursor:pointer;border-color:var(--hi)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+button.b{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 13px;cursor:pointer}
+button.b[aria-pressed=true]{border-color:var(--hi);box-shadow:inset 0 0 0 2px var(--hi);font-weight:700}
+button.b:disabled{opacity:.35;cursor:default}
+#ask{font-size:18px;font-weight:700;text-align:center}
+.y{color:var(--v)}.n{color:var(--f)}
+small{color:var(--mut)}
+#land{position:relative;height:132px;border-radius:8px;overflow:hidden;background:var(--b)}
+#zr{position:absolute;left:0;top:0;bottom:0;background:var(--f);transition:width .7s linear}
+#grid{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),#fff6 calc(100%/12 - 1px) calc(100%/12))}
+#flag{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;background:var(--hi);transition:left .7s linear}
+.troop{position:absolute;top:12px;width:66px;height:110px;transition:left .7s linear,opacity .7s}
+.troop svg{position:absolute;width:30px;height:36px}
+.troop svg:nth-child(1){left:36px;top:0}.troop svg:nth-child(2){left:18px;top:18px}.troop svg:nth-child(3){left:36px;top:36px}.troop svg:nth-child(4){left:18px;top:54px}.troop svg:nth-child(5){left:36px;top:72px}
+#tb svg:nth-child(odd){left:0}
+.walk svg{animation:step .35s ease-in-out infinite alternate}
+.walk svg:nth-child(even){animation-delay:.17s}
+.cheer svg{animation:jump .4s ease-out infinite alternate}
+.cheer svg:nth-child(even){animation-delay:.2s}
+@keyframes step{from{transform:translateY(0) rotate(-9deg)}to{transform:translateY(-5px) rotate(9deg)}}
+@keyframes jump{to{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.troop svg{animation:none!important}}
+.tag{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
+.tag .r{color:var(--f)}.tag .bl{color:var(--b)}
+#field.camps{grid-template-columns:repeat(2,1fr)}
+.camp{display:grid;grid-template-columns:repeat(3,1fr)}
+</style>
+</head>
+<body>
+<main>
+<h1>Dominivm: Lógica</h1>
+<div id="terr" class="box" hidden><div class="tag"><span class="r" id="sr"></span><span class="bl" id="sb"></span></div><div id="land"></div></div>
+<div id="msg" class="box" aria-live="polite"></div>
+<div id="field"></div>
+<div id="actions"></div>
+<details><summary><small>Regras</small></summary><div class="box">
+<p>O <b>espião</b> está em um dos 8 lugares. Cada pergunta é respondida com <b>SIM</b> ou <b>NÃO</b>, e quem não combina com a resposta sai do campo. São até 3 perguntas.</p>
+<p><b>Temas</b>: em Guerra, o espião é um guerreiro ou um grupo de guerreiros. Em Matemática, é um número ou um grupo de números, e as características são: par, múltiplo de 3 e maior que 20.</p>
+<p><b>Terreno</b> (batalha): acertar a acusação depois de 1 pergunta vale <b>3</b> casas, depois de 2 vale <b>2</b>, depois de 3 vale <b>1</b>. Errar entrega <b>2</b> casas ao adversário.</p>
+<p><b>Fase 1</b><br><b>E</b>: precisa das duas coisas.<br><b>OU</b>: basta uma (as duas também vale).</p>
+<p><b>Fase 2</b><br><b>SÓ UMA</b>: uma ou outra, nunca as duas.<br><b>SE… ENTÃO</b>: a regra só é quebrada quando a primeira acontece e a segunda não.<br><b>SE E SOMENTE SE</b>: as duas frases acontecem juntas, ou nenhuma delas.</p>
+<p><b>Fase 3</b> (cada esconderijo tem 3 guerreiros)<br><b>TODOS</b>: os três.<br><b>EXISTE</b>: pelo menos um.<br><b>EXISTE UM ÚNICO</b>: exatamente um.</p>
+<p><b>Fase 4, negação</b>: o contrário de uma frase dá sempre a resposta oposta. Na batalha, acertar vale 2 casas e errar entrega 2.</p>
+<p><b>Desafio do conectivo</b>: ① é a primeira frase e ② a segunda. Marque todos os conectivos que dão o resultado pedido. Na batalha, tudo certo vale 2 casas, um engano vale 0, e dois ou mais entregam 2.</p>
+</div></details>
+</main>
+<script id="logic">
+/* temas: só mudam as características e as cartas, a lógica é a mesma */
+const THEMES={guerra:{label:'Guerra',items:['espada','escudo','capacete'],plural:['espada','escudo','capacete'],one:'tem',many:'têm',who:'guerreiro',spy:'espião',some:'alguém'},
+ mat:{label:'Matemática',items:['par','múltiplo de 3','maior que 20'],plural:['pares','múltiplos de 3','maiores que 20'],one:'é',many:'são',who:'número',spy:'número secreto',some:'algum número'}};
+let TH=THEMES.guerra;
+/* números de cada combinação (par, múltiplo de 3, maior que 20), na mesma ordem de ALL */
+const POOL=[[1,5,7,11,13,17,19],[23,25,29,31,35],[3,9,15],[21,27,33,39],[2,4,8,10,14,16,20],[22,26,28,32,34],[6,12,18],[24,30,36,42]];
+const combo=g=>g[0]*4+g[1]*2+g[2]*1;
+/* veste um grupo com números, sem repetir dentro dele */
+function dress(group,rnd=Math.random){const used=[];return group.map(g=>{const free=POOL[combo(g)].filter(n=>!used.includes(n)),n=free[rnd()*free.length|0];used.push(n);return Object.assign(g.slice(),{n})});}
+const ALL=Array.from({length:8},(_,i)=>[!!(i&4),!!(i&2),!!(i&1)]);
+const OPS={e:{t:'E',f:(a,b)=>a&&b},ou:{t:'OU',f:(a,b)=>a||b},um:{t:'SÓ UMA',f:(a,b)=>a!==b},se:{t:'SE… ENTÃO',f:(a,b)=>!a||b},sse:{t:'SE E SOMENTE SE',f:(a,b)=>a===b}};
+const PHASE={1:['e','ou'],2:['e','ou','um','se','sse']};
+const QT={todos:{t:'TODOS',f:k=>k===3},existe:{t:'EXISTE',f:k=>k>=1},unico:{t:'EXISTE UM ÚNICO',f:k=>k===1}};
+const half=(q,g,k)=>q['n'+k]?!g[q[k]]:g[q[k]];
+const count=(q,c)=>c.filter(g=>half(q,g,'a')).length;
+const val=(q,x,ph)=>ph===3?QT[q.op].f(count(q,x)):OPS[q.op].f(half(q,x,'a'),half(q,x,'b'));
+const part=(q,k)=>(q['n'+k]?'NÃO ':'')+TH.one+' '+TH.items[q[k]];
+function text(q,ph){const A=ph===3||part(q,'a'),B=ph===3||part(q,'b');
+ if(ph===3){const g=`No grupo do ${TH.spy}, `;return q.op==='todos'?`${g}TODOS ${q.na?'NÃO ':''}${TH.many} ${TH.plural[q.a]}?`:`${g}${q.op==='existe'?'EXISTE':'EXISTE UM ÚNICO'}${q.op==='existe'?' '+TH.some:''} que ${part(q,'a')}?`;}
+ if(q.op==='um')return `Só UMA das duas: o ${TH.spy} ${A} ou ${B}?`;
+ if(q.op==='se')return `Regra: SE ${A}, ENTÃO ${B}. O ${TH.spy} cumpre a regra?`;
+ return `O ${TH.spy} ${A} ${OPS[q.op].t} ${B}?`;}
+function questions(ph){const out=[];for(const op of ph===3?Object.keys(QT):PHASE[ph])for(let a=0;a<3;a++)for(const na of[false,true]){if(ph===3)out.push({op,a,na});else for(let b=0;b<3;b++)if(a!==b)for(const nb of[false,true])out.push({op,a,b,na,nb});}return out;}
+/* desafio do conectivo: cada par tem uma frase verdadeira e uma falsa */
+const PAIRS=[
+ [['7 é um número primo',1],['9 é um número primo',0]],[['(−3)² = 9',1],['−3² = 9',0]],[['0,5 = 1/2',1],['0,25 = 2/5',0]],
+ [['Todo quadrado é um retângulo',1],['Todo retângulo é um quadrado',0]],[['√16 = 4',1],['√(9 + 16) = 7',0]],[['A soma dos ângulos de um triângulo é 180°',1],['Um triângulo pode ter dois ângulos retos',0]],
+ [['−5 é menor que −2',1],['−7 é maior que −1',0]],[['1/2 + 1/3 = 5/6',1],['1/2 + 1/3 = 2/5',0]],[['2⁰ = 1',1],['2³ = 6',0]],[['12 é múltiplo de 4',1],['12 é divisor de 4',0]]];
+/* sorteia duas frases (de assuntos diferentes) e se o alvo é V ou F */
+function duo(rnd=Math.random){const i=n=>rnd()*n|0,x=i(PAIRS.length),y=(x+1+i(PAIRS.length-1))%PAIRS.length;
+ const va=rnd()<.5,vb=rnd()<.5,f=(p,v)=>PAIRS[p][v?0:1][0],target=rnd()<.6;
+ return {a:f(x,va),b:f(y,vb),va,vb,target,right:Object.keys(OPS).filter(o=>OPS[o].f(va,vb)===target)};}
+/* acertou tudo: +2; um engano: 0; dois ou mais: -2 */
+const grade=(mark,right)=>{const e=Object.keys(OPS).filter(o=>mark.includes(o)!==right.includes(o)).length;return e===0?2:e===1?0:-2};
+/* negação: frase sorteada e 3 opções, só uma é o contrário */
+function negation(kind,rnd=Math.random){const i=a=>rnd()*a|0,a=i(3),b=(a+1+i(2))%3,na=rnd()<.3,nb=rnd()<.3;
+ const c=(op,x,y)=>({ph:2,q:{op,a,b,na:x,nb:y}}),t=(op,x)=>({ph:3,q:{op,a,na:x}});
+ if(kind==='e')return{s:c('e',na,nb),o:[c('ou',!na,!nb),c('e',!na,!nb),c('ou',na,nb)]};
+ if(kind==='ou')return{s:c('ou',na,nb),o:[c('e',!na,!nb),c('ou',!na,!nb),c('e',na,nb)]};
+ if(kind==='se')return{s:c('se',na,nb),o:[c('e',na,!nb),c('se',!na,!nb),c('se',na,!nb)]};
+ if(kind==='todos')return{s:t('todos',na),o:[t('existe',!na),t('todos',!na),t('existe',na)]};
+ return{s:t('existe',na),o:[t('todos',!na),t('existe',!na),t('todos',na)]};}
+const KINDS=['e','ou','se','todos','existe'];
+/* dá para achar qualquer um com d perguntas bem escolhidas? */
+function solvable(set,d,qs,ph){if(set.length<2)return true;if(set.length>1<<d)return false;return qs.some(q=>{const y=set.filter(x=>val(q,x,ph)),n=set.filter(x=>!val(q,x,ph));return y.length&&n.length&&solvable(y,d-1,qs,ph)&&solvable(n,d-1,qs,ph)})}
+function camps(rnd=Math.random){const qs=questions(3);for(;;){const set=[],seen={};while(set.length<8){const c=[0,1,2].map(()=>ALL[rnd()*8|0]);const k=[0,1,2].map(i=>c.filter(g=>g[i]).length).join('');if(!seen[k]){seen[k]=1;set.push(c)}}if(solvable(set,3,qs,3))return set;}}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let G,M=null,run=0;
+const wait=ms=>{const k=run;return new Promise(r=>setTimeout(()=>k===run&&r(),ms))};
+const btn=(label,fn,o={})=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=label;if(o.on!==undefined)b.setAttribute('aria-pressed',o.on);b.disabled=!!o.off;b.onclick=fn;return b};
+const row=(...c)=>{const d=document.createElement('div');d.className='row';d.append(...c);return d};
+const say=h=>$('msg').innerHTML=h;
+const act=(...r)=>$('actions').replaceChildren(...r);
+const TEAM=['Vermelho','Azul'],TC=['var(--f)','var(--b)'];
+const team=t=>`<b style="color:${TC[t]}">${TEAM[t]}</b>`;
+const PNAME={1:'Fase 1: E, OU',2:'Fase 2: regras',3:'Fase 3: todos, existe, único',4:'Fase 4: negação'};
+function art([sw,sh,he]){return `<svg viewBox="0 0 60 70" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="30" cy="20" r="9"/><path d="M30 29V49M30 49l-8 17M30 49l8 17M30 35l-14 8M30 35l14 8"/></g>
+${he?'<path d="M18 19a12 13 0 0 1 24 0z" fill="#d99a1b"/><path d="M30 6V1" stroke="#b8402e" stroke-width="4"/>':''}
+${sw?'<path d="M46 45V12l3-6 3 6v33z" fill="#8fa3b5" stroke="currentColor"/><path d="M42 45h14M49 45v8" stroke="#8a5a2b" stroke-width="4"/>':''}
+${sh?'<path d="M5 34h20v12q-2 10-10 14Q7 56 5 46z" fill="#1f6d8c" stroke="currentColor" stroke-width="2"/><path d="M15 38v16M9 44h12" stroke="#fff" stroke-width="2"/>':''}</svg>`}
+const name=g=>TH===THEMES.mat?String(g.n):TH.items.filter((_,i)=>g[i]).join(', ')||'sem nada';
+const card=g=>TH===THEMES.mat?`<svg viewBox="0 0 60 70" aria-hidden="true"><text x="30" y="47" text-anchor="middle" font-size="32" font-weight="700" fill="currentColor">${g.n}</text></svg>`:art(g);
+const singles=()=>TH===THEMES.mat?ALL.map(g=>dress([g])[0]).sort(()=>Math.random()-.5):ALL;
+const groups=()=>TH===THEMES.mat?camps().map(c=>dress(c)):camps();
+const look=x=>G.ph===3?`<div class="camp">${x.map(card).join('')}</div>`:card(x);
+function field(onTap){$('field').className=G&&G.ph===3?'camps':'';$('field').replaceChildren(...(G?G.set:singles()).map((x,i)=>{const can=onTap&&G.alive[i];const b=document.createElement(can?'button':'div');b.className='g'+(G&&!G.alive[i]?' out':'')+(can?' can':'');b.innerHTML=(G?look(x):card(x))+'<span></span>';b.setAttribute('aria-label',G&&G.ph===3?'Grupo: '+x.map(name).join(' / '):TH.who+': '+name(x));if(can)b.onclick=()=>onTap(i);return b}));}
+const soldier=left=>`<svg viewBox="0 0 30 36" aria-hidden="true"><g ${left?'transform="translate(30 0) scale(-1 1)"':''} stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M13 16v10M13 26l-6 8M13 26l6 8M13 19l-6 4M13 19l9 1"/><path d="M22 27V5" stroke="#f3d27a"/><circle cx="13" cy="10" r="5" fill="#fff"/><path d="M7 9a6 7 0 0 1 12 0z" fill="#d99a1b" stroke="none"/></g></svg>`;
+function place(h){const x=h/12*100+'%';$('zr').style.width=x;$('flag').style.left=x;
+ /* tropas nunca se sobrepõem; quem fica sem terreno sai do campo */
+ $('tr').style.left=h===12?'calc(100% - 66px)':`min(max(0px, calc(${x} - 72px)), calc(100% - 138px))`;
+ $('tb').style.left=h===0?'0px':`min(calc(100% - 66px), max(72px, calc(${x} + 6px)))`;
+ $('tr').style.opacity=h?1:0;$('tb').style.opacity=h<12?1:0;
+ $('sr').textContent='Vermelho: '+h;$('sb').textContent='Azul: '+(12-h);}
+function land(prev){$('terr').hidden=!M;if(!M)return;
+ if(!$('zr'))$('land').innerHTML=`<div id="zr"></div><div id="grid"></div><div id="flag"></div><div class="troop" id="tr">${soldier(false).repeat(5)}</div><div class="troop" id="tb">${soldier(true).repeat(5)}</div>`;
+ $('tr').className=$('tb').className='troop';
+ if(prev===undefined||prev===M.red){place(M.red);return;}march(prev,M.red);}
+async function march(from,to){place(from);const d=Math.sign(to-from),mover=$(d>0?'tr':'tb');await wait(900);mover.classList.add('walk');
+ for(let h=from+d;h!==to+d;h+=d){place(h);await wait(800);}
+ mover.classList.replace('walk','cheer');await wait(2500);mover.classList.remove('cheer');}
+const sentence=x=>text(x.q,x.ph).replace(/^No grupo do [^,]+, /,'No grupo, ').replace(new RegExp('^O '+TH.spy+' '),'O '+TH.who+' ').replace(/^Regra: (.*)\. O .* cumpre a regra\?$/,'$1').replace(/\?$/,'');
+function deny(){run++;const kind=KINDS[Math.random()*KINDS.length|0],n=negation(kind),ph=n.s.ph;let set;
+ if(ph===2)set=singles();else{do set=groups();while(n.o.slice(1).some(o=>!set.some(x=>val(o.q,x,3)===val(n.s.q,x,3))));}
+ G={ph,set,alive:set.map(()=>true)};land();field();
+ say(`${M?team(M.turn%2)+': ':''}qual frase diz o <b>contrário</b> desta?<div id="ask">“${sentence(n.s)}”</div>`);
+ const opts=n.o.map((o,k)=>({o,ok:k===0})).sort(()=>Math.random()-.5);
+ act(...opts.map(x=>row(btn(sentence(x.o),()=>prove(n.s,x.o,x.ok)))),...(M?[]:[row(btn('Menu',menu))]));
+ $('msg').scrollIntoView({block:'start',behavior:'smooth'});}
+async function prove(f,o,ok){const k=run,ph=G.ph,proof=G.set.findIndex(x=>val(f.q,x,ph)===val(o.q,x,ph));
+ const head=`Frase: “${sentence(f)}”<br>Vocês: “${sentence(o)}”<br>`;
+ const done=()=>{run++;field();if(!ok){const el=$('field').children[proof];el.classList.add('hit');el.querySelector('span').textContent='a prova';}
+  const t=head+(ok?'<b>Certo! É o contrário:</b> em todos os casos, uma dá SIM e a outra dá NÃO.':`<b>Não é o contrário.</b> No destacado, as duas dão ${word(val(f.q,G.set[proof],ph))}.`);
+  if(M)score(ok?2:-2,t);else{say(t);act(row(btn('Outra frase',deny),btn('Menu',menu)));$('msg').scrollIntoView({block:'start',behavior:'smooth'});}};
+ act(row(btn('Pular conferência',done)));say(head+'Vamos conferir: o contrário nunca pode dar a mesma resposta.');await wait(1800);
+ for(let i=0;i<8;i++){const el=$('field').children[i],a=val(f.q,G.set[i],ph),b=val(o.q,G.set[i],ph);el.classList.add('now');el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  say(head+`Aqui a frase dá ${word(a)} e a de vocês dá ${word(b)}: <b>${a!==b?'opostas':'iguais!'}</b>`);
+  await wait(1900);el.classList.remove('now');if(a===b)break;}
+ done();}
+function score(d,t){const tm=M.turn%2,prev=M.red;M.red=Math.max(0,Math.min(12,M.red+(tm===0?d:-d)));const moved=Math.abs(M.red-prev);M.turn++;land(prev);
+ say(`${t}<br>${team(tm)} ${d===0?'não sai do lugar':`${d>0?'avança':'recua'} ${moved} casa${moved===1?'':'s'}`}.`);
+ const over=M.turn>=M.max&&M.turn%2===0&&M.red!==6;
+ act(row(btn(over?'Ver o resultado':'Próxima vez',over?finish:turn),btn('Menu',menu)));
+ setTimeout(()=>$('terr').scrollIntoView({block:'start',behavior:'smooth'}),50);}
+const RULE={e:'E: precisa das duas verdadeiras.',ou:'OU: basta uma verdadeira.',um:'SÓ UMA: uma verdadeira e a outra falsa.',se:'SE… ENTÃO: só é falsa quando ① é verdadeira e ② é falsa.',sse:'SE E SOMENTE SE: as duas iguais (ambas verdadeiras ou ambas falsas).'};
+const vtxt=v=>`<b class="${v?'y':'n'}">${v?'VERDADEIRA':'FALSA'}</b>`;
+function conn(){run++;G=null;const d=duo(),mark=[];land();$('field').replaceChildren();
+ const draw=()=>{say(`${M?team(M.turn%2)+': ':''}marquem <b>todos</b> os conectivos que deixam a frase composta ${vtxt(d.target)}.<div id="ask">① ${d.a}<br>___<br>② ${d.b}</div>`);
+  act(row(...Object.keys(OPS).map(o=>btn(OPS[o].t,()=>{const i=mark.indexOf(o);i<0?mark.push(o):mark.splice(i,1);draw()},{on:mark.includes(o)}))),
+   row(btn('Responder',()=>check(d,mark),{off:!mark.length}),...(M?[]:[btn('Menu',menu)])));};
+ draw();$('msg').scrollIntoView({block:'start',behavior:'smooth'});}
+async function check(d,mark){const k=run,head=`① ${d.a}: ${vtxt(d.va)}<br>② ${d.b}: ${vtxt(d.vb)}<br>Alvo: ${vtxt(d.target)}`;
+ const list=document.createElement('div');list.className='box';
+ const lines=Object.keys(OPS).map(o=>{const v=OPS[o].f(d.va,d.vb),serve=v===d.target,ok=serve===mark.includes(o),p=document.createElement('p');
+  p.innerHTML=`<b>${OPS[o].t}</b> dá ${vtxt(v)}: ${serve?'serve':'não serve'}. Vocês ${mark.includes(o)?'marcaram':'não marcaram'} ${mark_(ok)}<br><small>${RULE[o]}</small>`;return p;});
+ const pts=grade(mark,d.right);
+ const done=()=>{run++;list.replaceChildren(...lines);act(list);
+  const t=`${head}<br><b>${pts>0?'Acertaram tudo!':pts===0?'Quase: um engano.':'Dois enganos ou mais.'}</b>`;
+  if(M){score(pts,t);$('actions').append(list);}else{say(t);act(list,row(btn('Outra frase',conn),btn('Menu',menu)));}};
+ say(head);act(row(btn('Pular conferência',done)),list);await wait(1800);
+ for(const p of lines){list.append(p);p.scrollIntoView({block:'nearest',behavior:'smooth'});await wait(2000);}
+ done();}
+const mark_=b=>`<b class="${b?'y':'n'}">${b?'✔':'✘'}</b>`;
+function menu(){run++;G=null;M=null;land();field();say('<b>Caça ao espião.</b> Pergunte com lógica, descubra o espião e tome o terreno do adversário.');
+ act('Tema',row(...Object.values(THEMES).map(t=>btn(t.label,()=>{TH=t;menu()},{on:TH===t}))),row(btn('Batalha das equipes (4 fases)',()=>battle())),'Desafio do conectivo',row(btn('Batalha do conectivo',()=>battle('conn')),btn('Treino do conectivo',conn)),'Treino sem placar',row(...[1,2,3,4].map(p=>btn(PNAME[p],()=>p===4?deny():hunt(p)))));}
+function battle(kind){run++;M={turn:0,red:6,kind,max:kind==='conn'?6:8};turn();}
+function turn(){run++;G=null;const t=M.turn%2,ph=Math.min(4,1+(M.turn>>1));
+ if(M.kind==='conn'){land();$('field').replaceChildren();say(`<b>Desafio do conectivo</b><br>Vez do ${team(t)}. Primeiro decidam se cada frase é verdadeira ou falsa.`);
+  act(row(btn('Começar',conn),btn('Encerrar a batalha',finish),btn('Menu',menu)));return;}
+ land();field();
+ say(`<b>${PNAME[ph]}</b><br>Vez do ${team(t)}. ${ph===4?'Uma frase vai aparecer: achem o contrário dela.':'Combinem a pergunta antes de apertar.'}`);
+ act(row(btn('Começar',()=>ph===4?deny():hunt(ph)),btn('Encerrar a batalha',finish),btn('Menu',menu)));}
+function hunt(ph){run++;const set=ph===3?groups():singles();G={ph,set,alive:set.map(()=>true),used:0,spy:Math.random()*8|0,q:{a:0,b:1,na:false,nb:false,op:null}};
+ land();say((M?`${team(M.turn%2)}: `:'')+`o ${TH.spy} está escondido. Façam a primeira pergunta.`);ask();}
+function ask(){field();const q=G.q,ph=G.ph,n=G.alive.filter(Boolean).length;
+ if(G.used===3||n===1)return accuse();
+ const ops=ph===3?QT:OPS,keys=ph===3?Object.keys(QT):PHASE[ph];
+ const side=(k,o)=>row(btn(TH.one,()=>{q['n'+k]=false;ask()},{on:!q['n'+k]}),btn('NÃO '+TH.one,()=>{q['n'+k]=true;ask()},{on:q['n'+k]}),
+  ...TH.items.map((t,i)=>btn(t,()=>{if(o&&q[o]===i)q[o]=q[k];q[k]=i;ask()},{on:q[k]===i})));
+ const conn=row(...keys.map(o=>btn(ops[o].t,()=>{q.op=o;ask()},{on:q.op===o})));
+ const s=document.createElement('div');s.id='ask';s.className='box';s.textContent=q.op?text(q,ph):(ph===3?'Escolha TODOS, EXISTE ou EXISTE UM ÚNICO.':'Monte a pergunta e escolha o conectivo.');
+ const head=`Pergunta ${G.used+1} de 3 · ${n} suspeitos`;
+ act(head,...(ph===3?[conn,side('a')]:[side('a','b'),conn,side('b','a')]),s,
+  row(btn('Perguntar',fire,{off:!q.op}),...(G.used?[btn('Acusar agora',accuse)]:[]),btn('Menu',menu)));}
+const word=b=>`<b class="${b?'y':'n'}">${b?'SIM':'NÃO'}</b>`;
+const mark=b=>`<b class="${b?'y':'n'}">${b?'✔':'✘'}</b>`;
+function why(q,x){if(G.ph===3){const c=count(q,x),one=c===1;return `Aqui, <b>${c} de 3</b> ${q.na?'NÃO ':''}${one?TH.one:TH.many} ${one?TH.items[q.a]:TH.plural[q.a]}.`;}
+ const a=half(q,x,'a'),b=half(q,x,'b');let t=`Este ${TH.who} ${part(q,'a')}? ${mark(a)} &nbsp; ${part(q,'b')}? ${mark(b)}`;
+ if(q.op==='se')t+='<br>'+(!a?'A primeira não acontece: a regra não foi quebrada.':b?'Aconteceu a primeira e a segunda: regra cumprida.':'Aconteceu a primeira sem a segunda: regra quebrada.');
+ return t;}
+async function fire(){const q={...G.q},yes=val(q,G.set[G.spy],G.ph);G.used++;field();
+ const left=G.alive.map((v,i)=>v&&val(q,G.set[i],G.ph)===yes);
+ const done=()=>{run++;G.alive=left;field();const n=left.filter(Boolean).length;say(`${text(q,G.ph)} ${word(yes)}.<br>${n===1?'Sobrou <b>1</b> suspeito':'Sobraram <b>'+n+'</b> suspeitos'}.`);act(row(btn('Continuar',ask),btn('Menu',menu)));};
+ act(row(btn('Pular conferência',done),btn('Menu',menu)));say(`${text(q,G.ph)}<br>Resposta: ${word(yes)}. Vamos conferir um por um.`);
+ $('msg').scrollIntoView({block:'start',behavior:'smooth'});await wait(1200);
+ for(let i=0;i<8;i++){if(!G.alive[i])continue;const el=$('field').children[i],v=val(q,G.set[i],G.ph);el.classList.add('now');el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  say(`Resposta do espião: ${word(yes)}<br>${why(q,G.set[i])}<br>Para este a resposta seria ${word(v)}: <b>${v===yes?'continua suspeito':'sai do campo'}</b>.`);
+  await wait(2200);el.classList.remove('now');if(v!==yes)el.classList.add('out');}
+ done();}
+function accuse(){const n=G.alive.filter(Boolean).length,prize=4-G.used;
+ say((n===1?'<b>Só sobrou um!</b> Toque nele.':`<b>Hora de acusar!</b> Restam ${n}. Toquem em quem é o ${TH.spy}.`)+(M?`<br>Acerto: +${prize} casa${prize>1?'s':''}. Erro: −2.`:''));
+ act(row(...(G.used<3&&n>1?[btn('Voltar a perguntar',()=>{say('Façam mais uma pergunta.');ask()})]:[]),btn('Menu',menu)));field(end);}
+function end(i){run++;field();const k=$('field').children,ok=i===G.spy;k[G.spy].classList.remove('out');k[G.spy].classList.add('hit');k[G.spy].querySelector('span').textContent=TH===THEMES.mat?'secreto':'espião';
+ if(!ok)k[i].querySelector('span').textContent='sua acusação';
+ let t=`<b>${ok?`Acertou! ${TH===THEMES.mat?'Número descoberto':'Espião capturado'}.`:`Errou! O ${TH.spy} escapou.`}</b>`;
+ if(!M){say(t+`<br>Ele ${TH===THEMES.mat?'era o':'estava com:'} ${G.ph===3?'grupo destacado':name(G.set[G.spy])}.`);act(row(btn('Jogar de novo',()=>hunt(G.ph)),btn('Menu',menu)));return;}
+ score(ok?4-G.used:-2,t);}
+function finish(){run++;G=null;land();M.kind==='conn'?$('field').replaceChildren():field();const r=M.red;
+ say(r===6?'<b>Empate!</b> Terreno dividido: 6 a 6.':`<b>${team(r>6?0:1)} venceu a batalha</b> com ${Math.max(r,12-r)} das 12 casas.`);
+ if(r!==6)$(r>6?'tr':'tb').classList.add('cheer');
+ act(row(btn('Nova batalha',()=>battle(M.kind)),btn('Menu',menu)));$('terr').scrollIntoView({block:'start',behavior:'smooth'});}
+menu();
+</script>
+<p style="text-align:center;font-size:12px;opacity:.7;margin:8px">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda<br><a href="../" style="color:inherit">Todos os jogos</a></p>
+</body>
+</html>
