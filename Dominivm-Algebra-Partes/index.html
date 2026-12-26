@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm: Álgebra por partes</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#23211c;--mut:#6d685c;--line:#d8d2c3;--m:#b8402e;--a:#1f6d8c;--hi:#a97900}
+@media(prefers-color-scheme:dark){:root{--bg:#17181a;--card:#222427;--ink:#ece9e1;--mut:#a5a095;--line:#3b3e43;--m:#e4705c;--a:#5cb3d4;--hi:#e3b341}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+h1{font:700 20px Georgia,serif;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+#msg{border-left:4px solid var(--hi)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#strip{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}
+#strip div{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+#strip i{font:normal 11px/1.2 system-ui;text-align:center;padding:5px 0;border:2px solid var(--line);border-radius:6px;background:var(--card);white-space:nowrap}
+#strip i.m{background:var(--m);color:#fff}#strip i.a{background:var(--a);color:#fff}
+#strip i.on{border-color:var(--hi);background:var(--hi);color:#111;font-weight:700;transform:scale(1.12)}
+#strip b{display:block;text-align:center;margin-bottom:4px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--hi);box-shadow:inset 0 0 0 2px var(--hi);font-weight:700}
+button.card{flex:1 1 45%;font:700 18px Georgia,serif;padding:16px 8px}
+#tabs button{flex:1}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font-size:11px}
+.M{color:var(--m)}.A{color:var(--a)}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Dominivm: Álgebra por partes</h1>
+<div id="strip" hidden></div>
+<div id="msg" class="box" aria-live="polite"></div>
+<div id="tabs" class="row" hidden></div>
+<div id="view" class="box" hidden></div>
+<div id="actions"></div>
+<details><summary><small>Regras</small></summary><div class="box">
+<p>São 8 intervalos, de −4 a 4. Eles são disputados um por rodada, volta após volta.</p>
+<p>Cada um escolhe em segredo uma carta com uma função. Vale o <b>módulo</b> da altura no <b>meio do intervalo</b>, ou seja, a distância até o eixo x (no máximo 10).</p>
+<p>A coluna do território avança <b>3 vezes a diferença</b> das alturas. Quando fica de uma só cor (★), está dominada e sai da disputa.</p>
+<p>Vence quem dominar <b>5 colunas</b>. Se ficar 4 a 4, uma rodada de desempate decide.</p>
+<p>Onde a função não existe (como √x com x negativo), a altura é 0.</p>
+</div></details>
+</main>
+<script id="logic">
+const F=[['3',x=>3],['5',x=>5],['x',x=>x],['2x + 1',x=>2*x+1],['−x + 3',x=>3-x],['x − 2',x=>x-2],['|x|',x=>Math.abs(x)],['|x − 2| + 1',x=>Math.abs(x-2)+1],['2|x| − 3',x=>2*Math.abs(x)-3],
+['x²',x=>x*x],['x² − 4',x=>x*x-4],['9 − x²',x=>9-x*x],['(x − 2)²',x=>(x-2)**2],['(x + 2)²',x=>(x+2)**2],['x³ ÷ 4',x=>x**3/4],['x³ − 3x',x=>x**3-3*x],
+['3√(x + 4)',x=>3*Math.sqrt(x+4)],['3√x',x=>x<0?NaN:3*Math.sqrt(x)],['6 ÷ x',x=>x===0?NaN:6/x],['10 ÷ (x² + 1)',x=>10/(x*x+1)],['2ˣ',x=>2**x],['(1/2)ˣ',x=>.5**x]];
+const N=8,MAX=10,lo=i=>i-4,mid=i=>i-3.5;
+const height=(k,i)=>{const v=F[k][1](mid(i));return Number.isFinite(v)?Math.min(MAX,Math.round(Math.abs(v)*100)/100):0};
+/* avanço: positivo = matéria desce a fronteira; negativo = antimatéria sobe */
+const push=(m,a,i)=>Math.round((height(m,i)-height(a,i))*100)/100;
+/* cada coluna avança FATOR vezes a diferença; +MAX = toda da matéria, -MAX = toda da antimatéria */
+const FATOR=3,move=(land,d)=>Math.round(Math.max(-MAX,Math.min(MAX,land+FATOR*d))*100)/100;
+const owned=(land,side)=>land.filter(v=>v===side*MAX).length;
+const over=land=>owned(land,1)>=5||owned(land,-1)>=5||land.every(v=>Math.abs(v)===MAX);
+function next(land,i){if(land.every(v=>Math.abs(v)===MAX))return -1;do i=(i+1)%N;while(Math.abs(land[i])===MAX);return i;}
+const area=(land,side)=>Math.round(land.reduce((s,d)=>s+(d===null?0:MAX+side*d),0)*100)/100;
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let G,run=0;
+const wait=ms=>{const k=run;return new Promise(r=>setTimeout(()=>k===run&&r(),ms))};
+const anim=(ms,step)=>{const k=run;return new Promise(res=>{const t0=performance.now();const f=t=>{if(k!==run)return;const p=Math.min(1,(t-t0)/ms);step(p);p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})};
+const btn=(label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=fn;return b};
+const row=(...c)=>{const d=document.createElement('div');d.className='row';d.append(...c);return d};
+const say=h=>$('msg').innerHTML=h;
+const act=(...r)=>$('actions').replaceChildren(...r);
+const nm=['<b class="M">Matéria</b>','<b class="A">Antimatéria</b>'];
+const fmt=v=>String(v).replace('.',',').replace('-','−');
+const iv=i=>`[${fmt(lo(i))}, ${fmt(lo(i)+1)}]`;
+const W=480,H=400,X=x=>(x+4)*W/8,Y=y=>H/2-y*H/22;
+function path(k,fold,side,from=-4,to=4){let d='',pen=false;const n=Math.ceil((to-from)*40);
+ for(let j=0;j<=n;j++){const x=from+(to-from)*j/n;let y=F[k][1](x);
+  if(!Number.isFinite(y)||Math.abs(y)>30){pen=false;continue}
+  y=y*(1-fold)+side*Math.abs(y)*fold;d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+ return d;}
+const axes=()=>{let s=`<g stroke="var(--line)">`;for(let x=-4;x<=4;x++)s+=`<path d="M${X(x)} 0V${H}"/>`;for(let y=-10;y<=10;y+=5)s+=`<path d="M0 ${Y(y)}H${W}"/>`;
+ s+=`</g><path d="M0 ${Y(0)}H${W}M${X(0)} 0V${H}" stroke="var(--mut)" stroke-width="1.5"/>`;for(let x=-3;x<=3;x++)s+=`<text x="${X(x)+3}" y="${Y(0)+13}">${fmt(x)}</text>`;for(const y of[-10,-5,5,10])s+=`<text x="${X(0)+3}" y="${Y(y)+4}">${fmt(y)}</text>`;return s;};
+const svg=inner=>`<svg viewBox="0 0 ${W} ${H}" role="img">${inner}</svg>`;
+/* régua fixa: mostra sempre qual intervalo está em disputa */
+function strip(){const e=$('strip');e.hidden=!G;if(!G)return;
+ e.innerHTML=`<b>Em disputa: ${iv(G.i)}</b><div>${G.land.map((v,i)=>`<i class="${i===G.i?'on':v===MAX?'m':v===-MAX?'a':''}">${Math.abs(v)===MAX?'★':fmt(lo(i))+'<br>'+fmt(lo(i)+1)}</i>`).join('')}</div>`;}
+function tabs(cur){G.tab=cur;const t=$('tabs');t.hidden=false;t.replaceChildren(...['Gráfico','Território'].map(n=>{const b=btn(n,()=>{tabs(n);n==='Gráfico'?graphStill():terr()});b.setAttribute('aria-pressed',n===cur);return b}));}
+/* gráfico parado: a última disputa ou a fronteira por partes já conquistada */
+function graphStill(){$('view').hidden=false;let s=axes();
+ G.won.forEach((k,i)=>{if(k)s+=`<path d="${path(k.f,0,1,lo(i),lo(i)+1)}" fill="none" stroke="var(--${k.w?'a':'m'})" stroke-width="3.5"/>`});
+ $('view').innerHTML='<small>Último trecho vencedor de cada intervalo: uma função por partes</small>'+svg(s);}
+function column(i,d){const y=Y(-d),x=X(lo(i));return `<rect x="${x}" y="${Y(MAX)}" width="${W/8}" height="${Math.max(0,y-Y(MAX))}" fill="var(--m)"/><rect x="${x}" y="${y}" width="${W/8}" height="${Math.max(0,Y(-MAX)-y)}" fill="var(--a)"/>`;}
+function terr(grow){$('view').hidden=false;const land=G.land.map((v,i)=>grow&&grow.i===i?grow.v:v);let s='';
+ land.forEach((v,i)=>{const x=X(lo(i))+W/16;s+=column(i,v)+`<text x="${x}" y="${H-3}" text-anchor="middle">${iv(i)}</text>`;
+  if(Math.abs(v)===MAX)s+=`<text x="${x}" y="${H/2}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:22px">★</text>`;});
+ for(let i=1;i<N;i++)s+=`<path d="M${X(lo(i))} ${Y(MAX)}V${Y(-MAX)}" stroke="#fff8"/>`;
+ s+=`<rect x="${X(lo(G.i))+2}" y="${Y(MAX)+2}" width="${W/8-4}" height="${Y(-MAX)-Y(MAX)-4}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 5"/>`;
+ s+=`<path d="${land.map((v,i)=>(i?'L':'M')+X(lo(i))+' '+Y(-v)+'h'+W/8).join('')}" fill="none" stroke="var(--hi)" stroke-width="3.5"/>`;
+ $('view').innerHTML=`<div style="display:flex;justify-content:space-between;font-weight:700"><span class="M">Matéria: ${owned(land,1)} ★</span><small>5 colunas vencem</small><span class="A">Antimatéria: ${owned(land,-1)} ★</span></div>`+svg(s);}
+function menu(){run++;G=null;$('strip').hidden=true;$('tabs').hidden=true;$('view').hidden=true;say('<b>Cabo de guerra por partes.</b> Domine 5 colunas inteiras. Em cada intervalo, quem tiver a maior altura (em módulo) avança.');
+ act(row(btn('Contra o computador',()=>start('pc')),btn('Duas pessoas',()=>start('duo'))));}
+const draw=()=>{if(!G.deck.length){G.deck=F.map((_,i)=>i).filter(k=>!G.hands.flat().includes(k)).sort(()=>Math.random()-.5);}return G.deck.pop()};
+function start(mode){run++;G={mode,deck:[],hands:[[],[]],land:Array(N).fill(0),won:Array(N).fill(null),i:0,n:0,pick:[],sudden:false};for(const h of G.hands)while(h.length<4)h.push(draw());round();}
+function round(){run++;G.pick=[];strip();
+ $('tabs').hidden=!G.n;if(G.n){tabs('Território');terr();}else $('view').hidden=true;
+ G.order=G.mode==='pc'?[0]:G.n%2?[1,0]:[0,1];choose(0);}
+function choose(n){const p=G.order[n],i=G.i,show=()=>{
+  say(`${G.sudden?'<b>Desempate!</b> Quem for mais alta leva a partida.<br>':''}Rodada ${G.n+1} · intervalo <b>${iv(i)}</b>, meio em x = <b>${fmt(mid(i))}</b>.<br>${nm[p]}, escolha a sua função.`);
+  act(row(...G.hands[p].map(k=>btn('y = '+F[k][0],()=>{G.pick[p]=k;
+    if(n+1<G.order.length){say(`Escolha guardada. Passe o aparelho para a ${nm[G.order[n+1]]}.`);act(row(btn('Estou pronto',()=>choose(n+1))));}
+    else{if(G.mode==='pc')G.pick[1]=robot(i);battle();}},'card'))),row(btn('Menu',menu)));};
+ if(G.mode==='duo'&&n===0){say(`Passe o aparelho para a ${nm[p]}.`);act(row(btn('Estou pronto',show),btn('Menu',menu)));}else show();}
+/* o computador quase sempre usa a melhor carta do intervalo, mas às vezes erra */
+function robot(i){const h=G.hands[1];return Math.random()<.65?h.reduce((b,k)=>height(k,i)>height(b,i)?k:b):h[Math.random()*h.length|0];}
+async function battle(){run++;const i=G.i,[m,a]=G.pick,d=push(m,a,i),hm=height(m,i),ha=height(a,i);
+ tabs('Gráfico');$('view').hidden=false;act(row(btn('Pular',()=>result()),btn('Menu',menu)));
+ const head=`${nm[0]}: y = ${F[m][0]}<br>${nm[1]}: y = ${F[a][0]}`;
+ const frame=(t,marks)=>{let s=axes()+`<rect x="${X(lo(i))}" y="0" width="${W/8}" height="${H}" fill="var(--hi)" opacity=".3"/><text x="${X(lo(i))+W/16}" y="14" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)">${iv(i)}</text><clipPath id="c"><rect x="0" y="0" width="${W*t}" height="${H}"/></clipPath><g clip-path="url(#c)" fill="none" stroke-width="3">`;
+  s+=`<path d="${path(m,0,1)}" stroke="var(--m)"/><path d="${path(a,0,1)}" stroke="var(--a)"/></g>`;
+  /* a altura é o módulo: a distância até o eixo x, para cima ou para baixo */
+  if(marks)s+=[[m,hm,'m',-1],[a,ha,'a',1]].map(([k,h,c,side])=>{const raw=F[k][1](mid(i)),y=Number.isFinite(raw)?Math.max(-MAX,Math.min(MAX,raw)):0,x=X(mid(i))+side*5;
+   return `<path d="M${x} ${Y(0)}V${Y(y)}" stroke="var(--${c})" stroke-width="5" stroke-dasharray="6 3"/><circle cx="${x}" cy="${Y(y)}" r="6" fill="var(--${c})"/><text x="${x+side*9}" y="${Y(y)+(y<0?16:-6)}" text-anchor="${side<0?'end':'start'}" style="font-size:18px;font-weight:700;fill:var(--${c})">${fmt(h)}</text>`}).join('');
+  $('view').innerHTML=svg(s);};
+ function result(){run++;frame(1,true);const w=d>0?0:1,fim=d===0?'Empate: ninguém avança.':G.sudden?`${nm[w]} é mais alta e leva a partida!`:`${nm[w]} avança ${FATOR} × ${fmt(Math.abs(d))} = <b>${fmt(Math.round(FATOR*Math.abs(d)*100)/100)}</b>.`;
+  say(`${head}<br>Alturas (módulo) em x = ${fmt(mid(i))}: <b class="M">${fmt(hm)}</b> e <b class="A">${fmt(ha)}</b>.<br>${fim}`);
+  act(row(btn(G.sudden&&d?'Ver o resultado':'Avançar no território',conquer),btn('Menu',menu)));}
+ say(head+'<br>Nascem as funções.');$('view').scrollIntoView({block:'nearest',behavior:'smooth'});frame(0);
+ await anim(2000,t=>frame(t));await wait(700);result();}
+function discard(){for(const p of[0,1]){const h=G.hands[p],k=h.indexOf(G.pick[p]);if(k>=0)h.splice(k,1);h.push(draw());}}
+async function conquer(){run++;const i=G.i,[m,a]=G.pick,d=push(m,a,i),from=G.land[i],to=move(from,d);
+ if(G.sudden&&d)return finish(d>0?0:1);
+ G.n++;G.land[i]=to;if(d)G.won[i]={w:d>0?0:1,f:d>0?m:a};discard();
+ tabs('Território');act(row(btn('Menu',menu)));$('view').scrollIntoView({block:'nearest',behavior:'smooth'});
+ await anim(1300,t=>terr({i,v:from+(to-from)*t}));terr();strip();
+ if(Math.abs(to)===MAX&&from!==to)say(`A coluna ${iv(i)} agora é toda da ${nm[to>0?0:1]}! ★`);
+ const end=over(G.land),mo=owned(G.land,1),ao=owned(G.land,-1);
+ let nx=i,go=()=>{G.i=nx;round()};
+ if(end&&mo!==ao)go=()=>finish(mo>ao?0:1);
+ else if(end){G.sudden=true;nx=Math.random()*N|0;say('<b>4 colunas para cada lado!</b> Vem uma rodada de desempate em um intervalo sorteado.');}
+ else{nx=next(G.land,i);say(`${Math.abs(to)===MAX&&from!==to?`A coluna ${iv(i)} agora é toda da ${nm[to>0?0:1]}! ★<br>`:''}Disputado: <b>${iv(i)}</b>. A seguir: <b>${iv(nx)}</b>.`);}
+ act(row(btn(end&&mo!==ao?'Ver o resultado':'Próxima rodada',go),btn('Menu',menu)));}
+function finish(w){run++;$('strip').hidden=true;tabs('Território');terr();
+ const parts=G.won.map((k,i)=>k?`em ${iv(i)}: <b class="${k.w?'A':'M'}">y = ${F[k.f][0]}</b>`:'').filter(Boolean).join('<br>');
+ say(`<b>${nm[w]} venceu</b> em ${G.n} rodadas, com ${owned(G.land,w?-1:1)} colunas inteiras.<br>Os últimos trechos vencedores (aba Gráfico):<br>${parts}`);
+ act(row(btn('Nova partida',()=>start(G.mode)),btn('Menu',menu)));}
+menu();
+</script>
+<p style="text-align:center;font-size:12px;opacity:.7;margin:8px">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda<br><a href="../" style="color:inherit">Todos os jogos</a></p>
+</body>
+</html>
