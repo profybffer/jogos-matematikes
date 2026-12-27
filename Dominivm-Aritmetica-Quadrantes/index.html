@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm: Aritmética em quadrantes</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1f;--mut:#65656b;--card:#ffffff;--line:#d9d5cb;--p1:#1f5fbf;--p2:#c2410c;--p3:#0f766e;--p4:#a21caf;--acc:#6d28d9;--soft:#ece8de;--zm:#fbd9b4;--za:#c7d2ff;--tm:#b45309;--ta:#3730a3;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececf1;--mut:#a3a3ad;--card:#222228;--line:#3a3a44;--p1:#7db0ff;--p2:#ffa46b;--p3:#5eead4;--p4:#f0abfc;--acc:#b794f6;--soft:#2b2b33;--zm:#5a3a1c;--za:#2c3566;--tm:#fdba74;--ta:#a5b4fc;--on:#101014}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:700px;margin:0 auto;padding:4px 8px}
+h1{font-size:1.1rem;margin:.2rem 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
+button{font:inherit;color:var(--fg);cursor:pointer;border:1px solid var(--line);background:var(--soft);padding:8px 14px;border-radius:8px}
+button[aria-pressed=true],button.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:4px 0}
+#msg{text-align:center;min-height:5.4em;display:flex;flex-direction:column;justify-content:center}
+#msg .big{font-size:1.35rem;font-weight:700}
+#board svg{width:100%;max-width:640px;display:block;margin:0 auto}
+#board text{font-family:inherit}
+.hit{fill:transparent;cursor:pointer}
+.mk{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin:3px 0}
+.mk button{padding:7px 0;font-weight:700;border:2px solid var(--line);line-height:1.1;font-size:1rem}
+.mk button small{display:block;font-size:.62rem;font-weight:400}
+.mk .pos{color:var(--tm);background:var(--zm)}.mk .neg{color:var(--ta);background:var(--za)}
+.mk button.sel{outline:3px solid var(--acc);border-color:var(--acc)}
+.urn{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.urn i{width:24px;height:24px;border-radius:50%;display:block}
+.urn i.on{outline:4px solid var(--fg)}
+.note{font-size:.82rem;color:var(--mut)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+#arena{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;padding:8px}
+#arena .in{max-width:640px;margin:0 auto;text-align:center}
+#arena h2{margin:.2rem 0;font-size:1.3rem}
+.fight{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.ft{border:3px solid;border-radius:14px;background:var(--card);padding:8px 4px}
+.ft .post{font-weight:700;font-size:.9rem}
+.ft .v{font-size:2.3rem;font-weight:800;line-height:1.15;min-height:1.3em;word-break:break-all}
+.ft .v.pulse{animation:pl .7s}
+@keyframes pl{40%{transform:scale(1.35)}}
+.ft.win{box-shadow:0 0 0 5px var(--acc)}
+.ft.lose{opacity:.45}
+.balls{display:grid;grid-template-columns:repeat(5,28px);gap:4px;justify-content:center;margin:6px 0}
+.balls i{width:28px;height:28px;border-radius:50%;color:var(--on);font:700 .8rem/28px system-ui;font-style:normal}
+.balls i.on{outline:4px solid var(--fg)}
+.cd{border:2px solid var(--line);border-radius:10px;margin:4px auto 0;max-width:170px;font-weight:700}
+.cd div{padding:3px;opacity:.4;font-size:.95rem}
+.cd div.use{opacity:1;background:var(--soft);font-size:1.25rem}
+#say{min-height:5.6em;display:flex;flex-direction:column;justify-content:center}
+#say .big{font-size:1.5rem;font-weight:800}
+table.cards{margin:4px auto;border-collapse:collapse}table.cards td,table.cards th{border:1px solid var(--line);padding:2px 10px}
+</style>
+</head>
+<body>
+<div id="arena" hidden></div>
+<div class="wrap">
+  <h1>Dominivm · Aritmética em quadrantes</h1>
+  <div id="menu" class="panel"></div>
+  <div id="game" hidden>
+    <div id="msg" class="panel" aria-live="polite"></div>
+    <div id="ctl" class="row"></div>
+    <div id="board"></div>
+    <div id="under"></div>
+  </div>
+  <details class="panel"><summary>Regras</summary>
+  <ul>
+   <li>Cada um tem um quadrante com 8 casas, alternando <b>matéria</b> (+) e <b>antimatéria</b> (−).</li>
+   <li>Cada carta tem o próprio sinal. Na casa de matéria, o número mantém o sinal. Na casa de antimatéria, inverte. Isso vale em <b>todos os anéis</b>: para as cartas e para os resultados.</li>
+   <li>Os três anéis têm operações sorteadas. As casas vizinhas se combinam: 8 viram 4, depois 2, depois 1. Na subtração, a conta segue o sentido do relógio. Nos anéis, no lugar da divisão há a <b>média</b> (M): soma os dois e divide por 2.</li>
+   <li>No Trono, a força é o módulo do campeão.</li>
+   <li>No Trono há duelos. Quem tem a maior força escolhe quem atacar; os outros dois se enfrentam, e o mais forte ataca. Depois vem a final, com o mais forte atacando.</li>
+   <li>Em cada duelo, os dois sorteiam uma carta. Quem ataca usa o lado ⚔ e quem defende usa o lado 🛡. + e × aumentam a própria força (primeiro). − e ÷ cortam a força do outro (depois). A força não fica abaixo de 0.</li>
+   <li>Vence a maior força depois das cartas. No empate, há novo sorteio. O vencedor vai para a final com a força original.</li>
+   <li>A urna de cada um tem 10 bolas: uma para cada carta e uma extra para as duas cartas cujo ataque é a sua operação de origem.</li>
+  </ul></details>
+  <p class="note" style="text-align:center">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda<br><a href="../">Todos os jogos</a></p>
+</div>
+<script id="logic">
+const OPS=['+','−','×','÷'];
+const RINGOPS=['+','−','×','M'];
+/* cada carta tem um efeito de ataque e um de defesa; cada operação aparece 2 vezes em cada lado */
+const CARDS=[
+ {atk:['×',2],def:['+',50]},{atk:['×',3],def:['−',50]},{atk:['+',50],def:['÷',2]},{atk:['+',100],def:['×',2]},
+ {atk:['−',50],def:['÷',3]},{atk:['−',100],def:['+',100]},{atk:['÷',2],def:['−',100]},{atk:['÷',3],def:['×',3]}];
+const eff=e=>e[0]+e[1];
+const boost=e=>e[0]==='+'||e[0]==='×';
+/* urna de 10 bolas: uma por carta e uma extra para as cartas cujo ataque é a operação de origem */
+const urnOf=origin=>CARDS.flatMap((c,i)=>c.atk[0]===origin?[i,i]:[i]);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const val=f=>f.n/f.d, abs=f=>fr(Math.abs(f.n),f.d);
+function op(o,a,b){
+  if(o==='+')return fr(a.n*b.d+b.n*a.d,a.d*b.d);
+  if(o==='−')return fr(a.n*b.d-b.n*a.d,a.d*b.d);
+  if(o==='×')return fr(a.n*b.n,a.d*b.d);
+  if(o==='M')return fr(a.n*b.d+b.n*a.d,2*a.d*b.d);
+  return fr(a.n*b.d,a.d*b.n);
+}
+const num=f=>(f.n<0?'−':'')+((f.d&(f.d-1))===0?String(Math.abs(f.n)/f.d).replace('.',','):Math.abs(f.n)+'/'+f.d);
+const sg=f=>(f.n>0?'+':'')+num(f);
+const house=h=>h%2===0?1:-1;
+const inHouse=(card,h)=>fr(card*house(h));
+const flip=(f,h)=>house(h)<0?fr(-f.n,f.d):f;
+function levels(cells,ops){
+  const L=[cells.slice()];
+  for(let r=0;r<3;r++){const p=L[r],n=[];for(let i=0;i<p.length;i+=2)n.push(p[i]&&p[i+1]?flip(op(ops[r],p[i],p[i+1]),i/2):null);L.push(n)}
+  return L;
+}
+function force(cells,ops){const c=levels(cells,ops)[3][0];return c?abs(c):null}
+function deck(n){const m={};for(let v=1;v<=9;v++){m[v]=n/2;m[-v]=n/2}return m}
+const stock=m=>Object.keys(m).flatMap(k=>Array(m[k]).fill(+k));
+function choose(cells,market,ops,rnd=Math.random,tries=40){
+  const pool=stock(market),free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0);
+  let best=null,bs=-1;
+  for(const card of [...new Set(pool)])for(const h of free){
+    let s=0;
+    for(let t=0;t<tries;t++){
+      const c=cells.slice(),rest=pool.slice();rest.splice(rest.indexOf(card),1);c[h]=inHouse(card,h);
+      for(const i of free)if(i!==h){const k=Math.floor(rnd()*rest.length);c[i]=inHouse(rest.splice(k,1)[0],i)}
+      s+=Math.log1p(val(force(c,ops)));
+    }
+    if(s>bs){bs=s;best={card,h}}
+  }
+  return best;
+}
+/* lado 0 ataca, lado 1 defende. Primeiro quem aumenta (+ ×) em si; depois quem corta (− ÷) no outro */
+function duel(fa,fd,ca,cd){
+  const v=[fa,fd],e=[CARDS[ca].atk,CARDS[cd].def],steps=[];
+  for(const who of [0,1].filter(i=>boost(e[i])).concat([0,1].filter(i=>!boost(e[i])))){
+    const t=boost(e[who])?who:1-who,before=v[t];
+    let after=op(e[who][0],before,fr(e[who][1]));
+    const floor=after.n<0;if(floor)after=fr(0);
+    v[t]=after;steps.push({who,target:t,e:e[who],before,after,floor});
+  }
+  const x=val(v[0]),y=val(v[1]);return{steps,v,winner:x>y?0:x<y?1:-1};
+}
+function winChance(fa,fd,oa,od){
+  const A=urnOf(oa),D=urnOf(od);let w=0,n=0;
+  for(const a of A)for(const d of D){const r=duel(fa,fd,a,d);if(r.winner>=0){n++;if(r.winner===0)w++}}
+  return n?w/n:.5;
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const RG={1:[262,292],2:[222,260],3:[182,220],4:[142,180],5:[102,140],6:[42,100]};
+const pt=(r,a)=>{const t=a*Math.PI/180;return[+(r*Math.sin(t)).toFixed(2),+(-r*Math.cos(t)).toFixed(2)]};
+function arc(r0,r1,a0,a1){
+  const[x0,y0]=pt(r1,a0),[x1,y1]=pt(r1,a1),[x2,y2]=pt(r0,a1),[x3,y3]=pt(r0,a0),lg=(a1-a0)>180?1:0;
+  return'M'+x0+','+y0+'A'+r1+','+r1+' 0 '+lg+' 1 '+x1+','+y1+'L'+x2+','+y2+'A'+r0+','+r0+' 0 '+lg+' 0 '+x3+','+y3+'Z';
+}
+let G=null,run=0,nPlayers=4,slow=true;
+const col=s=>'var(--p'+(s.i+1)+')';
+const nameH=s=>'<b style="color:'+col(s)+'">'+s.name+'</b>';
+
+/* espera que pode ser pausada ou adiantada */
+let paused=false,skipper=null;
+function wait(ms,fixed){
+  const me=run;
+  return new Promise(res=>{
+    let left=fixed?ms:(slow?ms:ms*.18),last=Date.now();
+    const done=()=>{clearInterval(t);skipper=null;if(me===run)res()};
+    const t=setInterval(()=>{if(me!==run){clearInterval(t);return}const now=Date.now();if(!paused)left-=now-last;last=now;if(left<=0)done()},40);
+    skipper=done;
+  });
+}
+function say(small,big,extra){$('msg').innerHTML='<div>'+small+'</div>'+(big?'<div class="big">'+big+'</div>':'')+(extra?'<div class="note">'+extra+'</div>':'')}
+
+function token(ring,q,h,n,node,o){
+  const w=90/n,a0=q*90+h*w,a1=a0+w,[r0,r1]=RG[ring],pp=house(h);
+  let s='';
+  if(ring<6)s+='<path d="'+arc(r0,r1,a0+.4,a1-.4)+'" style="fill:'+(pp===1?'var(--zm)':'var(--za)')+';stroke:var(--line);stroke-width:1"/>';
+  else s+='<path d="'+arc(r0,r1,a0+.4,a1-.4)+'" style="fill:var(--soft);stroke:var(--line);stroke-width:1"/>';
+  const[cx,cy]=pt((r0+r1)/2,(a0+a1)/2);
+  if(node){
+    const txt=node.text,fs=ring===2?19:txt.length>=7?13:txt.length>=5?16:22;
+    const stroke=node.hl?'var(--fg);stroke-width:6':'var(--card);stroke-width:2';
+    s+='<path d="'+arc(r0+3,r1-3,a0+1.4,a1-1.4)+'" style="fill:'+col(node.seat)+';stroke:'+stroke+(node.dim?';opacity:.35':'')+'"/>';
+    s+='<text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+fs+'px;font-weight:700;fill:var(--on)">'+txt+'</text>';
+  }else if(ring===2&&o&&o.mine) s+='<text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" style="font-size:17px;font-weight:700;fill:'+(pp===1?'var(--tm)':'var(--ta)')+'">'+(pp===1?'+':'−')+'</text>';
+  if(o&&o.glow)s+='<path d="'+arc(r0,r1,a0+.4,a1-.4)+'" style="fill:none;stroke:var(--acc);stroke-width:4;pointer-events:none"/>';
+  if(o&&o.hit)s+='<path class="hit" data-h="'+h+'" role="button" aria-label="casa '+(h+1)+', '+(pp===1?'matéria':'antimatéria')+'" d="'+arc(r0,r1,a0+.4,a1-.4)+'"/>';
+  return s;
+}
+function draw(){
+  let s='<svg viewBox="-296 -296 592 592" role="img" aria-label="Tabuleiro circular">';
+  for(let q=0;q<4;q++)for(let h=0;h<16;h++){const a0=q*90+h*90/16;s+='<path d="'+arc(RG[1][0],RG[1][1],a0+.3,a0+90/16-.3)+'" style="fill:none;stroke:var(--line);stroke-dasharray:2 3;opacity:.7"/>'}
+  if(G.active!==null)s+='<path d="'+arc(40,262,G.active*90+.5,G.active*90+89.5)+'" style="fill:var(--acc);opacity:.12;pointer-events:none"/>';
+  for(let q=0;q<4;q++){
+    const seat=G.seats.find(x=>x.q===q);
+    for(let r=0;r<4;r++){const ring=r+2,n=8>>r;
+      for(let h=0;h<n;h++){
+        let node=null;
+        if(seat){const v=seat.shown[r][h];if(v)node={seat,text:r===0?sg(v):num(v),hl:seat.hl===r+':'+h}}
+        const mine=seat&&!seat.cpu;
+        const can=ring===2&&mine&&G.pick!==null&&G.humanTurn&&!seat.cells[h];
+        s+=token(ring,q,h,n,node,{mine,glow:can,hit:can});
+      }
+    }
+    s+=token(6,q,0,1,seat&&seat.power?{seat,text:num(seat.power),hl:seat.hl==='t'}:null);
+  }
+  s+='<g style="stroke:var(--mut);stroke-width:1.2;opacity:.55">';
+  for(let a=0;a<4;a++){const[x,y]=pt(262,a*90),[x2,y2]=pt(42,a*90);s+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'"/>'}
+  s+='</g>';
+  for(const seat of G.seats){
+    const[x,y]=pt(318,seat.q*90+45);
+    s+='<rect x="'+(x-52)+'" y="'+(y-15)+'" width="104" height="30" rx="15" style="fill:var(--card);stroke:'+col(seat)+';stroke-width:2.5"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" style="font-size:19px;font-weight:700;fill:'+col(seat)+'">'+seat.short+' '+seat.op+'</text>';
+  }
+  s+='<text x="0" y="6" text-anchor="middle" style="font-size:18px;font-weight:700;fill:var(--acc)">Trono</text>';
+  for(let k=0;k<3;k++)for(let a=0;a<4;a++){const r=RG[k+2];const[x,y]=pt((r[0]+r[1])/2,a*90);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="10.5" style="fill:var(--card);stroke:var(--acc);stroke-width:2"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+(G.ops[k]==='M'?14:18)+'px;font-weight:700;fill:var(--acc)">'+G.ops[k]+'</text>'}
+  $('board').innerHTML=s+'</svg>';
+}
+$('board').addEventListener('click',e=>{const h=e.target.getAttribute&&e.target.getAttribute('data-h');if(h!==null&&h!==undefined&&G.humanTurn&&G.pick!==null)G.resolve({card:G.pick,h:+h})});
+
+function market(){
+  const row=sign=>{let h='<div class="mk">';for(let v=1;v<=9;v++){const c=v*sign,k=G.market[c];
+    h+='<button class="'+(sign>0?'pos':'neg')+(G.pick===c?' sel':'')+'" data-c="'+c+'" '+(k&&G.humanTurn?'':'disabled')+' aria-label="carta '+(sign>0?'+':'−')+v+', restam '+k+'">'+(sign>0?'+':'−')+v+(G.seats.length>2?'<small>'+(k?'×'+k:'—')+'</small>':'')+'</button>'}return h+'</div>'};
+  $('under').innerHTML=row(1)+row(-1);
+  $('under').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G.pick=+b.dataset.c;draw();market();
+    say('Carta <b>'+sg(fr(G.pick))+'</b> escolhida. Toque numa casa marcada do seu quadrante.','','Casa + mantém o sinal · casa − inverte')});
+}
+function speedCtl(){
+  $('ctl').innerHTML='<button id="vel" aria-pressed="'+slow+'">Câmera lenta</button><button id="adv">Adiantar</button><button id="sair">Menu</button>';
+  $('vel').onclick=()=>{slow=!slow;$('vel').setAttribute('aria-pressed',slow)};
+  $('adv').onclick=()=>skipper&&skipper();
+  $('sair').onclick=menu;
+}
+async function place(seat,card,h){
+  G.market[card]--;G.pick=null;G.humanTurn=false;
+  const v=inHouse(card,h);seat.cells[h]=v;seat.shown[0][h]=v;seat.hl='0:'+h;
+  draw();market();
+  const inv=house(h)<0;
+  say(nameH(seat)+' · casa de '+(inv?'antimatéria: <b>inverte</b>':'matéria: <b>mantém</b>'),'carta '+sg(fr(card))+' → vale '+sg(v));
+  await wait(inv?2200:1500);
+  const L=levels(seat.cells,G.ops);
+  let i=h;
+  for(let r=1;r<4;r++){
+    i=i>>1;
+    if(!L[r][i]||seat.shown[r][i])break;
+    const a=L[r-1][2*i],b=L[r-1][2*i+1],o=G.ops[r-1];
+    seat.shown[r][i]=L[r][i];seat.hl=r+':'+i;draw();
+    const raw=op(o,a,b),inv=house(i)<0;
+    const conta=o==='M'?'[('+sg(a)+') + ('+sg(b)+')] ÷ 2 = '+sg(raw):'('+sg(a)+') '+o+' ('+sg(b)+') = '+sg(raw);
+    const titulo=nameH(seat)+' · anel '+(o==='M'?'da média (M)':o);
+    say(titulo,conta,inv?'Vai cair numa casa de antimatéria…':r===3?'Campeão do quadrante!':'');
+    await wait(2600);
+    if(inv){say(titulo+' · casa de antimatéria: <b>inverte</b>',sg(raw)+' → vale '+sg(L[r][i]));await wait(2400)}
+  }
+  seat.hl=null;
+}
+async function play(){
+  speedCtl();
+  const n=G.seats.length;
+  for(let m=0;m<8*n;m++){
+    const seat=G.seats[(G.first+m)%n];
+    G.active=seat.q;
+    if(seat.cpu){
+      draw();market();say('Vez de '+nameH(seat)+'…');
+      await wait(700);
+      const c=choose(seat.cells,G.market,G.ops);
+      await place(seat,c.card,c.h);
+    }else{
+      G.humanTurn=true;draw();market();
+      say('<b>Sua vez.</b> Escolha uma carta e depois uma casa.','','Casa + mantém o sinal · casa − inverte');
+      const c=await new Promise(r=>G.resolve=r);
+      await place(seat,c.card,c.h);
+    }
+  }
+  G.active=null;draw();$('under').innerHTML='';
+  await throne();
+}
+function forcesLine(){$('under').innerHTML='<div class="panel row">'+G.seats.filter(s=>s.power).map(s=>'<span>'+nameH(s)+' força <b>'+num(s.power)+'</b></span>').join(' · ')+'</div>'}
+function cardTable(){return'<table class="cards"><tr><th>Carta</th><th>⚔ Ataque</th><th>🛡 Defesa</th></tr>'+CARDS.map((c,i)=>'<tr><td>'+(i+1)+'</td><td>'+eff(c.atk)+'</td><td>'+eff(c.def)+'</td></tr>').join('')+'</table>'}
+const shownV=f=>(f.d&(f.d-1))?num(f)+' <small style="font-size:.45em">≈ '+val(f).toFixed(2).replace('.',',')+'</small>':num(f);
+function openArena(){
+  $('arena').hidden=false;$('ctl').innerHTML='';
+  $('arena').innerHTML='<div class="in"><h2 id="atit"></h2><div id="bracket" class="note"></div><div id="stage"></div><div id="say" class="panel" aria-live="polite"></div><div id="act" class="row"></div><div class="row"><button id="pau">Pausar</button><button id="adv">Próximo passo</button><button id="sair">Menu</button></div><details class="panel"><summary>Ver as 8 cartas</summary>'+cardTable()+'<div class="note">Cartas 1 a 8 na urna de 10 bolas. As duas cartas cujo ataque é a sua operação de origem têm bola em dobro.</div></details></div>';
+  $('pau').onclick=()=>{paused=!paused;$('pau').textContent=paused?'Continuar':'Pausar'};
+  $('adv').onclick=()=>skipper&&skipper();
+  $('sair').onclick=menu;
+}
+function talk(small,big,extra){$('say').innerHTML='<div>'+small+'</div>'+(big?'<div class="big">'+big+'</div>':'')+(extra?'<div class="note">'+extra+'</div>':'')}
+function ask(buttons){return new Promise(res=>{const a=$('act');a.innerHTML='';buttons.forEach(([label,value,color])=>{const b=document.createElement('button');b.className='main';b.textContent=label;if(color){b.style.background=color;b.style.borderColor=color}b.onclick=()=>{a.innerHTML='';res(value)};a.appendChild(b)})})}
+const byForce=list=>list.slice().sort((a,b)=>val(b.power)-val(a.power)||Math.random()-.5);
+async function spin(i,seat){
+  const u=urnOf(seat.op),win=Math.floor(Math.random()*u.length),box=$('u'+i);
+  box.innerHTML=u.map(c=>'<i style="background:'+col(seat)+'">'+(c+1)+'</i>').join('');
+  const els=box.children,steps=2*u.length+win;
+  talk('Sorteio de '+nameH(seat),'',i===0?'Vale o lado do ataque.':'Vale o lado da defesa.');
+  for(let k=0;k<=steps;k++){[...els].forEach((e,j)=>e.classList.toggle('on',j===k%u.length));await wait(60+340*Math.pow(k/steps,4),true)}
+  const c=CARDS[u[win]];
+  $('c'+i).innerHTML='<div class="'+(i===0?'use':'')+'">⚔ '+eff(c.atk)+'</div><div class="'+(i===1?'use':'')+'">🛡 '+eff(c.def)+'</div>';
+  talk(nameH(seat)+' tirou a carta '+(u[win]+1),(i===0?'⚔ ':'🛡 ')+eff(i===0?c.atk:c.def));
+  await wait(2000,true);
+  return u[win];
+}
+async function fight(title,att,def){
+  const side=[att,def];
+  $('atit').textContent=title;
+  $('stage').innerHTML='<div class="fight">'+side.map((s,i)=>'<div class="ft" id="f'+i+'" style="border-color:'+col(s)+'"><div>'+nameH(s)+' '+s.op+'</div><div class="post">'+(i===0?'⚔ ataca':'🛡 defende')+'</div><div class="v" id="v'+i+'">'+shownV(s.power)+'</div><div class="balls" id="u'+i+'"></div><div class="cd" id="c'+i+'"></div></div>').join('')+'</div>';
+  $('arena').scrollTop=0;
+  talk(nameH(att)+' vai atacar '+nameH(def),num(att.power)+' × '+num(def.power),'Cada um sorteia uma carta.');
+  await ask([[att.cpu?'Começar o duelo':'Declarar ataque!',1]]);
+  let r;
+  for(let turno=1;;turno++){
+    if(turno>1){
+      talk('Empate!',num(r.v[0])+' = '+num(r.v[1]),'As forças voltam ao valor original e há novo sorteio.');
+      await ask([['Sortear de novo',1]]);
+      side.forEach((x,i)=>{$('v'+i).innerHTML=shownV(x.power);$('c'+i).innerHTML=''});
+    }
+    const ca=await spin(0,att),cd=await spin(1,def);
+    r=duel(att.power,def.power,ca,cd);
+    for(const st of r.steps){
+      const who=side[st.who],t=side[st.target];
+      const head=st.who===st.target?nameH(who)+' se fortalece com '+eff(st.e):nameH(who)+' corta '+nameH(t)+' com '+eff(st.e);
+      talk(head,num(st.before)+' '+st.e[0]+' '+st.e[1]+' = …');
+      await wait(2600,true);
+      const el=$('v'+st.target);el.innerHTML=shownV(st.after);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+      talk(head,num(st.before)+' '+st.e[0]+' '+st.e[1]+' = '+num(st.after),st.floor?'A força não fica abaixo de zero.':'');
+      await wait(2800,true);
+    }
+  if(r.winner>=0)break;
+  }
+  const w=side[r.winner],l=side[1-r.winner];
+  $('f'+r.winner).classList.add('win');$('f'+(1-r.winner)).classList.add('lose');
+  talk(num(r.v[r.winner])+' é maior que '+num(r.v[1-r.winner]),nameH(w)+(w.cpu?' vence':' venceu')+'!',w.name+' segue com a força original: '+num(w.power)+'.');
+  await wait(1200,true);
+  return{w,l};
+}
+async function throne(){
+  const me=run,me0=G.seats[0];
+  $('ctl').innerHTML='<button id="pau">Pausar</button><button id="adv">Próximo passo</button><button id="sair">Menu</button>';
+  $('pau').onclick=()=>{paused=!paused;$('pau').textContent=paused?'Continuar':'Pausar'};
+  $('adv').onclick=()=>skipper&&skipper();
+  $('sair').onclick=menu;
+  say('Todos os campeões prontos.','Rumo ao Trono','A força é o módulo: a distância até o zero.');
+  await wait(2500,true);
+  for(const s of G.seats){
+    const c=s.shown[3][0];s.power=abs(c);s.hl='t';draw();forcesLine();
+    say(nameH(s)+' chega ao Trono','| '+sg(c)+' | = '+num(s.power));
+    await wait(2600,true);s.hl=null;
+  }
+  draw();$('under').innerHTML='';openArena();
+  const order=byForce(G.seats);
+  let finalists=order;
+  if(G.seats.length===4){
+    const lead=order[0],others=order.slice(1);
+    $('atit').textContent='O Trono';
+    $('stage').innerHTML='<div class="panel">'+order.map((s,i)=>'<div style="font-size:1.25rem">'+(i+1)+'º '+nameH(s)+' · força <b>'+num(s.power)+'</b></div>').join('')+'</div>';
+    let target;
+    if(!lead.cpu){
+      talk('Você tem a maior força.','Quem você vai atacar?','Os outros dois se enfrentam, e o mais forte ataca.');
+      target=await ask(others.map(s=>[s.name+' ('+num(s.power)+')',s,col(s)]));
+    }else{
+      target=others.map(s=>[winChance(lead.power,s.power,lead.op,s.op),s]).sort((a,b)=>b[0]-a[0])[0][1];
+      talk(nameH(lead)+' tem a maior força.','e escolhe atacar '+nameH(target));
+      await ask([['Continuar',1]]);
+    }
+    const rest=byForce(others.filter(s=>s!==target));
+    $('bracket').innerHTML='Duelo 1: '+lead.name+' × '+target.name+' · Duelo 2: '+rest[0].name+' × '+rest[1].name;
+    const a=await fight('Duelo 1',lead,target);
+    await ask([['Próximo duelo',1]]);
+    const b=await fight('Duelo 2',rest[0],rest[1]);
+    $('bracket').innerHTML='Final: '+a.w.name+' × '+b.w.name;
+    await ask([['Ir para a final',1]]);
+    finalists=byForce([a.w,b.w]);
+  }
+  const f=await fight('Final pelo Trono',finalists[0],finalists[1]);
+  if(me!==run)return;
+  const w=f.w;G.winner=w;w.hl='t';G.active=w.q;draw();
+  $('atit').textContent=w.cpu?w.name+' conquista o Trono!':'Você conquistou o Trono!';
+  $('ctl').innerHTML='<button id="ver">Ver o duelo final</button><button id="de" class="main">Jogar de novo</button><button id="sair">Menu</button>';
+  say('Fim de jogo',w.cpu?nameH(w)+' conquista o Trono!':'Você conquistou o Trono!','Força original: '+num(w.power));
+  $('ver').onclick=()=>$('arena').hidden=false;
+  $('de').onclick=()=>start(me0.op);$('sair').onclick=menu;
+  await ask([['Ver o tabuleiro',1]]);
+  $('arena').hidden=true;
+}
+function start(mine){
+  run++;paused=false;
+  const n=nPlayers,qs=n===2?[2,0]:[2,3,0,1];
+  const others=OPS.filter(o=>o!==mine).sort(()=>Math.random()-.5);
+  const seats=qs.map((q,i)=>({i,q,cpu:i>0,op:i?others[i-1]:mine,
+    name:i===0?'Você':n===2?'Computador':'Computador '+i,short:i===0?'Você':n===2?'PC':'PC '+i,
+    cells:Array(8).fill(null),shown:[Array(8).fill(null),Array(4).fill(null),Array(2).fill(null),[null]],hl:null,power:null}));
+  $('arena').hidden=true;
+  G={seats,market:deck(n),ops:RINGOPS.slice().sort(()=>Math.random()-.5).slice(0,3),first:Math.floor(Math.random()*n),pick:null,active:null,humanTurn:false};
+  $('menu').hidden=true;$('game').hidden=false;$('under').innerHTML='';
+  play();
+}
+function menu(){
+  run++;paused=false;$('arena').hidden=true;
+  $('menu').hidden=false;$('game').hidden=true;
+  $('menu').innerHTML='<div class="row"><b>Adversários:</b><button data-n="2" aria-pressed="'+(nPlayers===2)+'">1 computador</button><button data-n="4" aria-pressed="'+(nPlayers===4)+'">3 computadores</button></div><div class="row"><b>Escolha sua operação de origem:</b></div><div class="row">'+OPS.map(o=>'<button class="main" data-o="'+o+'" style="font-size:1.5rem;min-width:56px">'+o+'</button>').join('')+'</div>';
+  $('menu').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{nPlayers=+b.dataset.n;menu()});
+  $('menu').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>start(b.dataset.o));
+}
+menu();
+</script>
+</body>
+</html>
