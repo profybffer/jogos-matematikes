@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- © Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm Álgebra: Conquista do gráfico</title>
+<style>
+:root{--bg:#060a1c;--fg:#eef1ff;--mut:#a7b0d6;--card:rgba(20,27,60,.82);--line:#2e3a72;--p1:#4fd8ff;--p2:#ffab4d;--acc:#8b6dff;--soft:#1c2557;--on:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#2a1a5e 0,transparent 55%),radial-gradient(ellipse at 90% 75%,#0d3a5c 0,transparent 50%),var(--bg) fixed;color:var(--fg);font:17px/1.45 system-ui,sans-serif}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+#stars i{position:absolute;border-radius:50%;background:#fff;animation:tw 4s infinite}
+@keyframes tw{50%{opacity:.15}}
+main{position:relative;z-index:1}
+#msg{overflow:hidden}
+h1{text-shadow:0 0 14px var(--acc)}
+.score>div{box-shadow:0 0 14px -3px currentColor}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc>div{overflow:hidden;border:2px solid;border-radius:10px;padding:4px;min-height:7.6em}
+.calc .l{font-size:1.15rem;font-weight:700;animation:in .6s}
+.calc .r{font-size:2rem;font-weight:800;animation:pop .7s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(2)}}
+.bars{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;height:150px;margin:4px 0}
+.col{position:relative;height:100%}
+.col:before{content:"";position:absolute;left:10%;right:10%;top:var(--z);border-top:2px dashed var(--mut)}
+.col i{position:absolute;left:32%;width:36%;border-radius:6px;transition:height 1.6s ease,top 1.6s ease;box-shadow:0 0 18px currentColor;background:currentColor}
+.col span{position:absolute;left:0;right:0;font-weight:800;transition:top 1.6s ease}
+.sinal{font-size:3.4rem;font-weight:800;min-height:1.4em;animation:pop .7s;text-shadow:0 0 18px var(--acc)}
+.star{animation:pop .9s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{max-width:620px;margin:0 auto;padding:6px 8px;text-align:center}
+h1{font-size:1.15rem;margin:.2rem 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin:6px 0}
+button{font:inherit;color:var(--fg);cursor:pointer;border:2px solid var(--line);background:var(--soft);padding:9px 14px;border-radius:10px;min-width:52px}
+button.main,button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:disabled{opacity:.35;cursor:default}
+button.big{font-size:1.7rem;font-weight:700;min-width:76px}
+.p1{color:var(--p1)}.p2{color:var(--p2)}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.score>div{border:3px solid;border-radius:10px;background:var(--card);padding:3px}
+.score b{font-size:1.5rem}
+.cmp{font-size:1.5rem;font-weight:700}
+svg{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.note{font-size:.85rem;color:var(--mut)}
+details{margin:8px 0;text-align:left}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<main>
+<h1>Dominivm Álgebra · Conquista do gráfico</h1>
+<div id="menu" class="panel"></div>
+<div id="game" hidden>
+  <div class="score" id="score"></div>
+  <div id="graph"></div>
+  <div id="msg" class="panel" aria-live="polite"></div>
+  <div id="act"></div>
+  <div class="row"><button id="adv">Adiantar ⏩</button><button id="sair">Menu</button></div>
+</div>
+<details class="panel"><summary>Regras</summary><ul>
+<li>Cada um fica com uma função. O programa propõe o intervalo e os valores de x.</li>
+<li>Na sua vez, escolha um x entre até 3 cartas e compare as duas funções: &lt;, = ou &gt;.</li>
+<li>Acertou a comparação: <b>2 pontos</b> para quem jogou.</li>
+<li>A faixa daquele x é da função que ficou <b>por cima</b>, seja de quem for a vez: <b>1 ponto</b> para o dono.</li>
+<li>No fim, o gráfico aparece e há 3 perguntas, de 2 pontos cada.</li>
+<li><b>Escada</b>: sobe um degrau a cada 2: para x = 0, 1, 2, 3, 4, 5 vale 1, 1, 3, 3, 5, 5.</li>
+<li><b>Serra</b>: o dobro do resto de x dividido por 3: vale 0, 2, 4 e volta a 0.</li>
+<li><b>sen x e cos x</b> usam ângulos em graus e só disputam entre si.</li>
+<li>No jogo de volta, as funções trocam de dono e os pontos continuam somando.</li>
+</ul></details>
+<p class="note">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda<br><a href="../" style="color:var(--p1)">Todos os jogos</a></p>
+</main>
+<script id="logic">
+const FN={
+ x:{t:'x',f:x=>x,w:(s)=>'o próprio x é '+s},
+ dobro:{t:'2x',f:x=>2*x,w:(s,v)=>'o dobro de '+s+' é '+v},
+ mais1:{t:'x + 1',f:x=>x+1,w:(s,v)=>s+' mais 1 é '+v},
+ mais3:{t:'x + 3',f:x=>x+3,w:(s,v)=>s+' mais 3 é '+v},
+ quad:{t:'x²',f:x=>x*x,w:(s,v)=>s+' ao quadrado é '+v},
+ exp:{t:'2ˣ',f:x=>Math.pow(2,x),w:(s,v)=>'2 elevado a '+s+' é '+v},
+ raiz:{t:'√x',f:x=>Math.sqrt(x),w:(s,v)=>'a raiz de '+s+' é '+v},
+ inv:{t:'1/x',f:x=>1/x,w:(s,v)=>'1 dividido por '+s+' é '+v},
+ escada:{t:'escada',f:x=>2*Math.floor(x/2+1e-9)+1,w:(s,v)=>'no degrau de '+s+' a escada vale '+v},
+ serra:{t:'serra',f:x=>2*(x%3),w:(s,v)=>'em '+s+' a serra vale '+v},
+ sen:{t:'sen x',f:x=>Math.sin(x*Math.PI/180),w:(s,v)=>'o seno de '+s+' é '+v},
+ cos:{t:'cos x',f:x=>Math.cos(x*Math.PI/180),w:(s,v)=>'o cosseno de '+s+' é '+v}
+};
+const isTrig=k=>k==='sen'||k==='cos';
+const allowed=(a,b)=>a!==b&&isTrig(a)===isTrig(b)&&!([a,b].includes('raiz')&&[a,b].includes('exp'));
+const SUP=['⁰','¹','²','³','⁴','⁵','⁶'];
+/* passos da conta, para aparecer um de cada vez */
+function steps(k,x,fx){
+  const s=fx(x),v=fx(FN[k].f(x));
+  if(k==='x')return['f(x) = x','x vale '+s];
+  if(k==='dobro')return['2x','2 · '+s];
+  if(k==='mais1')return['x + 1',s+' + 1'];
+  if(k==='mais3')return['x + 3',s+' + 3'];
+  if(k==='quad')return['x²',s+' · '+s];
+  if(k==='exp')return['2ˣ',x===0?'2⁰ (vale 1)':x===1?'2¹ = 2':'2'+SUP[x]+' = '+Array(x).fill('2').join(' · ')];
+  if(k==='raiz')return['√x','que número vezes ele mesmo dá '+s+'?',v+' · '+v+' = '+s];
+  if(k==='inv')return['1/x','1 ÷ '+s];
+  if(k==='escada')return['escada',s+' está no degrau '+(Math.floor(x/2+1e-9)+1)];
+  if(k==='serra')return['serra: 2 · resto por 3','resto de '+s+' por 3 = '+fx(x%3),'2 · '+fx(x%3)];
+  return[FN[k].t,(k==='sen'?'sen ':'cos ')+s+'°'];
+}
+/* valores de x com contas exatas para o par */
+function points(a,b){
+  const has=k=>a===k||b===k;
+  if(isTrig(a))return[0,45,90,180,225,270];
+  if(has('inv'))return has('raiz')?[.25,1,2.25,4]:has('exp')?[1,2,3,4]:[.25,.5,1,2,3,4];
+  if(has('raiz'))return[0,.25,1,2.25,4,6.25];
+  if(has('x')&&has('quad'))return[0,.5,1,1.5,2,3]; /* mostra o trecho em que x passa x² */
+  return[0,1,2,3,4,5];
+}
+const sign=(a,b,x)=>{const d=FN[a].f(x)-FN[b].f(x);return Math.abs(d)<1e-9?'=':d<0?'<':'>'};
+const fmt=v=>{const t=(()=>{if(Math.abs(v*100-Math.round(v*100))<1e-7)return String(Math.round(v*100)/100+0).replace('.',',');const k=Math.round(1/v);if(Math.abs(1/k-v)<1e-9)return'1/'+k;return'≈ '+v.toFixed(2).replace('.',',')})();return t.replace('-','−')};
+/* cruzamentos que caem entre os valores das cartas */
+function hidden(a,b){
+  const p=points(a,b),lo=p[0],hi=p[p.length-1],out=[],d=x=>FN[a].f(x)-FN[b].f(x),N=4000;
+  for(let i=0;i<N;i++){let l=lo+(hi-lo)*i/N,r=lo+(hi-lo)*(i+1)/N;
+    if(d(l)*d(r)<0){for(let k=0;k<50;k++){const m=(l+r)/2;if(d(l)*d(m)<=0)r=m;else l=m}
+      if(Math.abs(d(l))<1e-3&&!p.some(x=>Math.abs(x-l)<1e-3))out.push(l)}}
+  return out;
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let G=null,run=0,vsCpu=true,pickA=null,pickB=null;
+const nm=i=>i===0?(vsCpu?'Você':'Jogador 1'):(vsCpu?'Computador':'Jogador 2');
+const who=i=>'<b class="p'+(i+1)+'">'+nm(i)+'</b>';
+const ftxt=i=>'<b class="p'+(i+1)+'">'+FN[G.fn[i]].t+'</b>';
+let skip=null;
+const sleep=ms=>{const me=run;return new Promise(r=>{const end=()=>{clearTimeout(t);skip=null;if(me===run)r()};const t=setTimeout(end,ms);skip=end})};
+const fx=x=>fmt(x)+(isTrig(G.fn[0])?'°':'');
+$('adv').onclick=()=>{if(skip)skip();else{G.fast=true;setTimeout(()=>G.fast=false,200)}};
+for(let i=0;i<90;i++){const e=document.createElement('i'),d=Math.random()*2.4+.8;e.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+d+'px;height:'+d+'px;animation-delay:'+Math.random()*4+'s';$('stars').appendChild(e)}
+/* contas em câmera lenta e comparação em colunas */
+async function compare(x){
+  const col=i=>'var(--p'+(i+1)+')';
+  say('<div class="cmp">x = '+fx(x)+'</div><div class="calc">'+[0,1].map(i=>'<div id="k'+i+'" style="border-color:'+col(i)+'"></div>').join('')+'</div><div id="vis"></div>');
+  $('msg').scrollIntoView({block:'nearest',behavior:'smooth'});
+  for(const i of [0,1]){
+    const list=steps(G.fn[i],x,fmt);
+    for(let j=0;j<list.length;j++){const d=document.createElement('div');d.className='l';d.style.color=j?'':col(i);d.textContent=list[j];$('k'+i).appendChild(d);await sleep(1100)}
+    const r=document.createElement('div');r.className='r';r.style.color=col(i);r.textContent='= '+fmt(FN[G.fn[i]].f(x));$('k'+i).appendChild(r);await sleep(1300);
+  }
+  const v=G.fn.map(k=>{const y=FN[k].f(x);return Math.abs(y)<1e-9?0:y}),hi=Math.max(0,...v),lo=Math.min(0,...v),span=hi-lo||1;
+  const Y=y=>14+(hi-y)/span*72;
+  const bar=i=>'<div class="col" style="--z:'+Y(0)+'%;color:'+col(i)+'"><i id="b'+i+'" style="top:'+Y(0)+'%;height:0"></i><span id="t'+i+'" style="top:'+Y(0)+'%">'+fmt(v[i])+'</span></div>';
+  $('vis').innerHTML='<div class="bars">'+bar(0)+'<div class="sinal" id="sg"></div>'+bar(1)+'</div><div id="frase"></div>';
+  await sleep(150);
+  [0,1].forEach(i=>{$('b'+i).style.top=Math.min(Y(v[i]),Y(0))+'%';$('b'+i).style.height=Math.max(1.5,Math.abs(Y(v[i])-Y(0)))+'%';$('t'+i).style.top=(v[i]<0?Y(v[i]):Y(v[i])-15)+'%'});
+  await sleep(1900);
+  const sg=sign(G.fn[0],G.fn[1],x);
+  $('sg').textContent=sg;$('frase').innerHTML='<div class="cmp"><span class="p1">'+fmt(v[0])+'</span> '+words[sg]+' <span class="p2">'+fmt(v[1])+'</span></div>';
+  await sleep(1600);
+}
+/* as curvas nascem devagar; a área entre elas ganha a cor de quem está por cima */
+async function reveal(){
+  say('Os pontos vão se ligar. Observe <b>quem está por cima</b>.');
+  $('graph').scrollIntoView({block:'start',behavior:'smooth'});
+  const me=run,n=120;
+  for(let k=1;k<=n;k++){
+    if(me!==run)return;
+    graph(k/n);
+    const lo=G.xs[0],x=lo+(G.xs[G.xs.length-1]-lo)*k/n,d=FN[G.fn[0]].f(x)-FN[G.fn[1]].f(x);
+    say('x = '+fx(Math.round(x*100)/100)+'<div class="cmp">'+(Math.abs(d)<.02?'as curvas se encontram':who(d>0?0:1)+' por cima')+'</div>');
+    if(G.fast)break;
+    await new Promise(r=>setTimeout(r,70));
+  }
+  if(me===run)graph(1);
+}
+function ask(list,cls){return new Promise(res=>{const a=$('act');a.innerHTML='<div class="row"></div>';list.forEach(([label,v,off])=>{const b=document.createElement('button');b.className=cls||'main';b.innerHTML=label;b.disabled=!!off;b.onclick=()=>{a.innerHTML='';res(v)};a.firstChild.appendChild(b)})})}
+const say=h=>{$('msg').innerHTML=h};
+function score(){$('score').innerHTML=[0,1].map(i=>'<div style="border-color:var(--p'+(i+1)+')">'+who(i)+' · f(x) = '+ftxt(i)+'<br><b>'+G.pts[i]+'</b> pontos<div class="note">'+G.hit[i]+' '+(G.hit[i]===1?'acerto':'acertos')+' × 2 = '+2*G.hit[i]+'<br>'+G.land[i]+' '+(G.land[i]===1?'faixa':'faixas')+' × 1 = '+G.land[i]+'</div></div>').join('')}
+function graph(part){
+  const p=G.xs,lo=p[0],hi=p[p.length-1],W=600,H=380,L=46,R=32,T=14,B=50;
+  const N=600,xs=Array.from({length:N+1},(_,j)=>lo+(hi-lo)*j/N),ys=G.fn.map(k=>xs.map(x=>FN[k].f(x)));
+  const top=Math.max(...ys.flat())*1.08,bot=Math.min(0,...ys.flat())*1.08;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-R),Y=y=>H-B-(y-bot)/(top-bot)*(H-T-B);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico das duas funções">';
+  p.forEach((x,i)=>{const o=G.done[x];if(o===undefined)return;const a=i?X((p[i-1]+x)/2):X(x),b=i<p.length-1?X((p[i+1]+x)/2):X(x);
+    s+='<rect x="'+a+'" y="'+T+'" width="'+(b-a)+'" height="'+(H-T-B)+'" style="fill:'+(o<0?'var(--mut)':'var(--p'+(o+1)+')')+';opacity:.13"/>'});
+  const range=top-bot,step=range<=3?.5:range<=8?1:range<=16?2:range<=40?5:10;
+  for(let y=Math.ceil(bot/step)*step;y<=top;y+=step)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" style="stroke:'+(y===0?'var(--mut)':'var(--line)')+'"/><text x="'+(L-6)+'" y="'+(Y(y)+6)+'" text-anchor="end" style="font-size:19px;fill:var(--mut)">'+fmt(y)+'</text>';
+  let last=-99,row=0;
+  p.forEach(x=>{const px=X(x);row=px-last<50?1-row:0;last=px;
+    s+='<line x1="'+px+'" x2="'+px+'" y1="'+T+'" y2="'+(H-B)+'" style="stroke:var(--line);stroke-dasharray:3 4"/><text x="'+px+'" y="'+(H-B+22+row*20)+'" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--fg)">'+fx(x)+'</text>'});
+  if(part){
+    const end=Math.round(N*part);
+    for(let j=0;j<end;j++){const d=ys[0][j]-ys[1][j];s+='<line x1="'+X(xs[j])+'" x2="'+X(xs[j])+'" y1="'+Y(ys[0][j])+'" y2="'+Y(ys[1][j])+'" style="stroke:var(--p'+(d>0?1:2)+');stroke-width:1.4;opacity:.28"/>'}
+    G.fn.forEach((k,i)=>{let d='';for(let j=0;j<=end;j++){const jump=j&&(k==='escada'||k==='serra')&&Math.abs(ys[i][j]-ys[i][j-1])>.5;d+=(j&&!jump?'L':'M')+X(xs[j]).toFixed(1)+','+Y(ys[i][j]).toFixed(1)}
+      s+='<path d="'+d+'" style="fill:none;stroke:var(--p'+(i+1)+');stroke-width:'+(i?3:6)+';stroke-linecap:round;filter:drop-shadow(0 0 5px var(--p'+(i+1)+'))"/>';
+      if(part<1)s+='<circle cx="'+X(xs[end])+'" cy="'+Y(ys[i][end])+'" r="9" style="fill:#fff;filter:drop-shadow(0 0 9px var(--p'+(i+1)+'))"/>'});
+  }
+  G.fn.forEach((k,i)=>p.forEach(x=>{if(G.done[x]!==undefined)s+='<circle class="'+(G.fresh===x?'star':'')+'" cx="'+X(x)+'" cy="'+Y(FN[k].f(x))+'" r="'+(i?6:9)+'" style="transform-origin:'+X(x)+'px '+Y(FN[k].f(x))+'px;fill:var(--p'+(i+1)+');filter:drop-shadow(0 0 7px var(--p'+(i+1)+'))"/>'}));
+  $('graph').innerHTML=s+'</svg>';
+}
+const sentence=x=>G.fn.map(k=>{const v=FN[k].f(x),t=FN[k].w(fmt(x),fmt(v));return t[0].toUpperCase()+t.slice(1)+'.'}).join(' ');
+const words={'<':'é menor que','=':'é igual a','>':'é maior que'};
+async function turn(p){
+  const rest=G.xs.filter(x=>G.done[x]===undefined),hand=rest.slice().sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>a-b);
+  const cpu=vsCpu&&p===1;let x;
+  score();graph();
+  if(cpu){
+    say('Vez do '+who(1)+'…');await sleep(900);
+    const good=hand.filter(v=>sign(G.fn[1],G.fn[0],v)==='>');
+    x=(good.length&&Math.random()<.75?good:hand)[0];
+  }else{
+    say(who(p)+', escolha um valor de <b>x</b>.<div class="note">A faixa fica com quem estiver por cima.</div>');
+    x=await ask(hand.map(v=>['x = '+fx(v),v]),'big');
+  }
+  const real=sign(G.fn[0],G.fn[1],x);
+  const eq='<div class="cmp">x = '+fx(x)+'</div><div class="cmp">'+ftxt(0)+' <span>?</span> '+ftxt(1)+'</div>';
+  let ans;
+  if(cpu){
+    ans=Math.random()<.75?real:['<','=','>'].filter(s=>s!==real)[Math.floor(Math.random()*2)];
+    say(eq+who(1)+' está calculando…');await sleep(1600);
+  }else{
+    say(eq+'<div class="note">'+G.fn.filter(k=>k==='escada'||k==='serra').map(k=>k==='escada'?'Escada: 1, 1, 3, 3, 5, 5…':'Serra: 2 · resto de x por 3').join(' · ')+'</div><div class="note">Calcule as duas, fale em voz alta e escolha o sinal.</div>');
+    ans=await ask([['&lt;','<'],['=','='],['&gt;','>']],'big');
+  }
+  const ok=ans===real,owner=real==='='?-1:real==='>'?0:1;
+  await compare(x);
+  if(ok){G.hit[p]++;G.pts[p]+=2}
+  if(owner>=0){G.land[owner]++;G.pts[owner]++}
+  G.done[x]=owner;G.fresh=x;score();graph();G.fresh=null;
+  const d=document.createElement('div');
+  d.innerHTML='<div>'+who(p)+' respondeu <b>'+ans.replace('<','&lt;')+'</b>: '+(ok?'<b>acertou!</b> +2':'<b>errou.</b>')+'</div><div>'+(owner<0?'Empate: a faixa não é de ninguém.':'A faixa é de '+who(owner)+': +1')+'</div>';
+  $('msg').appendChild(d);
+  await ask([['Continuar',1]]);
+}
+async function quiz(p){
+  const qs=[['=','Em quais destes x as duas funções são <b>iguais</b>?'],
+    [p===0?'>':'<','Em quais destes x a <b>sua</b> função, '+ftxt(p)+', fica <b>por cima</b>?'],
+    [p===0?'<':'>','Em quais destes x a <b>sua</b> função, '+ftxt(p)+', fica <b>por baixo</b>?']];
+  for(const [s,q] of qs){
+    const right=G.xs.filter(x=>sign(G.fn[0],G.fn[1],x)===s);
+    let ok;
+    if(vsCpu&&p===1){say(who(1)+' está respondendo…');await sleep(900);ok=Math.random()<.6}
+    else{
+      say(who(p)+': '+q+'<div class="note">Toque nos valores e depois em Responder. Se não houver nenhum, responda sem marcar.</div>');
+      const sel=new Set();
+      await new Promise(res=>{const a=$('act');a.innerHTML='<div class="row"></div><div class="row"></div>';
+        G.xs.forEach(x=>{const b=document.createElement('button');b.textContent=fx(x);b.setAttribute('aria-pressed','false');b.onclick=()=>{sel.has(x)?sel.delete(x):sel.add(x);b.setAttribute('aria-pressed',sel.has(x))};a.children[0].appendChild(b)});
+        const r=document.createElement('button');r.className='main';r.textContent='Responder';r.onclick=()=>{a.innerHTML='';res()};a.children[1].appendChild(r)});
+      ok=sel.size===right.length&&right.every(x=>sel.has(x));
+    }
+    if(ok){G.hit[p]++;G.pts[p]+=2}score();
+    say(who(p)+(ok?': <b>acertou!</b> +2':': <b>errou.</b>')+'<div>Resposta: <b>'+(right.length?'x = '+right.map(fx).join('; '):'em nenhum deles')+'</b></div>');
+    await ask([['Continuar',1]]);
+  }
+}
+async function play(){
+  const first=G.leg===1?Math.floor(Math.random()*2):1-G.first;G.first=first;
+  score();graph();
+  say('<div class="cmp">'+ftxt(0)+' contra '+ftxt(1)+'</div><div>Intervalo proposto: de <b>'+fx(G.xs[0])+'</b> a <b>'+fx(G.xs[G.xs.length-1])+'</b></div>'+(G.fn.includes('inv')?'<div class="note">O x = 0 não entra: não existe 1 dividido por 0.</div>':''));
+  await ask([['Começar',1]]);
+  for(let k=0;k<G.xs.length;k++)await turn((first+k)%2);
+  await reveal();
+  say('Eis o gráfico completo.<div class="note">A cor entre as curvas mostra quem está por cima.</div>');
+  await ask([['Às 3 perguntas',1]]);
+  await quiz(0);await quiz(1);
+  const h=hidden(G.fn[0],G.fn[1]);
+  const [a,b]=G.pts,end=a===b?'Empate!':who(a>b?0:1)+(a>b&&vsCpu?' venceu!':' vence!');
+  graph(1);
+  say('<div class="cmp">'+end+'</div><div>'+a+' a '+b+'</div>'+(h.length?'<div class="note">Atenção: as curvas também se cruzam entre as cartas, em x '+h.map(fx).join(' e x ')+'.</div>':''));
+  if(G.leg!==1)return;
+  await ask([['Jogo de volta (trocar funções)',1]]);
+  G.leg=2;G.fn=[G.fn[1],G.fn[0]];G.done={};play();
+}
+function start(a,b){
+  run++;
+  G={fn:[a,b],xs:points(a,b),done:{},pts:[0,0],hit:[0,0],land:[0,0],leg:1,first:0};
+  $('menu').hidden=true;$('game').hidden=false;$('act').innerHTML='';play();
+}
+function menu(){
+  run++;$('menu').hidden=false;$('game').hidden=true;
+  const btn=(k,sel,n,off)=>'<button data-s="'+n+'" data-k="'+k+'" aria-pressed="'+(sel===k)+'" '+(off?'disabled':'')+'>'+FN[k].t+'</button>';
+  const keys=Object.keys(FN);
+  if(pickA&&pickB&&!allowed(pickA,pickB))pickB=null;
+  $('menu').innerHTML='<div class="row"><b>Adversário:</b><button data-v="1" aria-pressed="'+vsCpu+'">Computador</button><button data-v="0" aria-pressed="'+!vsCpu+'">Colega</button></div>'+
+   '<div><b class="p1">'+nm(0)+': escolha sua função</b></div><div class="row">'+keys.map(k=>btn(k,pickA,'a')).join('')+'</div>'+
+   '<div><b class="p2">'+nm(1)+'</b>'+(vsCpu?' <span class="note">(sem escolher, ele sorteia)</span>':': escolha a função')+'</div><div class="row">'+keys.map(k=>btn(k,pickB,'b',pickA&&!allowed(pickA,k))).join('')+'</div>'+
+   '<div class="row"><button class="main" id="go" '+(pickA&&(vsCpu||pickB)?'':'disabled')+'>Jogar</button></div>';
+  $('menu').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vsCpu=b.dataset.v==='1';menu()});
+  $('menu').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(b.dataset.s==='a'){pickA=k;if(pickB&&!allowed(k,pickB))pickB=null}else pickB=pickB===k?null:k;menu()});
+  $('go').onclick=()=>{const o=keys.filter(k=>allowed(pickA,k));start(pickA,pickB||o[Math.floor(Math.random()*o.length)])};
+}
+$('sair').onclick=menu;
+menu();
+</script>
+</body>
+</html>
