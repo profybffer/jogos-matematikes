@@ -1021,9 +1021,59 @@
       .app-footer .btn { padding: 5px 9px; font-size: 12px; }
       .step-title-text { display: none; }
     }
-  </style>
+  
+    /* ===== TEMA CÓSMICO (o tema claro original é o "Projetor") ===== */
+    body[data-tema="cosmico"] {
+      --bg-app:#050a1f; --bg-card:#0d1740; --bg-soft:#142257; --border:#27447e; --border-strong:#3a62a6;
+      --text-main:#eef9ff; --text-muted:#b7d4ef; --text-light:#93b4da;
+      --num-color:#6fb6ff; --num-bg:#10265c; --num-border:#2b5aa8;
+      --den-color:#ffbd59; --den-bg:#33250f; --den-border:#80601f;
+      --ok-color:#4fe3ad; --ok-bg:#0b3233; --ok-border:#1d7560;
+      --imp-color:#c4a5ff; --imp-bg:#251a54; --imp-border:#5a479c;
+      --apa-color:#5fe1f2; --apa-bg:#0a2f4a; --apa-border:#1c6c88;
+      --err-color:#ff8f8f; --err-bg:#3d1430; --err-border:#8c2f55;
+      background:radial-gradient(ellipse at 20% 15%,#2a1a55 0,transparent 55%),radial-gradient(ellipse at 85% 80%,#06364e 0,transparent 55%),#050a1f;
+    }
+    body[data-tema="cosmico"]::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+      background-image:radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 130px 90px,#cfe8ff,transparent),radial-gradient(1.4px 1.4px at 70px 170px,#3ee6f0,transparent);
+      background-size:190px 210px; }
+    body[data-tema="cosmico"] .app-shell { position:relative; z-index:1; }
+    /* botões cheios mantêm cor forte para o texto branco continuar legível */
+    body[data-tema="cosmico"] .btn-primary, body[data-tema="cosmico"] .quick-pills .active, body[data-tema="cosmico"] .tab-btn.active .tab-num { background:#1f63d6; border-color:#3ee6f0; color:#fff; }
+    body[data-tema="cosmico"] .btn-ok { background:#05805c; }
+    body[data-tema="cosmico"] .btn-imp { background:#7c3aed; }
+    body[data-tema="cosmico"] .brand-icon { background:linear-gradient(135deg,#1f63d6,#7c3aed); }
+    body[data-tema="cosmico"] .tab-btn:hover, body[data-tema="cosmico"] .btn:hover:not(:disabled) { background:#1b2f70; }
+    body[data-tema="cosmico"] .btn-primary:hover:not(:disabled) { background:#2a74ea; }
+    body[data-tema="cosmico"] .step-btn { background:#1a2b66; color:#eef9ff; border-color:#4a6cb0; }
+    body[data-tema="cosmico"] .reading-box { background:#1a2766; border-color:#3f57a8; color:#e4ecff; }
+    body[data-tema="cosmico"] .division-res { background:#08122e; }
+    body[data-tema="cosmico"] .wall-brick { background:#16244f; border-color:#3a62a6; color:#cfe4ff; }
+    body[data-tema="cosmico"] .wall-brick.selected { color:#fff; border-color:#fff; }
+    /* desenhos: partes vazias escuras, contornos e números claros */
+    body[data-tema="cosmico"] svg :is(rect,path,circle)[fill="#ffffff"], body[data-tema="cosmico"] svg :is(rect,path,circle)[fill="#fff"] { fill:#16244f; }
+    body[data-tema="cosmico"] svg circle[stroke="#ffffff"] { stroke:#fff; }
+    body[data-tema="cosmico"] svg :is(rect,path,circle)[stroke="#334155"] { stroke:#8fd8ff; }
+    body[data-tema="cosmico"] svg line:is([stroke="#334155"],[stroke="#0f172a"]) { stroke:#cfe4ff; }
+    body[data-tema="cosmico"] svg polygon[fill="#334155"] { fill:#cfe4ff; }
+    body[data-tema="cosmico"] svg text:is([fill="#0f172a"],[fill="#475569"],[fill="#64748b"]) { fill:#d9ecff; }
+    body[data-tema="cosmico"] svg text[fill="#059669"] { fill:#4fe3ad; }
+      body[data-tema="cosmico"] .mini-stepper button { background:#1a2b66; color:#eef9ff; border-color:#4a6cb0; }
+    body[data-tema="cosmico"] svg text[fill="#2563eb"] { fill:#6fb6ff; }
+    body[data-tema="cosmico"] span[style*="#2563eb"] { color:#6fb6ff !important; }
+    body[data-tema="cosmico"] span[style*="#7c3aed"] { color:#c4a5ff !important; }
+    /* a reta numérica não pode crescer além do cartão em telas largas (projetor) */
+    .tab-stage svg[aria-label^="Reta"] { display:block; width:100%; height:100%; }
+    @media (max-width:480px) {
+      .app-header { padding:6px; gap:4px; }
+      .tabs-nav { gap:0; }
+      .tab-btn { font-size:11.5px; padding:6px 5px; }
+      .tab-btn .tab-num { display:none; }
+      .sound-btn { width:30px; flex-shrink:0; }
+    }
+</style>
 </head>
-<body>
+<body data-tema="cosmico">
   <div class="app-shell">
     <!-- CABEÇALHO SUPERIOR -->
     <header class="app-header">
@@ -1031,7 +1081,7 @@
         <div class="brand-icon">½</div>
         <div>
           <div class="brand-title">Oficina de Frações</div>
-          <div class="brand-sub">Parte 1 · Fundamental I</div>
+          <div class="brand-sub">Parte 1 · 6º ano</div>
         </div>
       </div>
 
@@ -1050,6 +1100,7 @@
         </button>
       </nav>
 
+      <button id="temaBtn" type="button" class="sound-btn" title="Trocar cores: Cósmico ou Projetor" aria-label="Trocar cores: Cósmico ou Projetor">☀️</button>
       <button id="soundToggle" class="sound-btn" title="Ligar/Desligar som" aria-label="Ligar ou desligar som">🔊</button>
     <button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')" style="flex:0 0 auto;width:20px;height:20px;margin:0 4px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;font:11px/18px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5">©</button></header>
 
@@ -2752,5 +2803,12 @@
     render();
   </script>
 <div id="autoriaTxt" onclick="this.classList.remove('on')" style="position:fixed;top:44px;right:8px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div><style>#autoriaTxt.on{display:block!important}</style>
+<script>
+(function(){var b=document.getElementById('temaBtn');
+function por(t){document.body.dataset.tema=t;b.textContent=t==='cosmico'?'☀️':'🌌';try{localStorage.setItem('matematikes-tema',t)}catch(e){}}
+var salvo;try{salvo=localStorage.getItem('matematikes-tema')}catch(e){}
+por(salvo==='projetor'?'projetor':'cosmico');
+b.addEventListener('click',function(){por(document.body.dataset.tema==='cosmico'?'projetor':'cosmico')})})();
+</script>
 </body>
 </html>
