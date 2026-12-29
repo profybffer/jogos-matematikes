@@ -1,0 +1,294 @@
+<!doctype html>
+<!-- © Ygor B. F. Ferreira · Série "A Saga dos Reinos Matemáticos" · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda -->
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dominivm: Duplas dos naipes</title>
+<style>
+:root{--bg:#050a1f;--card:#0d1740;--fg:#eef9ff;--mut:#9fc4e8;--line:#27568f;--hb:#1c3f94;--hr:#8d1434;--ink:#08122e;--red:#c0182f;--acc:#3ee6f0;--us:#6ff3ff;--them:#ff7b8a;--tp:#fff;--tv:#fff;--sel:#3ee6f0}
+body[data-tema=rubro]{--bg:#0a0a0d;--card:#17171f;--fg:#f6f4f4;--mut:#bdb5b8;--line:#55343c;--hb:#2b2b36;--hr:#a80f26;--acc:#ffc83d;--sel:#ffc83d;--us:#fff;--them:#ff6b76}
+body[data-tema=projetor]{--bg:#ffffff;--card:#f1f4fb;--fg:#0b1026;--mut:#3d4766;--line:#8b95b8;--hb:#cfe0ff;--hr:#ffd0d6;--tp:#0b1640;--tv:#7a0618;--acc:#ffc83d;--sel:#0b1026;--us:#0a4fc4;--them:#b0101f}
+body[data-tema=projetor]::before,body[data-tema=projetor]::after,body:not([data-tema=cosmico])::after,body:not([data-tema=cosmico]) .nebula{display:none}
+body[data-tema=rubro]::before{display:none}
+body[data-tema=projetor] h1{text-shadow:none}
+body[data-tema=projetor] .r{color:#b0101f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
+body::before,body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff 60%,transparent),radial-gradient(1px 1px at 90px 140px,#aef 60%,transparent),radial-gradient(1px 1px at 160px 60px,#fff 60%,transparent),radial-gradient(2px 2px at 130px 190px,#cff 60%,transparent);background-size:210px 230px}
+body::after{background-size:330px 290px;background-position:70px 50px;animation:pisca 3.5s ease-in-out infinite alternate}
+@keyframes pisca{from{opacity:.25}to{opacity:1}}
+.nebula{position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 15% 20%,#14408a66,transparent 55%),radial-gradient(circle at 85% 75%,#0b7f9a55,transparent 50%),radial-gradient(circle at 70% 10%,#8d143444,transparent 45%)}
+h1{text-shadow:0 0 12px var(--acc)}
+.trono{filter:drop-shadow(0 0 9px var(--acc));animation:pulsa 2.4s ease-in-out infinite alternate}
+@keyframes pulsa{to{filter:drop-shadow(0 0 20px var(--acc))}}
+@media (prefers-reduced-motion:reduce){body::after,.trono{animation:none}}
+.wrap{max-width:560px;margin:0 auto;padding:10px}
+h1{font-size:1.25rem;margin:4px 0 10px;text-align:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:700}
+.big{font-size:1.5rem;font-weight:700;text-align:center;margin:4px 0}
+.note{color:var(--mut);font-size:.9rem;text-align:center}
+.carta{width:92px;height:118px;box-shadow:0 0 18px var(--acc);border-radius:12px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem}
+.carta b{font-size:3rem;line-height:1}.r{color:#ff7b8a}.carta.r,.carta .r{color:var(--red)}
+#silicio{border-color:var(--us);font-size:.95rem}
+svg{display:block;width:100%;height:auto}
+.hit{cursor:pointer;fill:transparent;stroke:var(--sel);stroke-width:5}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm{border:2px solid;border-radius:12px;padding:8px;text-align:center}
+.tm.win{box-shadow:0 0 0 4px var(--acc)}.tm.lose{opacity:.45}
+.tm .v{font-size:2rem;font-weight:800}
+</style></head><body data-tema="cosmico">
+<div class="nebula"></div>
+<div class="wrap">
+<h1>Dominivm · Duplas dos naipes</h1>
+<div id="menu" class="panel">
+ <div class="row" data-g="modo"><b>Jogadores:</b><button data-v="1" aria-pressed="true">1 minion + 3 robôs</button><button data-v="2" aria-pressed="false">2 minions × 2 robôs</button><button data-v="4" aria-pressed="false">4 minions</button></div>
+ <p id="quem" class="note"></p>
+ <div class="row" data-g="nivel" id="niv"><b>Robôs rivais:</b><button data-v="0" aria-pressed="true">Distraídos</button><button data-v="1" aria-pressed="false">Espertos</button></div>
+ <div class="row" style="margin-top:10px" data-g="tema"><b>Cores:</b><button data-v="cosmico" aria-pressed="true">Cósmico</button><button data-v="rubro" aria-pressed="false">Vermelho e preto</button><button data-v="projetor" aria-pressed="false">Projetor</button></div>
+ <div class="row" style="margin-top:10px"><b>Copas:</b><button id="c10" aria-pressed="true">−10</button><button id="c20" aria-pressed="false">−20</button></div>
+ <div class="row" style="margin-top:10px"><button id="go" class="main">Começar</button></div>
+</div>
+<div id="game" hidden>
+ <div id="msg" class="panel" aria-live="polite"></div>
+ <div id="hand" class="row"></div>
+ <div id="board"></div>
+ <div id="mesa"></div>
+ <div id="silicio" class="panel" hidden></div>
+ <div id="act" class="row"></div>
+ <div id="arena"></div>
+ <div class="row"><button id="vel" aria-pressed="true">Câmera lenta</button><button id="adv">Adiantar</button><button id="mudo" aria-pressed="false">Calar o robô</button><button id="sair">Menu</button></div>
+</div>
+<details class="panel"><summary>Regras</summary><ul>
+<li>As casas das cartas pretas (♠ ♣) aparecem em azul nas cores Cósmico e Projetor.</li>
+<li>Só o naipe da carta conta: ♠ ×2 · ♣ +10 · ♦ :2 (só o quociente) · ♥ −10 (ou −20, escolhido no menu).</li>
+<li>Cada um tem 24 cartas (6 de cada) e 15 casas. Compra uma por vez e põe numa casa da mesma cor. Se não houver casa, a carta é pulada.</li>
+<li>Um dado para cada par de casas de fora. A cor da casa seguinte diz qual carta age primeiro (preta: preta, depois vermelha). Depois age o naipe da casa seguinte.</li>
+<li>2º anel: soma. 3º anel: casa preta menos casa vermelha. O campeão vale o módulo.</li>
+<li>Cada um compra uma carta das que sobraram: preta age em si, vermelha no rival do duelo (primeiro as pretas).</li>
+<li>Preto duela com preto, vermelho com vermelho. Quem vencer os dois leva o Trono. Um para cada lado: os vencedores levam a diferença do seu duelo, compram de novo e decidem.</li>
+</ul></details>
+</div>
+<footer style="margin:22px auto;padding:0 10px;font-size:.78rem;opacity:.75;text-align:center">© Ygor B. F. Ferreira · Série “A Saga dos Reinos Matemáticos” · Canal Matematkês · uso livre em sala, proibida a cópia e a revenda<br><a href="../" style="color:inherit">Todos os jogos</a></footer>
+<script id="logic">
+const NAIPE=['♠','♣','♦','♥'],EF=['×2','+10',':2','−10'];
+let COPAS=10;
+function copas(v){COPAS=v;EF[3]='−'+v}
+const preta=s=>s<2;
+function ef(s,x){if(s===0)return x*2;if(s===1)return x+10;if(s===3)return x-COPAS;return Math.abs(x)<2?x:Math.sign(x)*Math.floor(Math.abs(x)/2)}
+/* casas 0-7 (anel de fora), 8-11, 12-13, 14 = campeão */
+const corCasa=(h,corCamp)=>h===14?corCamp:h<8?h%2===0:h<12?h%2===0:h===12;
+function passos(c,d){
+  const P=[];const v=[];
+  for(let k=0;k<4;k++){
+    const i=2*k,dest=8+k,bi=preta(c[i])?i:i+1,ri=bi===i?i+1:i;
+    const[a,z]=preta(c[dest])?[c[bi],c[ri]]:[c[ri],c[bi]];
+    const x=ef(a,d[k]),y=ef(z,x),w=ef(c[dest],y);
+    P.push({casa:dest,tipo:'par',k,dado:d[k],a,z,dest:c[dest],x,y,w});v[dest]=w;
+  }
+  const junta=(casa,p,q,sub)=>{const s=sub?v[p]-v[q]:v[p]+v[q],w=ef(c[casa],s);v[casa]=w;P.push({casa,tipo:'junta',p:v[p],q:v[q],sub,s,dest:c[casa],w})};
+  junta(12,8,9,false);junta(13,10,11,false);junta(14,12,13,true);
+  return{P,v,campeao:Math.abs(v[14])};
+}
+const baralho=()=>{const d=[];for(let s=0;s<4;s++)for(let i=0;i<6;i++)d.push(s);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d};
+const livres=(c,s,corCamp)=>c.map((x,h)=>x===null&&corCasa(h,corCamp)===preta(s)?h:-1).filter(h=>h>=0);
+const dado=()=>1+Math.floor(Math.random()*6);
+/* nota de cada casa possível: completa o tabuleiro ao acaso muitas vezes */
+function avalia(c,s,resto,corCamp,T){
+  return livres(c,s,corCamp).map(h=>{
+    let t=0;
+    for(let n=0;n<T;n++){
+      const d=c.slice();d[h]=s;const r=resto.slice();
+      for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+      let pi=r.filter(preta),ve=r.filter(x=>!preta(x));
+      for(let k=0;k<15;k++)if(d[k]===null)d[k]=corCasa(k,corCamp)?pi.pop():ve.pop();
+      t+=passos(d,[dado(),dado(),dado(),dado()]).campeao;
+    }
+    return{h,m:t/T};
+  }).sort((a,b)=>b.m-a.m);
+}
+/* valores e cartas de um duelo: primeiro as pretas (em si), depois as vermelhas (no outro); vale o módulo */
+function equipa(v,cartas){
+  v=v.slice();const log=[];
+  for(const pr of [true,false])for(const i of [0,1]){
+    const s=cartas[i];if(preta(s)!==pr)continue;
+    const alvo=pr?i:1-i,antes=v[alvo],conta=ef(s,antes);v[alvo]=Math.abs(conta);log.push({i,alvo,s,antes,conta,depois:v[alvo]});
+  }
+  return{v,log};
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let nivel=0,modo=1,tema='cosmico',G=null,run=0,lenta=true,mudo=false,pula=null;
+const QUEM={1:'Você e um parceiro robô contra dois robôs.',2:'Os dois minions são uma dupla. Passem o aparelho na vez de cada um.',4:'Dupla A: minions 1 e 2. Dupla B: minions 3 e 4. Passem o aparelho na vez de cada um.'};
+const CORB=()=>tema==='rubro'?'preta':'azul';
+const nome=s=>'<b style="color:var('+(s.time?'--them':'--us')+')">'+s.nome+'</b>';
+const sim=s=>'<span class="'+(preta(s)?'':'r')+'">'+NAIPE[s]+' '+EF[s]+'</span>';
+const n=x=>(x<0?'−':'')+Math.abs(x);
+function espera(ms){const me=run;return new Promise(res=>{let t;const fim=()=>{clearTimeout(t);pula=null;if(me===run)res()};t=setTimeout(fim,lenta?ms:ms*.2);pula=fim})}
+function diz(a,b,c){$('msg').innerHTML='<div>'+a+'</div>'+(b?'<div class="big">'+b+'</div>':'')+(c?'<div class="note">'+c+'</div>':'')}
+function botao(txt){return new Promise(res=>{$('act').innerHTML='<button class="main">'+txt+'</button>';$('act').firstChild.onclick=()=>{$('act').innerHTML='';res()}})}
+function fala(t){const el=$('silicio');if(mudo||!t){el.hidden=true;return}el.hidden=false;el.innerHTML='🤖 <b>Silício:</b> '+t}
+const um=a=>a[Math.floor(Math.random()*a.length)];
+
+const R=[[222,288],[164,222],[108,164],[52,108]];
+const pt=(r,a)=>[+(r*Math.sin(a*Math.PI/180)).toFixed(1),+(-r*Math.cos(a*Math.PI/180)).toFixed(1)];
+function arco(r0,r1,a0,a1){const[a,b]=pt(r1,a0),[c,d]=pt(r1,a1),[e,f]=pt(r0,a1),[g,h]=pt(r0,a0);return'M'+a+','+b+'A'+r1+','+r1+' 0 0 1 '+c+','+d+'L'+e+','+f+'A'+r0+','+r0+' 0 0 0 '+g+','+h+'Z'}
+const onde=h=>h<8?[0,h,8]:h<12?[1,h-8,4]:h<14?[2,h-12,2]:[3,0,1];
+function casas(seat,base,alvos,marca){
+  let s='';
+  for(let h=0;h<15;h++){
+    const[an,i,q]=onde(h),[r0,r1]=R[an],w=90/q,a0=base+i*w,a1=a0+w,pr=corCasa(h,seat.camp),[x,y]=pt((r0+r1)/2,(a0+a1)/2),card=seat.c[h],v=seat.v[h];
+    s+='<path d="'+arco(r0,r1,a0+.3,a1-.3)+'" style="fill:var('+(pr?'--hb':'--hr')+');stroke:var('+(marca===h?'--sel':'--bg')+');stroke-width:'+(marca===h?6:2)+'"/>';
+    const cor=pr?'var(--tp)':'var(--tv)';
+    if(card!==null){
+      if(v!==undefined)s+='<text x="'+x+'" y="'+(y-3)+'" text-anchor="middle" style="font-size:'+(an?22:17)+'px;font-weight:800;fill:'+cor+'">'+n(v)+'</text><text x="'+x+'" y="'+(y+13)+'" text-anchor="middle" style="font-size:11px;fill:'+cor+'">'+NAIPE[card]+EF[card]+'</text>';
+      else s+='<text x="'+x+'" y="'+(y+2)+'" text-anchor="middle" style="font-size:24px;fill:'+cor+'">'+NAIPE[card]+'</text><text x="'+x+'" y="'+(y+17)+'" text-anchor="middle" style="font-size:12px;font-weight:700;fill:'+cor+'">'+EF[card]+'</text>';
+    }
+    if(alvos&&alvos.includes(h))s+='<path class="hit" data-h="'+h+'" tabindex="0" role="button" aria-label="casa '+(h+1)+'" d="'+arco(r0+3,r1-3,a0+1,a1-1)+'"/>';
+  }
+  if(seat.dados)seat.dados.forEach((d,k)=>{const[dx,dy]=pt(270,base+(2*k+1)*11.25);s+='<rect x="'+(dx-10)+'" y="'+(dy-10)+'" width="20" height="20" rx="5" style="fill:var(--acc)"/><text x="'+dx+'" y="'+(dy+5)+'" text-anchor="middle" style="font-size:15px;font-weight:800;fill:var(--ink)">'+d+'</text>'});
+  return s;
+}
+const BASE=[180,90,0,270]; /* você, parceiro, rival preto, rival vermelho */
+function mesa(ativo){
+  if(!G)return;
+  let s='<svg viewBox="-294 -294 588 588" role="img" aria-label="Tabuleiro com os quatro quadrantes">';
+  G.S.forEach((p,i)=>s+=casas(p,BASE[i]));
+  s+='<path d="M0,-290V290M-290,0H290" style="stroke:var(--bg);stroke-width:7"/>';
+  if(ativo)s+='<path d="'+arco(50,290,BASE[G.S.indexOf(ativo)]+1,BASE[G.S.indexOf(ativo)]+89)+'" style="fill:none;stroke:var(--sel);stroke-width:5"/>';
+  s+='<circle class="trono" r="50" style="fill:var(--acc)"/><text y="5" text-anchor="middle" style="font-size:18px;font-weight:800;fill:var(--ink)">Trono</text>';
+  const nomes=G.S.map(p=>nome(p)+(p.v[14]!==undefined?' <b>'+Math.abs(p.v[14])+'</b>':''));
+  $('mesa').innerHTML='<div class="row" style="justify-content:space-between"><span>'+nomes[3]+'</span><span>'+nomes[2]+'</span></div>'+s+'</svg><div class="row" style="justify-content:space-between"><span>'+nomes[0]+'</span><span>'+nomes[1]+'</span></div>';
+}
+function desenha(seat,alvos,marca){
+  let s='<svg viewBox="-6 -294 300 300" role="img" aria-label="Quadrante de '+seat.nome+'">'+casas(seat,0,alvos,marca);
+  s+='<path class="trono" d="M0,0V-50A50,50 0 0 1 50,0Z" style="fill:var(--acc)"/><text x="19" y="-14" text-anchor="middle" style="font-size:11px;font-weight:800;fill:var(--ink)">Trono</text>';
+  $('board').innerHTML=s+'</svg><div class="note">Quadrante de '+nome(seat)+' · campeão em casa '+(seat.camp?CORB():'vermelha')+'</div>';
+  mesa(seat);
+}
+const PUXA=['Hum… eu teria posto em outro lugar. Mas quem sou eu? Só um monte de silício.','Parceiro, meus circuitos deram um arrepio.','Coragem você tem. Vou recalcular tudo aqui…','Anotado. Vou reclamar com o fabricante.'];
+const BOA=['Boa! Eu faria igual.','Carbono pensando bem. Gostei.','Essa dupla está afinada.'];
+async function minhaVez(me){
+  for(;;){
+    const s=me.deck.shift();const alvos=livres(me.c,s,me.camp);
+    if(!alvos.length){diz('Saiu '+sim(s)+', mas não há casa dessa cor.','','Carta pulada.');await espera(900);continue}
+    const faltam=me.c.filter(x=>x===null).length;
+    diz('Vez de '+nome(me)+': toque numa casa marcada.','','Faltam '+faltam+' casas.');
+    $('hand').innerHTML='<div class="carta'+(preta(s)?'':' r')+'"><b>'+NAIPE[s]+'</b>'+EF[s]+'</div>';
+    desenha(me,alvos);
+    const h=await new Promise(res=>{$('board').onclick=$('board').onkeydown=e=>{const k=e.target.getAttribute&&e.target.getAttribute('data-h');if(k!==null&&k!==undefined&&(e.type==='click'||e.key==='Enter'))res(+k)}});
+    $('board').onclick=$('board').onkeydown=null;
+    if(alvos.length>1&&modo===1){
+      const nt=avalia(me.c,s,me.deck,me.camp,250),m=nt.find(x=>x.h===h).m,top=nt[0].m;
+      fala(m<top*.82&&top-m>6?um(PUXA):(nt[0].h===h&&Math.random()<.5?um(BOA):''));
+    }
+    me.c[h]=s;$('hand').innerHTML='';desenha(me,null,h);if(modo>1)await espera(900);return;
+  }
+}
+function vezDele(p,esperto){
+  for(;;){
+    const s=p.deck.shift(),a=livres(p.c,s,p.camp);if(!a.length)continue;
+    p.c[a.length===1?a[0]:esperto?avalia(p.c,s,p.deck,p.camp,80)[0].h:um(a)]=s;return;
+  }
+}
+function textoPasso(q){
+  if(q.tipo==='par'){
+    const f=(s,a,b)=>n(a)+' '+(s===0?'× 2':s===1?'+ 10':s===3?'− '+COPAS:': 2')+' = '+n(b)+(s===2&&Math.abs(a)%2&&Math.abs(a)>1?' (resto 1)':s===2&&Math.abs(a)<2?' (não divide)':'');
+    return['Dado <b>'+q.dado+'</b> · casa seguinte '+(preta(q.dest)?CORB()+': '+CORB()+' primeiro':'vermelha: vermelha primeiro'),[NAIPE[q.a]+'  '+f(q.a,q.dado,q.x),NAIPE[q.z]+'  '+f(q.z,q.x,q.y),'casa '+NAIPE[q.dest]+'  '+f(q.dest,q.y,q.w)]];
+  }
+  const f=q.dest===0?'× 2':q.dest===1?'+ 10':q.dest===3?'− '+COPAS:': 2';
+  return[q.sub?'3º anel: '+CORB()+' menos vermelha':'2º anel: somar',[n(q.p)+(q.sub?' − ':' + ')+(q.q<0?'('+n(q.q)+')':q.q)+' = '+n(q.s),'casa '+NAIPE[q.dest]+'  '+n(q.s)+' '+f+' = '+n(q.w)]];
+}
+async function contas(me){
+  diz('Vez de '+nome(me)+' rolar os dados.');desenha(me);await botao('Rolar os dados');
+  me.dados=[dado(),dado(),dado(),dado()];desenha(me);
+  diz('Dados rolados!',me.dados.join(' · '),'Um para cada par de casas de fora.');await botao('Fazer as contas');
+  for(const q of passos(me.c,me.dados).P){
+    const[t,l]=textoPasso(q);desenha(me,null,q.casa);
+    for(let i=1;i<=l.length;i++){diz(t,l.slice(0,i).join('<br>'));await espera(1500)}
+    me.v[q.casa]=q.w;desenha(me,null,q.casa);await espera(900);
+  }
+}
+const cartaH=(s)=>sim(s);
+function placar(a,b,ca,cb,va,vb,win){
+  const box=(s,c,v,i)=>'<div class="tm'+(win===undefined?'':win===i?' win':' lose')+'" style="border-color:var('+(s.time?'--them':'--us')+')">'+nome(s)+'<div class="v">'+v+'</div><div>'+(c===null?'&nbsp;':cartaH(c))+'</div></div>';
+  return'<div class="times">'+box(a,ca,va,0)+box(b,cb,vb,1)+'</div>';
+}
+async function duelo(titulo,a,b,va,vb,sobraA,sobraB){
+  for(;;){
+    $('arena').innerHTML=placar(a,b,null,null,va,vb);diz('<b>'+titulo+'</b>',va+' × '+vb,'Cada um compra uma carta.');
+    await botao('Comprar as cartas');
+    if(!sobraA.length)sobraA.push(...baralho());if(!sobraB.length)sobraB.push(...baralho());
+    const ca=sobraA.shift(),cb=sobraB.shift();
+    $('arena').innerHTML=placar(a,b,ca,cb,va,vb);await espera(1200);
+    const r=equipa([va,vb],[ca,cb]),cur=[va,vb],dois=[a,b];
+    for(const l of r.log){
+      diz(nome(dois[l.i])+' usa '+sim(l.s)+(l.i===l.alvo?' em si':' no rival'),n(l.antes)+' '+EF[l.s]+' = '+n(l.conta)+(l.conta<0?' → módulo '+l.depois:''));
+      await espera(1900);cur[l.alvo]=l.depois;$('arena').innerHTML=placar(a,b,ca,cb,cur[0],cur[1]);await espera(700);
+    }
+    if(r.v[0]!==r.v[1]){
+      const w=r.v[0]>r.v[1]?0:1;$('arena').innerHTML=placar(a,b,ca,cb,r.v[0],r.v[1],w);
+      const dif=Math.abs(r.v[0]-r.v[1]);diz(nome(dois[w])+' vence',Math.max(...r.v)+' − '+Math.min(...r.v)+' = '+dif,'A diferença é a arma para a final.');
+      await botao('Continuar');return{w:dois[w],dif};
+    }
+    diz('Empate!','','Compra-se outra vez.');await espera(1500);
+  }
+}
+async function joga(){
+  const me=run;
+  const nomes={1:['Você','Parceiro','Rival azul','Rival vermelho'],2:['Minion 1','Minion 2','Robô azul','Robô vermelho'],4:['Minion 1','Minion 2','Minion 3','Minion 4']}[modo].slice();
+  if(tema==='rubro')nomes.forEach((x,i)=>nomes[i]=x.replace('azul','preto'));
+  const humano=i=>i<modo;
+  const S=nomes.map((x,i)=>({nome:x,time:i<2?0:1,camp:i%2===0,c:Array(15).fill(null),v:[],deck:baralho(),dados:null}));
+  G={S};const[eu,par,rp,rv]=S;
+  $('arena').innerHTML='';fala(modo===1?'Cheguei, parceiro! Você fica com o campeão '+CORB().replace(/a$/,'o')+', eu com o vermelho. Não me decepcione.':'');
+  $('mudo').hidden=modo!==1;
+  for(let t=0;t<15;t++){
+    for(const i of [0,2,1,3]){
+      const p=S[i];
+      if(humano(i)){await minhaVez(p);if(me!==run)return}
+      else{vezDele(p,i===1?true:!!nivel);mesa(p)}
+    }
+    await espera(350);
+  }
+  fala('');
+  for(let i=0;i<4;i++){
+    const p=S[i];
+    if(humano(i)){await contas(p);diz('Campeão de '+nome(p),'módulo '+Math.abs(p.v[14]));await botao('Continuar');continue}
+    p.dados=[dado(),dado(),dado(),dado()];const r=passos(p.c,p.dados);r.P.forEach(q=>p.v[q.casa]=q.w);
+    desenha(p);diz('Campeão de '+nome(p),'módulo '+r.campeao,'Dados: '+p.dados.join(' · '));await botao('Continuar');
+  }
+  const camp=S.map(p=>Math.abs(p.v[14]));
+  $('board').innerHTML='';mesa();
+  const d1=await duelo('Duelo '+CORB().replace(/a$/,'o'),eu,rp,camp[0],camp[2],eu.deck,rp.deck);
+  const d2=await duelo('Duelo vermelho',par,rv,camp[1],camp[3],par.deck,rv.deck);
+  let time=d1.w.time;
+  if(d1.w.time!==d2.w.time){
+    const A=d1.w.time===0?d1:d2,B=A===d1?d2:d1;
+    diz('Um para cada lado: <b>Final!</b>',A.dif+' × '+B.dif,'As diferenças dos duelos viram armas.');await botao('Ir para a final');
+    time=(await duelo('Final pelo Trono',A.w,B.w,A.dif,B.dif,A.w.deck,B.w.deck)).w.time;
+  }
+  if(modo===1){
+    diz(time?'A dupla rival conquistou o Trono.':'Sua dupla conquistou o Trono!','👑');
+    fala(time?um(['Perdemos. Vou dizer que a culpa foi do carbono.','Foi o dado. Ou você. Prefiro culpar o dado.']):um(['Vencemos! Eu carreguei a dupla, claro.','Carbono e silício: que parceria!']));
+  }else diz((modo===2?(time?'Os robôs conquistaram':'Os minions conquistaram'):'A dupla '+(time?'B':'A')+' conquistou')+' o Trono!','👑');
+  await botao('Jogar de novo');start();
+}
+function start(){run++;$('menu').hidden=true;$('game').hidden=false;$('hand').innerHTML=$('act').innerHTML=$('arena').innerHTML=$('board').innerHTML=$('mesa').innerHTML='';joga()}
+for(const g of document.querySelectorAll('[data-g]'))g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const v=b.dataset.v;
+  if(g.dataset.g==='modo'){modo=+v;$('quem').textContent=QUEM[modo];$('niv').hidden=modo===4}
+  else if(g.dataset.g==='nivel')nivel=+v;
+  else{tema=v;document.body.dataset.tema=v}
+});
+$('quem').textContent=QUEM[modo];
+$('go').onclick=start;
+for(const v of [10,20])$('c'+v).onclick=()=>{copas(v);for(const w of [10,20])$('c'+w).setAttribute('aria-pressed',v===w)};
+$('vel').onclick=()=>{lenta=!lenta;$('vel').setAttribute('aria-pressed',lenta)};
+$('adv').onclick=()=>pula&&pula();
+$('mudo').onclick=()=>{mudo=!mudo;$('mudo').setAttribute('aria-pressed',mudo);if(mudo)$('silicio').hidden=true};
+$('sair').onclick=()=>{run++;$('game').hidden=true;$('menu').hidden=false;$('board').onclick=$('board').onkeydown=null};
+</script></body></html>
