@@ -956,9 +956,45 @@
       .step-title-text { display: none; }
       .app-footer .btn { padding: 5px 9px; font-size: 12px; min-height: 30px; }
     }
-  </style>
+      /* ===== TEMA CÓSMICO (o tema claro original é o "Projetor") ===== */
+    body[data-tema="cosmico"] { --bg-app:#050a1f; --bg-card:#0d1740; --bg-soft:#142257; --border:#27447e; --border-strong:#3a62a6;
+      --text-main:#eef9ff; --text-muted:#b7d4ef; --text-light:#93b4da;
+      --a-color:#6fb6ff; --a-soft:#10265c; --a-border:#2b5aa8;
+      --b-color:#ff9a4d; --b-soft:#37200f; --b-border:#8a5026;
+      --res-color:#4fe3ad; --res-dark:#4fe3ad; --res-soft:#0b3233; --res-border:#1d7560;
+      --unit-color:#c4a5ff; --unit-soft:#251a54; --unit-border:#5a479c;
+      --gold-color:#ffcf5c; --gold-soft:#33290f; --gold-border:#80681f;
+      --err-color:#ff8f8f; --err-soft:#3d1430; --err-border:#8c2f55;
+      background:radial-gradient(ellipse at 20% 15%,#2a1a55 0,transparent 55%),radial-gradient(ellipse at 85% 80%,#06364e 0,transparent 55%),#050a1f; }
+    body[data-tema="cosmico"]::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+      background-image:radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 130px 90px,#cfe8ff,transparent),radial-gradient(1.4px 1.4px at 70px 170px,#3ee6f0,transparent); background-size:190px 210px; }
+    body[data-tema="cosmico"] .app-shell { position:relative; z-index:1; }
+    body[data-tema="cosmico"] .brand-icon, body[data-tema="cosmico"] .tab-btn.active .tab-num { background:#1f63d6; color:#fff; }
+    body[data-tema="cosmico"] .btn-a { background:#1f63d6; border-color:#3ee6f0; color:#fff; }
+    body[data-tema="cosmico"] .btn-b { background:#c2560c; border-color:#ff9a4d; color:#fff; }
+    body[data-tema="cosmico"] .btn-unit { background:#7c3aed; color:#fff; }
+    body[data-tema="cosmico"] .btn-res, body[data-tema="cosmico"] .btn-ok { background:#05805c; color:#fff; }
+    body[data-tema="cosmico"] .mult-card.is-a .mult-btn.active { background:#1f63d6; }
+    body[data-tema="cosmico"] .mult-card.is-b .mult-btn.active { background:#c2560c; }
+    body[data-tema="cosmico"] .m-pill.active { background:#1f63d6; }
+    body[data-tema="cosmico"] :is(.step-btn,.mult-btn:not(.active),.mini-pair button,.quiz-opt-btn) { background-color:#1a2b66; color:#eef9ff; border-color:#4a6cb0; }
+    body[data-tema="cosmico"] .tab-btn:hover, body[data-tema="cosmico"] .btn:not(.btn-a,.btn-b,.btn-unit,.btn-res,.btn-ok):hover:not(:disabled) { background:#1b2f70; }
+    body[data-tema="cosmico"] .warn-box, body[data-tema="cosmico"] .match-banner.mmc { color:#ffd98a; }
+    body[data-tema="cosmico"] .match-banner.ok { color:#8ff0cb; }
+    body[data-tema="cosmico"] svg :is(rect,path,circle):is([fill="#ffffff"],[fill="#fff"],[fill="#f1f5f9"]) { fill:#16244f; }
+    body[data-tema="cosmico"] svg rect[fill="#eff6ff"] { fill:#10265c; }
+    body[data-tema="cosmico"] svg rect[fill="#fff7ed"] { fill:#37200f; }
+    body[data-tema="cosmico"] svg :is(rect,path,circle,line):is([stroke="#0f172a"],[stroke="#334155"],[stroke="#1e3a8a"],[stroke="#065f46"]) { stroke:#a9dcff; }
+    body[data-tema="cosmico"] svg :is(rect,path,circle,line)[stroke="#cbd5e1"] { stroke:#4a6cb0; }
+    body[data-tema="cosmico"] svg text:is([fill="#475569"],[fill="#64748b"],[fill="#0f172a"]) { fill:#d9ecff; }
+    body[data-tema="cosmico"] svg text[fill="#2563eb"] { fill:#6fb6ff; }
+    body[data-tema="cosmico"] svg text:is([fill="#047857"],[fill="#059669"]) { fill:#4fe3ad; }
+    @media (max-width:480px) { .app-header { padding:6px; gap:4px; } .tabs-nav { gap:0; } .tab-btn { font-size:11px; padding:6px 4px; } .tab-btn .tab-num { display:none; } .sound-btn { width:30px; flex-shrink:0; } }
+    body[data-tema="cosmico"] svg text:is([fill="#334155"],[fill="#1e3a8a"]) { fill:#d9ecff; }
+    .col-stack > * { flex-shrink:0; }
+</style>
 </head>
-<body>
+<body data-tema="cosmico">
   <div class="app-shell">
     <!-- CABEÇALHO COMPACTO -->
     <header class="app-header">
@@ -966,7 +1002,7 @@
         <div class="brand-icon">+×÷</div>
         <div>
           <div class="brand-title">Oficina de Frações — Parte 2</div>
-          <div class="brand-sub">Operações · 3º ao 5º ano</div>
+          <div class="brand-sub">Operações · 6º ano</div>
         </div>
       </div>
 
@@ -985,6 +1021,7 @@
         </button>
       </nav>
 
+      <button id="temaBtn" type="button" class="sound-btn" title="Trocar cores: Cósmico ou Projetor" aria-label="Trocar cores: Cósmico ou Projetor">☀️</button>
       <button id="soundToggle" class="sound-btn" title="Ligar/Desligar som" aria-label="Ligar ou desligar som">🔊</button>
     <button id="autoriaBtn" type="button" aria-label="Autoria" onclick="document.getElementById('autoriaTxt').classList.toggle('on')" style="flex:0 0 auto;width:20px;height:20px;margin:0 4px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;font:11px/18px sans-serif;text-align:center;padding:0;cursor:pointer;opacity:.5">©</button></header>
 
@@ -1463,7 +1500,7 @@
             : `As peças subiram, encostaram em cima e sumiram juntas — sobraram ${aN - bN}/${aD}!`;
         } else if (sameDen && !animated) {
           bottomMsg = op === '+'
-            ? `Clique em “▶ Encaixar Peças!” para ver as ${bN} peças laranjas subirem e encaixarem na Barra A.`
+            ? `Clique em “▶ Encaixar Peças!” para ver ${bN === 1 ? 'a peça laranja subir e encaixar' : 'as ' + bN + ' peças laranjas subirem e encaixarem'} na Barra A.`
             : (aN >= bN ? `Clique em “▶ Retirar Peças!” para ver as peças subirem, encostarem em cima e sumirem juntas.` : '');
         }
         if (bottomMsg) {
@@ -1981,8 +2018,11 @@
               <div class="trap-card">
                 <div class="trap-title">⚠️ Pegadinha Desmascarada</div>
                 <div class="trap-body">
-                  Por que <strong>2/5 + 1/5 = 3/5</strong> e <strong>NÃO 3/10</strong>?
-                  Porque o tamanho da peça (<strong>1/5</strong>) não muda quando encaixamos uma ao lado da outra!
+                  ${op === '+'
+                    ? `Por que <strong>${a}/${den} + ${b}/${den} = ${a + b}/${den}</strong> e <strong>NÃO ${a + b}/${2 * den}</strong>? Porque o tamanho da peça (<strong>1/${den}</strong>) não muda quando encaixamos uma ao lado da outra!`
+                    : (a >= b
+                      ? `Em <strong>${a}/${den} − ${b}/${den} = ${a - b}/${den}</strong> os denominadores <strong>não se subtraem</strong>: o tamanho da peça (<strong>1/${den}</strong>) continua o mesmo, só muda a quantidade!`
+                      : `Para retirar, a primeira fração precisa ser maior ou igual à segunda.`)}
                 </div>
               </div>
             </div>
@@ -2483,7 +2523,7 @@
             `4. Pegar ${m.gC}/${m.gD}`
           ];
           const stepLegends = [
-            `<strong>0. Inteiro:</strong> Temos 1 quadrado inteiro pronto para ser dividido.`,
+            `<strong>0. Inteiro:</strong> Temos 1 retângulo inteiro pronto para ser dividido.`,
             `<strong>1. Dividir em ${m.gB}:</strong> Cortes verticais dividem o inteiro em <strong>${m.gB} peças iguais</strong>.`,
             `<strong>2. Pintar ${m.gA}:</strong> Pintamos de azul <strong>${m.gA} das ${m.gB} peças</strong>, formando <strong>${m.gA}/${m.gB}</strong>.`,
             `<strong>3. Cortar em ${m.gD}:</strong> Cortes horizontais dividem <strong>todas</strong> as ${m.gB} peças em ${m.gD} partes, criando <strong>${m.gB} × ${m.gD} = ${pD}</strong> partezinhas iguais!`,
@@ -3388,5 +3428,12 @@
     });
   </script>
 <div id="autoriaTxt" onclick="this.classList.remove('on')" style="position:fixed;top:44px;right:8px;z-index:2147483000;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:12px/1.35 sans-serif;display:none">© Ygor B. F. Ferreira · A Saga dos Reinos Matemáticos · Matematkês · uso livre em sala</div><style>#autoriaTxt.on{display:block!important}</style>
+<script>
+(function(){var b=document.getElementById('temaBtn');
+function por(t){document.body.dataset.tema=t;b.textContent=t==='cosmico'?'☀️':'🌌';try{localStorage.setItem('matematikes-tema',t)}catch(e){}}
+var salvo;try{salvo=localStorage.getItem('matematikes-tema')}catch(e){}
+por(salvo==='projetor'?'projetor':'cosmico');
+b.addEventListener('click',function(){por(document.body.dataset.tema==='cosmico'?'projetor':'cosmico')})})();
+</script>
 </body>
 </html>
