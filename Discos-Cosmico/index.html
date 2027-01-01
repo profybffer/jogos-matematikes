@@ -1883,7 +1883,7 @@
         title: 'Tipos de Fração',
         kicker: 'SETOR 04 · TIPOS DE FRAÇÃO',
         ruleTitle: 'Comparando com o inteiro (1 disco)',
-        ruleBody: 'Própria (< 1 inteiro, cabe em 1 disco), Imprópria (> 1 inteiro, exige 2 ou 3 discos), Aparente (completa discos inteiros exatos) e Mista (combina discos inteiros + fração restante).'
+        ruleBody: 'Própria (< 1 inteiro, cabe em 1 disco), Imprópria (1 inteiro ou mais), Aparente (completa discos inteiros exatos) e Mista (combina discos inteiros + fração restante).'
       },
       livre: {
         id: 'livre',
@@ -2065,7 +2065,7 @@
         },
         {
           id: 't_impropria', shortLabel: 'Imprópria (7/4)', title: 'Fração Imprópria: 7/4',
-          prompt: 'Uma fração imprópria tem numerador maior que o denominador (7 > 4) e ultrapassa 1 inteiro. Use 2 discos de quartos para montar 7/4.',
+          prompt: 'Uma fração imprópria tem numerador maior ou igual ao denominador (7 > 4) e vale 1 inteiro ou mais. Use 2 discos de quartos para montar 7/4.',
           kind: 'type', fractionType: 'Fração Imprópria', target: { n: 7, d: 4 },
           note: '7/4 equivale a 1 disco completo (4/4) mais 3/4 de um segundo disco.'
         },
@@ -2109,7 +2109,7 @@
       if (n === 0) return 'Nula (0 inteiros)';
       var an = Math.abs(n);
       if (an < d) return 'Fração Própria';
-      if (an % d === 0) return 'Fração Aparente (= ' + (an / d) + ' inteiro' + (an / d > 1 ? 's' : '') + ')';
+      if (an % d === 0) return 'Fração Imprópria e Aparente (= ' + (an / d) + ' inteiro' + (an / d > 1 ? 's' : '') + ')';
       return 'Fração Imprópria (Mista: ' + Math.floor(an / d) + ' ' + (an % d) + '/' + d + ')';
     }
 
@@ -2173,6 +2173,9 @@
         if (rightTerm.error) return rightTerm;
 
         var opSymbol = opMatch[2];
+        if (opSymbol === '=' && (leftTerm.n / leftTerm.d > 3 || rightTerm.n / rightTerm.d > 3)) {
+          return { error: 'A bancada tem só 3 discos (máximo 3 inteiros). Use frações menores ou iguais a 3.' };
+        }
         if (opSymbol === '=') {
           var isEq = (leftTerm.n * rightTerm.d) === (rightTerm.n * leftTerm.d);
           return { mode: 'equivalence', rawText: text, left: leftTerm, right: rightTerm, isEquivalent: isEq, target: rightTerm };
@@ -2184,6 +2187,11 @@
         var calc = computeOperation(leftTerm, rightTerm, opSymbol === '÷' ? '/' : opSymbol);
         if (calc.result.d > 120 && calc.simplified.d > 120) {
           return { error: 'O denominador resultante (' + calc.simplified.d + ') excede o limite visual de 120 avos da bancada.' };
+        }
+        var valor = calc.result.n / calc.result.d;
+        if (valor > 3) {
+          var simples = calc.simplified.d === 1 ? calc.simplified.n + ' inteiros' : calc.simplified.n + '/' + calc.simplified.d;
+          return { error: 'O resultado é ' + simples + ', mas a bancada tem só 3 discos (máximo 3 inteiros). Tente uma conta com resultado até 3.' };
         }
         return { mode: 'operation', rawText: text, op: opSymbol === '÷' ? '/' : opSymbol, left: leftTerm, right: rightTerm, calc: calc };
       }
